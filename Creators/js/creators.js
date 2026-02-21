@@ -145,7 +145,7 @@
                             </div>
                         </div>
                         <div class="sidebar">
-                            <a href="https://clips.elderos.io" class="clips-promo-card">
+                            <a href="/clips.html" class="clips-promo-card">
                                 <div class="clips-promo-badge">&#127916; Plugin</div>
                                 <div class="clips-promo-title">Elderos Clips</div>
                                 <div class="clips-promo-desc">Auto-capture boss kills, rare drops, and PK sprees with OBS. Setup guide inside.</div>
