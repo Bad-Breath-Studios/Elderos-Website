@@ -25,6 +25,7 @@
     function getActivePage() {
         const host = window.location.hostname;
         const path = window.location.pathname;
+        if (host.includes('clips')) return 'clips';
         if (host.includes('creators')) return 'creators';
         if (host.includes('adventurers')) return 'adventurers';
         if (host.includes('hiscores')) return 'hiscores';

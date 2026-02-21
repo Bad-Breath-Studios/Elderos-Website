@@ -145,6 +145,12 @@
                             </div>
                         </div>
                         <div class="sidebar">
+                            <a href="https://clips.elderos.io" class="clips-promo-card">
+                                <div class="clips-promo-badge">&#127916; Competition</div>
+                                <div class="clips-promo-title">Top 10 Clips</div>
+                                <div class="clips-promo-desc">Submit your best moments and win prizes every month.</div>
+                                <div class="clips-promo-link">View Details &rarr;</div>
+                            </a>
                             <div class="section-label">Active Giveaways</div>
                             <div id="sidebar-giveaways" class="giveaways-sidebar"><div class="loading-spinner"></div></div>
                             <div class="section-label" style="margin-top:4px">Our Creators</div>

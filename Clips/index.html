@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elderos Clips — Top 10 Competition</title>
+    <meta name="description" content="Submit your best Elderos clips, vote for your favorites, and win prizes in the Top 10 Clips competition.">
+    <meta property="og:title" content="Elderos Clips — Top 10 Competition">
+    <meta property="og:description" content="Submit your best Elderos clips, vote for your favorites, and win prizes.">
+    <meta property="og:type" content="website">
+    <link rel="icon" type="image/x-icon" href="/assets/favicon.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/shared/shared.css?v=1">
+    <link rel="stylesheet" href="/shared/navbar.css?v=8">
+    <link rel="stylesheet" href="/shared/footer.css?v=1">
+    <link rel="stylesheet" href="css/clips-page.css?v=1">
+    <script src="/shared/lockdown-check.js?v=2"></script>
+</head>
+<body>
+
+<div class="ambient-bg"></div>
+<div class="grain"></div>
+
+<!-- Shared Navbar -->
+<div id="navbar"></div>
+
+<!-- HERO -->
+<section class="clips-hero">
+    <div class="clips-hero-badge">
+        <span class="clips-hero-badge-dot"></span>
+        Monthly Competition
+    </div>
+    <h1 class="clips-hero-title">Top 10 <span class="accent">Clips</span></h1>
+    <p class="clips-hero-sub">Submit your best Elderos moments, vote for your favorites, and compete for real prizes every month.</p>
+    <div class="clips-hero-actions">
+        <a href="https://creators.elderos.io#clips" class="btn-primary">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+            Submit a Clip
+        </a>
+        <a href="https://creators.elderos.io#clips" class="btn-secondary">View All Submissions</a>
+    </div>
+</section>
+
+<!-- CURRENT PERIOD -->
+<section class="clips-period" id="period-section">
+    <div class="clips-container">
+        <div class="period-card" id="period-card" style="display:none">
+            <div class="period-card-left">
+                <div class="period-card-label">Current Competition</div>
+                <div class="period-card-title" id="period-title">Top 10 Clips</div>
+                <div class="period-card-dates" id="period-dates"></div>
+            </div>
+            <div class="period-card-countdown">
+                <div class="cd-unit"><span class="cd-val" id="cd-days">--</span><span class="cd-lbl">Days</span></div>
+                <div class="cd-unit"><span class="cd-val" id="cd-hours">--</span><span class="cd-lbl">Hours</span></div>
+                <div class="cd-unit"><span class="cd-val" id="cd-mins">--</span><span class="cd-lbl">Mins</span></div>
+                <div class="cd-unit"><span class="cd-val" id="cd-secs">--</span><span class="cd-lbl">Secs</span></div>
+            </div>
+        </div>
+        <div class="period-inactive" id="period-inactive" style="display:none">
+            <div class="period-inactive-icon">&#9201;</div>
+            <div class="period-inactive-text">No active competition right now. Check back soon for the next period!</div>
+        </div>
+    </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- HOW IT WORKS -->
+<section class="clips-section">
+    <div class="clips-container">
+        <div class="section-header">
+            <div class="section-tag">Getting Started</div>
+            <h2 class="section-title">How It Works</h2>
+        </div>
+        <div class="hiw-grid">
+            <div class="hiw-card">
+                <div class="hiw-number">1</div>
+                <div class="hiw-card-title">Record Your Clip</div>
+                <div class="hiw-card-desc">Use OBS, Medal, or any recording tool to capture your best Elderos moments &mdash; boss kills, PK sprees, rare drops, or anything epic.</div>
+            </div>
+            <div class="hiw-card">
+                <div class="hiw-number">2</div>
+                <div class="hiw-card-title">Upload to YouTube</div>
+                <div class="hiw-card-desc">Upload your clip to YouTube and include <strong>#ELDEROS</strong> in the title or description so we can verify it.</div>
+            </div>
+            <div class="hiw-card">
+                <div class="hiw-number">3</div>
+                <div class="hiw-card-title">Submit &amp; Get Votes</div>
+                <div class="hiw-card-desc">Submit your YouTube link on the <a href="https://creators.elderos.io#clips">Creators page</a>. Share it with the community and collect upvotes.</div>
+            </div>
+            <div class="hiw-card">
+                <div class="hiw-number">4</div>
+                <div class="hiw-card-title">Win Prizes</div>
+                <div class="hiw-card-desc">When the period ends, the top 10 most-voted clips win real prizes. Top 3 get cash payouts, the rest get Eldercoins.</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- PRIZE POOL -->
+<section class="clips-section">
+    <div class="clips-container">
+        <div class="section-header">
+            <div class="section-tag">Rewards</div>
+            <h2 class="section-title">Prize Pool</h2>
+        </div>
+        <div class="prize-grid" id="prize-grid">
+            <div class="prize-podium">
+                <div class="podium-item second">
+                    <div class="podium-rank">#2</div>
+                    <div class="podium-prize">$30</div>
+                    <div class="podium-bar"></div>
+                </div>
+                <div class="podium-item first">
+                    <div class="podium-crown">&#128081;</div>
+                    <div class="podium-rank">#1</div>
+                    <div class="podium-prize">$50</div>
+                    <div class="podium-bar"></div>
+                </div>
+                <div class="podium-item third">
+                    <div class="podium-rank">#3</div>
+                    <div class="podium-prize">$20</div>
+                    <div class="podium-bar"></div>
+                </div>
+            </div>
+            <div class="prize-rest">
+                <div class="prize-row"><span class="prize-row-rank">#4</span><span class="prize-row-val">5,000 Eldercoins</span></div>
+                <div class="prize-row"><span class="prize-row-rank">#5</span><span class="prize-row-val">3,000 Eldercoins</span></div>
+                <div class="prize-row"><span class="prize-row-rank">#6</span><span class="prize-row-val">2,000 Eldercoins</span></div>
+                <div class="prize-row"><span class="prize-row-rank">#7</span><span class="prize-row-val">1,500 Eldercoins</span></div>
+                <div class="prize-row"><span class="prize-row-rank">#8</span><span class="prize-row-val">1,000 Eldercoins</span></div>
+                <div class="prize-row"><span class="prize-row-rank">#9</span><span class="prize-row-val">750 Eldercoins</span></div>
+                <div class="prize-row"><span class="prize-row-rank">#10</span><span class="prize-row-val">500 Eldercoins</span></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- PREVIOUS WINNERS -->
+<section class="clips-section">
+    <div class="clips-container">
+        <div class="section-header">
+            <div class="section-tag">Hall of Fame</div>
+            <h2 class="section-title">Previous Winners</h2>
+        </div>
+        <div id="winners-list" class="winners-list">
+            <div class="winners-empty" id="winners-empty">
+                <div class="winners-empty-icon">&#127942;</div>
+                <div class="winners-empty-text">No previous winners yet. The first competition is coming soon!</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- RULES -->
+<section class="clips-section">
+    <div class="clips-container">
+        <div class="section-header">
+            <div class="section-tag">Fair Play</div>
+            <h2 class="section-title">Rules</h2>
+        </div>
+        <div class="rules-grid">
+            <div class="rule-card">
+                <div class="rule-icon">&#127916;</div>
+                <div class="rule-text">Video must contain <strong>#ELDEROS</strong> in the title or description</div>
+            </div>
+            <div class="rule-card">
+                <div class="rule-icon">&#9999;&#65039;</div>
+                <div class="rule-text">Maximum <strong>2 submissions</strong> per competition period</div>
+            </div>
+            <div class="rule-card">
+                <div class="rule-icon">&#128101;</div>
+                <div class="rule-text">Account must be at least <strong>7 days old</strong> to submit or vote</div>
+            </div>
+            <div class="rule-card">
+                <div class="rule-icon">&#128683;</div>
+                <div class="rule-text">No duplicate videos &mdash; each clip can only be submitted once</div>
+            </div>
+            <div class="rule-card">
+                <div class="rule-icon">&#9888;&#65039;</div>
+                <div class="rule-text">You <strong>cannot vote</strong> for your own submissions</div>
+            </div>
+            <div class="rule-card">
+                <div class="rule-icon">&#128721;</div>
+                <div class="rule-text"><strong>Vote manipulation</strong> will result in a permanent ban</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- BOTTOM CTA -->
+<section class="clips-bottom-cta">
+    <div class="clips-container">
+        <div class="section-tag">Ready?</div>
+        <h2 class="section-title">Show Us What You've Got</h2>
+        <p class="cta-desc">Record your best Elderos moment, upload it to YouTube, and submit it for a chance to win. The community decides who takes home the prizes.</p>
+        <div class="cta-actions">
+            <a href="https://creators.elderos.io#clips" class="btn-primary">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                Submit a Clip
+            </a>
+            <a href="https://creators.elderos.io" class="btn-secondary">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                Become a Creator
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Shared Footer -->
+<div id="footer"></div>
+
+<!-- Shared JS -->
+<script src="/shared/auth.js?v=2"></script>
+<script src="/shared/navbar.js?v=14"></script>
+<script src="/shared/footer.js?v=4"></script>
+
+<script src="js/clips-page.js?v=1"></script>
+
+</body>
+</html>

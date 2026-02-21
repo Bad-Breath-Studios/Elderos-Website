@@ -233,6 +233,62 @@ body {
     color: #fca5a5;
 }
 
+/* ── CLIPS PROMO CARD ── */
+.clips-promo-card {
+    display: block;
+    background: linear-gradient(135deg, rgba(249,115,22,0.08) 0%, rgba(251,191,36,0.04) 100%);
+    border: 1px solid var(--accent-border);
+    border-radius: 12px;
+    padding: 18px 16px;
+    text-decoration: none;
+    color: inherit;
+    transition: all 200ms;
+    position: relative;
+    overflow: hidden;
+}
+.clips-promo-card::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 15%;
+    right: 15%;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--accent), transparent);
+}
+.clips-promo-card:hover {
+    border-color: var(--accent);
+    background: linear-gradient(135deg, rgba(249,115,22,0.12) 0%, rgba(251,191,36,0.06) 100%);
+}
+.clips-promo-badge {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--accent-light);
+    margin-bottom: 8px;
+}
+.clips-promo-title {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text-bright);
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+}
+.clips-promo-desc {
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+    margin-bottom: 10px;
+}
+.clips-promo-link {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent-light);
+    transition: color 150ms;
+}
+.clips-promo-card:hover .clips-promo-link { color: var(--accent); }
+
 /* ── SIDEBAR ── */
 .sidebar {
     display: flex;
