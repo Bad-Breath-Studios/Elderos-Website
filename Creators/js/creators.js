@@ -146,10 +146,10 @@
                         </div>
                         <div class="sidebar">
                             <a href="https://clips.elderos.io" class="clips-promo-card">
-                                <div class="clips-promo-badge">&#127916; Competition</div>
-                                <div class="clips-promo-title">Top 10 Clips</div>
-                                <div class="clips-promo-desc">Submit your best moments and win prizes every month.</div>
-                                <div class="clips-promo-link">View Details &rarr;</div>
+                                <div class="clips-promo-badge">&#127916; Plugin</div>
+                                <div class="clips-promo-title">Elderos Clips</div>
+                                <div class="clips-promo-desc">Auto-capture boss kills, rare drops, and PK sprees with OBS. Setup guide inside.</div>
+                                <div class="clips-promo-link">Setup Guide &rarr;</div>
                             </a>
                             <div class="section-label">Active Giveaways</div>
                             <div id="sidebar-giveaways" class="giveaways-sidebar"><div class="loading-spinner"></div></div>

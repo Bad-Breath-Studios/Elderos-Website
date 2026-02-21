@@ -43,7 +43,7 @@
                         <div class="footer-col-title">Community</div>
                         <a href="https://discord.gg/MwkvVMFmfg" target="_blank">Discord</a>
                         <a href="https://hiscores.elderos.io">Hiscores</a>
-                        <a href="https://clips.elderos.io">Top 10 Clips</a>
+                        <a href="https://clips.elderos.io">Clips</a>
                         <a href="https://vote.elderos.io">Vote</a>
                     </div>
                     <div class="footer-col">

@@ -3,17 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Elderos Clips — Top 10 Competition</title>
-    <meta name="description" content="Submit your best Elderos clips, vote for your favorites, and win prizes in the Top 10 Clips competition.">
-    <meta property="og:title" content="Elderos Clips — Top 10 Competition">
-    <meta property="og:description" content="Submit your best Elderos clips, vote for your favorites, and win prizes.">
+    <title>Elderos Clips — Setup Guide</title>
+    <meta name="description" content="Set up the Elderos Clips plugin to automatically capture your best moments with OBS Studio. Step-by-step guide.">
+    <meta property="og:title" content="Elderos Clips — Setup Guide">
+    <meta property="og:description" content="Automatically capture boss kills, rare drops, PK kills, and more with the Elderos Clips plugin and OBS Studio.">
     <meta property="og:type" content="website">
     <link rel="icon" type="image/x-icon" href="/assets/favicon.ico">
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/shared/shared.css?v=1">
     <link rel="stylesheet" href="/shared/navbar.css?v=8">
     <link rel="stylesheet" href="/shared/footer.css?v=1">
-    <link rel="stylesheet" href="css/clips-page.css?v=1">
+    <link rel="stylesheet" href="css/clips-page.css?v=2">
     <script src="/shared/lockdown-check.js?v=2"></script>
 </head>
 <body>
@@ -28,39 +28,19 @@
 <section class="clips-hero">
     <div class="clips-hero-badge">
         <span class="clips-hero-badge-dot"></span>
-        Monthly Competition
+        Plugin Guide
     </div>
-    <h1 class="clips-hero-title">Top 10 <span class="accent">Clips</span></h1>
-    <p class="clips-hero-sub">Submit your best Elderos moments, vote for your favorites, and compete for real prizes every month.</p>
+    <h1 class="clips-hero-title">Elderos <span class="accent">Clips</span></h1>
+    <p class="clips-hero-sub">Automatically save replay clips when epic moments happen in-game. Boss kills, rare drops, PK sprees &mdash; captured and saved without lifting a finger.</p>
     <div class="clips-hero-actions">
-        <a href="https://creators.elderos.io#clips" class="btn-primary">
-            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
-            Submit a Clip
+        <a href="#setup" class="btn-primary">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            Setup Guide
         </a>
-        <a href="https://creators.elderos.io#clips" class="btn-secondary">View All Submissions</a>
-    </div>
-</section>
-
-<!-- CURRENT PERIOD -->
-<section class="clips-period" id="period-section">
-    <div class="clips-container">
-        <div class="period-card" id="period-card" style="display:none">
-            <div class="period-card-left">
-                <div class="period-card-label">Current Competition</div>
-                <div class="period-card-title" id="period-title">Top 10 Clips</div>
-                <div class="period-card-dates" id="period-dates"></div>
-            </div>
-            <div class="period-card-countdown">
-                <div class="cd-unit"><span class="cd-val" id="cd-days">--</span><span class="cd-lbl">Days</span></div>
-                <div class="cd-unit"><span class="cd-val" id="cd-hours">--</span><span class="cd-lbl">Hours</span></div>
-                <div class="cd-unit"><span class="cd-val" id="cd-mins">--</span><span class="cd-lbl">Mins</span></div>
-                <div class="cd-unit"><span class="cd-val" id="cd-secs">--</span><span class="cd-lbl">Secs</span></div>
-            </div>
-        </div>
-        <div class="period-inactive" id="period-inactive" style="display:none">
-            <div class="period-inactive-icon">&#9201;</div>
-            <div class="period-inactive-text">No active competition right now. Check back soon for the next period!</div>
-        </div>
+        <a href="https://creators.elderos.io#clips" class="btn-secondary">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+            Submit to Top 10
+        </a>
     </div>
 </section>
 
@@ -70,29 +50,37 @@
 <section class="clips-section">
     <div class="clips-container">
         <div class="section-header">
-            <div class="section-tag">Getting Started</div>
+            <div class="section-tag">Overview</div>
             <h2 class="section-title">How It Works</h2>
         </div>
         <div class="hiw-grid">
             <div class="hiw-card">
-                <div class="hiw-number">1</div>
-                <div class="hiw-card-title">Record Your Clip</div>
-                <div class="hiw-card-desc">Use OBS, Medal, or any recording tool to capture your best Elderos moments &mdash; boss kills, PK sprees, rare drops, or anything epic.</div>
+                <div class="hiw-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                </div>
+                <div class="hiw-card-title">OBS Replay Buffer</div>
+                <div class="hiw-card-desc">OBS continuously records in the background. When something happens, it saves the last N seconds as a clip &mdash; no manual recording needed.</div>
             </div>
             <div class="hiw-card">
-                <div class="hiw-number">2</div>
-                <div class="hiw-card-title">Upload to YouTube</div>
-                <div class="hiw-card-desc">Upload your clip to YouTube and include <strong>#ELDEROS</strong> in the title or description so we can verify it.</div>
+                <div class="hiw-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                </div>
+                <div class="hiw-card-title">Auto-Detect Events</div>
+                <div class="hiw-card-desc">The plugin watches for boss kills, rare drops, PK kills, pet drops, level-ups, and more. When it detects one, it tells OBS to save the clip.</div>
             </div>
             <div class="hiw-card">
-                <div class="hiw-number">3</div>
-                <div class="hiw-card-title">Submit &amp; Get Votes</div>
-                <div class="hiw-card-desc">Submit your YouTube link on the <a href="https://creators.elderos.io#clips">Creators page</a>. Share it with the community and collect upvotes.</div>
+                <div class="hiw-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <div class="hiw-card-title">Reaction Delay</div>
+                <div class="hiw-card-desc">A configurable delay (default 5 seconds) waits after the event so your reaction is captured before the clip finalizes. Multiple events coalesce into one clip.</div>
             </div>
             <div class="hiw-card">
-                <div class="hiw-number">4</div>
-                <div class="hiw-card-title">Win Prizes</div>
-                <div class="hiw-card-desc">When the period ends, the top 10 most-voted clips win real prizes. Top 3 get cash payouts, the rest get Eldercoins.</div>
+                <div class="hiw-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                </div>
+                <div class="hiw-card-title">Saved Locally</div>
+                <div class="hiw-card-desc">Clips save to wherever your OBS replay buffer output is configured. Upload your favorites to YouTube and submit them for the Top 10 competition.</div>
             </div>
         </div>
     </div>
@@ -100,40 +88,65 @@
 
 <div class="section-divider"></div>
 
-<!-- PRIZE POOL -->
+<!-- WHAT GETS CLIPPED -->
 <section class="clips-section">
     <div class="clips-container">
         <div class="section-header">
-            <div class="section-tag">Rewards</div>
-            <h2 class="section-title">Prize Pool</h2>
+            <div class="section-tag">Triggers</div>
+            <h2 class="section-title">What Gets Clipped</h2>
         </div>
-        <div class="prize-grid" id="prize-grid">
-            <div class="prize-podium">
-                <div class="podium-item second">
-                    <div class="podium-rank">#2</div>
-                    <div class="podium-prize">$30</div>
-                    <div class="podium-bar"></div>
-                </div>
-                <div class="podium-item first">
-                    <div class="podium-crown">&#128081;</div>
-                    <div class="podium-rank">#1</div>
-                    <div class="podium-prize">$50</div>
-                    <div class="podium-bar"></div>
-                </div>
-                <div class="podium-item third">
-                    <div class="podium-rank">#3</div>
-                    <div class="podium-prize">$20</div>
-                    <div class="podium-bar"></div>
-                </div>
+        <p class="section-sub">Each trigger can be individually toggled on or off in the plugin settings. All enabled by default unless noted.</p>
+        <div class="triggers-grid">
+            <div class="trigger-card">
+                <div class="trigger-icon-wrap"><span class="trigger-icon">&#9876;&#65039;</span></div>
+                <div class="trigger-name">Boss Kills</div>
             </div>
-            <div class="prize-rest">
-                <div class="prize-row"><span class="prize-row-rank">#4</span><span class="prize-row-val">5,000 Eldercoins</span></div>
-                <div class="prize-row"><span class="prize-row-rank">#5</span><span class="prize-row-val">3,000 Eldercoins</span></div>
-                <div class="prize-row"><span class="prize-row-rank">#6</span><span class="prize-row-val">2,000 Eldercoins</span></div>
-                <div class="prize-row"><span class="prize-row-rank">#7</span><span class="prize-row-val">1,500 Eldercoins</span></div>
-                <div class="prize-row"><span class="prize-row-rank">#8</span><span class="prize-row-val">1,000 Eldercoins</span></div>
-                <div class="prize-row"><span class="prize-row-rank">#9</span><span class="prize-row-val">750 Eldercoins</span></div>
-                <div class="prize-row"><span class="prize-row-rank">#10</span><span class="prize-row-val">500 Eldercoins</span></div>
+            <div class="trigger-card">
+                <div class="trigger-icon-wrap"><span class="trigger-icon">&#128481;&#65039;</span></div>
+                <div class="trigger-name">PvP Kills</div>
+            </div>
+            <div class="trigger-card">
+                <div class="trigger-icon-wrap"><span class="trigger-icon">&#128062;</span></div>
+                <div class="trigger-name">Pet Drops</div>
+            </div>
+            <div class="trigger-card">
+                <div class="trigger-icon-wrap"><span class="trigger-icon">&#128176;</span></div>
+                <div class="trigger-name">Valuable Drops</div>
+            </div>
+            <div class="trigger-card">
+                <div class="trigger-icon-wrap"><span class="trigger-icon">&#11014;&#65039;</span></div>
+                <div class="trigger-name">Level Ups</div>
+            </div>
+            <div class="trigger-card">
+                <div class="trigger-icon-wrap"><span class="trigger-icon">&#128128;</span></div>
+                <div class="trigger-name">Deaths</div>
+            </div>
+            <div class="trigger-card">
+                <div class="trigger-icon-wrap"><span class="trigger-icon">&#127942;</span></div>
+                <div class="trigger-name">Raid Rewards</div>
+            </div>
+            <div class="trigger-card">
+                <div class="trigger-icon-wrap"><span class="trigger-icon">&#128214;</span></div>
+                <div class="trigger-name">Collection Log</div>
+            </div>
+            <div class="trigger-card">
+                <div class="trigger-icon-wrap"><span class="trigger-icon">&#127984;</span></div>
+                <div class="trigger-name">Quest Completions</div>
+            </div>
+            <div class="trigger-card off">
+                <div class="trigger-icon-wrap"><span class="trigger-icon">&#128737;&#65039;</span></div>
+                <div class="trigger-name">Combat Achievements</div>
+                <div class="trigger-badge">Off by default</div>
+            </div>
+            <div class="trigger-card off">
+                <div class="trigger-icon-wrap"><span class="trigger-icon">&#128230;</span></div>
+                <div class="trigger-name">Untradeable Drops</div>
+                <div class="trigger-badge">Off by default</div>
+            </div>
+            <div class="trigger-card hotkey">
+                <div class="trigger-icon-wrap"><span class="trigger-icon">&#9000;&#65039;</span></div>
+                <div class="trigger-name">Manual Hotkey</div>
+                <div class="trigger-badge hotkey-badge">Anytime</div>
             </div>
         </div>
     </div>
@@ -141,55 +154,149 @@
 
 <div class="section-divider"></div>
 
-<!-- PREVIOUS WINNERS -->
-<section class="clips-section">
+<!-- SETUP GUIDE -->
+<section class="clips-section" id="setup">
     <div class="clips-container">
         <div class="section-header">
-            <div class="section-tag">Hall of Fame</div>
-            <h2 class="section-title">Previous Winners</h2>
+            <div class="section-tag">Step by Step</div>
+            <h2 class="section-title">Setup Guide</h2>
         </div>
-        <div id="winners-list" class="winners-list">
-            <div class="winners-empty" id="winners-empty">
-                <div class="winners-empty-icon">&#127942;</div>
-                <div class="winners-empty-text">No previous winners yet. The first competition is coming soon!</div>
-            </div>
-        </div>
-    </div>
-</section>
 
-<div class="section-divider"></div>
-
-<!-- RULES -->
-<section class="clips-section">
-    <div class="clips-container">
-        <div class="section-header">
-            <div class="section-tag">Fair Play</div>
-            <h2 class="section-title">Rules</h2>
+        <!-- STEP 1 -->
+        <div class="step-card">
+            <div class="step-num">1</div>
+            <div class="step-body">
+                <h3 class="step-title">Install OBS Studio</h3>
+                <p class="step-desc">Download and install OBS Studio if you don't already have it. It's free and open source.</p>
+                <a href="https://obsproject.com/download" target="_blank" rel="noopener noreferrer" class="step-link">obsproject.com/download</a>
+            </div>
         </div>
-        <div class="rules-grid">
-            <div class="rule-card">
-                <div class="rule-icon">&#127916;</div>
-                <div class="rule-text">Video must contain <strong>#ELDEROS</strong> in the title or description</div>
+
+        <!-- STEP 2 -->
+        <div class="step-card">
+            <div class="step-num">2</div>
+            <div class="step-body">
+                <h3 class="step-title">Enable the WebSocket Server</h3>
+                <p class="step-desc">The plugin communicates with OBS through its built-in WebSocket server. Open OBS and enable it:</p>
+                <div class="step-instructions">
+                    <div class="step-instruction">Open OBS Studio</div>
+                    <div class="step-instruction">Go to <strong>Tools</strong> &rarr; <strong>WebSocket Server Settings</strong></div>
+                    <div class="step-instruction">Check <strong>Enable WebSocket Server</strong></div>
+                    <div class="step-instruction">Set a port (default <code>4455</code>) and optionally set a password</div>
+                    <div class="step-instruction">Click <strong>Apply</strong></div>
+                </div>
+                <div class="step-note">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                    <span>OBS 28+ has the WebSocket server built-in. Older versions need the <a href="https://github.com/obsproject/obs-websocket/releases" target="_blank" rel="noopener noreferrer">obs-websocket plugin</a>.</span>
+                </div>
             </div>
-            <div class="rule-card">
-                <div class="rule-icon">&#9999;&#65039;</div>
-                <div class="rule-text">Maximum <strong>2 submissions</strong> per competition period</div>
+        </div>
+
+        <!-- STEP 3 -->
+        <div class="step-card">
+            <div class="step-num">3</div>
+            <div class="step-body">
+                <h3 class="step-title">Set Up the Replay Buffer</h3>
+                <p class="step-desc">The replay buffer is what saves the last N seconds when triggered. Configure it in OBS:</p>
+                <div class="step-instructions">
+                    <div class="step-instruction">Go to <strong>Settings</strong> &rarr; <strong>Output</strong></div>
+                    <div class="step-instruction">Switch to <strong>Advanced</strong> output mode (dropdown at top)</div>
+                    <div class="step-instruction">Click the <strong>Replay Buffer</strong> tab</div>
+                    <div class="step-instruction">Check <strong>Enable Replay Buffer</strong></div>
+                    <div class="step-instruction">Set <strong>Maximum Replay Time</strong> to <code>60</code>&ndash;<code>120</code> seconds</div>
+                    <div class="step-instruction">Click <strong>Apply</strong></div>
+                </div>
+                <div class="step-note">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                    <span>Longer replay times use more RAM. 90 seconds is a good balance &mdash; it captures the event plus your reaction without eating too much memory.</span>
+                </div>
             </div>
-            <div class="rule-card">
-                <div class="rule-icon">&#128101;</div>
-                <div class="rule-text">Account must be at least <strong>7 days old</strong> to submit or vote</div>
+        </div>
+
+        <!-- STEP 4 -->
+        <div class="step-card">
+            <div class="step-num">4</div>
+            <div class="step-body">
+                <h3 class="step-title">Add a Game Capture Source</h3>
+                <p class="step-desc">Make sure OBS is actually capturing the Elderos client window:</p>
+                <div class="step-instructions">
+                    <div class="step-instruction">In OBS, under <strong>Sources</strong>, click <strong>+</strong> &rarr; <strong>Game Capture</strong> (or Window Capture)</div>
+                    <div class="step-instruction">Select the Elderos client window</div>
+                    <div class="step-instruction">Click <strong>OK</strong> &mdash; you should see the game in the OBS preview</div>
+                </div>
             </div>
-            <div class="rule-card">
-                <div class="rule-icon">&#128683;</div>
-                <div class="rule-text">No duplicate videos &mdash; each clip can only be submitted once</div>
+        </div>
+
+        <!-- STEP 5 -->
+        <div class="step-card">
+            <div class="step-num">5</div>
+            <div class="step-body">
+                <h3 class="step-title">Enable the Plugin in the Client</h3>
+                <p class="step-desc">Now connect everything from the Elderos side:</p>
+                <div class="step-instructions">
+                    <div class="step-instruction">Launch the Elderos client</div>
+                    <div class="step-instruction">Open the plugin panel (click the wrench icon on the sidebar)</div>
+                    <div class="step-instruction">Search for <strong>"Elderos Clips"</strong> and enable it</div>
+                    <div class="step-instruction">Open the plugin settings (click the gear icon)</div>
+                </div>
             </div>
-            <div class="rule-card">
-                <div class="rule-icon">&#9888;&#65039;</div>
-                <div class="rule-text">You <strong>cannot vote</strong> for your own submissions</div>
+        </div>
+
+        <!-- STEP 6 -->
+        <div class="step-card">
+            <div class="step-num">6</div>
+            <div class="step-body">
+                <h3 class="step-title">Configure the Plugin</h3>
+                <p class="step-desc">Match the plugin settings to your OBS WebSocket configuration:</p>
+                <div class="config-table">
+                    <div class="config-row">
+                        <div class="config-key">WebSocket Port</div>
+                        <div class="config-val">Must match the port in OBS (default <code>4455</code>)</div>
+                    </div>
+                    <div class="config-row">
+                        <div class="config-key">Password</div>
+                        <div class="config-val">Must match the OBS WebSocket password (leave empty if none)</div>
+                    </div>
+                    <div class="config-row">
+                        <div class="config-key">Auto-start Replay Buffer</div>
+                        <div class="config-val">When enabled, the plugin starts the replay buffer automatically on connect</div>
+                    </div>
+                    <div class="config-row">
+                        <div class="config-key">Reaction Delay</div>
+                        <div class="config-val">Seconds to wait after an event before saving (default <code>5</code>)</div>
+                    </div>
+                    <div class="config-row">
+                        <div class="config-key">Manual Clip Hotkey</div>
+                        <div class="config-val">Bind a key to save a clip on demand at any time</div>
+                    </div>
+                    <div class="config-row">
+                        <div class="config-key">Event Toggles</div>
+                        <div class="config-val">Turn individual triggers on/off under "What to Clip"</div>
+                    </div>
+                </div>
             </div>
-            <div class="rule-card">
-                <div class="rule-icon">&#128721;</div>
-                <div class="rule-text"><strong>Vote manipulation</strong> will result in a permanent ban</div>
+        </div>
+
+        <!-- STEP 7 -->
+        <div class="step-card">
+            <div class="step-num">7</div>
+            <div class="step-body">
+                <h3 class="step-title">Verify the Connection</h3>
+                <p class="step-desc">If everything is configured correctly:</p>
+                <div class="status-indicators">
+                    <div class="status-row">
+                        <span class="status-dot green"></span>
+                        <span class="status-label"><strong>Green "REC"</strong> InfoBox &mdash; Connected, replay buffer active. You're good to go.</span>
+                    </div>
+                    <div class="status-row">
+                        <span class="status-dot yellow"></span>
+                        <span class="status-label"><strong>Yellow</strong> InfoBox &mdash; Connected, but replay buffer not running. Enable it in OBS or turn on auto-start.</span>
+                    </div>
+                    <div class="status-row">
+                        <span class="status-dot hidden"></span>
+                        <span class="status-label"><strong>No InfoBox</strong> &mdash; Not connected to OBS. Check that OBS is running and the port/password match.</span>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -200,9 +307,9 @@
 <!-- BOTTOM CTA -->
 <section class="clips-bottom-cta">
     <div class="clips-container">
-        <div class="section-tag">Ready?</div>
-        <h2 class="section-title">Show Us What You've Got</h2>
-        <p class="cta-desc">Record your best Elderos moment, upload it to YouTube, and submit it for a chance to win. The community decides who takes home the prizes.</p>
+        <div class="section-tag">Got a Sick Clip?</div>
+        <h2 class="section-title">Enter the Top 10</h2>
+        <p class="cta-desc">Upload your best clips to YouTube, tag them with <strong>#ELDEROS</strong>, and submit them on the Creators page. The community votes &mdash; top 10 clips win prizes every month.</p>
         <div class="cta-actions">
             <a href="https://creators.elderos.io#clips" class="btn-primary">
                 <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
@@ -222,9 +329,7 @@
 <!-- Shared JS -->
 <script src="/shared/auth.js?v=2"></script>
 <script src="/shared/navbar.js?v=14"></script>
-<script src="/shared/footer.js?v=4"></script>
-
-<script src="js/clips-page.js?v=1"></script>
+<script src="/shared/footer.js?v=5"></script>
 
 </body>
 </html>
