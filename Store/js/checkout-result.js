@@ -26,7 +26,9 @@
             try {
                 const data = await StoreApi.checkoutStatus(sessionId);
                 if (data.credited) {
-                    Carts.coins.clear();
+                    // Remove only the packages this checkout paid for; no record -> leave the cart alone
+                    const paid = Carts.pending.take();
+                    if (paid) Carts.coins.subtract(paid);
                     setText('Eldercoins added!',
                         `+${StoreModel.formatCoins(data.tokensCredited)} Eldercoins added. New balance: ${StoreModel.formatCoins(data.balance)}.`);
                     $('result-actions').hidden = false;
@@ -34,11 +36,12 @@
                 }
             } catch (e) {
                 if (e.code === 'session_expired') return;
-                if (e.status === 400 || e.status === 404) {
+                // A 404 without session_not_found (e.g. Stripe not set up on the Hub) is not an answer
+                if (e.status === 400 || (e.status === 404 && e.code === 'session_not_found')) {
                     notFound();
                     return;
                 }
-                // network or server hiccup: keep trying until the time runs out
+                // network or server hiccup, or no answer yet: keep trying until the time runs out
             }
             await new Promise((r) => setTimeout(r, POLL_MS));
         }

@@ -128,3 +128,22 @@ test('carts: listeners fire on change', () => {
   Carts.coins.remove(1);
   assert.equal(n, 2);
 });
+
+test('carts: subtract removes only what was bought and keeps lines added since', () => {
+  store.clear();
+  Carts.coins.add(1, 2); Carts.coins.add(2, 1); Carts.coins.add(3, 4);
+  Carts.coins.subtract([{ packageId: 1, quantity: 2 }, { packageId: 3, quantity: 1 }, { packageId: 9, quantity: 5 }]);
+  assert.deepEqual(Carts.coins.lines(), [{ packageId: 2, quantity: 1 }, { packageId: 3, quantity: 3 }]);
+  Carts.coins.subtract([{ packageId: 3, quantity: 50 }, null, { packageId: 2, quantity: 'x' }]);
+  assert.deepEqual(Carts.coins.lines(), [{ packageId: 2, quantity: 1 }]);
+});
+
+test('carts: pending checkout record is read once; none means leave the cart alone', () => {
+  store.clear();
+  assert.equal(Carts.pending.take(), null);
+  Carts.pending.save([{ packageId: 2, quantity: 1 }]);
+  assert.deepEqual(Carts.pending.take(), [{ packageId: 2, quantity: 1 }]);
+  assert.equal(Carts.pending.take(), null);
+  store.set('elderos_store_pending_checkout', '{bad');
+  assert.equal(Carts.pending.take(), null);
+});

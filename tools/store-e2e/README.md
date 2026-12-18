@@ -9,7 +9,7 @@ with the production CSP plus `http://localhost:8084`. Never point it at producti
    `assets/` and edit the copy (never commit it, never print it):
    - `database.password` = the local DB password (the `password =` line of `Elderos-Server/database/postgres.conf`)
    - `stripe.secret_key: "sk_test_local_dummy"` — always overwrite; never use the production key locally
-     (a real `sk_test_…` key also tests the Stripe redirect; the dummy makes that step log "(skipped …)")
+     (a real `sk_test_…` key also tests the Stripe redirect; with the dummy that step prints `SKIP`, which is not a failure)
    - `stripe.webhook_secret: "whsec_local_e2e"`
    - `stripe.web_success_url: "http://127.0.0.1:8721/checkout/success"`
    - `stripe.web_cancel_url: "http://127.0.0.1:8721/checkout/cancel"`

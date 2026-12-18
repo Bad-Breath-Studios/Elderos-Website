@@ -105,9 +105,13 @@ const text = (id) => evaluate(`document.getElementById(${js(id)}).textContent`);
 
 
 let failed = false;
+const SKIP = (reason) => ({ skip: reason });
 async function step(name, fn) {
-  try { await fn(); console.log(`PASS  ${name}`); }
+  let result;
+  try { result = await fn(); }
   catch (e) { failed = true; console.log(`FAIL  ${name}: ${e.message}`); throw e; }
+  if (result && result.skip) console.log(`SKIP  ${name} (${result.skip})`); // not a failure, but not a pass either
+  else console.log(`PASS  ${name}`);
 }
 
 // ---- store-specific helpers ----
@@ -116,11 +120,11 @@ const PSQL = 'C:/Program Files/PostgreSQL/18/bin/psql.exe';
 const sql = (q) => execFileSync(PSQL, ['-h', '127.0.0.1', '-U', 'elderos_user', '-d', 'elderos_main', '-tAc', q],
   { env: { ...process.env, PGPASSWORD: process.env.DBPW }, encoding: 'utf8' }).trim();
 
-async function signedWebhook(sessionId, accountId, items) {
+async function signedWebhook(sessionId, accountId, items, { type = 'checkout.session.completed', extraMetadata = {} } = {}) {
   const payload = JSON.stringify({ id: 'evt_e2e_' + Math.random().toString(36).slice(2), object: 'event', api_version: '2024-06-20',
-    created: Math.floor(Date.now() / 1000), type: 'checkout.session.completed',
+    created: Math.floor(Date.now() / 1000), type,
     data: { object: { id: sessionId, object: 'checkout.session', payment_status: 'paid', payment_intent: 'pi_e2e',
-      metadata: { accountId: String(accountId), items } } } });
+      metadata: { accountId: String(accountId), items, ...extraMetadata } } } });
   const t = Math.floor(Date.now() / 1000);
   const sig = createHmac('sha256', 'whsec_local_e2e').update(`${t}.${payload}`).digest('hex');
   const res = await fetch(`${API}/api/stripe/webhook`, { method: 'POST', body: payload,
@@ -147,6 +151,8 @@ try {
     const tabs = await evaluate(`[...document.querySelectorAll('.store-tab')].map(b => b.dataset.tab)`);
     if (tabs[0] !== 'featured' || tabs[tabs.length - 1] !== 'eldercoins') throw new Error('tabs: ' + tabs);
     if (!(await evaluate(`document.getElementById('balance-pill').hidden`))) throw new Error('balance shown logged out');
+    const csp = await evaluate(`fetch('/').then(r => r.headers.get('content-security-policy') || '')`);
+    if (!/img-src[^;]*https:\/\/cdn\.discordapp\.com/.test(csp)) throw new Error('CSP img-src does not allow Discord avatars');
   });
 
   await step('category tab: search, world filter, sort', async () => {
@@ -212,6 +218,8 @@ try {
     await click('items-cart-btn');
     await waitFor(visible('items-cart-short'), 'short message');
     if (!(await evaluate(`document.getElementById('items-checkout-btn').disabled`))) throw new Error('checkout enabled');
+    const btn = await evaluate(`(() => { const b = document.getElementById('nav-user-btn'); return b && [b.getAttribute('aria-label'), b.getAttribute('aria-haspopup'), b.title]; })()`);
+    if (!btn || btn[0] !== 'Account menu' || btn[1] !== 'menu' || btn[2] !== username) throw new Error('account button name: ' + JSON.stringify(btn));
   });
 
   await step('item checkout succeeds and updates the balance', async () => {
@@ -221,9 +229,17 @@ try {
     await waitFor(`Store.state.balance === 1000000`, 'balance loaded');
     await evaluate(`Checkout.openItems()`);
     await waitFor(visible('checkout-modal'), 'checkout modal');
+    // the cart changes while the window is open: the window (and what it sends) follows
+    const first = await evaluate(`Carts.items.lines()[0].productId`);
+    await evaluate(`Carts.items.add(${js(first)}, 1); true`);
+    const total = await evaluate(`Products.cartItemsTotal()`);
+    if (!(total > 0)) throw new Error('cart total ' + total);
+    await waitFor(`document.getElementById('checkout-total').textContent === StoreModel.formatCoins(${total}) + ' coins'`, 'window re-rendered');
+    const before = balance();
     await click('checkout-confirm');
     await waitFor(visible('checkout-done'), 'purchase complete');
     if (await evaluate(`Carts.items.count()`) !== 0) throw new Error('cart not cleared');
+    if (balance() !== before - total) throw new Error(`deducted ${before - balance()}, cart total ${total}`);
     const shown = await evaluate(`Number(document.getElementById('balance-amount').textContent.replace(/,/g, ''))`);
     if (shown !== balance()) throw new Error(`balance shown ${shown} vs db ${balance()}`);
   });
@@ -250,9 +266,14 @@ try {
     if (await signedWebhook(session, accountId, `${ids[0]}:1,${ids[1]}:1`) !== 200) throw new Error('webhook rejected');
     const expected = Number(sql(`select sum(tokens + coalesce(bonus_tokens,0)) from token_packages where id in (${ids[0]}, ${ids[1]})`));
     if (balance() !== before + expected) throw new Error(`credited ${balance() - before}, expected ${expected}`);
+    // what payWithCard saves before the redirect; then one more package is added (as if in another tab)
+    await evaluate(`Carts.pending.save(Carts.coins.lines()); Carts.coins.add(${ids[0]}, 1); true`);
     await goto('/checkout/success?session_id=' + session);
     await waitFor(`document.getElementById('result-title').textContent === 'Eldercoins added!'`, 'credited message', 20000);
-    if (await evaluate(`Carts.coins.count()`) !== 0) throw new Error('coin cart not cleared');
+    const left = await evaluate(`JSON.stringify(Carts.coins.lines())`);
+    if (left !== JSON.stringify([{ packageId: ids[0], quantity: 1 }])) throw new Error('coin cart after credit: ' + left);
+    if (await evaluate(`localStorage.getItem('elderos_store_pending_checkout')`) !== null) throw new Error('pending record kept');
+    await evaluate(`Carts.coins.clear(); true`);
     if (await signedWebhook(session, accountId, `${ids[0]}:1,${ids[1]}:1`) !== 200 || balance() !== before + expected) {
       throw new Error('re-sent webhook credited again');
     }
@@ -271,12 +292,20 @@ try {
     await waitFor(`document.getElementById('result-title').textContent.includes("couldn't find")`, 'not found for other account', 5000);
   });
 
+  await step('back from Stripe (back/forward cache) re-enables Pay with card', async () => {
+    await goto('/#eldercoins');
+    await waitFor(`document.querySelectorAll('.package-btn').length > 0`, 'packages');
+    await evaluate(`document.querySelectorAll('.package-btn')[0].click(); document.getElementById('coins-pay-btn').disabled = true; true`);
+    await evaluate(`window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); true`);
+    if (await evaluate(`document.getElementById('coins-pay-btn').disabled`)) throw new Error('Pay with card still disabled');
+  });
+
   await step('pay with card reaches Stripe when real test keys are configured', async () => {
     await goto('/#eldercoins');
-    await evaluate(`document.querySelectorAll('.package-btn')[0].click(); true`);
+    if (await evaluate(`Carts.coins.count()`) === 0) await evaluate(`document.querySelectorAll('.package-btn')[0].click(); true`);
     const res = await evaluate(`StoreApi.createCheckout(Carts.coins.lines()).then(d => d.checkoutUrl, e => 'ERR ' + e.status + ' ' + e.code)`);
-    if (String(res).startsWith('https://checkout.stripe.com/')) return;
-    console.log(`  (skipped: local Hub has no real Stripe test key — ${res})`);
+    if (String(res).startsWith('https://checkout.stripe.com/')) return undefined;
+    return SKIP(`local Hub has no real Stripe test key — ${res}`);
   });
 } catch {
   // the failing step is already printed

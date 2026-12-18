@@ -74,6 +74,17 @@ const Carts = (() => {
             clear() {
                 write([]);
             },
+            // Takes away what was just bought (or paid for), leaving anything added since.
+            subtract(bought) {
+                if (!Array.isArray(bought) || bought.length === 0) return;
+                const next = lines();
+                bought.forEach((b) => {
+                    const line = b && next.find((l) => l[idField] === b[idField]);
+                    const q = b ? Math.floor(Number(b.quantity)) : 0;
+                    if (line && q > 0) line.quantity -= q;
+                });
+                write(next.filter((l) => l.quantity > 0));
+            },
             count() {
                 return lines().reduce((sum, l) => sum + l.quantity, 0);
             },
@@ -87,10 +98,34 @@ const Carts = (() => {
         return cart;
     }
 
+    // The coin lines sent to Stripe, saved just before the redirect, so the success page removes
+    // only what was paid for (not packages added to the cart in another tab meanwhile).
+    const PENDING_KEY = 'elderos_store_pending_checkout';
+    const pending = {
+        save(lines) {
+            try {
+                localStorage.setItem(PENDING_KEY, JSON.stringify({ lines, at: Date.now() }));
+            } catch (e) {
+                // storage full or disabled: the success page then leaves the cart alone
+            }
+        },
+        take() {
+            let raw = null;
+            try {
+                raw = JSON.parse(localStorage.getItem(PENDING_KEY) || 'null');
+                localStorage.removeItem(PENDING_KEY);
+            } catch (e) {
+                return null;
+            }
+            return raw && typeof raw === 'object' && Array.isArray(raw.lines) ? raw.lines : null;
+        },
+    };
+
     return {
         MAX,
         items: createCart('elderos_store_items', 'productId'),
         coins: createCart('elderos_store_coins', 'packageId'),
+        pending,
         onChange(fn) {
             listeners.push(fn);
         },

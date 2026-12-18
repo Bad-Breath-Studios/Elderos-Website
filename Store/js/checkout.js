@@ -9,21 +9,27 @@ const Checkout = (() => {
     const $ = (id) => document.getElementById(id);
     const UNAVAILABLE = "Card payments aren't available right now.";
     let busy = false;
+    // The cart lines the open checkout window shows; confirm() sends exactly these
+    let snapshot = [];
 
     function show(node, text) {
         node.textContent = text;
         node.hidden = false;
     }
 
+    function takeSnapshot() {
+        snapshot = Carts.items.lines().filter((l) => Store.productById(l.productId));
+    }
+
     function renderItems() {
-        const lines = Carts.items.lines().map((l) => ({ ...l, product: Store.productById(l.productId) })).filter((l) => l.product);
+        const lines = snapshot.map((l) => ({ ...l, product: Store.productById(l.productId) })).filter((l) => l.product);
         $('checkout-lines').replaceChildren(...lines.map((l) => {
             const li = Store.el('li', 'checkout-line');
             li.appendChild(Store.el('span', null, `${l.product.name} ×${l.quantity}`));
             li.appendChild(Store.el('strong', null, StoreModel.formatCoins(StoreModel.salePrice(l.product) * l.quantity)));
             return li;
         }));
-        const total = Products.cartItemsTotal();
+        const total = lines.reduce((sum, l) => sum + StoreModel.salePrice(l.product) * l.quantity, 0);
         const balance = Store.state.balance || 0;
         $('checkout-total').textContent = `${StoreModel.formatCoins(total)} coins`;
         $('checkout-balance').textContent = `${StoreModel.formatCoins(balance)} coins`;
@@ -41,6 +47,7 @@ const Checkout = (() => {
         $('checkout-form').hidden = false;
         $('checkout-done').hidden = true;
         $('checkout-error').hidden = true;
+        takeSnapshot();
         const lines = renderItems();
         if (lines.length === 0) return;
         $('checkout-modal').hidden = false;
@@ -51,6 +58,14 @@ const Checkout = (() => {
         $('checkout-modal').hidden = true;
     }
 
+    // The cart changed (this tab, another tab, or a reload pruned it) while the window is open:
+    // show, and later send, the new cart rather than the one the window was opened with
+    function onCartChanged() {
+        if ($('checkout-modal').hidden || $('checkout-form').hidden || busy) return;
+        takeSnapshot();
+        if (renderItems().length === 0) close();
+    }
+
     async function confirm() {
         if (busy) return;
         busy = true;
@@ -58,9 +73,10 @@ const Checkout = (() => {
         button.disabled = true;
         $('checkout-error').hidden = true;
         try {
-            const items = Carts.items.lines();
+            const items = snapshot.map((l) => ({ productId: l.productId, quantity: l.quantity }));
+            if (items.length === 0) return;
             const data = await StoreApi.purchaseBatch(items);
-            Carts.items.clear();
+            Carts.items.subtract(items); // keeps anything added in another tab meanwhile
             Store.setBalance(data.newBalance);
             $('checkout-form').hidden = true;
             $('checkout-done').hidden = false;
@@ -69,7 +85,7 @@ const Checkout = (() => {
         } catch (e) {
             if (e.code === 'session_expired') return;
             show($('checkout-error'), e.message);
-            Store.reload({ quiet: true }).then(renderItems);
+            Store.reload({ quiet: true }).then(() => { takeSnapshot(); renderItems(); });
         } finally {
             busy = false;
             if (!$('checkout-form').hidden) button.disabled = false;
@@ -93,6 +109,7 @@ const Checkout = (() => {
             const data = await StoreApi.createCheckout(items);
             const url = String(data.checkoutUrl || '');
             if (!url.startsWith('https://checkout.stripe.com/')) throw new StoreApi.ApiError(500, 'bad_url', UNAVAILABLE);
+            Carts.pending.save(items); // the success page removes only these lines once credited
             window.location.assign(url); // the coin cart stays until the coins are credited
         } catch (e) {
             if (e.code === 'session_expired') return;
@@ -111,6 +128,13 @@ const Checkout = (() => {
         $('checkout-done-close').addEventListener('click', close);
         $('checkout-modal').addEventListener('click', (e) => { if (e.target === $('checkout-modal')) close(); });
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('checkout-modal').hidden && !busy) close(); });
+        Carts.onChange(onCartChanged);
+        // Back from Stripe restores this page from the back/forward cache with the button still disabled
+        window.addEventListener('pageshow', (e) => {
+            if (!e.persisted) return;
+            busy = false;
+            if (typeof CartPanels !== 'undefined') CartPanels.render();
+        });
     }
 
     return { init, openItems, payWithCard };
