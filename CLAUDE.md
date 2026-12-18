@@ -11,7 +11,8 @@ Elderos-Website/
 ├── Play/           → play.elderos.io     — Launcher download page
 ├── Hiscores/       → hiscores.elderos.io — Public hiscores leaderboard
 ├── Staff/          → staff.elderos.io    — Staff management portal (auth-gated)
-└── Vote/           → vote.elderos.io     — Voting page (TBD)
+├── Vote/           → vote.elderos.io     — Voting page (TBD)
+└── Account/        → account.elderos.io  — Register, login, password reset, 2FA, Discord linking
 ```
 
 ## Technology
@@ -89,6 +90,11 @@ Auth-gated staff portal. Three-step login (credentials + 2FA + Discord session k
 ### Vote (`Vote/`)
 Placeholder — voting page to be implemented.
 
+### Account (`Account/`)
+Account management on the web (replaces the launcher's account screens). Pages: `index.html` (dashboard: details, password, display name, Discord), `register.html`, `forgot-password.html`, `security.html` (2FA). Clean URLs via `.htaccess` (`/register` → `register.html`), so every asset path is absolute. Shared helpers in `js/account.js` (`Account.api`, `bindForm`, validation). Login uses the shared navbar modal. Captcha: set `TURNSTILE_SITE_KEY` in `js/config.js` (and the Hub's `turnstile.*`, and the CSP) to turn on.
+**API:** `https://api.elderos.io/api/auth/*` (Bearer from the shared `elderos_token` cookie).
+**Tests:** `tools/account-e2e/` (headless Chrome against a local Hub).
+
 ## Deployment (Git-based)
 
 The website repo is at `https://github.com/Bad-Breath-Studios/Elderos-Website.git` and is connected to cPanel via Git Version Control. Deployment is handled by `.cpanel.yml` which copies each subfolder to its subdomain directory:
@@ -101,6 +107,7 @@ The website repo is at `https://github.com/Bad-Breath-Studios/Elderos-Website.gi
 | `Play/` | `/home/eldessdm/play.elderos.io/` | play.elderos.io |
 | `Staff/` | `/home/eldessdm/staff.elderos.io/` | staff.elderos.io |
 | `Vote/` | `/home/eldessdm/vote.elderos.io/` | vote.elderos.io |
+| `Account/` | `/home/eldessdm/account.elderos.io/` | account.elderos.io |
 
 **Workflow after making changes:**
 ```bash
