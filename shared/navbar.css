@@ -30,6 +30,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
+    width: 100%;
 }
 
 /* === Left Links === */
@@ -38,7 +39,7 @@
     align-items: center;
     justify-content: flex-end;
     gap: 4px;
-    flex: 1;
+    flex: 1 1 0;
     min-width: 0;
 }
 
@@ -91,7 +92,7 @@
     align-items: center;
     justify-content: flex-start;
     gap: 4px;
-    flex: 1;
+    flex: 1 1 0;
     min-width: 0;
 }
 
@@ -722,10 +723,11 @@
 }
 
 /* === Responsive === */
-@media (max-width: 900px) {
+@media (max-width: 1099px) {
     .nav-group {
         display: flex;
         align-items: center;
+        width: auto;
     }
 
     .nav-left,
@@ -742,7 +744,22 @@
     }
 }
 
-@media (min-width: 901px) {
+/* Tighter links between the hamburger breakpoint and wide desktop so the
+   right link group never runs under the pinned auth button. */
+@media (min-width: 1100px) and (max-width: 1479px) {
+    .nav-link {
+        padding: 8px 10px;
+    }
+}
+
+/* Logged-in account button: avatar + chevron only until there is room for the name. */
+@media (min-width: 1100px) and (max-width: 1359px) {
+    .nav-username {
+        display: none;
+    }
+}
+
+@media (min-width: 1100px) {
     .nav-mobile-menu {
         display: none !important;
     }
