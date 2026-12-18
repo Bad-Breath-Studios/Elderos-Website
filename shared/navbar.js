@@ -29,6 +29,7 @@
         if (host.includes('adventurers')) return 'adventurers';
         if (host.includes('hiscores')) return 'hiscores';
         if (host.includes('vote')) return 'vote';
+        if (host.includes('store')) return 'store';
         if (host.includes('play')) return 'play';
         if (host.includes('staff')) return 'staff';
         if (host.includes('news')) return 'news';
@@ -149,6 +150,7 @@
                     </div>
 
                     <div class="nav-right-links">
+                        <a href="https://store.elderos.io" class="nav-link${activeClass('store')}">Store</a>
                         <a href="https://adventurers.elderos.io" class="nav-link${activeClass('adventurers')}">Adventurers</a>
                         <a href="https://creators.elderos.io" class="nav-link${activeClass('creators')}">Creators</a>
                         <a href="https://vote.elderos.io" class="nav-link${activeClass('vote')}">Vote</a>
@@ -170,6 +172,7 @@
                 <a href="https://adventurers.elderos.io" class="nav-link${activeClass('adventurers')}">Adventurers</a>
                 <a href="https://creators.elderos.io" class="nav-link${activeClass('creators')}">Creators</a>
                 <a href="https://news.elderos.io" class="nav-link${activeClass('news')}">News</a>
+                <a href="https://store.elderos.io" class="nav-link${activeClass('store')}">Store</a>
                 <a href="https://vote.elderos.io" class="nav-link${activeClass('vote')}">Vote</a>
                 ${mobileAuthHTML}
             </div>
