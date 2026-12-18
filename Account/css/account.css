@@ -257,3 +257,4 @@ body {
 .page-links { color: var(--text-dim); font-size: 0.85rem; margin-top: 20px; text-align: center; }
 .page-links a { color: var(--accent); text-decoration: none; }
 .page-links a:hover { color: var(--gold); }
+.page-links + .page-links { margin-top: 8px; }
