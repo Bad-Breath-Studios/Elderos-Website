@@ -42,6 +42,10 @@ Every site renders the same navbar from `shared/`: load `shared/auth.js`, `share
   (25 pages; currently `navbar.css?v=10`, `navbar.js?v=22`). `grep -rl "navbar.js?v=" --include=*.html .`
 - **Deploy:** `.cpanel.yml` copies `shared/` into every subdomain folder.
 
+## Page Background
+
+Every public page has the same background: the `--bg-page` colour plus the glow and grain layers defined once in `shared/shared.css`. Put `<div class="ambient-bg"></div><div class="grain"></div>` first in `<body>`. **Never add `.ambient-bg`/`.grain` rules, a `body` background or a `--bg-page` override to a site's own CSS** — that is how the sites drifted apart before. Both layers use negative z-index, so page content needs no z-index to sit above them. When `shared/shared.css` changes, bump its `?v=` on every page.
+
 ## Pages
 
 ### Home (`Home/`)

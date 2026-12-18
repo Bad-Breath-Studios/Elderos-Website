@@ -8,35 +8,6 @@ body {
     font-family: 'Outfit', sans-serif;
 }
 
-/* === Ambient Background === */
-.ambient-bg {
-    position: fixed;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    z-index: 0;
-    pointer-events: none;
-}
-.ambient-bg::before {
-    content: '';
-    position: absolute;
-    top: -30%; left: -10%;
-    width: 70%; height: 70%;
-    background: radial-gradient(ellipse, rgba(249, 115, 22, 0.03) 0%, transparent 70%);
-    animation: drift 30s ease-in-out infinite;
-}
-.ambient-bg::after {
-    content: '';
-    position: absolute;
-    bottom: -20%; right: -10%;
-    width: 50%; height: 50%;
-    background: radial-gradient(ellipse, rgba(59, 130, 246, 0.02) 0%, transparent 70%);
-    animation: drift 25s ease-in-out infinite reverse;
-}
-@keyframes drift {
-    0%, 100% { transform: translate(0, 0) scale(1); }
-    50% { transform: translate(3%, 5%) scale(1.05); }
-}
-
 /* === Layout === */
 .page-wrapper {
     position: relative;

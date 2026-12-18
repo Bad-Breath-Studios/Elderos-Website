@@ -31,7 +31,6 @@
 
 body {
     font-family: var(--font-body);
-    background: var(--bg-void);
     color: var(--text-primary);
     min-height: 100vh;
 }
