@@ -94,6 +94,7 @@ const Store = (() => {
             pruneCarts();
             buildTabs();
             loaded = true;
+            $('cart-btn').disabled = false;
             $('store-loading').hidden = true;
             route();
             if (typeof CartPanels !== 'undefined') CartPanels.render();
@@ -181,6 +182,7 @@ const Store = (() => {
         const badge = $('cart-count');
         badge.hidden = total === 0;
         badge.textContent = total > 99 ? '99+' : String(total);
+        $('cart-btn').setAttribute('aria-label', total === 0 ? 'Cart' : `Cart, ${total} item${total === 1 ? '' : 's'}`);
     }
 
     function onCartsChanged() {

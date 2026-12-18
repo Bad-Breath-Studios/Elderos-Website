@@ -97,8 +97,8 @@ const CartPanels = (() => {
         const short = balance !== null && total > balance;
         $('items-cart-short').hidden = !short;
         if (short) $('items-cart-short-text').textContent = `You need ${StoreModel.formatCoins(total - balance)} more Eldercoins.`;
-        $('items-checkout-btn').disabled = empty || short;
-        $('items-checkout-btn').textContent = balance === null ? 'Log in to checkout' : 'Checkout';
+        $('items-checkout-btn').disabled = empty || short || balance === null;
+        $('items-checkout-btn').textContent = 'Checkout';
     }
 
     function renderCoins() {

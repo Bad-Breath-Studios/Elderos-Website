@@ -283,6 +283,8 @@ try {
   await step('cart button opens the right tab and the tabs switch', async () => {
     await click('cart-btn');
     await waitFor(`${visible('cart-pane-coins')} && !${visible('cart-pane-items')}`, 'opens on Eldercoins on the Eldercoins page');
+    const overlap = await evaluate(`(() => { const a = document.getElementById('cart-btn').getBoundingClientRect(), b = document.getElementById('cart-panel').getBoundingClientRect(); return !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom); })()`);
+    if (overlap) throw new Error('cart panel covers the cart button');
     if (await text('cart-tab-coins-count') !== '2') throw new Error('coins tab count');
     await click('cart-tab-items');
     await waitFor(`${visible('cart-pane-items')} && !${visible('cart-pane-coins')}`, 'switched to Items');
