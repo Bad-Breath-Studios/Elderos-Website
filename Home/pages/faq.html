@@ -269,33 +269,8 @@
     <div id="footer"></div>
 
     <script src="/shared/auth.js?v=2"></script>
-    <script src="/shared/navbar.js?v=15"></script>
+    <script src="/shared/navbar.js?v=16"></script>
     <script src="/shared/footer.js?v=6"></script>
-    <script>
-        /* Accordion toggle */
-        document.querySelectorAll('.faq-question').forEach(q => {
-            q.addEventListener('click', () => {
-                const item = q.parentElement;
-                const answer = item.querySelector('.faq-answer');
-                const isOpen = item.classList.contains('open');
-
-                /* Close all others */
-                document.querySelectorAll('.faq-item.open').forEach(other => {
-                    if (other !== item) {
-                        other.classList.remove('open');
-                        other.querySelector('.faq-answer').style.maxHeight = null;
-                    }
-                });
-
-                if (isOpen) {
-                    item.classList.remove('open');
-                    answer.style.maxHeight = null;
-                } else {
-                    item.classList.add('open');
-                    answer.style.maxHeight = answer.scrollHeight + 'px';
-                }
-            });
-        });
-    </script>
+    <script src="/js/faq.js?v=1"></script>
 </body>
 </html>

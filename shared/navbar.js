@@ -45,10 +45,21 @@
         const initial = escapeHtml(username ? username.charAt(0).toUpperCase() : '?');
         if (user && validateDiscordId(user.discordId) && validateAvatarHash(user.discordAvatarHash)) {
             const url = `https://cdn.discordapp.com/avatars/${user.discordId}/${user.discordAvatarHash}.png?size=${size || 64}`;
-            return `<img class="nav-avatar nav-avatar-img" src="${url}" alt="${initial}" onerror="this.outerHTML='<div class=\\'nav-avatar\\'>${initial}</div>'">`;
+            // A failed load is swapped for the initial by the listener below (no onerror="" so CSP script-src 'self' allows it).
+            return `<img class="nav-avatar nav-avatar-img" src="${url}" alt="${initial}">`;
         }
         return `<div class="nav-avatar">${initial}</div>`;
     }
+
+    // Image errors don't bubble, so listen in the capture phase.
+    document.addEventListener('error', function (e) {
+        const img = e.target;
+        if (!(img instanceof HTMLImageElement) || !img.classList.contains('nav-avatar-img')) return;
+        const fallback = document.createElement('div');
+        fallback.className = 'nav-avatar';
+        fallback.textContent = img.alt;
+        img.replaceWith(fallback);
+    }, true);
 
     function buildNavHTML() {
         const page = getActivePage();

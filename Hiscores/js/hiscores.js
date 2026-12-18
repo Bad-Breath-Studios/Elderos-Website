@@ -526,9 +526,11 @@
             <div class="state-message">
                 <div class="state-title">No Results</div>
                 <div class="state-desc">${escapeHtml(message)}</div>
-                <button class="state-btn" onclick="window.Hiscores.clearFilters()">Clear Filters</button>
+                <button class="state-btn" type="button">Clear Filters</button>
             </div>
         </td></tr>`;
+        // Listener attached here, not with onclick="", so it works under CSP script-src 'self'.
+        tbody.querySelector('.state-btn').addEventListener('click', () => window.Hiscores.clearFilters());
         const pag = $('#pagination');
         if (pag) pag.innerHTML = '';
     }
