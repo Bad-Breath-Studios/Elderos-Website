@@ -190,3 +190,27 @@ body {
 .pm-total strong { color: var(--gold); }
 .cart-short { color: var(--red); font-size: 0.85rem; margin: 0 0 12px; }
 .product-modal-card .btn-row { justify-content: center; }
+
+/* === Featured === */
+.carousel { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--border-hover); margin-bottom: 28px; min-height: 220px; background: var(--bg-card); }
+.slide { position: absolute; inset: 0; display: flex; align-items: center; opacity: 0; transition: opacity 0.6s ease; pointer-events: none; }
+.slide.active { position: relative; opacity: 1; pointer-events: auto; }
+.slide-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
+.slide-body { position: relative; padding: 32px 36px; max-width: 560px; }
+.slide-off { display: inline-flex; flex-direction: column; align-items: center; background: var(--accent); color: #fff; border-radius: 10px; padding: 6px 12px; margin-bottom: 12px; line-height: 1.1; }
+.slide-off strong { font-size: 1.3rem; }
+.slide-off span { font-size: 0.7rem; letter-spacing: 0.1em; }
+.slide-title { font-family: 'Cinzel', serif; font-size: 1.7rem; margin: 0 0 8px; }
+.slide-text { color: var(--text-dim); margin: 0 0 16px; line-height: 1.5; }
+.carousel-dots { position: absolute; bottom: 12px; right: 16px; display: flex; gap: 6px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; border: none; background: rgba(255, 255, 255, 0.3); cursor: pointer; padding: 0; }
+.dot.active { background: var(--accent); }
+.featured-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 28px; }
+.top-sellers { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.top-seller { display: grid; grid-template-columns: 24px 1fr; gap: 6px; align-items: center; }
+.top-rank { font-family: 'Cinzel', serif; font-weight: 700; color: var(--text-dim); text-align: center; }
+.rank-1 .top-rank { color: var(--gold); }
+.rank-2 .top-rank { color: var(--silver); }
+.rank-3 .top-rank { color: var(--bronze); }
+.top-sold { grid-column: 2; color: var(--text-dim); font-size: 0.75rem; padding-left: 4px; }
+@media (prefers-reduced-motion: reduce) { .slide { transition: none; } }
