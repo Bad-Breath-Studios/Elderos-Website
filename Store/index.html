@@ -43,11 +43,12 @@
                         <span class="balance-amount" id="balance-amount">0</span>
                         <small class="balance-label" id="balance-label">Eldercoins</small>
                     </button>
-                    <button type="button" class="cart-btn cart-btn-items" id="items-cart-btn" aria-expanded="false" aria-controls="items-cart">
-                        Items <span class="cart-count" id="items-cart-count" hidden></span>
-                    </button>
-                    <button type="button" class="cart-btn cart-btn-coins" id="coins-cart-btn" aria-expanded="false" aria-controls="coins-cart" hidden>
-                        Coins <span class="cart-count" id="coins-cart-count" hidden></span>
+                    <button type="button" class="cart-btn" id="cart-btn" aria-label="Cart" aria-expanded="false" aria-controls="cart-panel">
+                        <svg class="cart-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                        </svg>
+                        <span class="cart-count" id="cart-count" hidden></span>
                     </button>
                 </div>
             </header>
@@ -134,28 +135,34 @@
         </div>
     </main>
 
-    <aside class="cart-panel" id="items-cart" hidden aria-label="Items cart">
-        <div class="cart-panel-head"><h2>Items cart</h2><button type="button" class="icon-btn" data-close-cart aria-label="Close">×</button></div>
-        <ul class="cart-lines" id="items-cart-lines"></ul>
-        <p class="muted" id="items-cart-empty">Your cart is empty.</p>
-        <div class="cart-summary" id="items-cart-summary">
-            <div><span>Total</span><strong id="items-cart-total"></strong></div>
-            <div id="items-cart-after-row"><span>Balance after</span><strong id="items-cart-after"></strong></div>
+    <aside class="cart-panel" id="cart-panel" hidden aria-label="Cart">
+        <div class="cart-panel-head">
+            <div class="cart-tabs" role="tablist" aria-label="Carts">
+                <button type="button" class="cart-tab" id="cart-tab-items" role="tab" aria-selected="true" aria-controls="cart-pane-items">Items <span class="cart-tab-count" id="cart-tab-items-count" hidden></span></button>
+                <button type="button" class="cart-tab" id="cart-tab-coins" role="tab" aria-selected="false" aria-controls="cart-pane-coins" tabindex="-1">Eldercoins <span class="cart-tab-count" id="cart-tab-coins-count" hidden></span></button>
+            </div>
+            <button type="button" class="icon-btn" data-close-cart aria-label="Close">×</button>
         </div>
-        <p class="cart-short" id="items-cart-short" hidden><span id="items-cart-short-text"></span> <button type="button" class="text-link" id="items-cart-getcoins">Get coins</button></p>
-        <button type="button" class="btn btn-block" id="items-checkout-btn">Checkout</button>
-    </aside>
-
-    <aside class="cart-panel cart-panel-coins" id="coins-cart" hidden aria-label="Coins cart">
-        <div class="cart-panel-head"><h2>Coins cart</h2><button type="button" class="icon-btn" data-close-cart aria-label="Close">×</button></div>
-        <ul class="cart-lines" id="coins-cart-lines"></ul>
-        <p class="muted" id="coins-cart-empty">Your cart is empty.</p>
-        <div class="cart-summary" id="coins-cart-summary">
-            <div><span>Total</span><strong id="coins-cart-total"></strong></div>
-            <div><span>You get</span><strong id="coins-cart-coins"></strong></div>
+        <div class="cart-pane" id="cart-pane-items" role="tabpanel" aria-labelledby="cart-tab-items">
+            <ul class="cart-lines" id="items-cart-lines"></ul>
+            <p class="muted" id="items-cart-empty">Your cart is empty.</p>
+            <div class="cart-summary" id="items-cart-summary">
+                <div><span>Total</span><strong id="items-cart-total"></strong></div>
+                <div id="items-cart-after-row"><span>Balance after</span><strong id="items-cart-after"></strong></div>
+            </div>
+            <p class="cart-short" id="items-cart-short" hidden><span id="items-cart-short-text"></span> <button type="button" class="text-link" id="items-cart-getcoins">Get coins</button></p>
+            <button type="button" class="btn btn-block" id="items-checkout-btn">Checkout</button>
         </div>
-        <p class="form-error" id="coins-cart-error" hidden></p>
-        <button type="button" class="btn btn-block btn-coins" id="coins-pay-btn">Pay with card</button>
+        <div class="cart-pane" id="cart-pane-coins" role="tabpanel" aria-labelledby="cart-tab-coins" hidden>
+            <ul class="cart-lines" id="coins-cart-lines"></ul>
+            <p class="muted" id="coins-cart-empty">Your cart is empty.</p>
+            <div class="cart-summary" id="coins-cart-summary">
+                <div><span>Total</span><strong id="coins-cart-total"></strong></div>
+                <div><span>You get</span><strong id="coins-cart-coins"></strong></div>
+            </div>
+            <p class="form-error" id="coins-cart-error" hidden></p>
+            <button type="button" class="btn btn-block btn-coins" id="coins-pay-btn">Pay with card</button>
+        </div>
     </aside>
 
     <div class="modal" id="product-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pm-name">
@@ -213,13 +220,13 @@
     <script src="/shared/footer.js?v=6"></script>
     <script src="/js/config.js?v=1"></script>
     <script src="/js/store-api.js?v=1"></script>
-    <script src="/js/store-model.js?v=1"></script>
+    <script src="/js/store-model.js?v=2"></script>
     <script src="/js/carts.js?v=2"></script>
     <script src="/js/products.js?v=1"></script>
     <script src="/js/featured.js?v=2"></script>
     <script src="/js/limited.js?v=1"></script>
     <script src="/js/eldercoins.js?v=1"></script>
-    <script src="/js/cart-panels.js?v=1"></script>
+    <script src="/js/cart-panels.js?v=2"></script>
     <script src="/js/checkout.js?v=2"></script>
     <script src="/js/store.js?v=2"></script>
 </body>

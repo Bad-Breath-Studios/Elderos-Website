@@ -177,16 +177,10 @@ const Store = (() => {
         $('balance-amount').textContent = StoreModel.formatCoins(state.balance || 0);
         $('balance-label').textContent = state.tab === 'eldercoins' ? 'Buy more' : state.balance === 0 ? 'Get coins' : 'Eldercoins';
 
-        const items = Carts.items.count();
-        const itemsBadge = $('items-cart-count');
-        itemsBadge.hidden = items === 0;
-        itemsBadge.textContent = items > 99 ? '99+' : String(items);
-
-        const coins = Carts.coins.count();
-        const coinsBadge = $('coins-cart-count');
-        coinsBadge.hidden = coins === 0;
-        coinsBadge.textContent = coins > 99 ? '99+' : String(coins);
-        $('coins-cart-btn').hidden = coins === 0 && state.tab !== 'eldercoins';
+        const total = Carts.items.count() + Carts.coins.count();
+        const badge = $('cart-count');
+        badge.hidden = total === 0;
+        badge.textContent = total > 99 ? '99+' : String(total);
     }
 
     function onCartsChanged() {

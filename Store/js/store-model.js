@@ -137,10 +137,18 @@ const StoreModel = (() => {
         return typeof value === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(value) ? value : fallback;
     }
 
+    // Which cart tab opens from the header button: Eldercoins on the Eldercoins page,
+    // or when only the coin cart has something in it; otherwise Items.
+    function defaultCartTab(storeTab, itemLines, coinLines) {
+        if (storeTab === 'eldercoins') return 'coins';
+        if (itemLines === 0 && coinLines > 0) return 'coins';
+        return 'items';
+    }
+
     return {
         MAX_QUANTITY, basePrice, salePrice, isLimited, categoryLabel, categories, worldLabel, filterProducts,
         featured, topSellers, bonusPercent, packageCoins, toMs, isEventActive, countdownParts, pad2,
-        stockLevel, formatCoins, formatDollars, parseTab, safeColor,
+        stockLevel, formatCoins, formatDollars, parseTab, safeColor, defaultCartTab,
     };
 })();
 

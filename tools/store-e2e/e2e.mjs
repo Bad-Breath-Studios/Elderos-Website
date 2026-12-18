@@ -216,7 +216,7 @@ try {
     await reload();
     await waitFor(`Store.state.products.length > 0`, 'store reloaded');
     if (await evaluate(`Carts.items.count()`) !== 2) throw new Error('cart lost on reload');
-    await waitFor(`document.getElementById('items-cart-count').textContent === '2'`, 'badge after reload');
+    await waitFor(`document.getElementById('cart-count').textContent === '2'`, 'badge after reload');
   });
 
   await step('limited tab follows the event window', async () => {
@@ -233,9 +233,11 @@ try {
   await step('logged in with 0 coins: checkout blocked with the shortfall', async () => {
     await goto('/#featured');
     await waitFor(`Store.state.balance === 0`, 'balance loaded');
-    await click('items-cart-btn');
+    await click('cart-btn');
+    await waitFor(`${visible('cart-panel')} && ${visible('cart-pane-items')}`, 'cart open on Items');
     await waitFor(visible('items-cart-short'), 'short message');
     if (!(await evaluate(`document.getElementById('items-checkout-btn').disabled`))) throw new Error('checkout enabled');
+    await evaluate(`CartPanels.close(); true`);
     const btn = await evaluate(`(() => { const b = document.getElementById('nav-user-btn'); return b && [b.getAttribute('aria-label'), b.getAttribute('aria-haspopup'), b.title]; })()`);
     if (!btn || btn[0] !== 'Account menu' || btn[1] !== 'menu' || btn[2] !== username) throw new Error('account button name: ' + JSON.stringify(btn));
   });
@@ -267,7 +269,26 @@ try {
     await waitFor(`document.querySelectorAll('.package-card').length > 1`, 'packages');
     await evaluate(`document.querySelectorAll('.package-btn')[0].click(); document.querySelectorAll('.package-btn')[1].click(); true`);
     if (await evaluate(`Carts.coins.count()`) !== 2) throw new Error('coin cart');
-    if (await evaluate(`document.getElementById('coins-cart-btn').hidden`)) throw new Error('coins button hidden');
+    await waitFor(`document.getElementById('cart-count').textContent === String(Carts.items.count() + Carts.coins.count())`, 'cart badge');
+  });
+
+  await step('cart button opens the right tab and the tabs switch', async () => {
+    await click('cart-btn');
+    await waitFor(`${visible('cart-pane-coins')} && !${visible('cart-pane-items')}`, 'opens on Eldercoins on the Eldercoins page');
+    if (await text('cart-tab-coins-count') !== '2') throw new Error('coins tab count');
+    await click('cart-tab-items');
+    await waitFor(`${visible('cart-pane-items')} && !${visible('cart-pane-coins')}`, 'switched to Items');
+    if (!(await evaluate(visible('cart-panel')))) throw new Error('tab click closed the cart');
+    if (await evaluate(`document.getElementById('cart-tab-items').getAttribute('aria-selected')`) !== 'true') throw new Error('aria-selected');
+    await evaluate(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); true`);
+    await waitFor(`document.getElementById('cart-panel').hidden`, 'Escape closes');
+    if (await evaluate(`document.getElementById('cart-btn').getAttribute('aria-expanded')`) !== 'false') throw new Error('aria-expanded');
+    await goto('/#featured');
+    await waitFor(`Store.state.tab === 'featured'`, 'featured tab');
+    await click('cart-btn'); // items cart is empty after the purchase, coins has 2 -> Eldercoins
+    await waitFor(visible('cart-pane-coins'), 'opens on Eldercoins when only coins are in the cart');
+    await click('cart-btn');
+    await waitFor(`document.getElementById('cart-panel').hidden`, 'button toggles closed');
   });
 
   await step('cancel page keeps the coin cart', async () => {

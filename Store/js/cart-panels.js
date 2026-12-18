@@ -1,25 +1,46 @@
 /*
- * Elderos store — the Items and Coins cart panels opened from the header.
+ * Elderos store — the cart panel (Items and Eldercoins tabs) opened from the header cart button.
  */
 const CartPanels = (() => {
     'use strict';
 
     const $ = (id) => document.getElementById(id);
-    const PANELS = { items: ['items-cart', 'items-cart-btn'], coins: ['coins-cart', 'coins-cart-btn'] };
+    const TABS = ['items', 'coins'];
+    let current = 'items';
+
+    function showTab(which) {
+        current = which === 'coins' ? 'coins' : 'items';
+        TABS.forEach((key) => {
+            const on = key === current;
+            const tab = $(`cart-tab-${key}`);
+            tab.setAttribute('aria-selected', on ? 'true' : 'false');
+            tab.tabIndex = on ? 0 : -1;
+            $(`cart-pane-${key}`).hidden = !on;
+        });
+    }
 
     function open(which) {
-        Object.entries(PANELS).forEach(([key, [panelId, btnId]]) => {
-            const on = key === which && $(panelId).hidden;
-            $(panelId).hidden = !on;
-            $(btnId).setAttribute('aria-expanded', on ? 'true' : 'false');
-        });
+        showTab(which || StoreModel.defaultCartTab(Store.state.tab, Carts.items.lines().length, Carts.coins.lines().length));
+        $('cart-panel').hidden = false;
+        $('cart-btn').setAttribute('aria-expanded', 'true');
         render();
     }
 
     function close() {
-        Object.values(PANELS).forEach(([panelId, btnId]) => {
-            $(panelId).hidden = true;
-            $(btnId).setAttribute('aria-expanded', 'false');
+        $('cart-panel').hidden = true;
+        $('cart-btn').setAttribute('aria-expanded', 'false');
+    }
+
+    function toggle() {
+        if ($('cart-panel').hidden) open();
+        else close();
+    }
+
+    function renderTabCounts() {
+        [['items', Carts.items.count()], ['coins', Carts.coins.count()]].forEach(([key, n]) => {
+            const badge = $(`cart-tab-${key}-count`);
+            badge.hidden = n === 0;
+            badge.textContent = n > 99 ? '99+' : String(n);
         });
     }
 
@@ -107,13 +128,21 @@ const CartPanels = (() => {
     }
 
     function render() {
+        renderTabCounts();
         renderItems();
         if (typeof Eldercoins !== 'undefined') renderCoins();
     }
 
     function init() {
-        $('items-cart-btn').addEventListener('click', (e) => { e.stopPropagation(); open('items'); });
-        $('coins-cart-btn').addEventListener('click', (e) => { e.stopPropagation(); open('coins'); });
+        $('cart-btn').addEventListener('click', (e) => { e.stopPropagation(); toggle(); });
+        TABS.forEach((key) => $(`cart-tab-${key}`).addEventListener('click', () => showTab(key)));
+        document.querySelector('#cart-panel .cart-tabs').addEventListener('keydown', (e) => {
+            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+            e.preventDefault();
+            const next = current === 'items' ? 'coins' : 'items';
+            showTab(next);
+            $(`cart-tab-${next}`).focus();
+        });
         document.querySelectorAll('[data-close-cart]').forEach((b) => b.addEventListener('click', close));
         document.addEventListener('click', (e) => {
             // composedPath, not target.closest: a stepper click re-renders and detaches its own button
@@ -131,5 +160,5 @@ const CartPanels = (() => {
         });
     }
 
-    return { init, render, close };
+    return { init, render, open, close, showTab };
 })();

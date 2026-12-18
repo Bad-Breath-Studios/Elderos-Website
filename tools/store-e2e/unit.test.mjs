@@ -147,3 +147,11 @@ test('carts: pending checkout record is read once; none means leave the cart alo
   store.set('elderos_store_pending_checkout', '{bad');
   assert.equal(Carts.pending.take(), null);
 });
+
+test('cart opens on the Eldercoins tab on the Eldercoins page or when only coins are in it', () => {
+  assert.equal(M.defaultCartTab('eldercoins', 3, 0), 'coins');
+  assert.equal(M.defaultCartTab('featured', 0, 2), 'coins');
+  assert.equal(M.defaultCartTab('featured', 1, 2), 'items');
+  assert.equal(M.defaultCartTab('cosmetics', 0, 0), 'items');
+  assert.equal(M.defaultCartTab(null, 0, 0), 'items');
+});
