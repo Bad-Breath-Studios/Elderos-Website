@@ -164,18 +164,28 @@ const Account = (() => {
         const key = (window.ACCOUNT_CONFIG && window.ACCOUNT_CONFIG.TURNSTILE_SITE_KEY) || '';
         if (!key || !container) return () => undefined;
         let token;
+        let widgetId;
         window.__accountTurnstileReady = () => {
-            window.turnstile.render(container, {
+            widgetId = window.turnstile.render(container, {
                 sitekey: key,
                 callback: (t) => { token = t; },
                 'expired-callback': () => { token = undefined; },
+                'error-callback': () => { token = undefined; },
             });
         };
         const script = document.createElement('script');
         script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__accountTurnstileReady';
         script.async = true;
         document.head.appendChild(script);
-        return () => token;
+        // Turnstile tokens are single-use: hand each one out once, then reset the widget
+        // so a retry gets a fresh token.
+        return () => {
+            if (!token) fail('Please complete the security check.');
+            const taken = token;
+            token = undefined;
+            if (window.turnstile && widgetId !== undefined) window.turnstile.reset(widgetId);
+            return taken;
+        };
     }
 
     function openLogin() {
