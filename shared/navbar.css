@@ -406,6 +406,20 @@
     color: var(--text-muted);
 }
 
+.nav-login-forgot {
+    display: block;
+    width: fit-content;
+    margin: -4px 0 12px auto;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.nav-login-forgot:hover {
+    color: var(--accent);
+}
+
 .nav-login-btn {
     width: 100%;
     padding: 12px;

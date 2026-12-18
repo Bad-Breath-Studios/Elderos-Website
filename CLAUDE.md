@@ -34,11 +34,12 @@ Every site renders the same navbar from `shared/`: load `shared/auth.js`, `share
   auth button (Log In, or the account dropdown) pinned right. The left and right link groups have equal
   width (`flex: 1 1 0`) so the logo stays centred.
 - **Mobile menu** lists the same links (plus Account/Security when logged in).
+- **Login window** has a "Forgot your password?" link to `account.elderos.io/forgot-password`.
 - **Active link** comes from the hostname (`getActivePage()` in `navbar.js`) — pages don't set it.
 - **Breakpoints:** below 1100px the links collapse into the hamburger; 1100–1479px link padding is
   `8px 10px`; 1100–1359px the logged-in username is hidden (the button keeps `aria-label`/`title`).
 - **Cache busting:** whenever `shared/navbar.*` changes, bump its `?v=` on **every** page that loads it
-  (25 pages; currently `navbar.css?v=9`, `navbar.js?v=21`). `grep -rl "navbar.js?v=" --include=*.html .`
+  (25 pages; currently `navbar.css?v=10`, `navbar.js?v=22`). `grep -rl "navbar.js?v=" --include=*.html .`
 - **Deploy:** `.cpanel.yml` copies `shared/` into every subdomain folder.
 
 ## Pages

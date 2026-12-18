@@ -207,6 +207,7 @@
                         <form id="nav-login-form">
                             <input type="text" class="nav-login-field" id="nav-login-username" placeholder="Username" autocomplete="username">
                             <input type="password" class="nav-login-field" id="nav-login-password" placeholder="Password" autocomplete="current-password">
+                            <a class="nav-login-forgot" href="https://account.elderos.io/forgot-password">Forgot your password?</a>
                             <button type="submit" class="nav-login-btn" id="nav-login-submit">Log In</button>
                             <div class="nav-login-error" id="nav-login-error"></div>
                         </form>

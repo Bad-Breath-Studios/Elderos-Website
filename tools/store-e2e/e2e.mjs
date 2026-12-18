@@ -159,6 +159,8 @@ try {
     }
     await click('gate-login');
     await waitFor(`document.getElementById('nav-login-modal').classList.contains('active')`, 'navbar login window');
+    const forgot = await evaluate(`(() => { const a = document.querySelector('#nav-login-form .nav-login-forgot'); return a && a.href; })()`);
+    if (forgot !== 'https://account.elderos.io/forgot-password') throw new Error('navbar forgot link: ' + forgot);
     await evaluate(`document.getElementById('nav-login-close').click(); true`);
   });
 
