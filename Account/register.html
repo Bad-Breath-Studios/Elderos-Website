@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elderos — Create an Account</title>
+    <meta name="description" content="Create your Elderos account.">
+    <link rel="icon" type="image/png" href="/assets/logo.png">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/shared/shared.css?v=1">
+    <link rel="stylesheet" href="/shared/navbar.css?v=8">
+    <link rel="stylesheet" href="/shared/footer.css?v=1">
+    <link rel="stylesheet" href="/css/account.css?v=1">
+    <script src="/shared/lockdown-check.js?v=2"></script>
+</head>
+<body>
+    <div class="ambient-bg"></div>
+    <div id="navbar"></div>
+
+    <main class="account-main">
+        <h1 class="account-title">Create an Account</h1>
+        <p class="account-sub">Your username is also your in-game name.</p>
+
+        <section class="card">
+            <form id="register-form" class="form" novalidate>
+                <div class="form-row">
+                    <label for="reg-username">Username</label>
+                    <input type="text" id="reg-username" name="username" autocomplete="username" maxlength="12" required>
+                    <span class="form-hint">3–12 characters: letters, numbers, spaces and underscores.</span>
+                </div>
+                <div class="form-row">
+                    <label for="reg-email">Email</label>
+                    <input type="email" id="reg-email" name="email" autocomplete="email" required>
+                    <span class="form-hint">Used to reset your password. Never shown publicly.</span>
+                </div>
+                <div class="form-row">
+                    <label for="reg-password">Password</label>
+                    <input type="password" id="reg-password" name="password" autocomplete="new-password" required>
+                    <span class="form-hint">At least 6 characters. Use a password you don't use anywhere else.</span>
+                </div>
+                <div class="form-row">
+                    <label for="reg-confirm">Confirm password</label>
+                    <input type="password" id="reg-confirm" name="confirm" autocomplete="new-password" required>
+                </div>
+                <div id="captcha"></div>
+                <div class="form-error" id="register-error" hidden></div>
+                <button type="submit" class="btn">Create account</button>
+            </form>
+            <p class="page-links">Already have an account? <a href="/">Log in</a> · <a href="/forgot-password">Forgot your password?</a></p>
+        </section>
+    </main>
+
+    <div id="footer"></div>
+
+    <script src="/shared/auth.js?v=2"></script>
+    <script src="/shared/navbar.js?v=17"></script>
+    <script src="/shared/footer.js?v=6"></script>
+    <script src="/js/config.js?v=1"></script>
+    <script src="/js/account.js?v=1"></script>
+    <script src="/js/register.js?v=1"></script>
+</body>
+</html>
