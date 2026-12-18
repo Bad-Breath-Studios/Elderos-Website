@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="/shared/shared.css?v=1">
     <link rel="stylesheet" href="/shared/navbar.css?v=10">
     <link rel="stylesheet" href="/shared/footer.css?v=1">
-    <link rel="stylesheet" href="/css/store.css?v=2">
+    <link rel="stylesheet" href="/css/store.css?v=3">
     <script src="/shared/lockdown-check.js?v=3"></script>
 </head>
 <body>
@@ -26,6 +26,30 @@
                 <a class="btn btn-secondary" href="/#featured" id="result-spend">Spend your coins</a>
             </div>
             <button type="button" class="btn" id="result-login" hidden>Log in</button>
+            <div class="result-success" id="result-success" hidden>
+                <div class="success-art">
+                    <span class="sparkle" aria-hidden="true"></span>
+                    <span class="sparkle" aria-hidden="true"></span>
+                    <span class="sparkle" aria-hidden="true"></span>
+                    <span class="sparkle" aria-hidden="true"></span>
+                    <span class="sparkle" aria-hidden="true"></span>
+                    <span class="sparkle" aria-hidden="true"></span>
+                    <img id="success-image" alt="">
+                </div>
+                <h1 class="success-title">Thank you!</h1>
+                <div class="success-amount">
+                    <img src="/assets/coin.png" alt="" class="success-coin">
+                    <span id="success-coins" aria-hidden="true">+0</span>
+                </div>
+                <span class="sr-only" id="success-coins-sr"></span>
+                <p class="success-to" id="success-to">Eldercoins added to <strong id="success-user"></strong></p>
+                <p class="success-thanks">Thank you for supporting Elderos! Every purchase helps keep the servers running and new content coming.</p>
+                <div class="success-balance"><span>New balance</span><strong id="success-balance"></strong></div>
+                <div class="btn-row">
+                    <a class="btn" href="/#featured">Spend your coins</a>
+                    <a class="btn btn-secondary" href="/#eldercoins">Buy more coins</a>
+                </div>
+            </div>
         </section>
     </main>
     <div id="footer"></div>
@@ -36,6 +60,6 @@
     <script src="/js/store-api.js?v=1"></script>
     <script src="/js/store-model.js?v=2"></script>
     <script src="/js/carts.js?v=2"></script>
-    <script src="/js/checkout-result.js?v=3"></script>
+    <script src="/js/checkout-result.js?v=4"></script>
 </body>
 </html>

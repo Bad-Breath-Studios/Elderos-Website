@@ -318,7 +318,16 @@ try {
     // what payWithCard saves before the redirect; then one more package is added (as if in another tab)
     await evaluate(`Carts.pending.save(Carts.coins.lines()); Carts.coins.add(${ids[0]}, 1); true`);
     await goto('/checkout/success?session_id=' + session);
-    await waitFor(`document.getElementById('result-title').textContent === 'Eldercoins added!'`, 'credited message', 20000);
+    const shown = '+' + (await evaluate(`StoreModel.formatCoins(${expected})`));
+    await waitFor(visible('result-success'), 'thank-you view', 20000);
+    await waitFor(`document.getElementById('success-coins').textContent === ${js(shown)}`, 'count-up finished', 5000);
+    if (await text('success-coins-sr') !== shown + ' Eldercoins') throw new Error('screen-reader amount: ' + await text('success-coins-sr'));
+    if (await text('success-user') !== username) throw new Error('username: ' + await text('success-user'));
+    const newBalance = await evaluate(`StoreModel.formatCoins(${balance()}) + ' Eldercoins'`);
+    if (await text('success-balance') !== newBalance) throw new Error('balance: ' + await text('success-balance'));
+    const art = await evaluate(`document.getElementById('success-image').getAttribute('src')`);
+    if (art !== `/assets/eldercoins/package_${Math.max(ids[0], ids[1])}.png`) throw new Error('artwork: ' + art);
+    if (!(await evaluate(`document.getElementById('result-title').hidden`))) throw new Error('old title still shown');
     const left = await evaluate(`JSON.stringify(Carts.coins.lines())`);
     if (left !== JSON.stringify([{ packageId: ids[0], quantity: 1 }])) throw new Error('coin cart after credit: ' + left);
     if (await evaluate(`localStorage.getItem('elderos_store_pending_checkout')`) !== null) throw new Error('pending record kept');
