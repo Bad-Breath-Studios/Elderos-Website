@@ -214,3 +214,26 @@ body {
 .rank-3 .top-rank { color: var(--bronze); }
 .top-sold { grid-column: 2; color: var(--text-dim); font-size: 0.75rem; padding-left: 4px; }
 @media (prefers-reduced-motion: reduce) { .slide { transition: none; } }
+
+/* === Limited === */
+#view-limited { --event-accent: #a855f7; }
+.urgency { background: color-mix(in srgb, var(--red) 15%, transparent); border: 1px solid var(--red); border-radius: var(--radius-md); color: var(--red); font-weight: 700; letter-spacing: 0.08em; padding: 10px 16px; text-align: center; margin-bottom: 14px; animation: pulse 2s ease-in-out infinite; }
+.event-card {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 18px; margin-bottom: 16px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--event-accent) 18%, var(--bg-card)), var(--bg-card));
+    border: 1px solid color-mix(in srgb, var(--event-accent) 45%, transparent); border-radius: 16px; padding: 22px;
+}
+.event-icon { width: 56px; height: 56px; object-fit: contain; }
+.event-text h2 { font-family: 'Cinzel', serif; font-size: 1.4rem; margin: 0 0 4px; color: var(--event-accent); }
+.event-text p { color: var(--text-dim); margin: 0; }
+.countdown { display: flex; gap: 8px; }
+.cd-part { display: grid; justify-items: center; min-width: 54px; background: rgba(0, 0, 0, 0.3); border-radius: 10px; padding: 8px 6px; }
+.cd-part strong { font-family: 'JetBrains Mono', monospace; font-size: 1.3rem; }
+.cd-part span { color: var(--text-dim); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.event-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 22px; }
+.event-stat { display: grid; gap: 2px; background: var(--bg-card); border: 1px solid var(--border-hover); border-radius: 12px; padding: 12px 14px; }
+.event-stat strong { font-size: 1.3rem; color: var(--event-accent); }
+.event-stat span { color: var(--text-dim); font-size: 0.78rem; }
+.event-purchases { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.event-purchase { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 10px; background: var(--bg-card); border: 1px solid var(--border-hover); border-radius: 10px; padding: 8px 12px; }
+#event-purchases-wrap { margin-top: 28px; }
