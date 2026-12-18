@@ -112,7 +112,7 @@
         $('backup-done-btn').addEventListener('click', () => {
             backupCodes = [];
             $('backup-list').textContent = '';
-            render(Auth.getUser());
+            render(Object.assign({}, Auth.getUser() || {}, { twoFactorEnabled: true }));
         });
 
         const cached = Auth.getUser();
