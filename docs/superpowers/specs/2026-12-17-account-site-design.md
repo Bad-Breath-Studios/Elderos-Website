@@ -44,7 +44,7 @@ Files:
   - The change form → `POST /api/auth/change-display-name {newName}`. The response's `account` replaces the cached account.
   - When `previousDisplayName` is present, a **Revert** button → `POST /api/auth/revert-display-name`.
 - **Discord:**
-  - Unlinked: a **Link Discord** button → `GET /api/auth/discord/authorize` (Bearer). The browser then goes to the returned Discord URL.
+  - Unlinked: a **Link Discord** button → `POST /api/auth/discord/authorize` (Bearer), which returns `{url}`. The browser then goes to the returned Discord URL.
   - Linked: the `discordUsername`, the avatar (from `discordId` + `discordAvatarHash` on `cdn.discordapp.com`), and **Unlink** → `POST /api/auth/discord/unlink`.
 - **Discord result banner:** when the page loads with `?discord=linked|cancelled|error` (and `reason=` on errors), it shows a success, neutral or error banner, then removes the query string with `history.replaceState`.
   - Error reasons use the same wording as `Home/js/discord-result.js`.
@@ -110,7 +110,7 @@ Everything else already exists, sends open CORS headers and is unchanged: regist
   - No passwords or codes go in storage. The login token stays in the existing `elderos_token` cookie through `shared/auth.js`.
 - **Errors:**
   - Show the Hub's `message` next to the form.
-  - A 401 on an authenticated call → `Auth.logout()`-style local clear, then the logged-out view with "Your session expired, please log in again". It must not redirect away from forgot-password.
+  - A 401 with `error` = `invalid_token` or `missing_token` on an authenticated call (not other 401s: `change-password` answers 401 `invalid_password` for a wrong current password) → `Auth.logout()`-style local clear, then the logged-out view with "Your session expired, please log in again". It must not redirect away from forgot-password.
   - A network failure → "Couldn't reach Elderos. Please try again."
   - Submit buttons are disabled while a request is in progress.
 
