@@ -73,7 +73,7 @@
         if (isLoggedIn) {
             authHTML = `
                 <div class="nav-auth">
-                    <button class="nav-user-btn" id="nav-user-btn">
+                    <button class="nav-user-btn" id="nav-user-btn" type="button" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false">
                         ${getAvatarHTML(user, username, 64)}
                         <span class="nav-username">${escapeHtml(username) || 'Player'}</span>
                         <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
@@ -454,15 +454,19 @@
         const userBtn = document.getElementById('nav-user-btn');
         const dropdown = document.getElementById('nav-dropdown');
         if (userBtn && dropdown) {
+            // The username is hidden at 1100-1359px; the tooltip still names the account (set as text, never HTML)
+            const navUsername = typeof Auth !== 'undefined' ? Auth.getUsername() : null;
+            if (navUsername) userBtn.title = navUsername;
             userBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
-                const isOpen = dropdown.classList.contains('open');
                 dropdown.classList.toggle('open');
                 userBtn.classList.toggle('open');
+                userBtn.setAttribute('aria-expanded', dropdown.classList.contains('open') ? 'true' : 'false');
             });
             document.addEventListener('click', () => {
                 dropdown.classList.remove('open');
                 userBtn.classList.remove('open');
+                userBtn.setAttribute('aria-expanded', 'false');
             });
         }
 
