@@ -66,8 +66,8 @@
 
         Account.bindForm($('tfa-verify-form'), async (form) => {
             const data = await Account.api('/api/auth/2fa/verify-setup', { auth: true, body: { code: code(form) } });
-            await refresh();
             showBackupCodes(data.backupCodes);
+            try { await refresh(); } catch (ex) { /* codes are already on screen; Done falls back to the cached user */ }
         });
 
         Account.bindForm($('tfa-regen-form'), async (form) => {
@@ -79,7 +79,11 @@
         Account.bindForm($('tfa-disable-form'), async (form) => {
             await Account.api('/api/auth/2fa/disable', { auth: true, body: { code: code(form) } });
             form.reset();
-            render(await refresh());
+            try {
+                render(await refresh());
+            } catch (ex) {
+                render({ twoFactorEnabled: false });
+            }
             Account.show($('tfa-status'), 'Two-factor authentication is now off.');
         });
 
