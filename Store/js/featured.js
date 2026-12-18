@@ -8,7 +8,6 @@ const Featured = (() => {
     const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let timer = null;
     let index = 0;
-    let paused = false;
 
     function ctaTarget(action) {
         const a = String(action || '');
@@ -62,7 +61,7 @@ const Featured = (() => {
     function startTimer() {
         stopTimer();
         if (reduceMotion || $('carousel-track').children.length < 2) return;
-        timer = setInterval(() => { if (!paused) goTo(index + 1); }, (window.STORE_CONFIG && window.STORE_CONFIG.CAROUSEL_MS) || 6000);
+        timer = setInterval(() => { if (!$('carousel').matches(':hover, :focus-within')) goTo(index + 1); }, (window.STORE_CONFIG && window.STORE_CONFIG.CAROUSEL_MS) || 6000);
     }
 
     function stopTimer() {
@@ -106,17 +105,6 @@ const Featured = (() => {
     function hide() {
         stopTimer();
     }
-
-    function init() {
-        const carousel = $('carousel');
-        carousel.addEventListener('mouseenter', () => { paused = true; });
-        carousel.addEventListener('mouseleave', () => { paused = false; });
-        carousel.addEventListener('focusin', () => { paused = true; });
-        carousel.addEventListener('focusout', () => { paused = false; });
-    }
-
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-    else init();
 
     return { show, hide };
 })();
