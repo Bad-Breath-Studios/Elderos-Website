@@ -20,52 +20,26 @@ Elderos-Website/
 
 All pages are **vanilla HTML/CSS/JS** — no build step, no frameworks. Apache serves each folder with `.htaccess` for routing and caching.
 
-- **Fonts:** Cinzel (headings), DM Sans (body on Home/Play), Outfit (body on Hiscores), JetBrains Mono (monospace data)
+- **Fonts:** Cinzel (headings), DM Sans (body on Home/Play), Outfit (body on Hiscores, Store, Account), JetBrains Mono (monospace data)
 - **CSS Variables:** All pages share the same color palette via `:root` variables (`--bg-deep`, `--accent`, `--text`, etc.)
 - **Icons:** OSRS sprite images (pixelated rendering) in `assets/` subfolders
 
 ## Shared Navigation
 
-All public pages (Home, Play, Hiscores) use an **identical navigation bar**. When updating the nav on any page, update all three to match.
+Every site renders the same navbar from `shared/`: load `shared/auth.js`, `shared/navbar.css` and
+`shared/navbar.js` and put an empty `<div id="navbar"></div>` in the page. **Never hand-write nav markup** —
+`navbar.js` builds it (desktop bar, mobile menu, login modal, account dropdown).
 
-**Nav structure:**
-```html
-<nav>
-    <a href="https://elderos.io" class="nav-logo">
-        <img src="assets/logo.png" class="nav-logo-img">
-        <span class="nav-logo-text">ELDEROS</span>
-    </a>
-    <div class="nav-links">
-        <a href="..." class="nav-link">Features</a>
-        <a href="..." class="nav-link">Wiki</a>
-        <a href="..." class="nav-link active">Hiscores</a>
-        <a href="..." class="nav-link">Discord</a>
-        <a href="..." class="nav-cta">Play Now</a>
-    </div>
-    <div class="nav-hamburger" id="hamburger">...</div>
-</nav>
-<div class="mobile-menu" id="mobileMenu">...</div>
-```
-
-**Nav CSS key properties:**
-- `position: fixed`, `height: 72px`, `z-index: 100`
-- `background: rgba(6, 6, 10, 0.6)`, `backdrop-filter: blur(20px)`
-- Logo text: gradient `linear-gradient(135deg, var(--accent), var(--gold))`
-- Active link: `color: var(--accent)` (orange)
-- CTA button: `box-shadow: 0 0 20px var(--accent-glow)`
-- Mobile: hamburger menu at `≤768px`, nav-links hidden
-
-**Link URLs:**
-| Link | URL |
-|------|-----|
-| Home/Logo | `https://elderos.io` |
-| Features | `https://elderos.io#features` |
-| Wiki | `https://wiki.elderos.io` (target=_blank) |
-| Hiscores | `https://hiscores.elderos.io` |
-| Discord | `https://discord.gg/MwkvVMFmfg` (target=_blank) |
-| Play Now | `https://play.elderos.io` |
-
-Set `class="active"` on the nav-link for the current page. On the Play page, the CTA gets `active` class instead.
+- **Desktop layout:** `Wiki · Hiscores · News · [logo] · Store · Adventurers · Creators · Vote`, with the
+  auth button (Log In, or the account dropdown) pinned right. The left and right link groups have equal
+  width (`flex: 1 1 0`) so the logo stays centred.
+- **Mobile menu** lists the same links (plus Account/Security when logged in).
+- **Active link** comes from the hostname (`getActivePage()` in `navbar.js`) — pages don't set it.
+- **Breakpoints:** below 1100px the links collapse into the hamburger; 1100–1479px link padding is
+  `8px 10px`; 1100–1359px the logged-in username is hidden (the button keeps `aria-label`/`title`).
+- **Cache busting:** whenever `shared/navbar.*` changes, bump its `?v=` on **every** page that loads it
+  (25 pages; currently `navbar.css?v=9`, `navbar.js?v=21`). `grep -rl "navbar.js?v=" --include=*.html .`
+- **Deploy:** `.cpanel.yml` copies `shared/` into every subdomain folder.
 
 ## Pages
 
