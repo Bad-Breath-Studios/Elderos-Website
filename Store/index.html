@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elderos — Store</title>
+    <meta name="description" content="Buy Elderos items and Eldercoins.">
+    <link rel="icon" type="image/png" href="/assets/logo.png">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/shared/shared.css?v=1">
+    <link rel="stylesheet" href="/shared/navbar.css?v=8">
+    <link rel="stylesheet" href="/shared/footer.css?v=1">
+    <link rel="stylesheet" href="/css/store.css?v=1">
+    <script src="/shared/lockdown-check.js?v=3"></script>
+</head>
+<body>
+    <div class="ambient-bg"></div>
+    <div id="navbar"></div>
+
+    <main class="store-main">
+        <div class="banner" id="session-banner" data-state="neutral" hidden>
+            <strong>Your session expired</strong>
+            <span>Please log in again.</span>
+        </div>
+        <div class="banner" id="cart-note" data-state="neutral" hidden></div>
+
+        <header class="store-header">
+            <h1 class="store-title">Elderos <span>Store</span></h1>
+            <div class="store-actions">
+                <button type="button" class="balance-pill" id="balance-pill" hidden>
+                    <img src="/assets/coin.png" alt="" class="coin-icon">
+                    <span class="balance-amount" id="balance-amount">0</span>
+                    <small class="balance-label" id="balance-label">Eldercoins</small>
+                </button>
+                <button type="button" class="cart-btn cart-btn-items" id="items-cart-btn" aria-expanded="false" aria-controls="items-cart">
+                    Items <span class="cart-count" id="items-cart-count" hidden></span>
+                </button>
+                <button type="button" class="cart-btn cart-btn-coins" id="coins-cart-btn" aria-expanded="false" aria-controls="coins-cart" hidden>
+                    Coins <span class="cart-count" id="coins-cart-count" hidden></span>
+                </button>
+            </div>
+        </header>
+
+        <nav class="store-tabs" id="store-tabs" role="tablist" aria-label="Store sections"></nav>
+
+        <div class="store-state" id="store-loading">Loading the store…</div>
+        <div class="store-state" id="store-error" hidden>
+            <p id="store-error-text"></p>
+            <button type="button" class="btn" id="store-retry">Retry</button>
+        </div>
+
+        <section class="store-view" id="view-featured" hidden>
+            <div class="carousel" id="carousel" hidden>
+                <div class="carousel-track" id="carousel-track"></div>
+                <div class="carousel-dots" id="carousel-dots"></div>
+            </div>
+            <div class="featured-layout">
+                <div>
+                    <h2 class="section-title">New &amp; featured</h2>
+                    <div class="product-grid" id="featured-row"></div>
+                </div>
+                <aside class="featured-side">
+                    <h2 class="section-title">Featured</h2>
+                    <div class="mini-list" id="side-featured"></div>
+                    <h2 class="section-title">Top sellers</h2>
+                    <ol class="top-sellers" id="top-sellers"></ol>
+                    <p class="muted" id="top-sellers-empty" hidden>No sales yet.</p>
+                </aside>
+            </div>
+        </section>
+
+        <section class="store-view" id="view-limited" hidden>
+            <div class="urgency" id="limited-urgency" hidden></div>
+            <div class="event-card">
+                <img class="event-icon" id="event-icon" alt="" hidden>
+                <div class="event-text">
+                    <h2 id="event-name"></h2>
+                    <p id="event-description"></p>
+                </div>
+                <div class="countdown" id="event-countdown" aria-live="off"></div>
+            </div>
+            <div class="event-stats" id="event-stats"></div>
+            <div class="product-grid" id="limited-grid"></div>
+            <div id="event-purchases-wrap" hidden>
+                <h2 class="section-title">Your event purchases</h2>
+                <ul class="event-purchases" id="event-purchases"></ul>
+            </div>
+        </section>
+
+        <section class="store-view" id="view-category" hidden>
+            <div class="filter-bar">
+                <input type="search" id="filter-search" placeholder="Search items" aria-label="Search items">
+                <select id="filter-world" aria-label="World">
+                    <option value="all">All worlds</option>
+                    <option value="economy">Economy</option>
+                    <option value="pvp">PvP</option>
+                    <option value="league">League</option>
+                </select>
+                <select id="filter-sort" aria-label="Sort">
+                    <option value="default">Default</option>
+                    <option value="price-asc">Price: low to high</option>
+                    <option value="price-desc">Price: high to low</option>
+                    <option value="best">Best sellers</option>
+                </select>
+                <span class="filter-count" id="filter-count"></span>
+            </div>
+            <div class="product-grid" id="category-grid"></div>
+            <p class="muted" id="category-empty" hidden>No items match.</p>
+        </section>
+
+        <section class="store-view" id="view-eldercoins" hidden>
+            <div class="coins-hero">
+                <h2>Power up your experience</h2>
+                <ul class="coins-points">
+                    <li><strong>Account-bound</strong><span>Eldercoins go straight to your Elderos account.</span></li>
+                    <li><strong>Instant delivery</strong><span>Your coins arrive as soon as the payment clears.</span></li>
+                    <li><strong>Secure payment</strong><span>Card payments are handled by Stripe.</span></li>
+                </ul>
+            </div>
+            <div class="package-grid" id="package-grid"></div>
+            <p class="muted" id="packages-empty" hidden>Eldercoin packages aren't available right now.</p>
+        </section>
+    </main>
+
+    <aside class="cart-panel" id="items-cart" hidden aria-label="Items cart">
+        <div class="cart-panel-head"><h2>Items cart</h2><button type="button" class="icon-btn" data-close-cart aria-label="Close">×</button></div>
+        <ul class="cart-lines" id="items-cart-lines"></ul>
+        <p class="muted" id="items-cart-empty">Your cart is empty.</p>
+        <div class="cart-summary" id="items-cart-summary">
+            <div><span>Total</span><strong id="items-cart-total"></strong></div>
+            <div id="items-cart-after-row"><span>Balance after</span><strong id="items-cart-after"></strong></div>
+        </div>
+        <p class="cart-short" id="items-cart-short" hidden><span id="items-cart-short-text"></span> <button type="button" class="text-link" id="items-cart-getcoins">Get coins</button></p>
+        <button type="button" class="btn btn-block" id="items-checkout-btn">Checkout</button>
+    </aside>
+
+    <aside class="cart-panel cart-panel-coins" id="coins-cart" hidden aria-label="Coins cart">
+        <div class="cart-panel-head"><h2>Coins cart</h2><button type="button" class="icon-btn" data-close-cart aria-label="Close">×</button></div>
+        <ul class="cart-lines" id="coins-cart-lines"></ul>
+        <p class="muted" id="coins-cart-empty">Your cart is empty.</p>
+        <div class="cart-summary" id="coins-cart-summary">
+            <div><span>Total</span><strong id="coins-cart-total"></strong></div>
+            <div><span>You get</span><strong id="coins-cart-coins"></strong></div>
+        </div>
+        <p class="form-error" id="coins-cart-error" hidden></p>
+        <button type="button" class="btn btn-block btn-coins" id="coins-pay-btn">Pay with card</button>
+    </aside>
+
+    <div class="modal" id="product-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pm-name">
+        <div class="modal-card product-modal-card">
+            <button type="button" class="icon-btn modal-close" id="pm-close" aria-label="Close">×</button>
+            <div class="pm-media"><img id="pm-image" alt=""><span class="discount-badge" id="pm-discount" hidden></span></div>
+            <h2 id="pm-name"></h2>
+            <p class="pm-description" id="pm-description"></p>
+            <div class="pm-pills"><span class="pill" id="pm-category"></span><span class="pill" id="pm-world"></span></div>
+            <div class="pm-price" id="pm-price"></div>
+            <div class="qty">
+                <button type="button" class="qty-btn" id="pm-qty-minus" aria-label="Fewer">−</button>
+                <span class="qty-value" id="pm-qty">1</span>
+                <button type="button" class="qty-btn" id="pm-qty-plus" aria-label="More">+</button>
+            </div>
+            <p class="pm-limit" id="pm-limit-note" hidden></p>
+            <div class="pm-total">Total: <strong id="pm-total"></strong></div>
+            <p class="cart-short" id="pm-short" hidden><span id="pm-short-text"></span> <button type="button" class="text-link" id="pm-getcoins">Get coins</button></p>
+            <div class="btn-row">
+                <button type="button" class="btn" id="pm-add">Add to cart</button>
+                <button type="button" class="btn btn-secondary" id="pm-buy">Buy now</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="checkout-modal" hidden role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+        <div class="modal-card">
+            <button type="button" class="icon-btn modal-close" id="checkout-close" aria-label="Close">×</button>
+            <div id="checkout-form">
+                <h2 id="checkout-title">Checkout</h2>
+                <ul class="cart-lines" id="checkout-lines"></ul>
+                <div class="cart-summary">
+                    <div><span>Total</span><strong id="checkout-total"></strong></div>
+                    <div><span>Your balance</span><strong id="checkout-balance"></strong></div>
+                    <div><span>Balance after</span><strong id="checkout-after"></strong></div>
+                </div>
+                <p class="form-error" id="checkout-error" hidden></p>
+                <div class="btn-row">
+                    <button type="button" class="btn" id="checkout-confirm">Confirm purchase</button>
+                    <button type="button" class="btn btn-secondary" id="checkout-cancel">Cancel</button>
+                </div>
+            </div>
+            <div id="checkout-done" hidden>
+                <h2>Purchase complete!</h2>
+                <p>Your items have been delivered to your account.</p>
+                <button type="button" class="btn" id="checkout-done-close">Keep shopping</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="footer"></div>
+
+    <script src="/shared/auth.js?v=2"></script>
+    <script src="/shared/navbar.js?v=19"></script>
+    <script src="/shared/footer.js?v=6"></script>
+    <script src="/js/config.js?v=1"></script>
+    <script src="/js/store-api.js?v=1"></script>
+</body>
+</html>

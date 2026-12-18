@@ -19,3 +19,5 @@ deployment:
     - /bin/cp -R /home/eldessdm/repositories/elderos-website/shared/. /home/eldessdm/creators.elderos.io/shared/
     - /bin/cp -R /home/eldessdm/repositories/elderos-website/shared/. /home/eldessdm/news.elderos.io/shared/
     - /bin/cp -R /home/eldessdm/repositories/elderos-website/shared/. /home/eldessdm/public_html/account.elderos.io/shared/
+    - /bin/cp -R /home/eldessdm/repositories/elderos-website/Store/. /home/eldessdm/public_html/store.elderos.io/
+    - /bin/cp -R /home/eldessdm/repositories/elderos-website/shared/. /home/eldessdm/public_html/store.elderos.io/shared/

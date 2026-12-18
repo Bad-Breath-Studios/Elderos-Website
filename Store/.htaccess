@@ -1,0 +1,48 @@
+# Elderos Store site (store.elderos.io)
+
+DirectoryIndex index.html
+
+# Deny access to sensitive files
+<FilesMatch "^\.">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Security headers
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "DENY"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://api.elderos.io; connect-src 'self' https://api.elderos.io; frame-ancestors 'none';"
+
+    <FilesMatch "\.(css|js|png|ico)$">
+        Header set Cache-Control "max-age=3600, public"
+    </FilesMatch>
+    <FilesMatch "\.html$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Force HTTPS
+    RewriteCond %{HTTPS} off
+    RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+    # Stripe return pages
+    RewriteRule ^checkout/success/?$ checkout-success.html [L]
+    RewriteRule ^checkout/cancel/?$ checkout-cancel.html [L]
+</IfModule>
+
+# Prevent directory listing
+Options -Indexes
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json
+</IfModule>
+
+AddDefaultCharset UTF-8
+
+ErrorDocument 403 /index.html
+ErrorDocument 404 /index.html

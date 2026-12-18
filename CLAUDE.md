@@ -12,7 +12,8 @@ Elderos-Website/
 ├── Hiscores/       → hiscores.elderos.io — Public hiscores leaderboard
 ├── Staff/          → staff.elderos.io    — Staff management portal (auth-gated)
 ├── Vote/           → vote.elderos.io     — Voting page (TBD)
-└── Account/        → account.elderos.io  — Register, login, password reset, 2FA, Discord linking
+├── Account/        → account.elderos.io  — Register, login, password reset, 2FA, Discord linking
+└── Store/          → store.elderos.io    — Items (Eldercoins) and Eldercoin packages (Stripe)
 ```
 
 ## Technology
@@ -95,6 +96,11 @@ Account management on the web (replaces the launcher's account screens). Pages: 
 **API:** `https://api.elderos.io/api/auth/*` (Bearer from the shared `elderos_token` cookie).
 **Tests:** `tools/account-e2e/` (headless Chrome against a local Hub).
 
+### Store (`Store/`)
+The web store (replaces the launcher's store). One page with hash tabs (`#featured`, `#limited`, one per product category, `#eldercoins`), two localStorage carts (`elderos_store_items`, `elderos_store_coins`), and `/checkout/success` + `/checkout/cancel` for Stripe Checkout (`returnTo:"web"`). Pure helpers in `js/store-model.js` and `js/carts.js` (unit tests: `node --test tools/store-e2e/unit.test.mjs`). Product images come from `https://api.elderos.io/assets/store/…` (allowed in the CSP).
+**API:** `https://api.elderos.io/api/store/*`, `/api/stripe/create-checkout`, `/api/stripe/checkout-status`.
+**Tests:** `tools/store-e2e/` (headless Chrome against a local Hub).
+
 ## Deployment (Git-based)
 
 The website repo is at `https://github.com/Bad-Breath-Studios/Elderos-Website.git` and is connected to cPanel via Git Version Control. Deployment is handled by `.cpanel.yml` which copies each subfolder to its subdomain directory:
@@ -108,6 +114,7 @@ The website repo is at `https://github.com/Bad-Breath-Studios/Elderos-Website.gi
 | `Staff/` | `/home/eldessdm/staff.elderos.io/` | staff.elderos.io |
 | `Vote/` | `/home/eldessdm/vote.elderos.io/` | vote.elderos.io |
 | `Account/` | `/home/eldessdm/public_html/account.elderos.io/` (cPanel now forces new subdomains under public_html) | account.elderos.io |
+| `Store/` | `/home/eldessdm/public_html/store.elderos.io/` | store.elderos.io |
 
 **Workflow after making changes:**
 ```bash
