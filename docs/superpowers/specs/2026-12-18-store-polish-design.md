@@ -1,4 +1,4 @@
-# Store polish — login gate, single cart, feature icons, dropdown chevron
+# Store polish — login gate, single cart, feature icons, dropdown chevron, forgot-password link
 
 Date: 2026-12-18. Site: `Store/` (store.elderos.io), live since 2026-12-18. Approved by the user in chat.
 Builds on `2026-12-18-store-site-design.md`. Website only — no Hub change.
@@ -56,6 +56,15 @@ Builds on `2026-12-18-store-site-design.md`. Website only — no Hub change.
   `.select-wrap::after` (CSS borders, no image — no CSP change), text-grey; orange (`--accent`) on hover/focus.
 - `option`: store dark background and light text. The hovered option's highlight colour is the operating system's
   and stays as is (decided: no custom dropdown).
+
+## 5. "Forgot your password?" in the navbar login window
+
+- `shared/navbar.js`, login step 1 (`#nav-login-step-creds`): add a right-aligned link
+  `<a class="nav-login-forgot" href="https://account.elderos.io/forgot-password">Forgot your password?</a>`
+  directly under the password field (before the Log In button), styled small and muted like `.nav-login-note`
+  links, accent colour on hover (`shared/navbar.css`).
+- Every site gets it through the shared navbar: bump `navbar.js?v=` and `navbar.css?v=` on all 25 pages.
+- The reset page itself (`Account/forgot-password.html`, email code or 2FA) is unchanged.
 
 ## Testing
 
