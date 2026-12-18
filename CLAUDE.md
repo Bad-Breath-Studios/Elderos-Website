@@ -107,7 +107,7 @@ The website repo is at `https://github.com/Bad-Breath-Studios/Elderos-Website.gi
 | `Play/` | `/home/eldessdm/play.elderos.io/` | play.elderos.io |
 | `Staff/` | `/home/eldessdm/staff.elderos.io/` | staff.elderos.io |
 | `Vote/` | `/home/eldessdm/vote.elderos.io/` | vote.elderos.io |
-| `Account/` | `/home/eldessdm/account.elderos.io/` | account.elderos.io |
+| `Account/` | `/home/eldessdm/public_html/account.elderos.io/` (cPanel now forces new subdomains under public_html) | account.elderos.io |
 
 **Workflow after making changes:**
 ```bash
