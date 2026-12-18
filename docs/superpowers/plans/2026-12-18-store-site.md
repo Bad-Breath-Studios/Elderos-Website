@@ -2187,7 +2187,8 @@ const Products = (() => {
 /*
  * Elderos store — page start-up, data loading, tabs (hash routes) and the header.
  * Loaded last. Feature modules (Featured, Limited, Eldercoins, CartPanels, Checkout) are optional
- * globals so this file works before every task has landed.
+ * globals so this file works before every task has landed. They are top-level consts, which are
+ * global but NOT properties of window, so each is checked with typeof directly.
  */
 const Store = (() => {
     'use strict';
@@ -2206,8 +2207,6 @@ const Store = (() => {
         if (text !== undefined && text !== null) n.textContent = String(text);
         return n;
     }
-
-    const has = (name) => typeof window[name] !== 'undefined';
 
     function productById(id) {
         return state.products.find((p) => p.id === id) || null;
@@ -2283,7 +2282,7 @@ const Store = (() => {
             loaded = true;
             $('store-loading').hidden = true;
             route();
-            if (has('CartPanels')) CartPanels.render();
+            if (typeof CartPanels !== 'undefined') CartPanels.render();
         } catch (e) {
             if (e.code === 'session_expired') return;
             $('store-loading').hidden = true;
@@ -2300,7 +2299,7 @@ const Store = (() => {
         } catch (e) {
             return;
         }
-        if (state.tab === 'limited' && has('Limited')) Limited.show();
+        if (state.tab === 'limited' && typeof Limited !== 'undefined') Limited.show();
         Products.updateButtons();
     }
 
@@ -2343,17 +2342,17 @@ const Store = (() => {
             b.setAttribute('aria-selected', on ? 'true' : 'false');
             b.classList.toggle('active', on);
         });
-        if (previous === 'featured' && tab !== 'featured' && has('Featured')) Featured.hide();
-        if (previous === 'limited' && tab !== 'limited' && has('Limited')) Limited.hide();
+        if (previous === 'featured' && tab !== 'featured' && typeof Featured !== 'undefined') Featured.hide();
+        if (previous === 'limited' && tab !== 'limited' && typeof Limited !== 'undefined') Limited.hide();
 
         $('view-featured').hidden = tab !== 'featured';
         $('view-limited').hidden = tab !== 'limited';
         $('view-eldercoins').hidden = tab !== 'eldercoins';
         $('view-category').hidden = FIXED_TABS.includes(tab);
 
-        if (tab === 'featured' && has('Featured')) Featured.show();
-        else if (tab === 'limited' && has('Limited')) Limited.show();
-        else if (tab === 'eldercoins' && has('Eldercoins')) Eldercoins.show();
+        if (tab === 'featured' && typeof Featured !== 'undefined') Featured.show();
+        else if (tab === 'limited' && typeof Limited !== 'undefined') Limited.show();
+        else if (tab === 'eldercoins' && typeof Eldercoins !== 'undefined') Eldercoins.show();
         else if (!FIXED_TABS.includes(tab)) Products.showCategory(tab);
         renderHeader();
     }
@@ -2379,15 +2378,15 @@ const Store = (() => {
     function onCartsChanged() {
         renderHeader();
         Products.updateButtons();
-        if (has('Eldercoins')) Eldercoins.updateButtons();
-        if (has('CartPanels')) CartPanels.render();
+        if (typeof Eldercoins !== 'undefined') Eldercoins.updateButtons();
+        if (typeof CartPanels !== 'undefined') CartPanels.render();
     }
 
     function init() {
         if (StoreApi.takeSessionExpiredFlag()) $('session-banner').hidden = false;
         Products.init();
-        if (has('CartPanels')) CartPanels.init();
-        if (has('Checkout')) Checkout.init();
+        if (typeof CartPanels !== 'undefined') CartPanels.init();
+        if (typeof Checkout !== 'undefined') Checkout.init();
         $('balance-pill').addEventListener('click', () => go('eldercoins'));
         $('store-retry').addEventListener('click', () => reload());
         window.addEventListener('hashchange', route);
