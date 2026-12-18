@@ -116,13 +116,13 @@
         let mobileAuthHTML = '';
         if (isLoggedIn) {
             mobileAuthHTML = `
+                <a href="https://account.elderos.io/" class="nav-link">Account</a>
+                <a href="https://account.elderos.io/security" class="nav-link">Security</a>
                 <div class="nav-mobile-auth">
                     <div class="nav-mobile-user">
                         ${getAvatarHTML(user, username, 48)}
                         <span class="nav-mobile-user-name">${escapeHtml(username) || 'Player'}</span>
                     </div>
-                    <a href="https://account.elderos.io/" class="nav-link">Account</a>
-                    <a href="https://account.elderos.io/security" class="nav-link">Security</a>
                     <button class="nav-mobile-logout" id="nav-mobile-logout">Log Out</button>
                 </div>`;
         } else {
