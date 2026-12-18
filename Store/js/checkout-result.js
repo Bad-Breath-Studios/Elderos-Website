@@ -16,7 +16,7 @@
     }
 
     function notFound() {
-        setText("We couldn't find this payment", "We couldn't find this payment on your account.");
+        setText("We couldn't find this payment", "We couldn't find this payment on your account. If you paid while logged in to a different account, log in to that one to see your coins.");
         $('result-actions').hidden = false;
         $('result-spend').hidden = true;
     }
@@ -34,7 +34,7 @@
                 }
             } catch (e) {
                 if (e.code === 'session_expired') return;
-                if (e.status === 400) {
+                if (e.status === 400 || e.status === 404) {
                     notFound();
                     return;
                 }
