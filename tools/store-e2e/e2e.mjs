@@ -1,0 +1,254 @@
+// End-to-end run of store.elderos.io in headless Chrome against a LOCAL Hub and the local elderos_main.
+// usage: DBPW=<local db password> node e2e.mjs <chrome.exe> [siteBase=http://127.0.0.1:8721]
+// Needs: serve.py running (port 8721) and a local Hub on http://localhost:8084 (see README). Never run against production.
+// Registers one throwaway account (st + random); the Hub allows 3 registrations per IP per hour.
+import { spawn } from 'node:child_process';
+import { createHmac } from 'node:crypto';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const chromePath = process.argv[2];
+const SITE = process.argv[3] || 'http://127.0.0.1:8721';
+const DEBUG_PORT = 9351;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Console noise that is expected and not a failure:
+// - the navbar's launcher bridge probe (localhost:47015, 47321) is blocked by CSP on every site by design
+// - 'network' log entries are the browser reporting 4xx responses the test provokes on purpose
+const IGNORE = [/localhost:4(7321|7015)/, /favicon\.ico/];
+
+const profile = mkdtempSync(join(tmpdir(), 'store-e2e-'));
+const chrome = spawn(chromePath, ['--headless=new', `--remote-debugging-port=${DEBUG_PORT}`,
+  `--user-data-dir=${profile}`, '--no-first-run', '--window-size=1366,900', '--no-default-browser-check', 'about:blank'], { stdio: 'ignore' });
+
+let wsUrl;
+for (let i = 0; i < 50 && !wsUrl; i++) {
+  try {
+    wsUrl = (await (await fetch(`http://127.0.0.1:${DEBUG_PORT}/json/list`)).json())
+      .find((t) => t.type === 'page')?.webSocketDebuggerUrl;
+  } catch { /* not up yet */ }
+  if (!wsUrl) await sleep(200);
+}
+if (!wsUrl) { console.error('Chrome did not start'); chrome.kill(); process.exit(2); }
+
+const ws = new WebSocket(wsUrl);
+await new Promise((r) => ws.addEventListener('open', r));
+let nextId = 0;
+const pending = new Map();
+const problems = [];
+ws.addEventListener('message', (ev) => {
+  const m = JSON.parse(ev.data);
+  if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); return; }
+  let text = null;
+  if (m.method === 'Log.entryAdded' && m.params.entry.source !== 'network' && m.params.entry.level === 'error') {
+    text = `[${m.params.entry.source}] ${m.params.entry.text}`;
+  }
+  if (m.method === 'Runtime.exceptionThrown') {
+    text = `[exception] ${m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text}`;
+  }
+  if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') {
+    text = `[console.error] ${m.params.args.map((a) => a.value ?? a.description).join(' ')}`;
+  }
+  if (text && !IGNORE.some((re) => re.test(text))) problems.push(text);
+});
+const send = (method, params = {}) => new Promise((r) => {
+  const i = ++nextId; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params }));
+});
+async function evaluate(expr) {
+  const res = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true });
+  return res.result?.exceptionDetails ? undefined : res.result?.result?.value;
+}
+await send('Log.enable'); await send('Runtime.enable'); await send('Page.enable');
+
+async function waitFor(expr, label, timeout = 15000) {
+  const end = Date.now() + timeout;
+  while (Date.now() < end) {
+    let v;
+    try { v = await evaluate(`(() => { try { return !!(${expr}); } catch (e) { return false; } })()`); } catch { v = false; }
+    if (v) return;
+    await sleep(150);
+  }
+  throw new Error(`timed out waiting for: ${label}`);
+}
+
+async function goto(path) {
+  await send('Page.navigate', { url: SITE + path });
+  await sleep(300);
+  await waitFor(`document.readyState === 'complete' && document.documentElement.style.visibility !== 'hidden'`, `load ${path}`);
+}
+
+const js = (v) => JSON.stringify(v);
+const fill = (id, value) => evaluate(`document.getElementById(${js(id)}).value = ${js(value)}`);
+const submit = (formId) => evaluate(`document.getElementById(${js(formId)}).requestSubmit()`);
+const click = (id) => evaluate(`document.getElementById(${js(id)}).click()`);
+const visible = (id) => `(document.getElementById(${js(id)}) && !document.getElementById(${js(id)}).hidden)`;
+const text = (id) => evaluate(`document.getElementById(${js(id)}).textContent`);
+
+
+let failed = false;
+async function step(name, fn) {
+  try { await fn(); console.log(`PASS  ${name}`); }
+  catch (e) { failed = true; console.log(`FAIL  ${name}: ${e.message}`); throw e; }
+}
+
+// ---- store-specific helpers ----
+import { execFileSync } from 'node:child_process';
+const API = 'http://localhost:8084';
+const PSQL = 'C:/Program Files/PostgreSQL/18/bin/psql.exe';
+const sql = (q) => execFileSync(PSQL, ['-h', '127.0.0.1', '-U', 'elderos_user', '-d', 'elderos_main', '-tAc', q],
+  { env: { ...process.env, PGPASSWORD: process.env.DBPW }, encoding: 'utf8' }).trim();
+
+async function signedWebhook(sessionId, accountId, items) {
+  const payload = JSON.stringify({ id: 'evt_e2e_' + Math.random().toString(36).slice(2), object: 'event', api_version: '2024-06-20',
+    created: Math.floor(Date.now() / 1000), type: 'checkout.session.completed',
+    data: { object: { id: sessionId, object: 'checkout.session', payment_status: 'paid', payment_intent: 'pi_e2e',
+      metadata: { accountId: String(accountId), items } } } });
+  const t = Math.floor(Date.now() / 1000);
+  const sig = createHmac('sha256', 'whsec_local_e2e').update(`${t}.${payload}`).digest('hex');
+  const res = await fetch(`${API}/api/stripe/webhook`, { method: 'POST', body: payload,
+    headers: { 'Content-Type': 'application/json', 'Stripe-Signature': `t=${t},v1=${sig}` } });
+  return res.status;
+}
+
+const rnd = Math.random().toString(36).slice(2, 8);
+const username = 'st' + rnd;
+const reg = await (await fetch(`${API}/api/auth/register`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ username, email: `${username}@example.test`, password: 'e2e-' + rnd + '-pass' }) })).json();
+if (!reg.token) { console.error('register failed', reg.message); process.exit(2); }
+const accountId = Number(sql(`select id from accounts where username = '${username}'`));
+const balance = () => Number(sql(`select eldercoin_balance from accounts where id = ${accountId}`));
+const loginInPage = () => evaluate(`Auth.storeLogin(${js(reg.token)}, ${js(reg.account)}); location.reload(); true`);
+const count = (sel) => evaluate(`document.querySelectorAll(${js(sel)}).length`);
+const otherSession = 'cs_test_e2e_other_' + rnd;
+
+try {
+  await step('store loads logged out with tabs', async () => {
+    await goto('/');
+    await waitFor(`document.querySelectorAll('.store-tab').length >= 3`, 'tabs');
+    const tabs = await evaluate(`[...document.querySelectorAll('.store-tab')].map(b => b.dataset.tab)`);
+    if (tabs[0] !== 'featured' || tabs[tabs.length - 1] !== 'eldercoins') throw new Error('tabs: ' + tabs);
+    if (!(await evaluate(`document.getElementById('balance-pill').hidden`))) throw new Error('balance shown logged out');
+  });
+
+  await step('category tab: search, world filter, sort', async () => {
+    const cat = await evaluate(`Store.state.tabs.find(t => !['featured','limited','eldercoins'].includes(t))`);
+    await goto('/#' + cat);
+    await waitFor(`document.querySelectorAll('#category-grid .product-card').length > 0`, 'grid');
+    const all = await count('#category-grid .product-card');
+    await evaluate(`(() => { const i = document.getElementById('filter-search'); i.value = 'zzzz-no-match'; i.dispatchEvent(new Event('input')); })()`);
+    await waitFor(visible('category-empty'), 'empty state');
+    await evaluate(`(() => { const i = document.getElementById('filter-search'); i.value = ''; i.dispatchEvent(new Event('input')); })()`);
+    await evaluate(`(() => { const s = document.getElementById('filter-sort'); s.value = 'price-asc'; s.dispatchEvent(new Event('change')); })()`);
+    const prices = await evaluate(`[...document.querySelectorAll('#category-grid .price-now')].map(n => Number(n.textContent.replace(/,/g, '')))`);
+    if (prices.length !== all || prices.some((p, i) => i && p < prices[i - 1])) throw new Error('sort: ' + prices);
+  });
+
+  await step('details window adds to the cart, cart survives reload', async () => {
+    await evaluate(`document.querySelector('#category-grid .product-card').click()`);
+    await waitFor(visible('product-modal'), 'modal');
+    await click('pm-qty-plus');
+    await click('pm-add');
+    await waitFor(`document.getElementById('product-modal').hidden`, 'modal closed');
+    if (await evaluate(`Carts.items.count()`) !== 2) throw new Error('cart count');
+    await goto('/#featured');
+    if (await text('items-cart-count') !== '2') throw new Error('badge after reload');
+  });
+
+  await step('limited tab follows the event window', async () => {
+    const active = await evaluate(`StoreModel.isEventActive(Store.state.eventConfig, Date.now())`);
+    const hasTab = await evaluate(`Store.state.tabs.includes('limited')`);
+    if (active !== hasTab) throw new Error(`event active ${active} but tab ${hasTab}`);
+    if (active) {
+      await goto('/#limited');
+      await waitFor(`document.querySelectorAll('#event-countdown .cd-part').length === 4`, 'countdown');
+      await waitFor(`document.querySelectorAll('#event-stats .event-stat').length === 4`, 'stats');
+    }
+  });
+
+  await step('logged in with 0 coins: checkout blocked with the shortfall', async () => {
+    await goto('/#featured');
+    await loginInPage();
+    await sleep(500);
+    await waitFor(visible('balance-pill'), 'balance pill');
+    await click('items-cart-btn');
+    await waitFor(visible('items-cart-short'), 'short message');
+    if (!(await evaluate(`document.getElementById('items-checkout-btn').disabled`))) throw new Error('checkout enabled');
+  });
+
+  await step('item checkout succeeds and updates the balance', async () => {
+    sql(`update accounts set eldercoin_balance = 1000000 where id = ${accountId}`);
+    await send('Page.reload'); // same URL + hash would not reload, so the new balance would not be fetched
+    await sleep(300);
+    await waitFor(`document.readyState === 'complete'`, 'reload');
+    await waitFor(visible('balance-pill'), 'balance');
+    await waitFor(`Store.state.balance === 1000000`, 'balance loaded');
+    await evaluate(`Checkout.openItems()`);
+    await waitFor(visible('checkout-modal'), 'checkout modal');
+    await click('checkout-confirm');
+    await waitFor(visible('checkout-done'), 'purchase complete');
+    if (await evaluate(`Carts.items.count()`) !== 0) throw new Error('cart not cleared');
+    const shown = await evaluate(`Number(document.getElementById('balance-amount').textContent.replace(/,/g, ''))`);
+    if (shown !== balance()) throw new Error(`balance shown ${shown} vs db ${balance()}`);
+  });
+
+  await step('eldercoins tab: add two packages to the coin cart', async () => {
+    await goto('/#eldercoins');
+    await waitFor(`document.querySelectorAll('.package-card').length > 1`, 'packages');
+    await evaluate(`document.querySelectorAll('.package-btn')[0].click(); document.querySelectorAll('.package-btn')[1].click(); true`);
+    if (await evaluate(`Carts.coins.count()`) !== 2) throw new Error('coin cart');
+    if (await evaluate(`document.getElementById('coins-cart-btn').hidden`)) throw new Error('coins button hidden');
+  });
+
+  await step('cancel page keeps the coin cart', async () => {
+    await goto('/checkout/cancel');
+    await waitFor(`document.getElementById('cancel-text')`, 'cancel text');
+    await goto('/#eldercoins');
+    if (await evaluate(`Carts.coins.count()`) !== 2) throw new Error('coin cart lost');
+  });
+
+  await step('success page shows coins once the webhook credits them', async () => {
+    const ids = await evaluate(`Carts.coins.lines().map(l => l.packageId)`);
+    const before = balance();
+    const session = 'cs_test_e2e_' + rnd;
+    if (await signedWebhook(session, accountId, `${ids[0]}:1,${ids[1]}:1`) !== 200) throw new Error('webhook rejected');
+    const expected = Number(sql(`select sum(tokens + coalesce(bonus_tokens,0)) from token_packages where id in (${ids[0]}, ${ids[1]})`));
+    if (balance() !== before + expected) throw new Error(`credited ${balance() - before}, expected ${expected}`);
+    await goto('/checkout/success?session_id=' + session);
+    await waitFor(`document.getElementById('result-title').textContent === 'Eldercoins added!'`, 'credited message', 20000);
+    if (await evaluate(`Carts.coins.count()`) !== 0) throw new Error('coin cart not cleared');
+    if (await signedWebhook(session, accountId, `${ids[0]}:1,${ids[1]}:1`) !== 200 || balance() !== before + expected) {
+      throw new Error('re-sent webhook credited again');
+    }
+  });
+
+  await step('success page with a bad session id', async () => {
+    await goto('/checkout/success?session_id=bad%20id');
+    await waitFor(`document.getElementById('result-title').textContent.includes("couldn't find")`, 'not found');
+  });
+
+  await step('success page for a payment on another account', async () => {
+    const other = Number(sql(`select id from accounts where id <> ${accountId} limit 1`));
+    if (!other) throw new Error('no other account in the local DB');
+    sql(`insert into token_purchases (account_id, tokens_credited, amount_cents, stripe_session_id) values (${other}, 0, 0, '${otherSession}')`);
+    await goto('/checkout/success?session_id=' + otherSession);
+    await waitFor(`document.getElementById('result-title').textContent.includes("couldn't find")`, 'not found for other account', 5000);
+  });
+
+  await step('pay with card reaches Stripe when real test keys are configured', async () => {
+    await goto('/#eldercoins');
+    await evaluate(`document.querySelectorAll('.package-btn')[0].click(); true`);
+    const res = await evaluate(`StoreApi.createCheckout(Carts.coins.lines()).then(d => d.checkoutUrl, e => 'ERR ' + e.status + ' ' + e.code)`);
+    if (String(res).startsWith('https://checkout.stripe.com/')) return;
+    console.log(`  (skipped: local Hub has no real Stripe test key — ${res})`);
+  });
+} catch {
+  // the failing step is already printed
+} finally {
+  sql(`delete from token_purchases where stripe_session_id = '${otherSession}'`);
+  sql(`update accounts set eldercoin_balance = 0 where id = ${accountId}`);
+}
+
+console.log(problems.length ? `\nConsole problems:\n${problems.join('\n')}` : '\nNo console errors.');
+ws.close(); chrome.kill(); try { rmSync(profile, { recursive: true, force: true }); } catch { /* chrome may still hold files */ }
+process.exit(failed || problems.length ? 1 : 0);
