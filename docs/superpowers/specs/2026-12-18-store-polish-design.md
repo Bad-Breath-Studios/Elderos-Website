@@ -23,8 +23,8 @@ Builds on `2026-12-18-store-site-design.md`. Website only — no Hub change.
 ## 2. One cart button, tabs inside the cart
 
 - Header: the Items and Coins buttons are replaced by one icon button `#cart-btn` (inline SVG shopping-cart icon,
-  `aria-label="Cart"`, `aria-expanded`, `aria-controls="cart-panel"`) with a badge `#cart-count` = number of lines in
-  the item cart + number of lines in the coin cart (hidden at 0). The balance pill stays.
+  `aria-label="Cart"`, `aria-expanded`, `aria-controls="cart-panel"`) with a badge `#cart-count` = item count of
+  the item cart + item count of the coin cart (`Carts.items.count() + Carts.coins.count()`, the same counting as today's badges; hidden at 0; "99+" above 99). The balance pill stays.
 - One panel `<aside class="cart-panel" id="cart-panel">` replaces `#items-cart` and `#coins-cart`:
   - Head: two tabs (`role="tablist"`): **Items** (`#cart-tab-items`) and **Eldercoins** (`#cart-tab-coins`), each with
     its own small count, plus the close button.
@@ -38,8 +38,8 @@ Builds on `2026-12-18-store-site-design.md`. Website only — no Hub change.
 - `CartPanels` API: `open(which?)` (`'items' | 'coins'`; omitted → the rule above), `close()`, `render()`,
   `showTab(which)`. Existing callers that opened a specific cart (e.g. "Get coins" → Eldercoins tab, Buy now) pass
   `which`. Escape and outside click close it, as now.
-- Remove the old `#items-cart-btn`, `#coins-cart-btn`, `#items-cart-count`, `#coins-cart-count` and
-  `Eldercoins.updateButtons()` header-button logic (the "In cart ×N" package-button text stays).
+- Remove the old `#items-cart-btn`, `#coins-cart-btn`, `#items-cart-count`, `#coins-cart-count` and their
+  logic in `Store.renderHeader()` (the "In cart ×N" package-button text stays).
 
 ## 3. Icons on the three Eldercoins cards
 
