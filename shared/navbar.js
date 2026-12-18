@@ -342,6 +342,60 @@
         document.documentElement.style.visibility = '';
     }
 
+    // Remembers for 5 minutes, across every *.elderos.io site, that the site is not locked,
+    // so page switches don't stay hidden while the lockdown check runs.
+    const SITE_OPEN_COOKIE = 'elderos_site_open';
+
+    function siteOpenRemembered() {
+        return new RegExp('(?:^|;\\s*)' + SITE_OPEN_COOKIE + '=1(?:;|$)').test(document.cookie);
+    }
+
+    function setSiteOpenCookie(maxAge) {
+        const domain = window.location.hostname.endsWith('elderos.io') ? '; domain=.elderos.io; secure' : '';
+        document.cookie = SITE_OPEN_COOKIE + '=1; max-age=' + maxAge + '; path=/; samesite=lax' + domain;
+    }
+
+    /** Returns true if it redirected away because the site is locked. */
+    async function checkLockdown() {
+        try {
+            const resp = await fetch('https://api.elderos.io/api/v1/public/site-status');
+            const data = await resp.json();
+            if (!data.lockdown) {
+                setSiteOpenCookie(300);
+                return false;
+            }
+            setSiteOpenCookie(0);
+            // Check if admin bypass is enabled and user qualifies
+            let canBypass = false;
+            if (data.adminBypass && typeof Auth !== 'undefined' && Auth.isLoggedIn()) {
+                let user = Auth.getUser();
+                // localStorage is per-origin — user data from elderos.io isn't
+                // available on subdomains. Fetch and cache it from the API.
+                if (!user) {
+                    try {
+                        const meResp = await fetch(Auth.API_BASE + '/api/auth/me', {
+                            headers: Auth.getAuthHeader()
+                        });
+                        const meData = await meResp.json();
+                        if (meData.success && meData.account) {
+                            Auth.storeLogin(Auth.getToken(), meData.account);
+                            user = meData.account;
+                        }
+                    } catch (_) { /* fetch failed — can't bypass */ }
+                }
+                const bypassRoles = ['ADMINISTRATOR', 'DEVELOPER', 'OWNER'];
+                if (user && user.staffRole && bypassRoles.includes(user.staffRole)) {
+                    canBypass = true;
+                }
+            }
+            if (!canBypass) {
+                window.location.href = 'https://elderos.io';
+                return true;
+            }
+        } catch (e) { /* API unreachable — don't block */ }
+        return false;
+    }
+
     async function init() {
         const container = document.getElementById('navbar');
         if (!container) {
@@ -349,43 +403,16 @@
             return;
         }
 
-        // Site lockdown — redirect non-homepage subdomains
+        // Site lockdown — redirect non-homepage subdomains. If a recent check found the
+        // site open, show the page now and re-check in the background.
         const host = window.location.hostname;
         const isHomepage = (host === 'elderos.io' || host === 'www.elderos.io' || host === 'localhost');
         if (!isHomepage) {
-            try {
-                const resp = await fetch('https://api.elderos.io/api/v1/public/site-status');
-                const data = await resp.json();
-                if (data.lockdown) {
-                    // Check if admin bypass is enabled and user qualifies
-                    let canBypass = false;
-                    if (data.adminBypass && typeof Auth !== 'undefined' && Auth.isLoggedIn()) {
-                        let user = Auth.getUser();
-                        // localStorage is per-origin — user data from elderos.io isn't
-                        // available on subdomains. Fetch and cache it from the API.
-                        if (!user) {
-                            try {
-                                const meResp = await fetch(Auth.API_BASE + '/api/auth/me', {
-                                    headers: Auth.getAuthHeader()
-                                });
-                                const meData = await meResp.json();
-                                if (meData.success && meData.account) {
-                                    Auth.storeLogin(Auth.getToken(), meData.account);
-                                    user = meData.account;
-                                }
-                            } catch (_) { /* fetch failed — can't bypass */ }
-                        }
-                        const bypassRoles = ['ADMINISTRATOR', 'DEVELOPER', 'OWNER'];
-                        if (user && user.staffRole && bypassRoles.includes(user.staffRole)) {
-                            canBypass = true;
-                        }
-                    }
-                    if (!canBypass) {
-                        window.location.href = 'https://elderos.io';
-                        return;
-                    }
-                }
-            } catch (e) { /* API unreachable — don't block */ }
+            if (siteOpenRemembered()) {
+                checkLockdown();
+            } else if (await checkLockdown()) {
+                return;
+            }
         }
 
         // Reveal page after lockdown check passes (lockdown-check.js hides it in <head>)

@@ -23,6 +23,14 @@
 .rank-none { --rank-primary: #888; --rank-secondary: #555; --rank-glow: rgba(136,136,136,0.10); --rank-border: rgba(136,136,136,0.15); --rank-dim: rgba(136,136,136,0.06); }
 
 /* ── Page Layout ────────────────────────────────────────────── */
+body {
+    font-family: 'Outfit', sans-serif;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+#profile-root { flex: 1 0 auto; }
+
 .page-content {
     max-width: 1000px;
     margin: 0 auto;
