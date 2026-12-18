@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elderos — Account</title>
+    <meta name="description" content="Manage your Elderos account: password, display name, two-factor authentication and Discord.">
+    <link rel="icon" type="image/png" href="/assets/logo.png">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/shared/shared.css?v=1">
+    <link rel="stylesheet" href="/shared/navbar.css?v=8">
+    <link rel="stylesheet" href="/shared/footer.css?v=1">
+    <link rel="stylesheet" href="/css/account.css?v=1">
+    <script src="/shared/lockdown-check.js?v=2"></script>
+</head>
+<body>
+    <div class="ambient-bg"></div>
+    <div id="navbar"></div>
+
+    <main class="account-main">
+        <h1 class="account-title">Your Account</h1>
+
+        <div class="banner" id="discord-banner" hidden>
+            <strong id="discord-banner-title"></strong>
+            <span id="discord-banner-message"></span>
+        </div>
+        <div class="banner" id="session-banner" data-state="neutral" hidden>
+            <strong>Your session expired</strong>
+            <span>Please log in again.</span>
+        </div>
+
+        <section class="card" id="logged-out" hidden>
+            <h2>Log in to manage your account</h2>
+            <p class="card-hint">Change your password, set up two-factor authentication, link Discord and more.</p>
+            <div class="btn-row">
+                <button type="button" class="btn" id="login-btn">Log in</button>
+                <a class="btn btn-secondary" href="/register">Create an account</a>
+            </div>
+            <p class="page-links"><a href="/forgot-password">Forgot your password?</a></p>
+        </section>
+
+        <div id="logged-in" hidden>
+            <div class="form-error" id="load-error" hidden></div>
+
+            <section class="card">
+                <h2>Account details</h2>
+                <dl class="details">
+                    <dt>Username</dt><dd id="acc-username"></dd>
+                    <dt>Email</dt><dd id="acc-email"></dd>
+                    <dt>Created</dt><dd id="acc-created"></dd>
+                    <dt>Last login</dt><dd id="acc-last-login"></dd>
+                    <dt>Eldercoins</dt><dd id="acc-balance"></dd>
+                    <dt>Donator rank</dt><dd id="acc-rank"></dd>
+                    <dt>Two-factor</dt><dd><span id="acc-2fa"></span> · <a href="/security">Manage</a></dd>
+                </dl>
+            </section>
+
+            <section class="card">
+                <h2>Change password</h2>
+                <form id="password-form" class="form" novalidate>
+                    <div class="form-row">
+                        <label for="pw-current">Current password</label>
+                        <input type="password" id="pw-current" name="currentPassword" autocomplete="current-password" required>
+                    </div>
+                    <div class="form-row">
+                        <label for="pw-new">New password</label>
+                        <input type="password" id="pw-new" name="newPassword" autocomplete="new-password" required>
+                        <span class="form-hint">At least 6 characters.</span>
+                    </div>
+                    <div class="form-row">
+                        <label for="pw-confirm">Confirm new password</label>
+                        <input type="password" id="pw-confirm" name="confirm" autocomplete="new-password" required>
+                    </div>
+                    <div class="form-error" id="password-error" hidden></div>
+                    <div class="form-success" id="password-success" hidden></div>
+                    <button type="submit" class="btn">Change password</button>
+                </form>
+            </section>
+
+            <section class="card">
+                <h2>Display name</h2>
+                <p class="card-hint">Changing your display name costs <span id="name-cost"></span> Eldercoins.</p>
+                <p class="card-hint" id="name-cooldown" hidden></p>
+                <form id="name-form" class="form" novalidate>
+                    <div class="form-row">
+                        <label for="name-new">New display name</label>
+                        <input type="text" id="name-new" name="newName" maxlength="12" required>
+                    </div>
+                    <div class="form-error" id="name-error" hidden></div>
+                    <div class="form-success" id="name-success" hidden></div>
+                    <button type="submit" class="btn">Change display name</button>
+                </form>
+                <div id="name-revert" hidden>
+                    <p class="card-hint">Changed your mind? You can go back to <strong id="name-revert-name"></strong>.</p>
+                    <button type="button" class="btn btn-secondary" id="name-revert-btn">Revert display name</button>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2>Discord</h2>
+                <div id="discord-unlinked" hidden>
+                    <p class="card-hint">Link your Discord account to show it on your profile and get your in-game roles on our server.</p>
+                    <button type="button" class="btn" id="discord-link-btn">Link Discord</button>
+                </div>
+                <div id="discord-linked" hidden>
+                    <div class="discord-user">
+                        <img id="discord-avatar" alt="" hidden>
+                        <span id="discord-name"></span>
+                    </div>
+                    <button type="button" class="btn btn-danger" id="discord-unlink-btn">Unlink Discord</button>
+                </div>
+                <div class="form-error" id="discord-error" hidden></div>
+            </section>
+        </div>
+    </main>
+
+    <div id="footer"></div>
+
+    <script src="/shared/auth.js?v=2"></script>
+    <script src="/shared/navbar.js?v=17"></script>
+    <script src="/shared/footer.js?v=6"></script>
+    <script src="/js/config.js?v=1"></script>
+    <script src="/js/account.js?v=1"></script>
+    <script src="/js/dashboard.js?v=1"></script>
+</body>
+</html>
