@@ -36,6 +36,17 @@ body {
 .store-actions { display: flex; align-items: center; gap: 10px; }
 .store-state { text-align: center; color: var(--text-dim); padding: 60px 0; }
 .store-state .btn { margin-top: 14px; }
+/* === Login card (logged out) === */
+.store-gate {
+    max-width: 420px; margin: 40px auto 0; text-align: center;
+    background: var(--bg-card); border: 1px solid var(--border-hover); border-radius: 16px; padding: 28px;
+}
+.store-gate h2 { font-family: 'Cinzel', serif; font-size: 1.15rem; font-weight: 700; color: var(--text); margin: 0 0 6px; }
+.gate-hint { color: var(--text-dim); font-size: 0.9rem; line-height: 1.55; margin: 0 0 20px; }
+.store-gate .btn-row { justify-content: center; }
+.gate-links { color: var(--text-dim); font-size: 0.85rem; margin: 20px 0 0; }
+.gate-links a { color: var(--accent); text-decoration: none; }
+.gate-links a:hover { color: var(--gold); }
 .section-title { font-family: 'Cinzel', serif; font-size: 1rem; font-weight: 700; letter-spacing: 0.06em; color: var(--text); margin: 0 0 14px; }
 .muted { color: var(--text-dim); font-size: 0.9rem; }
 

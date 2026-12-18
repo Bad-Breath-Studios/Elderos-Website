@@ -71,7 +71,7 @@ Account management on the web (replaces the launcher's account screens). Pages: 
 **Tests:** `tools/account-e2e/` (headless Chrome against a local Hub).
 
 ### Store (`Store/`)
-The web store (replaces the launcher's store). One page with hash tabs (`#featured`, `#limited`, one per product category, `#eldercoins`), two localStorage carts (`elderos_store_items`, `elderos_store_coins`), and `/checkout/success` + `/checkout/cancel` for Stripe Checkout (`returnTo:"web"`). Pure helpers in `js/store-model.js` and `js/carts.js` (unit tests: `node --test tools/store-e2e/unit.test.mjs`). Product images come from `https://api.elderos.io/assets/store/…` (allowed in the CSP).
+The web store (replaces the launcher's store). Logged-out visitors see only a login card (`#store-gate`); the store (`#store-app`) loads after login. One page with hash tabs (`#featured`, `#limited`, one per product category, `#eldercoins`), two localStorage carts (`elderos_store_items`, `elderos_store_coins`), and `/checkout/success` + `/checkout/cancel` for Stripe Checkout (`returnTo:"web"`). Pure helpers in `js/store-model.js` and `js/carts.js` (unit tests: `node --test tools/store-e2e/unit.test.mjs`). Product images come from `https://api.elderos.io/assets/store/…` (allowed in the CSP).
 **API:** `https://api.elderos.io/api/store/*`, `/api/stripe/create-checkout`, `/api/stripe/checkout-status`.
 **Tests:** `tools/store-e2e/` (headless Chrome against a local Hub).
 

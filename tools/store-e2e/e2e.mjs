@@ -145,12 +145,32 @@ const count = (sel) => evaluate(`document.querySelectorAll(${js(sel)}).length`);
 const otherSession = 'cs_test_e2e_other_' + rnd;
 
 try {
-  await step('store loads logged out with tabs', async () => {
+  await step('logged out: only the login card, nothing loaded', async () => {
     await goto('/');
+    await waitFor(visible('store-gate'), 'login card');
+    if (!(await evaluate(`document.getElementById('store-app').hidden`))) throw new Error('store shown logged out');
+    if (await count('.product-card, .store-tab, .package-card') !== 0) throw new Error('store content rendered logged out');
+    await sleep(500);
+    const asked = await evaluate(`performance.getEntriesByType('resource').some(e => e.name.includes('/api/store/'))`);
+    if (asked) throw new Error('store API called while logged out');
+    const links = await evaluate(`[...document.querySelectorAll('#store-gate a')].map(a => a.href)`);
+    if (!links.includes('https://account.elderos.io/register') || !links.includes('https://account.elderos.io/forgot-password')) {
+      throw new Error('gate links: ' + links);
+    }
+    await click('gate-login');
+    await waitFor(`document.getElementById('nav-login-modal').classList.contains('active')`, 'navbar login window');
+    await evaluate(`document.getElementById('nav-login-close').click(); true`);
+  });
+
+  await step('log in: the store loads with tabs', async () => {
+    await loginInPage();
+    await sleep(500);
+    await waitFor(visible('store-app'), 'store shown');
     await waitFor(`document.querySelectorAll('.store-tab').length >= 3`, 'tabs');
+    if (!(await evaluate(`document.getElementById('store-gate').hidden`))) throw new Error('login card still shown');
     const tabs = await evaluate(`[...document.querySelectorAll('.store-tab')].map(b => b.dataset.tab)`);
     if (tabs[0] !== 'featured' || tabs[tabs.length - 1] !== 'eldercoins') throw new Error('tabs: ' + tabs);
-    if (!(await evaluate(`document.getElementById('balance-pill').hidden`))) throw new Error('balance shown logged out');
+    await waitFor(visible('balance-pill'), 'balance pill');
     const csp = await evaluate(`fetch('/').then(r => r.headers.get('content-security-policy') || '')`);
     if (!/img-src[^;]*https:\/\/cdn\.discordapp\.com/.test(csp)) throw new Error('CSP img-src does not allow Discord avatars');
   });
@@ -212,9 +232,7 @@ try {
 
   await step('logged in with 0 coins: checkout blocked with the shortfall', async () => {
     await goto('/#featured');
-    await loginInPage();
-    await sleep(500);
-    await waitFor(visible('balance-pill'), 'balance pill');
+    await waitFor(`Store.state.balance === 0`, 'balance loaded');
     await click('items-cart-btn');
     await waitFor(visible('items-cart-short'), 'short message');
     if (!(await evaluate(`document.getElementById('items-checkout-btn').disabled`))) throw new Error('checkout enabled');

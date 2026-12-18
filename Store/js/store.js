@@ -198,6 +198,13 @@ const Store = (() => {
 
     function init() {
         if (StoreApi.takeSessionExpiredFlag()) $('session-banner').hidden = false;
+        if (!Auth.isLoggedIn()) {
+            // the store is for logged-in players only: show the login card and load nothing
+            $('store-gate').hidden = false;
+            $('gate-login').addEventListener('click', () => StoreApi.openLogin());
+            return;
+        }
+        $('store-app').hidden = false;
         Products.init();
         if (typeof CartPanels !== 'undefined') CartPanels.init();
         if (typeof Checkout !== 'undefined') Checkout.init();
