@@ -28,7 +28,7 @@ Today (`StripeApiServer.handleCheckoutCompleted`, `StoreService.creditTokens`):
 
 New behaviour, in **one transaction** (`SqlExecutor.inTransaction`):
 1. Parse the session's cart from metadata (`items` = `"id:qty,id:qty"`, or legacy `packageId`) and resolve each package.
-2. Totals: `tokens = Σ (tokens + bonusTokens) × qty`, `cents = Σ priceCents × qty`. `package_id` = the package id when the session has exactly one line with quantity 1, otherwise `NULL`.
+2. Totals: `tokens = Σ (tokens + bonusTokens) × qty`, `cents = Σ priceCents × qty`. `package_id` = the package id when the session contains a single distinct package (any quantity), otherwise `NULL`.
 3. `INSERT INTO token_purchases (...) VALUES (...) ON CONFLICT (stripe_session_id) DO NOTHING RETURNING id`.
 4. Only if a row was inserted: add `tokens` to `eldercoin_balance` and `cents` to `spent`; then update the donator rank.
 - Credit only when the session's `payment_status` is `"paid"`.
