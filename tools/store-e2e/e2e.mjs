@@ -2,7 +2,7 @@
 // usage: DBPW=<local db password> node e2e.mjs <chrome.exe> [siteBase=http://127.0.0.1:8721]
 // Needs: serve.py running (port 8721) and a local Hub on http://localhost:8084 (see README). Never run against production.
 // Registers one throwaway account (st + random); the Hub allows 3 registrations per IP per hour.
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { createHmac } from 'node:crypto';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -18,9 +18,27 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // - 'network' log entries are the browser reporting 4xx responses the test provokes on purpose
 const IGNORE = [/localhost:4(7321|7015)/, /favicon\.ico/];
 
+if (!process.env.DBPW) { console.error('DBPW (local DB password) is not set'); process.exit(2); }
 const profile = mkdtempSync(join(tmpdir(), 'store-e2e-'));
 const chrome = spawn(chromePath, ['--headless=new', `--remote-debugging-port=${DEBUG_PORT}`,
   `--user-data-dir=${profile}`, '--no-first-run', '--window-size=1366,900', '--no-default-browser-check', 'about:blank'], { stdio: 'ignore' });
+
+let ws;
+let cleaned = false;
+async function cleanup() { // kill Chrome, wait until it has exited, then remove its profile
+  if (cleaned) return;
+  cleaned = true;
+  try { ws?.close(); } catch { /* already closed */ }
+  if (chrome.exitCode === null && chrome.signalCode === null) {
+    const exited = new Promise((r) => chrome.once('exit', r));
+    chrome.kill();
+    await Promise.race([exited, sleep(10000)]);
+  }
+  try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
+  catch (e) { console.error('could not remove ' + profile + ': ' + e.code); }
+}
+let exitCode = 1;
+try {
 
 let wsUrl;
 for (let i = 0; i < 50 && !wsUrl; i++) {
@@ -30,9 +48,9 @@ for (let i = 0; i < 50 && !wsUrl; i++) {
   } catch { /* not up yet */ }
   if (!wsUrl) await sleep(200);
 }
-if (!wsUrl) { console.error('Chrome did not start'); chrome.kill(); process.exit(2); }
+if (!wsUrl) { console.error('Chrome did not start'); exitCode = 2; throw new Error('Chrome did not start'); }
 
-const ws = new WebSocket(wsUrl);
+ws = new WebSocket(wsUrl);
 await new Promise((r) => ws.addEventListener('open', r));
 let nextId = 0;
 const pending = new Map();
@@ -93,7 +111,6 @@ async function step(name, fn) {
 }
 
 // ---- store-specific helpers ----
-import { execFileSync } from 'node:child_process';
 const API = 'http://localhost:8084';
 const PSQL = 'C:/Program Files/PostgreSQL/18/bin/psql.exe';
 const sql = (q) => execFileSync(PSQL, ['-h', '127.0.0.1', '-U', 'elderos_user', '-d', 'elderos_main', '-tAc', q],
@@ -115,10 +132,11 @@ const rnd = Math.random().toString(36).slice(2, 8);
 const username = 'st' + rnd;
 const reg = await (await fetch(`${API}/api/auth/register`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({ username, email: `${username}@example.test`, password: 'e2e-' + rnd + '-pass' }) })).json();
-if (!reg.token) { console.error('register failed', reg.message); process.exit(2); }
+if (!reg.token) { console.error('register failed', reg.message); exitCode = 2; throw new Error('register failed'); }
 const accountId = Number(sql(`select id from accounts where username = '${username}'`));
 const balance = () => Number(sql(`select eldercoin_balance from accounts where id = ${accountId}`));
 const loginInPage = () => evaluate(`Auth.storeLogin(${js(reg.token)}, ${js(reg.account)}); location.reload(); true`);
+const reload = async () => { await send('Page.reload'); await sleep(300); await waitFor(`document.readyState === 'complete'`, 'reload'); };
 const count = (sel) => evaluate(`document.querySelectorAll(${js(sel)}).length`);
 const otherSession = 'cs_test_e2e_other_' + rnd;
 
@@ -132,10 +150,28 @@ try {
   });
 
   await step('category tab: search, world filter, sort', async () => {
-    const cat = await evaluate(`Store.state.tabs.find(t => !['featured','limited','eldercoins'].includes(t))`);
+    // prefer a category that has a world-restricted product so the world filter can be checked for real
+    const cat = await evaluate(`(() => {
+      const cats = Store.state.tabs.filter(t => !['featured','limited','eldercoins'].includes(t));
+      const restricted = Store.state.products.find(p => Array.isArray(p.worlds) && p.worlds.length && !p.worlds.includes('all') && cats.includes(p.category));
+      return restricted ? restricted.category : cats[0];
+    })()`);
     await goto('/#' + cat);
     await waitFor(`document.querySelectorAll('#category-grid .product-card').length > 0`, 'grid');
     const all = await count('#category-grid .product-card');
+    const worlds = await evaluate(`[...new Set(Store.state.products.filter(p => p.category === ${js(cat)}).flatMap(p => Array.isArray(p.worlds) ? p.worlds : []))].filter(w => w !== 'all')`);
+    if (!worlds.length) throw new Error('no world-restricted product in category ' + cat + ' to test the world filter with');
+    let narrowed = false;
+    for (const w of worlds) {
+      await evaluate(`(() => { const s = document.getElementById('filter-world'); s.value = ${js(w)}; s.dispatchEvent(new Event('change')); })()`);
+      const want = await evaluate(`Store.state.products.filter(p => p.category === ${js(cat)} && (!Array.isArray(p.worlds) || !p.worlds.length || p.worlds.includes('all') || p.worlds.includes(${js(w)}))).map(p => p.id).sort()`);
+      const got = await evaluate(`[...document.querySelectorAll('#category-grid .product-card')].map(c => c.dataset.productId).sort()`);
+      if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`world ${w}: shown ${got} expected ${want}`);
+      if (got.length < all) narrowed = true;
+    }
+    if (!narrowed) throw new Error('world filter never changed the product set');
+    await evaluate(`(() => { const s = document.getElementById('filter-world'); s.value = 'all'; s.dispatchEvent(new Event('change')); })()`);
+    if (await count('#category-grid .product-card') !== all) throw new Error('all worlds did not restore the full set');
     await evaluate(`(() => { const i = document.getElementById('filter-search'); i.value = 'zzzz-no-match'; i.dispatchEvent(new Event('input')); })()`);
     await waitFor(visible('category-empty'), 'empty state');
     await evaluate(`(() => { const i = document.getElementById('filter-search'); i.value = ''; i.dispatchEvent(new Event('input')); })()`);
@@ -151,8 +187,10 @@ try {
     await click('pm-add');
     await waitFor(`document.getElementById('product-modal').hidden`, 'modal closed');
     if (await evaluate(`Carts.items.count()`) !== 2) throw new Error('cart count');
-    await goto('/#featured');
-    if (await text('items-cart-count') !== '2') throw new Error('badge after reload');
+    await reload();
+    await waitFor(`Store.state.products.length > 0`, 'store reloaded');
+    if (await evaluate(`Carts.items.count()`) !== 2) throw new Error('cart lost on reload');
+    await waitFor(`document.getElementById('items-cart-count').textContent === '2'`, 'badge after reload');
   });
 
   await step('limited tab follows the event window', async () => {
@@ -178,9 +216,7 @@ try {
 
   await step('item checkout succeeds and updates the balance', async () => {
     sql(`update accounts set eldercoin_balance = 1000000 where id = ${accountId}`);
-    await send('Page.reload'); // same URL + hash would not reload, so the new balance would not be fetched
-    await sleep(300);
-    await waitFor(`document.readyState === 'complete'`, 'reload');
+    await reload(); // same URL + hash would not reload, so the new balance would not be fetched
     await waitFor(visible('balance-pill'), 'balance');
     await waitFor(`Store.state.balance === 1000000`, 'balance loaded');
     await evaluate(`Checkout.openItems()`);
@@ -245,10 +281,16 @@ try {
 } catch {
   // the failing step is already printed
 } finally {
-  sql(`delete from token_purchases where stripe_session_id = '${otherSession}'`);
-  sql(`update accounts set eldercoin_balance = 0 where id = ${accountId}`);
+  // each statement on its own so one failure does not skip the others
+  for (const q of [`delete from token_purchases where stripe_session_id = '${otherSession}'`,
+                   `update accounts set eldercoin_balance = 0 where id = ${accountId}`]) {
+    try { sql(q); } catch (e) { failed = true; console.error('DB cleanup failed: ' + q.split(' ')[0]); }
+  }
 }
 
 console.log(problems.length ? `\nConsole problems:\n${problems.join('\n')}` : '\nNo console errors.');
-ws.close(); chrome.kill(); try { rmSync(profile, { recursive: true, force: true }); } catch { /* chrome may still hold files */ }
-process.exit(failed || problems.length ? 1 : 0);
+exitCode = failed || problems.length ? 1 : 0;
+} finally {
+  await cleanup();
+}
+process.exit(exitCode);
