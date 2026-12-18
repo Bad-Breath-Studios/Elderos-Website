@@ -269,6 +269,20 @@ try {
     if (balance() !== before - total) throw new Error(`deducted ${before - balance()}, cart total ${total}`);
     const shown = await evaluate(`Number(document.getElementById('balance-amount').textContent.replace(/,/g, ''))`);
     if (shown !== balance()) throw new Error(`balance shown ${shown} vs db ${balance()}`);
+    const doneText = await evaluate(`document.querySelector('#checkout-done p').textContent`);
+    if (doneText !== 'Log in to a game world and type ::claim to collect your items.') throw new Error('purchase message: ' + doneText);
+    const rows = sql(`select coalesce(items::text, 'NULL') || '|' || coalesce(array_to_string(worlds, ','), 'NULL') || '|' || delivered from item_purchases where account_id = ${accountId} order by id`)
+      .trim().split(/\r?\n/).filter(Boolean);
+    if (!rows.length) throw new Error('no purchase rows');
+    for (const row of rows) {
+      const [items, worlds, delivered] = row.split('|');
+      if (!items.startsWith('[{"id": ') || !/^(economy|pvp)(,(economy|pvp))?$/.test(worlds) || delivered !== 'false') {
+        throw new Error('purchase row snapshot: ' + row);
+      }
+    }
+    const refused = await evaluate(`StoreApi.purchaseBatch([{ productId: 'prestigious-graceful', quantity: 1 }]).then(() => 'bought', e => e.message)`);
+    if (!refused.startsWith("This item isn't available yet")) throw new Error('product without items: ' + refused);
+    if (sql(`select count(*) from item_purchases where account_id = ${accountId}`).trim() !== String(rows.length)) throw new Error('refused purchase wrote a row');
   });
 
   await step('eldercoins tab: add two packages to the coin cart', async () => {
