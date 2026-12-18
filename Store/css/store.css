@@ -173,6 +173,15 @@ body {
 }
 .filter-bar input { flex: 1 1 220px; }
 .filter-bar input:focus, .filter-bar select:focus { outline: none; border-color: var(--accent); }
+.select-wrap { position: relative; display: inline-flex; }
+.select-wrap::after {
+    content: ''; position: absolute; right: 14px; top: 50%; width: 7px; height: 7px; margin-top: -6px;
+    border-right: 2px solid var(--text-dim); border-bottom: 2px solid var(--text-dim); transform: rotate(45deg);
+    pointer-events: none; transition: border-color 0.15s ease;
+}
+.select-wrap:hover::after, .select-wrap:focus-within::after { border-color: var(--accent); }
+.filter-bar select { appearance: none; -webkit-appearance: none; padding-right: 36px; cursor: pointer; }
+.filter-bar select option { background: var(--bg-card); color: var(--text); }
 .filter-count { color: var(--text-dim); font-size: 0.85rem; margin-left: auto; }
 
 /* === Modal === */
@@ -257,6 +266,8 @@ body {
 .coins-points li { display: grid; gap: 4px; background: var(--bg-card); border: 1px solid var(--border-hover); border-radius: 12px; padding: 14px; }
 .coins-points strong { color: var(--text); }
 .coins-points span { color: var(--text-dim); font-size: 0.85rem; }
+.coins-points .point-icon { width: 28px; height: 28px; justify-self: center; color: #8b5cf6; margin-bottom: 4px; }
+.point-icon .icon-cutout { fill: var(--bg-card); }
 .package-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
 .package-card {
     position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;

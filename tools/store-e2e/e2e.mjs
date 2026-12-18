@@ -184,6 +184,11 @@ try {
     })()`);
     await goto('/#' + cat);
     await waitFor(`document.querySelectorAll('#category-grid .product-card').length > 0`, 'grid');
+    const look = await evaluate(`['filter-world', 'filter-sort'].map(id => {
+      const s = document.getElementById(id);
+      return [getComputedStyle(s).appearance, s.parentElement.className].join(' ');
+    })`);
+    if (look.some(l => l !== 'none select-wrap')) throw new Error('dropdowns not restyled: ' + look);
     const all = await count('#category-grid .product-card');
     const worlds = await evaluate(`[...new Set(Store.state.products.filter(p => p.category === ${js(cat)}).flatMap(p => Array.isArray(p.worlds) ? p.worlds : []))].filter(w => w !== 'all')`);
     if (!worlds.length) throw new Error('no world-restricted product in category ' + cat + ' to test the world filter with');
@@ -267,6 +272,7 @@ try {
   await step('eldercoins tab: add two packages to the coin cart', async () => {
     await goto('/#eldercoins');
     await waitFor(`document.querySelectorAll('.package-card').length > 1`, 'packages');
+    if (await count('.coins-points li > svg.point-icon') !== 3) throw new Error('feature card icons missing');
     await evaluate(`document.querySelectorAll('.package-btn')[0].click(); document.querySelectorAll('.package-btn')[1].click(); true`);
     if (await evaluate(`Carts.coins.count()`) !== 2) throw new Error('coin cart');
     await waitFor(`document.getElementById('cart-count').textContent === String(Carts.items.count() + Carts.coins.count())`, 'cart badge');
