@@ -14,9 +14,8 @@ const DEBUG_PORT = 9341;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Console noise that is expected and not a failure:
-// - the navbar's launcher bridge probe (localhost:47015, 47321) is blocked by CSP on every site by design
 // - 'network' log entries are the browser reporting 4xx responses the test provokes on purpose
-const IGNORE = [/localhost:4(7321|7015)/, /favicon\.ico/];
+const IGNORE = [/favicon\.ico/];
 
 const profile = mkdtempSync(join(tmpdir(), 'account-e2e-'));
 const chrome = spawn(chromePath, ['--headless=new', `--remote-debugging-port=${DEBUG_PORT}`,
