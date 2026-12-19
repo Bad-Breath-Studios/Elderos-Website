@@ -376,17 +376,18 @@
         document.documentElement.style.visibility = '';
     }
 
-    // Remembers for 5 minutes, across every *.elderos.io site, that the site is not locked,
-    // so page switches don't stay hidden while the lockdown check runs.
-    const SITE_OPEN_COOKIE = 'elderos_site_open';
+    // Pages show at once and the lockdown check runs in the background. Only when a check in
+    // the last 5 minutes (on any *.elderos.io site) found the site locked do pages stay hidden
+    // until the check answers (lockdown-check.js reads this cookie in <head>).
+    const SITE_LOCKED_COOKIE = 'elderos_site_locked';
 
-    function siteOpenRemembered() {
-        return new RegExp('(?:^|;\\s*)' + SITE_OPEN_COOKIE + '=1(?:;|$)').test(document.cookie);
+    function siteLockedRemembered() {
+        return new RegExp('(?:^|;\\s*)' + SITE_LOCKED_COOKIE + '=1(?:;|$)').test(document.cookie);
     }
 
-    function setSiteOpenCookie(maxAge) {
+    function setSiteLockedCookie(maxAge) {
         const domain = window.location.hostname.endsWith('elderos.io') ? '; domain=.elderos.io; secure' : '';
-        document.cookie = SITE_OPEN_COOKIE + '=1; max-age=' + maxAge + '; path=/; samesite=lax' + domain;
+        document.cookie = SITE_LOCKED_COOKIE + '=1; max-age=' + maxAge + '; path=/; samesite=lax' + domain;
     }
 
     /** Returns true if it redirected away because the site is locked. */
@@ -395,10 +396,10 @@
             const resp = await fetch('https://api.elderos.io/api/v1/public/site-status');
             const data = await resp.json();
             if (!data.lockdown) {
-                setSiteOpenCookie(300);
+                setSiteLockedCookie(0);
                 return false;
             }
-            setSiteOpenCookie(0);
+            setSiteLockedCookie(300);
             // Check if admin bypass is enabled and user qualifies
             let canBypass = false;
             if (data.adminBypass && typeof Auth !== 'undefined' && Auth.isLoggedIn()) {
@@ -437,12 +438,13 @@
             return;
         }
 
-        // Site lockdown — redirect non-homepage subdomains. If a recent check found the
-        // site open, show the page now and re-check in the background.
+        // Site lockdown — redirect non-homepage subdomains. The page shows now and the check
+        // runs in the background (a lockdown redirects a moment later), unless a recent check
+        // found the site locked: then the page waits hidden for the check.
         const host = window.location.hostname;
         const isHomepage = (host === 'elderos.io' || host === 'www.elderos.io' || host === 'localhost');
         if (!isHomepage) {
-            if (siteOpenRemembered()) {
+            if (!siteLockedRemembered()) {
                 checkLockdown();
             } else if (await checkLockdown()) {
                 return;
