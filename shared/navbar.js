@@ -81,6 +81,25 @@
         [...root.classList].filter(c => c.startsWith('pl-lock-')).forEach(c => root.classList.remove(c));
         if (!staff) lockedPages.forEach(key => root.classList.add('pl-lock-' + key));
         root.classList.toggle('pl-reg-closed', !!regClosed);
+        balanceNavSides();
+    }
+
+    // The two link groups beside the logo get the same width: the side with fewer (or shorter)
+    // links shares the spare room out evenly (space-evenly in .nav-side), so they line up however
+    // many links a page lock hides.
+    function balanceNavSides() {
+        const sides = document.querySelectorAll('.shared-nav .nav-side');
+        if (sides.length !== 2) return;
+        sides.forEach(s => { s.style.minWidth = ''; });
+        if (window.innerWidth < 1100) return; // links live in the hamburger menu
+        const width = Math.max(sides[0].scrollWidth, sides[1].scrollWidth);
+        // Only when it is a small stretch: spreading a short side a long way (3 links against 4)
+        // leaves gaps that look worse than the plain layout.
+        for (const side of sides) {
+            const links = [...side.children].filter(a => a.offsetParent !== null).length;
+            if ((width - side.scrollWidth) / (links + 1) > 20) return;
+        }
+        sides.forEach(s => { s.style.minWidth = width + 'px'; });
     }
 
     applyPrelaunchClasses(rememberedLockedPages(), readCookie(REG_CLOSED_COOKIE) === '1',
@@ -240,11 +259,11 @@
         return `
             <nav class="shared-nav" id="shared-nav">
                 <div class="nav-group">
-                    <div class="nav-left">
+                    <div class="nav-left"><div class="nav-side">
                         <a href="https://wiki.elderos.io" class="nav-link" target="_blank" rel="noopener noreferrer">Wiki</a>
                         <a href="https://hiscores.elderos.io" class="nav-link${activeClass('hiscores')}">Hiscores</a>
                         <a href="https://news.elderos.io" class="nav-link${activeClass('news')}">News</a>
-                    </div>
+                    </div></div>
 
                     <div class="nav-center">
                         <a href="https://elderos.io" class="nav-logo">
@@ -253,12 +272,12 @@
                         <div class="nav-logo-glow"></div>
                     </div>
 
-                    <div class="nav-right-links">
+                    <div class="nav-right-links"><div class="nav-side">
                         <a href="https://store.elderos.io" data-page-link="store" class="nav-link${activeClass('store')}">Store</a>
                         <a href="https://adventurers.elderos.io" class="nav-link${activeClass('adventurers')}">Adventurers</a>
                         <a href="https://creators.elderos.io" data-page-link="creators" class="nav-link${activeClass('creators')}">Creators</a>
                         <a href="https://vote.elderos.io" class="nav-link${activeClass('vote')}">Vote</a>
-                    </div>
+                    </div></div>
                 </div>
 
                 ${authHTML}
@@ -531,6 +550,13 @@
         revealPage();
 
         container.innerHTML = buildNavHTML();
+        balanceNavSides();
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(balanceNavSides);
+        let balanceTimer = null;
+        window.addEventListener('resize', () => {
+            clearTimeout(balanceTimer);
+            balanceTimer = setTimeout(balanceNavSides, 100);
+        });
         addStaffLinksWhenKnown();
 
         // Scroll effect

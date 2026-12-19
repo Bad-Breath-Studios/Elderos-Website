@@ -41,7 +41,7 @@ Every site renders the same navbar from `shared/`: load `shared/auth.js`, `share
 - **Breakpoints:** below 1100px the links collapse into the hamburger; 1100–1479px link padding is
   `8px 10px`; 1100–1359px the logged-in username is hidden (the button keeps `aria-label`/`title`).
 - **Cache busting:** whenever `shared/navbar.*` changes, bump its `?v=` on **every** page that loads it
-  (24 pages; currently `navbar.css?v=12`, `navbar.js?v=29`). `grep -rl "navbar.js?v=" --include=*.html .`
+  (24 pages; currently `navbar.css?v=13`, `navbar.js?v=30`). `grep -rl "navbar.js?v=" --include=*.html .`
 - **Deploy:** `.cpanel.yml` copies `shared/` into every subdomain folder.
 - **Lockdown check:** `navbar.js` asks `api.elderos.io/api/v1/public/site-status` on every non-homepage site
   and redirects to elderos.io when locked (staff bypass aside). Pages show at once and the check runs in

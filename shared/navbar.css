@@ -39,6 +39,16 @@
     width: 100%;
 }
 
+/* Each group's links sit in a .nav-side; navbar.js (balanceNavSides) gives both the same
+   min-width, and the shorter one shares the spare room out evenly (around every link), so both
+   sides are the same width without big gaps. */
+.nav-side {
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    gap: 4px;
+}
+
 /* === Left Links === */
 .nav-left {
     display: flex;
