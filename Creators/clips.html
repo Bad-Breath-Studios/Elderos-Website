@@ -199,16 +199,17 @@
                 <h3 class="step-title">Set Up the Replay Buffer</h3>
                 <p class="step-desc">The replay buffer is what saves the last N seconds when triggered. Configure it in OBS:</p>
                 <div class="step-instructions">
-                    <div class="step-instruction">Go to <strong>Settings</strong> &rarr; <strong>Output</strong></div>
-                    <div class="step-instruction">Switch to <strong>Advanced</strong> output mode (dropdown at top)</div>
-                    <div class="step-instruction">Click the <strong>Replay Buffer</strong> tab</div>
+                    <div class="step-instruction">In OBS, click <strong>File</strong> in the top menu bar &rarr; <strong>Settings</strong></div>
+                    <div class="step-instruction">In the left sidebar, click <strong>Output</strong></div>
+                    <div class="step-instruction">At the top of the Output page, change the <strong>Output Mode</strong> dropdown to <strong>Advanced</strong></div>
+                    <div class="step-instruction">You'll see tabs along the top: Streaming, Recording, Audio, <strong>Replay Buffer</strong> &mdash; click <strong>Replay Buffer</strong></div>
                     <div class="step-instruction">Check <strong>Enable Replay Buffer</strong></div>
                     <div class="step-instruction">Set <strong>Maximum Replay Time</strong> to <code>60</code>&ndash;<code>120</code> seconds</div>
                     <div class="step-instruction">Click <strong>Apply</strong></div>
                 </div>
                 <div class="step-note">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                    <span>Longer replay times use more RAM. 90 seconds is a good balance &mdash; it captures the event plus your reaction without eating too much memory.</span>
+                    <span>Longer replay times use more RAM. 90 seconds is a good balance &mdash; it captures the event plus your reaction without eating too much memory. The Replay Buffer tab only appears when Output Mode is set to Advanced.</span>
                 </div>
             </div>
         </div>
@@ -223,6 +224,10 @@
                     <div class="step-instruction">In OBS, under <strong>Sources</strong>, click <strong>+</strong> &rarr; <strong>Game Capture</strong> (or Window Capture)</div>
                     <div class="step-instruction">Select the Elderos client window</div>
                     <div class="step-instruction">Click <strong>OK</strong> &mdash; you should see the game in the OBS preview</div>
+                </div>
+                <div class="step-note">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                    <span>If you see black bars around the game, right-click the source in the preview and select <strong>Resize output (source size)</strong> to match the canvas to the game window. Alternatively, right-click &rarr; <strong>Transform</strong> &rarr; <strong>Fit to screen</strong> to stretch it to fill the canvas.</span>
                 </div>
             </div>
         </div>
