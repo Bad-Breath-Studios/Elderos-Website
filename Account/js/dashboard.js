@@ -59,17 +59,87 @@
         $('logged-out').hidden = false;
     }
 
+    const STAFF_ROLES = ['OWNER', 'DEVELOPER', 'ADMINISTRATOR', 'MODERATOR', 'SUPPORT'];
+    const SNOWFLAKE = /^\d{5,25}$/;
+    const AVATAR_HASH = /^(a_)?[0-9a-f]{32}$/;
+
+    function titleCase(text) {
+        return String(text).toLowerCase().replace(/[_-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    }
+
+    function fmtDay(v) {
+        const n = typeof v === 'string' && /^\d+$/.test(v) ? Number(v) : v;
+        const d = v === null || v === undefined || v === '' ? null : new Date(n);
+        return d && !isNaN(d.getTime()) ? d.toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) : '—';
+    }
+
+    function discordAvatarUrl(a, size) {
+        if (!a.discordId || !a.discordAvatarHash) return null;
+        if (!SNOWFLAKE.test(String(a.discordId)) || !AVATAR_HASH.test(String(a.discordAvatarHash))) return null;
+        return 'https://cdn.discordapp.com/avatars/' + a.discordId + '/' + a.discordAvatarHash + '.png?size=' + size;
+    }
+
+    function renderAvatar(a) {
+        const box = $('hero-avatar');
+        box.textContent = '';
+        const initial = (a.username || '?').charAt(0).toUpperCase();
+        const url = discordAvatarUrl(a, 128);
+        if (!url) {
+            box.textContent = initial;
+            return;
+        }
+        const img = document.createElement('img');
+        img.alt = '';
+        img.src = url;
+        img.addEventListener('error', () => { box.textContent = initial; });
+        box.appendChild(img);
+    }
+
+    function chip(text, kind) {
+        const span = document.createElement('span');
+        span.className = 'chip chip--' + kind;
+        span.textContent = text;
+        return span;
+    }
+
+    function renderChips(a) {
+        const chips = $('acc-chips');
+        chips.textContent = '';
+        const role = a.staffRole ? String(a.staffRole).toUpperCase() : '';
+        if (STAFF_ROLES.includes(role)) chips.appendChild(chip(titleCase(role), role));
+        if (a.donatorRank && String(a.donatorRank).toLowerCase() !== 'none') {
+            chips.appendChild(chip(titleCase(a.donatorRank) + ' donator', 'donator'));
+        }
+    }
+
+    function renderTwoFactor(on) {
+        $('acc-2fa').textContent = on ? 'On' : 'Off';
+        $('acc-2fa-dot').dataset.on = String(on);
+        $('acc-2fa-link').textContent = (on ? 'Manage' : 'Set up') + ' \u2192';
+
+        $('tfa-box').dataset.on = String(on);
+        $('tfa-title').textContent = on ? 'Two-factor is on' : 'Two-factor is off';
+        $('tfa-message').textContent = on
+            ? 'A code is needed to log in on a new device.'
+            : 'Anyone with your password can log in. Setting it up takes a minute.';
+        const action = $('tfa-action');
+        action.textContent = on ? 'Manage' : 'Set up';
+        action.classList.toggle('btn-secondary', on);
+    }
+
     function renderAccount(a) {
         $('logged-out').hidden = true;
         $('logged-in').hidden = false;
 
-        $('acc-username').textContent = a.username || '—';
+        $('acc-username').textContent = a.username || 'Adventurer';
         $('acc-email').textContent = a.email || '—';
-        $('acc-created').textContent = Account.fmtDate(a.createdAt);
+        $('acc-created').textContent = fmtDay(a.createdAt);
         $('acc-last-login').textContent = Account.fmtDate(a.lastLoginAt);
         $('acc-balance').textContent = Account.fmtNumber(a.eldercoins_balance);
-        $('acc-rank').textContent = a.donatorRank && a.donatorRank !== 'none' ? a.donatorRank : 'None';
-        $('acc-2fa').textContent = a.twoFactorEnabled ? 'On' : 'Off';
+        $('profile-link').href = 'https://adventurers.elderos.io/' + encodeURIComponent(a.username || '');
+        renderAvatar(a);
+        renderChips(a);
+        renderTwoFactor(!!a.twoFactorEnabled);
 
         $('name-cost').textContent = Account.fmtNumber(a.nameChangeCost || 5000);
         if (a.nameChangeCooldownExpiresAt) {
@@ -89,9 +159,9 @@
             $('discord-linked').hidden = false;
             $('discord-name').textContent = a.discordUsername || 'Discord account';
             const avatar = $('discord-avatar');
-            if (a.discordAvatarHash) {
-                avatar.src = 'https://cdn.discordapp.com/avatars/' + encodeURIComponent(a.discordId) + '/'
-                    + encodeURIComponent(a.discordAvatarHash) + '.png?size=64';
+            const url = discordAvatarUrl(a, 64);
+            if (url) {
+                avatar.src = url;
                 avatar.hidden = false;
             } else {
                 avatar.removeAttribute('src');
