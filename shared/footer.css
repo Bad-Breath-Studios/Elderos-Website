@@ -3,6 +3,11 @@
    ================================================================ */
 
 /* === Footer Container === */
+/* Same font on every page, whatever the page's body font is (see navbar.css) */
+#footer {
+    font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
 .shared-footer {
     position: relative;
     z-index: 2;

@@ -84,7 +84,7 @@
     }
 
     applyPrelaunchClasses(rememberedLockedPages(), readCookie(REG_CLOSED_COOKIE) === '1',
-        typeof Auth !== 'undefined' && isStaffUser(Auth.getUser()));
+        typeof Auth !== 'undefined' && isStaffUser(trustedCachedUser()));
 
     function getAvatarHTML(user, username, size) {
         const initial = escapeHtml(username ? username.charAt(0).toUpperCase() : '?');
@@ -129,14 +129,27 @@
      * The account is cached per site (localStorage), so a site the player has not logged in on
      * yet has no staff flag: fetch it once, then add the Staff Panel links if they are staff.
      */
-    // The logged-in account. Account data is cached per site (localStorage), so a site that
-    // has none yet asks the Hub once; every caller shares that one request.
+    // The account cached on this site, if it can be trusted: account data is cached per site
+    // (localStorage), so it can be from before the Hub sent staff fields (no isStaff) or belong to
+    // another account than the login cookie (someone logged in as someone else on another site).
+    function trustedCachedUser() {
+        if (typeof Auth === 'undefined' || !Auth.isLoggedIn()) return null;
+        const cached = Auth.getUser();
+        if (!cached || typeof cached.isStaff !== 'boolean') return null;
+        const payload = Auth.decodePayload ? Auth.decodePayload(Auth.getToken()) : null;
+        const tokenName = payload && (payload.username || payload.sub);
+        if (tokenName && cached.username && String(tokenName).toLowerCase() !== String(cached.username).toLowerCase()) return null;
+        return cached;
+    }
+
+    // The logged-in account. A site with no trusted cached copy asks the Hub once; every
+    // caller shares that one request.
     let userPromise = null;
     function loadUser() {
         if (userPromise) return userPromise;
         userPromise = (async () => {
             if (typeof Auth === 'undefined' || !Auth.isLoggedIn()) return null;
-            const cached = Auth.getUser();
+            const cached = trustedCachedUser();
             if (cached) return cached;
             try {
                 const resp = await fetch(Auth.API_BASE + '/api/auth/me', { headers: Auth.getAuthHeader() });
@@ -150,7 +163,7 @@
     }
 
     async function addStaffLinksWhenKnown() {
-        if (typeof Auth === 'undefined' || !Auth.isLoggedIn() || Auth.getUser()) return;
+        if (typeof Auth === 'undefined' || !Auth.isLoggedIn() || trustedCachedUser()) return;
         const user = await loadUser();
         if (!isStaffUser(user) || document.querySelector('.nav-staff-link')) return;
         const divider = document.querySelector('#nav-dropdown .nav-dropdown-divider');

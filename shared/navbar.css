@@ -2,6 +2,12 @@
    Elderos — Shared Navbar Styles
    ================================================================ */
 
+/* Everything navbar.js renders (bar, mobile menu, login window, dropdown) uses one font, whatever
+   the page's body font is (News, Hiscores, Home and Play use DM Sans). Every page loads Outfit. */
+#navbar {
+    font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
 /* === Navbar Container === */
 .shared-nav {
     position: fixed;
