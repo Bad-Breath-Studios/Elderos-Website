@@ -127,6 +127,7 @@ Then manually trigger deploy in cPanel → Git Version Control → "Update from 
 - Do NOT create zip files — the old zip/upload workflow is deprecated
 - Do NOT modify `.cpanel.yml` unless adding a new subdomain
 - Cache busting (`?v=N`) on CSS/JS references is still needed — Cloudflare CDN caches aggressively
+- Every site's `.htaccess` sends `Cache-Control: no-cache` for `.html`, so browsers re-check pages on each visit and see a deploy at once (without it Chrome kept old pages, with old `?v=` links, for hours). Keep that block in any new site's `.htaccess`
 
 ## Security
 

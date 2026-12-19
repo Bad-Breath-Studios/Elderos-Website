@@ -53,3 +53,12 @@ AddDefaultCharset UTF-8
 # Error documents
 ErrorDocument 403 /index.html
 ErrorDocument 404 /index.html
+
+# Pages: browsers re-check them on every visit (a quick 304 when unchanged), so a deploy shows at
+# once. Without this, browsers guess a lifetime from Last-Modified and keep serving old pages
+# (old navbar versions) for hours after a deploy. Assets keep their own caching (?v= busting).
+<IfModule mod_headers.c>
+    <FilesMatch "\.html$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>
