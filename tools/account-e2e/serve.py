@@ -25,6 +25,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *a, **kw):
         super().__init__(*a, directory=SITE, **kw)
 
+    def do_GET(self):
+        # Account/.htaccess: the old Security page redirects to the account page's Security section.
+        if re.fullmatch(r"/security(\.html)?/?", self.path.split("?", 1)[0]):
+            self.send_response(301)
+            self.send_header("Location", "/#security")
+            self.end_headers()
+            return
+        super().do_GET()
+
     def translate_path(self, path):
         clean = path.split("?", 1)[0].split("#", 1)[0]
         if clean.startswith("/shared/"):

@@ -30,6 +30,8 @@ DirectoryIndex index.html
     # Force HTTPS
     RewriteCond %{HTTPS} off
     RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+    # The old Security page is now the Security section of the account page.
+    RewriteRule ^security(\.html)?/?$ /#security [R=301,NE,L]
     # Clean URLs: /register and /register/ -> register.html
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{DOCUMENT_ROOT}/$1.html -f

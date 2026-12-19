@@ -41,7 +41,7 @@ Every site renders the same navbar from `shared/`: load `shared/auth.js`, `share
 - **Breakpoints:** below 1100px the links collapse into the hamburger; 1100–1479px link padding is
   `8px 10px`; 1100–1359px the logged-in username is hidden (the button keeps `aria-label`/`title`).
 - **Cache busting:** whenever `shared/navbar.*` changes, bump its `?v=` on **every** page that loads it
-  (25 pages; currently `navbar.css?v=10`, `navbar.js?v=23`). `grep -rl "navbar.js?v=" --include=*.html .`
+  (24 pages; currently `navbar.css?v=10`, `navbar.js?v=24`). `grep -rl "navbar.js?v=" --include=*.html .`
 - **Deploy:** `.cpanel.yml` copies `shared/` into every subdomain folder.
 
 ## Page Background
@@ -73,7 +73,7 @@ Auth-gated staff portal. Three-step login (credentials + 2FA + Discord session k
 Placeholder — voting page to be implemented.
 
 ### Account (`Account/`)
-Account management on the web (replaces the launcher's account screens). Pages: `index.html` (dashboard: details, password, display name, Discord), `register.html`, `forgot-password.html`, `security.html` (2FA). Clean URLs via `.htaccess` (`/register` → `register.html`), so every asset path is absolute. Shared helpers in `js/account.js` (`Account.api`, `bindForm`, validation). Login uses the shared navbar modal. Captcha: set `TURNSTILE_SITE_KEY` in `js/config.js` (and the Hub's `turnstile.*`, and the CSP) to turn on.
+Account management on the web (replaces the launcher's account screens). Pages: `index.html` (dashboard: header, summary tiles, a Security panel with password and the whole 2FA flow in `js/two-factor.js`, a Profile panel with display name and Discord), `register.html`, `forgot-password.html`. The old `/security` page is gone: `.htaccess` 301-redirects it to `/#security`, and links point at `account.elderos.io/#security`. Clean URLs via `.htaccess` (`/register` → `register.html`), so every asset path is absolute. Shared helpers in `js/account.js` (`Account.api`, `bindForm`, validation). Login uses the shared navbar modal. Captcha: set `TURNSTILE_SITE_KEY` in `js/config.js` (and the Hub's `turnstile.*`, and the CSP) to turn on.
 **API:** `https://api.elderos.io/api/auth/*` (Bearer from the shared `elderos_token` cookie).
 **Tests:** `tools/account-e2e/` (headless Chrome against a local Hub).
 

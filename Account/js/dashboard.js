@@ -116,15 +116,7 @@
         $('acc-2fa').textContent = on ? 'On' : 'Off';
         $('acc-2fa-dot').dataset.on = String(on);
         $('acc-2fa-link').textContent = (on ? 'Manage' : 'Set up') + ' \u2192';
-
-        $('tfa-box').dataset.on = String(on);
-        $('tfa-title').textContent = on ? 'Two-factor is on' : 'Two-factor is off';
-        $('tfa-message').textContent = on
-            ? 'A code is needed to log in on a new device.'
-            : 'Anyone with your password can log in. Setting it up takes a minute.';
-        const action = $('tfa-action');
-        action.textContent = on ? 'Manage' : 'Set up';
-        action.classList.toggle('btn-secondary', on);
+        TwoFactor.render(on);
     }
 
     function renderAccount(a) {
@@ -173,6 +165,14 @@
         }
     }
 
+    // #security / #two-factor (the old /security page redirects here): the section only exists
+    // once the account is shown, after the browser's own jump to the hash.
+    function scrollToHash() {
+        const id = window.location.hash.slice(1);
+        const target = /^[a-z-]+$/.test(id) ? document.getElementById(id) : null;
+        if (target && !target.closest('[hidden]')) target.scrollIntoView({ block: 'start' });
+    }
+
     function adoptAccount(account) {
         if (!account) return;
         Auth.storeLogin(Auth.getToken(), account);
@@ -181,6 +181,7 @@
 
     function bindActions() {
         $('login-btn').addEventListener('click', () => Account.openLogin());
+        TwoFactor.init(adoptAccount);
 
         Account.bindForm($('password-form'), async (form) => {
             const currentPassword = Account.value(form, 'currentPassword');
@@ -238,7 +239,10 @@
         }
 
         const cached = Auth.getUser();
-        if (cached) renderAccount(cached);
+        if (cached) {
+            renderAccount(cached);
+            scrollToHash();
+        }
         try {
             renderAccount(await Account.refreshAccount());
         } catch (ex) {
@@ -246,5 +250,6 @@
             if (!cached) renderAccount({});
             Account.show($('load-error'), ex.message);
         }
+        if (!cached) scrollToHash();
     });
 })();

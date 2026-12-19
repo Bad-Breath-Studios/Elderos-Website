@@ -1,17 +1,30 @@
-/* account.elderos.io/security — set up, disable and refresh backup codes for 2FA. */
+/* account.elderos.io/ — the Two-factor row: set up, backup codes, new codes, turn off. */
 (function () {
     'use strict';
 
     const $ = (id) => document.getElementById(id);
-    const SECTIONS = ['tfa-off', 'tfa-setup', 'tfa-backup', 'tfa-on'];
+    const VIEWS = ['tfa-off', 'tfa-setup', 'tfa-backup', 'tfa-on'];
     let backupCodes = [];
+    let current = null;
+    let onAccount = () => {};
 
     function only(id) {
-        SECTIONS.forEach((s) => { $(s).hidden = s !== id; });
+        current = id;
+        VIEWS.forEach((v) => { $(v).hidden = v !== id; });
     }
 
-    function render(account) {
-        only(account && account.twoFactorEnabled ? 'tfa-on' : 'tfa-off');
+    function setManageOpen(open) {
+        $('tfa-manage').hidden = !open;
+        $('tfa-manage-btn').setAttribute('aria-expanded', String(open));
+        $('tfa-manage-btn').textContent = open ? 'Close' : 'Manage';
+    }
+
+    /** From the account: off or on, unless setup or the backup codes are on screen. */
+    function render(on) {
+        if (current === 'tfa-setup' || current === 'tfa-backup') return;
+        const next = on ? 'tfa-on' : 'tfa-off';
+        if (next !== current) setManageOpen(false);
+        only(next);
     }
 
     function code(form) {
@@ -33,18 +46,19 @@
         only('tfa-backup');
     }
 
-    async function refresh() {
-        const account = await Account.refreshAccount();
-        return account;
+    async function refresh(fallback) {
+        try {
+            onAccount(await Account.refreshAccount());
+        } catch (ex) {
+            onAccount(Object.assign({}, Auth.getUser() || {}, fallback));
+        }
     }
 
-    Account.onReady(async () => {
-        if (!Auth.isLoggedIn()) {
-            window.location.replace('/');
-            return;
-        }
+    function init(callback) {
+        onAccount = callback;
 
         $('tfa-setup-btn').addEventListener('click', (e) => {
+            Account.hide($('tfa-status'));
             Account.runButton(e.currentTarget, $('tfa-off-error'), async () => {
                 const data = await Account.api('/api/auth/2fa/setup', { auth: true });
                 const qr = $('tfa-qr');
@@ -64,10 +78,16 @@
 
         $('tfa-cancel-btn').addEventListener('click', () => only('tfa-off'));
 
+        $('tfa-manage-btn').addEventListener('click', () => {
+            Account.hide($('tfa-status'));
+            setManageOpen($('tfa-manage').hidden);
+        });
+
         Account.bindForm($('tfa-verify-form'), async (form) => {
             const data = await Account.api('/api/auth/2fa/verify-setup', { auth: true, body: { code: code(form) } });
             showBackupCodes(data.backupCodes);
-            try { await refresh(); } catch (ex) { /* codes are already on screen; Done falls back to the cached user */ }
+            // The codes stay on screen; the tile and the cached account catch up underneath.
+            await refresh({ twoFactorEnabled: true });
         });
 
         Account.bindForm($('tfa-regen-form'), async (form) => {
@@ -79,11 +99,7 @@
         Account.bindForm($('tfa-disable-form'), async (form) => {
             await Account.api('/api/auth/2fa/disable', { auth: true, body: { code: code(form) } });
             form.reset();
-            try {
-                render(await refresh());
-            } catch (ex) {
-                render({ twoFactorEnabled: false });
-            }
+            await refresh({ twoFactorEnabled: false });
             Account.show($('tfa-status'), 'Two-factor authentication is now off.');
         });
 
@@ -112,15 +128,11 @@
         $('backup-done-btn').addEventListener('click', () => {
             backupCodes = [];
             $('backup-list').textContent = '';
-            render(Object.assign({}, Auth.getUser() || {}, { twoFactorEnabled: true }));
+            current = null;
+            render(true);
+            Account.show($('tfa-status'), 'Two-factor authentication is on.');
         });
+    }
 
-        const cached = Auth.getUser();
-        if (cached) render(cached);
-        try {
-            render(await refresh());
-        } catch (ex) {
-            if (ex.code !== 'session_expired') Account.show($('tfa-load-error'), ex.message);
-        }
-    });
+    window.TwoFactor = { init, render };
 })();

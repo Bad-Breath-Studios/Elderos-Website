@@ -189,7 +189,7 @@ try {
   });
 
   await step('set up 2FA (QR shown, backup codes shown)', async () => {
-    await goto('/security');
+    await goto('/#security');
     await waitFor(visible('tfa-off'), '2FA off section');
     await click('tfa-setup-btn');
     await waitFor(`${visible('tfa-setup')} && document.getElementById('tfa-qr').src.startsWith('data:image/svg+xml;base64,')`, 'QR shown');
@@ -199,7 +199,7 @@ try {
     await submit('tfa-verify-form');
     await waitFor(`${visible('tfa-backup')} && document.querySelectorAll('#backup-list li').length > 0`, 'backup codes');
     await click('backup-done-btn');
-    await waitFor(visible('tfa-on'), '2FA on section');
+    await waitFor(`${visible('tfa-on')} && document.getElementById('acc-2fa').textContent === 'On'`, '2FA on section and tile');
   });
 
   await step('log in with 2FA', async () => {
@@ -231,11 +231,13 @@ try {
   });
 
   await step('turn 2FA off', async () => {
-    await goto('/security');
+    await goto('/#security');
     await waitFor(visible('tfa-on'), '2FA on section');
+    await click('tfa-manage-btn');
+    await waitFor(visible('tfa-manage'), 'manage forms');
     await fill('tfa-disable-code', await freshCode(secret));
     await submit('tfa-disable-form');
-    await waitFor(`${visible('tfa-off')} && ${visible('tfa-status')}`, '2FA off again');
+    await waitFor(`${visible('tfa-off')} && ${visible('tfa-status')} && document.getElementById('acc-2fa').textContent === 'Off'`, '2FA off again');
   });
 
   await step('Discord result banners', async () => {
@@ -254,10 +256,10 @@ try {
     }
   });
 
-  await step('logged out: /security goes to the dashboard login', async () => {
+  await step('logged out: the old /security page redirects to the dashboard login', async () => {
     await logout();
     await goto('/security');
-    await waitFor(`location.pathname === '/' && ${visible('logged-out')}`, 'redirected to /');
+    await waitFor(`location.pathname === '/' && location.hash === '#security' && ${visible('logged-out')}`, 'redirected to /#security');
   });
 
   await step('clean URL with trailing slash loads styles', async () => {
