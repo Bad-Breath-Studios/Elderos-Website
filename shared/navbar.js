@@ -62,6 +62,44 @@
         img.replaceWith(fallback);
     }, true);
 
+    const STAFF_PANEL_URL = 'https://staff.elderos.io/';
+    const STAFF_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>';
+
+    // The account JSON from the Hub has isStaff (and staffRole) only for staff members.
+    function isStaffUser(user) {
+        return !!(user && (user.isStaff || (user.staffRole && user.staffRole !== 'NONE' && user.staffRole !== 'PLAYER')));
+    }
+
+    function staffDropdownHTML() {
+        return `<a href="${STAFF_PANEL_URL}" class="nav-dropdown-item nav-staff-link">
+                            ${STAFF_ICON}
+                            Staff Panel
+                        </a>`;
+    }
+
+    function staffMobileHTML() {
+        return `<a href="${STAFF_PANEL_URL}" class="nav-link nav-staff-link">Staff Panel</a>`;
+    }
+
+    /**
+     * The account is cached per site (localStorage), so a site the player has not logged in on
+     * yet has no staff flag: fetch it once, then add the Staff Panel links if they are staff.
+     */
+    async function addStaffLinksWhenKnown() {
+        if (typeof Auth === 'undefined' || !Auth.isLoggedIn() || Auth.getUser()) return;
+        try {
+            const resp = await fetch(Auth.API_BASE + '/api/auth/me', { headers: Auth.getAuthHeader() });
+            const data = await resp.json();
+            if (!data.success || !data.account) return;
+            Auth.storeLogin(Auth.getToken(), data.account);
+            if (!isStaffUser(data.account) || document.querySelector('.nav-staff-link')) return;
+            const divider = document.querySelector('#nav-dropdown .nav-dropdown-divider');
+            if (divider) divider.insertAdjacentHTML('beforebegin', staffDropdownHTML());
+            const mobileSecurity = document.querySelector('#nav-mobile-menu a[href="https://account.elderos.io/security"]');
+            if (mobileSecurity) mobileSecurity.insertAdjacentHTML('afterend', staffMobileHTML());
+        } catch (_) { /* no staff link without the account */ }
+    }
+
     function buildNavHTML() {
         const page = getActivePage();
         const isLoggedIn = typeof Auth !== 'undefined' && Auth.isLoggedIn();
@@ -99,6 +137,7 @@
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                             Security
                         </a>
+                        ${isStaffUser(user) ? staffDropdownHTML() : ''}
                         <div class="nav-dropdown-divider"></div>
                         <button class="nav-dropdown-item logout" id="nav-logout-btn">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
@@ -119,6 +158,7 @@
             mobileAuthHTML = `
                 <a href="https://account.elderos.io/" class="nav-link">Account</a>
                 <a href="https://account.elderos.io/security" class="nav-link">Security</a>
+                ${isStaffUser(user) ? staffMobileHTML() : ''}
                 <div class="nav-mobile-auth">
                     <div class="nav-mobile-user">
                         ${getAvatarHTML(user, username, 48)}
@@ -421,6 +461,7 @@
         revealPage();
 
         container.innerHTML = buildNavHTML();
+        addStaffLinksWhenKnown();
 
         // Scroll effect
         const nav = document.getElementById('shared-nav');
