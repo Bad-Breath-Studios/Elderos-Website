@@ -42,6 +42,50 @@
         return getActivePage() === page ? ' active' : '';
     }
 
+    // === Pre-launch: staff-only pages and closed registration ===
+    // The owner picks both in the staff panel; /api/v1/public/site-status publishes them
+    // (lockedPages, registrationOpen). The last answer is kept in two cookies shared by every
+    // *.elderos.io site, so links can be hidden before the check answers. lockdown-check.js
+    // reads the same cookies (keep the names and pageKey() rules in step with it).
+    const LOCKED_PAGES_COOKIE = 'elderos_locked_pages';
+    const REG_CLOSED_COOKIE = 'elderos_reg_closed';
+    // Until a first check answers, these stay hidden (the Hub's default ashpire.locked_pages).
+    const DEFAULT_LOCKED_PAGES = ['store', 'creators', 'affiliate'];
+
+    /** The page key the staff panel locks by ('home' and 'staff' are never locked). */
+    function pageKey() {
+        const page = getActivePage();
+        if (page === 'home' && window.location.pathname.startsWith('/pages/affiliate')) return 'affiliate';
+        return page;
+    }
+
+    function readCookie(name) {
+        const m = document.cookie.match(new RegExp('(?:^|;\\s*)' + name + '=([^;]*)'));
+        return m ? m[1] : null;
+    }
+
+    function writeCookie(name, value, maxAge) {
+        const domain = window.location.hostname.endsWith('elderos.io') ? '; domain=.elderos.io; secure' : '';
+        document.cookie = name + '=' + value + '; max-age=' + maxAge + '; path=/; samesite=lax' + domain;
+    }
+
+    function rememberedLockedPages() {
+        const v = readCookie(LOCKED_PAGES_COOKIE);
+        if (v === null) return DEFAULT_LOCKED_PAGES;
+        return v === '-' ? [] : v.split('.');
+    }
+
+    /** Hides links to locked pages (unless staff) and register links, via classes on <html>. */
+    function applyPrelaunchClasses(lockedPages, regClosed, staff) {
+        const root = document.documentElement;
+        [...root.classList].filter(c => c.startsWith('pl-lock-')).forEach(c => root.classList.remove(c));
+        if (!staff) lockedPages.forEach(key => root.classList.add('pl-lock-' + key));
+        root.classList.toggle('pl-reg-closed', !!regClosed);
+    }
+
+    applyPrelaunchClasses(rememberedLockedPages(), readCookie(REG_CLOSED_COOKIE) === '1',
+        typeof Auth !== 'undefined' && isStaffUser(Auth.getUser()));
+
     function getAvatarHTML(user, username, size) {
         const initial = escapeHtml(username ? username.charAt(0).toUpperCase() : '?');
         if (user && validateDiscordId(user.discordId) && validateAvatarHash(user.discordAvatarHash)) {
@@ -85,19 +129,34 @@
      * The account is cached per site (localStorage), so a site the player has not logged in on
      * yet has no staff flag: fetch it once, then add the Staff Panel links if they are staff.
      */
+    // The logged-in account. Account data is cached per site (localStorage), so a site that
+    // has none yet asks the Hub once; every caller shares that one request.
+    let userPromise = null;
+    function loadUser() {
+        if (userPromise) return userPromise;
+        userPromise = (async () => {
+            if (typeof Auth === 'undefined' || !Auth.isLoggedIn()) return null;
+            const cached = Auth.getUser();
+            if (cached) return cached;
+            try {
+                const resp = await fetch(Auth.API_BASE + '/api/auth/me', { headers: Auth.getAuthHeader() });
+                const data = await resp.json();
+                if (!data.success || !data.account) return null;
+                Auth.storeLogin(Auth.getToken(), data.account);
+                return data.account;
+            } catch (_) { return null; }
+        })();
+        return userPromise;
+    }
+
     async function addStaffLinksWhenKnown() {
         if (typeof Auth === 'undefined' || !Auth.isLoggedIn() || Auth.getUser()) return;
-        try {
-            const resp = await fetch(Auth.API_BASE + '/api/auth/me', { headers: Auth.getAuthHeader() });
-            const data = await resp.json();
-            if (!data.success || !data.account) return;
-            Auth.storeLogin(Auth.getToken(), data.account);
-            if (!isStaffUser(data.account) || document.querySelector('.nav-staff-link')) return;
-            const divider = document.querySelector('#nav-dropdown .nav-dropdown-divider');
-            if (divider) divider.insertAdjacentHTML('beforebegin', staffDropdownHTML());
-            const mobileSecurity = document.querySelector('#nav-mobile-menu a[href="https://account.elderos.io/#security"]');
-            if (mobileSecurity) mobileSecurity.insertAdjacentHTML('afterend', staffMobileHTML());
-        } catch (_) { /* no staff link without the account */ }
+        const user = await loadUser();
+        if (!isStaffUser(user) || document.querySelector('.nav-staff-link')) return;
+        const divider = document.querySelector('#nav-dropdown .nav-dropdown-divider');
+        if (divider) divider.insertAdjacentHTML('beforebegin', staffDropdownHTML());
+        const mobileSecurity = document.querySelector('#nav-mobile-menu a[href="https://account.elderos.io/#security"]');
+        if (mobileSecurity) mobileSecurity.insertAdjacentHTML('afterend', staffMobileHTML());
     }
 
     function buildNavHTML() {
@@ -182,9 +241,9 @@
                     </div>
 
                     <div class="nav-right-links">
-                        <a href="https://store.elderos.io" class="nav-link${activeClass('store')}">Store</a>
+                        <a href="https://store.elderos.io" data-page-link="store" class="nav-link${activeClass('store')}">Store</a>
                         <a href="https://adventurers.elderos.io" class="nav-link${activeClass('adventurers')}">Adventurers</a>
-                        <a href="https://creators.elderos.io" class="nav-link${activeClass('creators')}">Creators</a>
+                        <a href="https://creators.elderos.io" data-page-link="creators" class="nav-link${activeClass('creators')}">Creators</a>
                         <a href="https://vote.elderos.io" class="nav-link${activeClass('vote')}">Vote</a>
                     </div>
                 </div>
@@ -202,9 +261,9 @@
                 <a href="https://wiki.elderos.io" class="nav-link" target="_blank" rel="noopener noreferrer">Wiki</a>
                 <a href="https://hiscores.elderos.io" class="nav-link${activeClass('hiscores')}">Hiscores</a>
                 <a href="https://adventurers.elderos.io" class="nav-link${activeClass('adventurers')}">Adventurers</a>
-                <a href="https://creators.elderos.io" class="nav-link${activeClass('creators')}">Creators</a>
+                <a href="https://creators.elderos.io" data-page-link="creators" class="nav-link${activeClass('creators')}">Creators</a>
                 <a href="https://news.elderos.io" class="nav-link${activeClass('news')}">News</a>
-                <a href="https://store.elderos.io" class="nav-link${activeClass('store')}">Store</a>
+                <a href="https://store.elderos.io" data-page-link="store" class="nav-link${activeClass('store')}">Store</a>
                 <a href="https://vote.elderos.io" class="nav-link${activeClass('vote')}">Vote</a>
                 ${mobileAuthHTML}
             </div>
@@ -243,7 +302,7 @@
                             <button type="submit" class="nav-login-btn" id="nav-login-submit">Log In</button>
                             <div class="nav-login-error" id="nav-login-error"></div>
                         </form>
-                        <p class="nav-login-note">Don't have an account? <a href="https://account.elderos.io/register">Create an account</a></p>
+                        <p class="nav-login-note" data-reg-link>Don't have an account? <a href="https://account.elderos.io/register">Create an account</a></p>
                     </div>
 
                     <!-- Step 2: 2FA -->
@@ -381,54 +440,62 @@
     // until the check answers (lockdown-check.js reads this cookie in <head>).
     const SITE_LOCKED_COOKIE = 'elderos_site_locked';
 
-    function siteLockedRemembered() {
-        return new RegExp('(?:^|;\\s*)' + SITE_LOCKED_COOKIE + '=1(?:;|$)').test(document.cookie);
-    }
-
     function setSiteLockedCookie(maxAge) {
         const domain = window.location.hostname.endsWith('elderos.io') ? '; domain=.elderos.io; secure' : '';
         document.cookie = SITE_LOCKED_COOKIE + '=1; max-age=' + maxAge + '; path=/; samesite=lax' + domain;
     }
 
-    /** Returns true if it redirected away because the site is locked. */
-    async function checkLockdown() {
+    /**
+     * Asks the Hub for the site status: the whole-site lockdown, the staff-only pages and
+     * whether registration is open. Returns true if it redirected away to elderos.io.
+     */
+    async function checkSiteStatus() {
+        let data;
         try {
             const resp = await fetch('https://api.elderos.io/api/v1/public/site-status');
-            const data = await resp.json();
-            if (!data.lockdown) {
-                setSiteLockedCookie(0);
-                return false;
-            }
-            setSiteLockedCookie(300);
-            // Check if admin bypass is enabled and user qualifies
-            let canBypass = false;
-            if (data.adminBypass && typeof Auth !== 'undefined' && Auth.isLoggedIn()) {
-                let user = Auth.getUser();
-                // localStorage is per-origin — user data from elderos.io isn't
-                // available on subdomains. Fetch and cache it from the API.
-                if (!user) {
-                    try {
-                        const meResp = await fetch(Auth.API_BASE + '/api/auth/me', {
-                            headers: Auth.getAuthHeader()
-                        });
-                        const meData = await meResp.json();
-                        if (meData.success && meData.account) {
-                            Auth.storeLogin(Auth.getToken(), meData.account);
-                            user = meData.account;
-                        }
-                    } catch (_) { /* fetch failed — can't bypass */ }
-                }
-                const bypassRoles = ['ADMINISTRATOR', 'DEVELOPER', 'OWNER'];
-                if (user && user.staffRole && bypassRoles.includes(user.staffRole)) {
-                    canBypass = true;
-                }
-            }
+            data = await resp.json();
+        } catch (e) { return false; /* API unreachable — don't block */ }
+
+        const lockedPages = Array.isArray(data.lockedPages) ? data.lockedPages.filter(k => /^[a-z]+$/.test(k)) : [];
+        const regClosed = data.registrationOpen === false;
+        writeCookie(LOCKED_PAGES_COOKIE, lockedPages.length ? lockedPages.join('.') : '-', 86400);
+        writeCookie(REG_CLOSED_COOKIE, regClosed ? '1' : '0', 86400);
+        setSiteLockedCookie(data.lockdown ? 300 : 0);
+
+        const page = pageKey();
+        const siteLocked = data.lockdown && page !== 'home';
+        const pageLocked = lockedPages.includes(page);
+        const user = (siteLocked || pageLocked || lockedPages.length) ? await loadUser() : null;
+        const staff = isStaffUser(user);
+        applyPrelaunchClasses(lockedPages, regClosed, staff);
+
+        if (siteLocked) {
+            const bypassRoles = ['ADMINISTRATOR', 'DEVELOPER', 'OWNER'];
+            const canBypass = data.adminBypass && user && bypassRoles.includes(user.staffRole);
             if (!canBypass) {
-                window.location.href = 'https://elderos.io';
+                window.location.replace('https://elderos.io');
                 return true;
             }
-        } catch (e) { /* API unreachable — don't block */ }
+        }
+        if (pageLocked) {
+            if (!staff) {
+                window.location.replace('https://elderos.io');
+                return true;
+            }
+            showStaffOnlyNote();
+        }
         return false;
+    }
+
+    /** Tells staff that the page they are on is hidden from players. */
+    function showStaffOnlyNote() {
+        if (document.getElementById('nav-staff-only-note')) return;
+        const note = document.createElement('div');
+        note.id = 'nav-staff-only-note';
+        note.className = 'nav-staff-only-note';
+        note.textContent = 'Staff only: this page is hidden from players until it is unlocked in the staff panel.';
+        const container = document.getElementById('navbar');
+        if (container) container.insertAdjacentElement('afterend', note);
     }
 
     async function init() {
@@ -438,17 +505,13 @@
             return;
         }
 
-        // Site lockdown — redirect non-homepage subdomains. The page shows now and the check
-        // runs in the background (a lockdown redirects a moment later), unless a recent check
-        // found the site locked: then the page waits hidden for the check.
-        const host = window.location.hostname;
-        const isHomepage = (host === 'elderos.io' || host === 'www.elderos.io' || host === 'localhost');
-        if (!isHomepage) {
-            if (!siteLockedRemembered()) {
-                checkLockdown();
-            } else if (await checkLockdown()) {
-                return;
-            }
+        // Site status — the whole-site lockdown (non-homepage sites) and staff-only pages. The
+        // page shows now and the check runs in the background, unless lockdown-check.js hid it
+        // (a recent lockdown, or this page was locked last time): then it waits for the check.
+        if (!window.__elderosPageHidden) {
+            checkSiteStatus();
+        } else if (await checkSiteStatus()) {
+            return;
         }
 
         // Reveal page after lockdown check passes (lockdown-check.js hides it in <head>)
@@ -709,4 +772,34 @@
     } else {
         init();
     }
+
+    // === Shared "log in to continue" card ===
+    // Any page that needs an account (Store, Vote, ...) shows this same card:
+    //   ElderosNav.renderLoginGate(element, { title: 'Log in to vote', hint: '...' })
+    // Log in opens the navbar's login window; the page reloads after a login.
+    function openLogin() {
+        const link = document.getElementById('nav-login-link') || document.getElementById('nav-mobile-login');
+        if (link) link.click();
+    }
+
+    function renderLoginGate(el, opts) {
+        if (!el) return;
+        const o = opts || {};
+        el.classList.add('login-gate');
+        el.innerHTML = `
+            <div class="login-gate-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h2>${escapeHtml(o.title || 'Log in to continue')}</h2>
+            <p class="login-gate-hint">${escapeHtml(o.hint || 'Use your Elderos game account.')}</p>
+            <div class="login-gate-buttons">
+                <button type="button" class="login-gate-btn">Log in</button>
+                <a class="login-gate-btn secondary" data-reg-link href="https://account.elderos.io/register">Create an account</a>
+            </div>
+            <p class="login-gate-links"><a href="https://account.elderos.io/forgot-password">Forgot your password?</a></p>`;
+        el.querySelector('.login-gate-btn').addEventListener('click', openLogin);
+        el.hidden = false;
+    }
+
+    window.ElderosNav = { openLogin, renderLoginGate };
 })();

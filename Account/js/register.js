@@ -8,6 +8,19 @@
             return;
         }
 
+        // Registration can be closed by the owner (staff panel). navbar.js remembers the last
+        // answer in a cookie, so the notice shows at once; the Hub's answer then confirms it.
+        const showClosed = (closed) => {
+            document.getElementById('register-closed').hidden = !closed;
+            document.getElementById('register-card').hidden = closed;
+            document.getElementById('register-sub').hidden = closed;
+        };
+        showClosed(/(?:^|;\s*)elderos_reg_closed=1(?:;|$)/.test(document.cookie));
+        fetch('https://api.elderos.io/api/v1/public/site-status')
+            .then((r) => r.json())
+            .then((d) => showClosed(d.registrationOpen === false))
+            .catch(() => undefined);
+
         const getCaptchaToken = Account.setupCaptcha(document.getElementById('captcha'));
 
         Account.bindForm(document.getElementById('register-form'), async (form) => {

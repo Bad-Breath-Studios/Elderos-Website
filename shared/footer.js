@@ -43,7 +43,7 @@
                         <div class="footer-col-title">Community</div>
                         <a href="https://discord.gg/MwkvVMFmfg" target="_blank">Discord</a>
                         <a href="https://hiscores.elderos.io">Hiscores</a>
-                        <a href="https://creators.elderos.io/clips.html">Clips</a>
+                        <a href="https://creators.elderos.io/clips.html" data-page-link="creators">Clips</a>
                         <a href="https://vote.elderos.io">Vote</a>
                     </div>
                     <div class="footer-col">
@@ -54,7 +54,7 @@
                     <div class="footer-col">
                         <div class="footer-col-title">About</div>
                         <a href="https://elderos.io/pages/about.html">Our Story</a>
-                        <a href="https://elderos.io/pages/affiliate.html">Affiliate Program</a>
+                        <a href="https://elderos.io/pages/affiliate.html" data-page-link="affiliate">Affiliate Program</a>
                     </div>
                 </div>
 

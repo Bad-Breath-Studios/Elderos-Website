@@ -72,8 +72,7 @@ const StoreApi = (() => {
     }
 
     function openLogin() {
-        const link = document.getElementById('nav-login-link');
-        if (link) link.click();
+        ElderosNav.openLogin();
     }
 
     return {

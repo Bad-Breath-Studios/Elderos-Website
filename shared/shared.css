@@ -230,3 +230,19 @@ body {
         transition-duration: 0.15s !important;
     }
 }
+
+/* === Pre-launch: hidden links ===
+   navbar.js puts pl-lock-<page> on <html> for each staff-only page (not for staff) and
+   pl-reg-closed while registration is closed. Tag a link with data-page-link="<page>" or
+   data-reg-link to hide it then. Keys match the Hub's LOCKABLE_PAGES. */
+html.pl-lock-store [data-page-link="store"],
+html.pl-lock-creators [data-page-link="creators"],
+html.pl-lock-affiliate [data-page-link="affiliate"],
+html.pl-lock-vote [data-page-link="vote"],
+html.pl-lock-news [data-page-link="news"],
+html.pl-lock-hiscores [data-page-link="hiscores"],
+html.pl-lock-adventurers [data-page-link="adventurers"],
+html.pl-lock-play [data-page-link="play"],
+html.pl-reg-closed [data-reg-link] {
+    display: none !important;
+}

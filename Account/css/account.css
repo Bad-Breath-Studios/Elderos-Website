@@ -557,3 +557,9 @@ body {
     .tfa-step { grid-template-columns: 1fr; }
     .tfa-step .qr { justify-self: center; }
 }
+
+/* Register page while registration is closed */
+.account-main--narrow .register-closed { text-align: center; }
+.register-closed h2 { font-family: 'Cinzel', serif; font-size: 1.15rem; color: var(--text); margin: 0 0 8px; }
+.register-closed > p:first-of-type { color: var(--text-dim); line-height: 1.55; margin: 0 0 20px; }
+.register-closed .page-links { margin-top: 18px; }

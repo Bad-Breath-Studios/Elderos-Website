@@ -41,13 +41,25 @@ Every site renders the same navbar from `shared/`: load `shared/auth.js`, `share
 - **Breakpoints:** below 1100px the links collapse into the hamburger; 1100–1479px link padding is
   `8px 10px`; 1100–1359px the logged-in username is hidden (the button keeps `aria-label`/`title`).
 - **Cache busting:** whenever `shared/navbar.*` changes, bump its `?v=` on **every** page that loads it
-  (24 pages; currently `navbar.css?v=10`, `navbar.js?v=27`). `grep -rl "navbar.js?v=" --include=*.html .`
+  (24 pages; currently `navbar.css?v=11`, `navbar.js?v=28`). `grep -rl "navbar.js?v=" --include=*.html .`
 - **Deploy:** `.cpanel.yml` copies `shared/` into every subdomain folder.
 - **Lockdown check:** `navbar.js` asks `api.elderos.io/api/v1/public/site-status` on every non-homepage site
   and redirects to elderos.io when locked (staff bypass aside). Pages show at once and the check runs in
   the background; only after a check has seen a lockdown (cookie `elderos_site_locked`, 5 minutes, all
-  subdomains) does `lockdown-check.js` (13 pages, `?v=4`) hide pages until the check answers. So a visitor
+  subdomains) does `lockdown-check.js` (14 pages, `?v=5`) hide pages until the check answers. So a visitor
   arriving during a lockdown can see a page for a moment before the redirect: accepted for speed.
+- **Pre-launch (owner, staff panel → Pre-launch):** the same `site-status` answer carries `lockedPages`
+  (staff-only pages: `store`, `creators`, `affiliate`, `vote`, `news`, `hiscores`, `adventurers`, `play`)
+  and `registrationOpen`. A locked page redirects everyone but logged-in staff to elderos.io (staff see a
+  "Staff only" pill); `lockdown-check.js` keeps a locked page hidden until the check answers (cookie
+  `elderos_locked_pages`; before any check, the default `store.creators.affiliate`). Links to locked pages
+  and register links hide through classes on `<html>` (`pl-lock-<page>`, `pl-reg-closed`; rules in
+  `shared.css`): tag a link `data-page-link="<page>"` or `data-reg-link`. Don't tag links inside a
+  sentence. Page keys come from `pageKey()` in `navbar.js` and must match the Hub's `LOCKABLE_PAGES`.
+  This hides pages from normal visitors only: the files are still public to anyone who fetches them.
+- **Login card:** pages that need an account show the shared card,
+  `ElderosNav.renderLoginGate(element, { title, hint })` (styles in `navbar.css`); its Log in button opens
+  the navbar login window (`ElderosNav.openLogin()`). Never build a page-specific login form.
 
 ## Page Background
 
@@ -75,15 +87,16 @@ Auth-gated staff portal. Three-step login (credentials + 2FA + Discord session k
 **API:** `https://api.elderos.io/api/v1/staff/*` (Bearer JWT auth)
 
 ### Vote (`Vote/`)
-Placeholder — voting page to be implemented.
+Vote sites, streaks, rewards and the weekly leaderboard. Logged out, the vote-site grid shows the shared
+login card (`#vote-gate`); rewards and the leaderboard still load.
 
 ### Account (`Account/`)
-Account management on the web (replaces the launcher's account screens). Pages: `index.html` (dashboard: header, summary tiles, a Security panel with password and the whole 2FA flow in `js/two-factor.js`, a Profile panel with display name and Discord), `register.html`, `forgot-password.html`. The old `/security` page is gone: `.htaccess` 301-redirects it to `/#security`, and links point at `account.elderos.io/#security`. Clean URLs via `.htaccess` (`/register` → `register.html`), so every asset path is absolute. Shared helpers in `js/account.js` (`Account.api`, `bindForm`, validation). Login uses the shared navbar modal. Captcha: set `TURNSTILE_SITE_KEY` in `js/config.js` (and the Hub's `turnstile.*`, and the CSP) to turn on.
+Account management on the web (replaces the launcher's account screens). Pages: `index.html` (dashboard: header, summary tiles, a Security panel with password and the whole 2FA flow in `js/two-factor.js`, a Profile panel with display name and Discord), `register.html` (shows a "Registration is closed" card while the owner has sign-ups switched off), `forgot-password.html`. The old `/security` page is gone: `.htaccess` 301-redirects it to `/#security`, and links point at `account.elderos.io/#security`. Clean URLs via `.htaccess` (`/register` → `register.html`), so every asset path is absolute. Shared helpers in `js/account.js` (`Account.api`, `bindForm`, validation). Login uses the shared navbar modal. Captcha: set `TURNSTILE_SITE_KEY` in `js/config.js` (and the Hub's `turnstile.*`, and the CSP) to turn on.
 **API:** `https://api.elderos.io/api/auth/*` (Bearer from the shared `elderos_token` cookie).
 **Tests:** `tools/account-e2e/` (headless Chrome against a local Hub).
 
 ### Store (`Store/`)
-The web store (replaces the launcher's store). Logged-out visitors see only a login card (`#store-gate`); the store (`#store-app`) loads after login. One page with hash tabs (`#featured`, `#limited`, one per product category, `#eldercoins`), two localStorage carts (`elderos_store_items`, `elderos_store_coins`), and `/checkout/success` + `/checkout/cancel` for Stripe Checkout (`returnTo:"web"`). Pure helpers in `js/store-model.js` and `js/carts.js` (unit tests: `node --test tools/store-e2e/unit.test.mjs`). Product images come from `https://api.elderos.io/assets/store/…` (allowed in the CSP). The header has one cart button (`#cart-btn`) that opens one panel (`#cart-panel`) with Items and Eldercoins tabs; `StoreModel.defaultCartTab` picks the tab it opens on. Bought items are collected in game with `::claim` (one claim per purchase, inventory only, on the product's world types); the purchase message says so.
+The web store (replaces the launcher's store). Logged-out visitors see only the shared login card (`#store-gate`); the store (`#store-app`) loads after login. One page with hash tabs (`#featured`, `#limited`, one per product category, `#eldercoins`), two localStorage carts (`elderos_store_items`, `elderos_store_coins`), and `/checkout/success` + `/checkout/cancel` for Stripe Checkout (`returnTo:"web"`). Pure helpers in `js/store-model.js` and `js/carts.js` (unit tests: `node --test tools/store-e2e/unit.test.mjs`). Product images come from `https://api.elderos.io/assets/store/…` (allowed in the CSP). The header has one cart button (`#cart-btn`) that opens one panel (`#cart-panel`) with Items and Eldercoins tabs; `StoreModel.defaultCartTab` picks the tab it opens on. Bought items are collected in game with `::claim` (one claim per purchase, inventory only, on the product's world types); the purchase message says so.
 **API:** `https://api.elderos.io/api/store/*`, `/api/stripe/create-checkout`, `/api/stripe/checkout-status`.
 **Tests:** `tools/store-e2e/` (headless Chrome against a local Hub).
 

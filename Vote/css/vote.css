@@ -77,118 +77,6 @@ body {
     font-size: 0.85rem;
 }
 
-/* === Login Overlay === */
-#login-overlay {
-    display: none;
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    z-index: 90;
-    background: rgba(6, 6, 10, 0.85);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    align-items: center;
-    justify-content: center;
-}
-#login-overlay.active {
-    display: flex;
-}
-.login-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: 40px 36px;
-    width: 100%;
-    max-width: 380px;
-    text-align: center;
-}
-.login-card h2 {
-    font-family: 'Cinzel', serif;
-    font-size: 1.4rem;
-    margin-bottom: 4px;
-}
-.login-card .login-sub {
-    font-size: 0.85rem;
-    color: var(--text-dim);
-    margin-bottom: 24px;
-}
-.login-field {
-    width: 100%;
-    padding: 12px 14px;
-    background: rgba(13, 13, 16, 1);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    color: var(--text);
-    font-size: 0.9rem;
-    font-family: inherit;
-    margin-bottom: 12px;
-    outline: none;
-    transition: border-color 0.2s ease;
-}
-.login-field:focus { border-color: var(--accent); }
-.login-field::placeholder { color: var(--text-muted); }
-.login-btn {
-    width: 100%;
-    padding: 12px;
-    background: var(--accent);
-    border: none;
-    border-radius: var(--radius-sm);
-    color: #fff;
-    font-size: 0.9rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    margin-top: 4px;
-}
-.login-btn:hover { background: #ea680c; }
-.login-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-#login-error, #twofa-error {
-    display: none;
-    margin-top: 12px;
-    padding: 8px 12px;
-    background: rgba(239, 68, 68, 0.1);
-    border: 1px solid rgba(239, 68, 68, 0.2);
-    border-radius: var(--radius-sm);
-    color: #ef4444;
-    font-size: 0.8rem;
-}
-.twofa-inputs {
-    display: flex;
-    gap: 8px;
-    justify-content: center;
-    margin-bottom: 16px;
-}
-.twofa-digit {
-    width: 44px;
-    height: 52px;
-    background: rgba(13, 13, 16, 1);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    color: var(--text);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 1.3rem;
-    font-weight: 600;
-    text-align: center;
-    outline: none;
-    transition: border-color 0.2s ease;
-    caret-color: var(--accent);
-}
-.twofa-digit:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.15);
-}
-.login-back-btn {
-    display: block;
-    margin-top: 12px;
-    background: none;
-    border: none;
-    color: var(--text-dim);
-    font-size: 0.8rem;
-    cursor: pointer;
-    font-family: inherit;
-    transition: color 0.2s ease;
-}
-.login-back-btn:hover { color: var(--text); }
-
 /* ================================================================
    STATUS BANNER — 3-section horizontal card
    ================================================================ */
@@ -1051,11 +939,6 @@ body {
         flex-direction: column;
         text-align: center;
     }
-
-    .login-card {
-        margin: 0 16px;
-        padding: 32px 24px;
-    }
 }
 
 @media (max-width: 480px) {
@@ -1068,4 +951,11 @@ body {
         align-items: flex-start;
         gap: 4px;
     }
+}
+
+/* Logged out: the shared login card spans the vote-site grid */
+#vote-gate {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin: 8px auto;
 }

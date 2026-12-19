@@ -778,3 +778,108 @@
         display: none !important;
     }
 }
+
+/* === Shared "log in to continue" card (ElderosNav.renderLoginGate) === */
+.login-gate {
+    max-width: 420px;
+    margin: 40px auto;
+    padding: 32px 28px 26px;
+    text-align: center;
+    background: var(--bg-card);
+    border: 1px solid var(--border-hover);
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+.login-gate-icon {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 14px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-glow);
+}
+
+.login-gate-icon svg { width: 22px; height: 22px; }
+
+.login-gate h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text);
+    margin: 0 0 6px;
+}
+
+.login-gate-hint {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    line-height: 1.55;
+    margin: 0 0 20px;
+}
+
+.login-gate-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+}
+
+.login-gate-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 140px;
+    padding: 11px 20px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: var(--accent);
+    color: #fff;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.login-gate-btn:hover { background: #ea680c; color: #fff; }
+
+.login-gate-btn.secondary {
+    background: transparent;
+    border-color: var(--border-hover);
+    color: var(--text);
+}
+
+.login-gate-btn.secondary:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+.login-gate-links {
+    margin: 18px 0 0;
+    font-size: 0.85rem;
+}
+
+.login-gate-links a { color: var(--accent); text-decoration: none; }
+.login-gate-links a:hover { color: var(--gold); }
+
+/* Staff on a staff-only page: a pill pinned to the bottom of the screen */
+.nav-staff-only-note {
+    position: fixed;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    z-index: 900;
+    width: max-content;
+    max-width: calc(100% - 32px);
+    padding: 8px 16px;
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--gold);
+    background: rgba(20, 16, 6, 0.92);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    pointer-events: none;
+}

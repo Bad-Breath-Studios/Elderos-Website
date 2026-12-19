@@ -432,7 +432,7 @@
                             <span class="affiliate-perk">&#127873; Giveaway Tools</span>
                             <span class="affiliate-perk">&#128176; Monthly Rewards</span>
                         </div>
-                        <a href="https://elderos.io/pages/affiliate.html" class="affiliate-btn">Learn More &rarr;</a>
+                        <a data-page-link="affiliate" href="https://elderos.io/pages/affiliate.html" class="affiliate-btn">Learn More &rarr;</a>
                     </div>
                 </div>
             </div>`;

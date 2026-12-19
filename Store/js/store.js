@@ -196,8 +196,10 @@ const Store = (() => {
         if (StoreApi.takeSessionExpiredFlag()) $('session-banner').hidden = false;
         if (!Auth.isLoggedIn()) {
             // the store is for logged-in players only: show the login card and load nothing
-            $('store-gate').hidden = false;
-            $('gate-login').addEventListener('click', () => StoreApi.openLogin());
+            ElderosNav.renderLoginGate($('store-gate'), {
+                title: 'Log in to visit the store',
+                hint: 'Browse items, buy Eldercoins and check your balance.',
+            });
             return;
         }
         $('store-app').hidden = false;

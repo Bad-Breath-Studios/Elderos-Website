@@ -157,7 +157,7 @@ try {
     if (!links.includes('https://account.elderos.io/register') || !links.includes('https://account.elderos.io/forgot-password')) {
       throw new Error('gate links: ' + links);
     }
-    await click('gate-login');
+    await evaluate(`document.querySelector('#store-gate .login-gate-btn').click(); true`);
     await waitFor(`document.getElementById('nav-login-modal').classList.contains('active')`, 'navbar login window');
     const forgot = await evaluate(`(() => { const a = document.querySelector('#nav-login-form .nav-login-forgot'); return a && a.href; })()`);
     if (forgot !== 'https://account.elderos.io/forgot-password') throw new Error('navbar forgot link: ' + forgot);

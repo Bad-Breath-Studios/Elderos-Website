@@ -173,6 +173,42 @@ const AshpireControls = {
                     </div>
                 </div>
 
+                <!-- Registration + pre-launch page locks -->
+                <div class="content-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">Pre-launch</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="ashpire-toggle-row">
+                            <div class="ashpire-toggle-info">
+                                <div class="ashpire-toggle-label">Account Registration Open</div>
+                                <div class="ashpire-toggle-desc">Off: the website's register page shows "Registration is closed" and the Hub refuses new sign-ups. Staff can still create accounts from the Players page.</div>
+                            </div>
+                            <label class="ashpire-toggle">
+                                <input type="checkbox" id="toggleRegistration" ${data.registrationEnabled !== false ? 'checked' : ''}>
+                                <span class="ashpire-toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="ashpire-toggle-divider"></div>
+
+                        <div class="ashpire-toggle-info" style="margin-bottom:10px">
+                            <div class="ashpire-toggle-label">Staff-only Pages</div>
+                            <div class="ashpire-toggle-desc">Ticked pages redirect everyone except logged-in staff to the homepage. This hides them from normal visitors; the page files are still public to anyone who fetches them directly.</div>
+                        </div>
+                        ${(data.lockablePages || []).map(key => `
+                        <div class="ashpire-toggle-row">
+                            <div class="ashpire-toggle-info">
+                                <div class="ashpire-toggle-label">${this._pageLabel(key)}</div>
+                            </div>
+                            <label class="ashpire-toggle">
+                                <input type="checkbox" class="toggle-locked-page" data-page="${key}" ${(data.lockedPages || []).includes(key) ? 'checked' : ''}>
+                                <span class="ashpire-toggle-slider"></span>
+                            </label>
+                        </div>`).join('')}
+                    </div>
+                </div>
+
                 <!-- Active Staff Sessions Section -->
                 <div class="ashpire-section" id="ashpireSessionsSection">
                     <div class="ashpire-section-header" data-section="sessions">
@@ -240,6 +276,21 @@ const AshpireControls = {
         // Bind website lockdown admin bypass toggle
         document.getElementById('toggleSiteLockdownAdminBypass')?.addEventListener('change', (e) => {
             this._updateSiteLockdownAdminBypass(e.target.checked);
+        });
+
+        // Bind registration toggle
+        document.getElementById('toggleRegistration')?.addEventListener('change', (e) => {
+            this._updatePrelaunch({ registrationEnabled: e.target.checked },
+                `Registration ${e.target.checked ? 'opened' : 'closed'}`);
+        });
+
+        // Bind staff-only page toggles (the whole ticked set is sent each time)
+        document.querySelectorAll('.toggle-locked-page').forEach(box => {
+            box.addEventListener('change', (e) => {
+                const pages = [...document.querySelectorAll('.toggle-locked-page:checked')].map(b => b.dataset.page);
+                this._updatePrelaunch({ lockedPages: pages },
+                    `${this._pageLabel(e.target.dataset.page)} ${e.target.checked ? 'locked to staff' : 'unlocked'}`);
+            });
         });
 
         // Bind collapsible section headers
@@ -345,6 +396,30 @@ const AshpireControls = {
             Toast.error('Failed to update admin bypass: ' + error.message);
             this.load();
         }
+    },
+
+    async _updatePrelaunch(changes, message) {
+        try {
+            await API.ashpire.updateAuthSettings(changes);
+            Toast.success(message);
+        } catch (error) {
+            Toast.error('Failed to update setting: ' + error.message);
+            this.load();
+        }
+    },
+
+    _pageLabel(key) {
+        const labels = {
+            store: 'Store (store.elderos.io)',
+            creators: 'Creators (creators.elderos.io, incl. clips)',
+            affiliate: 'Affiliate page (elderos.io/pages/affiliate)',
+            vote: 'Vote (vote.elderos.io)',
+            news: 'News (news.elderos.io)',
+            hiscores: 'Hiscores (hiscores.elderos.io)',
+            adventurers: 'Adventurers (adventurers.elderos.io)',
+            play: 'Play (play.elderos.io)',
+        };
+        return labels[key] || key;
     },
 
     // --- Active Staff Sessions ---
