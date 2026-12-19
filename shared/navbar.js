@@ -176,7 +176,7 @@
 
                     <div class="nav-center">
                         <a href="https://elderos.io" class="nav-logo">
-                            <img src="/assets/logo.png" alt="Elderos" class="nav-logo-img">
+                            <img src="/assets/logo.png?v=2" alt="Elderos" class="nav-logo-img">
                         </a>
                         <div class="nav-logo-glow"></div>
                     </div>

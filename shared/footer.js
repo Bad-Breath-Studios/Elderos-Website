@@ -15,7 +15,7 @@
                 <!-- Brand Bar -->
                 <div class="footer-brand">
                     <div class="footer-brand-left">
-                        <img src="/assets/logo.png" alt="Elderos" class="footer-brand-logo">
+                        <img src="/assets/logo.png?v=2" alt="Elderos" class="footer-brand-logo">
                         <div class="footer-brand-text">
                             <span class="footer-brand-name">ELDEROS</span>
                             <span class="footer-brand-tagline">OSRS Done Right</span>

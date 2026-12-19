@@ -41,7 +41,7 @@ Every site renders the same navbar from `shared/`: load `shared/auth.js`, `share
 - **Breakpoints:** below 1100px the links collapse into the hamburger; 1100–1479px link padding is
   `8px 10px`; 1100–1359px the logged-in username is hidden (the button keeps `aria-label`/`title`).
 - **Cache busting:** whenever `shared/navbar.*` changes, bump its `?v=` on **every** page that loads it
-  (24 pages; currently `navbar.css?v=10`, `navbar.js?v=25`). `grep -rl "navbar.js?v=" --include=*.html .`
+  (24 pages; currently `navbar.css?v=10`, `navbar.js?v=26`). `grep -rl "navbar.js?v=" --include=*.html .`
 - **Deploy:** `.cpanel.yml` copies `shared/` into every subdomain folder.
 
 ## Page Background
@@ -124,7 +124,7 @@ All security rules (CSP, escaping, SRI, headers, etc.) are in **`SECURITY.md`**.
 ## Assets
 
 Common assets duplicated across pages (each page is self-contained):
-- `assets/logo.png` — Elderos shield/crest logo
+- `assets/logo.png` — Elderos shield/crest logo, 427x240 (~35 KB): the navbar shows it 96px tall on every page. Never commit full-size art (the old 2182x1227 copy was 2.9 MB and slowed every page); resize first and bump its `?v=` in `shared/navbar.js` and `shared/footer.js`
 - `assets/favicon.ico` — Browser tab icon
 - `assets/discord-icon.png` — Discord logo (Home, Play)
 - `assets/staff-ranks/*.png` — Staff role icons
