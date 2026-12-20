@@ -647,6 +647,10 @@
 /* ==================== IN-PAGE CONFIRM DIALOG (ConfirmDialog.ask) ==================== */
 .confirm-dialog-backdrop {
     z-index: 100000; /* above every other overlay, incl. editors and toasts */
+    /* Never hidden, only faded: the buttons inherit visibility through their own transition,
+       and focus() on a still-hidden button does nothing. */
+    visibility: visible;
+    transition: opacity 0.2s ease;
 }
 
 .confirm-dialog {

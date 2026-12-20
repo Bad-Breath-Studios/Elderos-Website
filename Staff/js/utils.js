@@ -559,11 +559,14 @@ const ConfirmDialog = {
                     e.stopPropagation();
                     entry.close(false);
                 } else if (e.key === 'Enter') {
-                    // Let a focused button handle its own Enter (native click).
-                    if (document.activeElement === cancelBtn || document.activeElement === confirmBtn) return;
+                    // Enter answers with the focused button; with neither focused it picks the
+                    // default button (Cancel for danger dialogs). preventDefault stops a second
+                    // answer from the button's own Enter click.
                     e.preventDefault();
                     e.stopPropagation();
-                    entry.close(true);
+                    if (document.activeElement === confirmBtn) entry.close(true);
+                    else if (document.activeElement === cancelBtn) entry.close(false);
+                    else entry.close(!danger);
                 } else if (e.key === 'Tab') {
                     // Keep focus inside the dialog.
                     e.preventDefault();
