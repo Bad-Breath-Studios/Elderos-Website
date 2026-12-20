@@ -198,7 +198,7 @@ const Worlds = {
         if (isCountdown) {
             return `
                 <div class="worlds-card-actions">
-                    <button class="world-action-btn cancel-update" data-world-id="${world.id}" data-type="agent" data-command="CANCEL_UPDATE">Cancel Update</button>
+                    <button class="world-action-btn cancel-update" data-world-id="${world.id}" data-type="agent" data-command="CANCEL_UPDATE">Cancel Countdown</button>
                 </div>
             `;
         }
@@ -218,9 +218,9 @@ const Worlds = {
         const world = this._worlds.find(w => w.id === worldId);
         const worldLabel = world ? `World ${world.id}` : `World ${worldId}`;
 
-        // UPDATE command: show delay modal instead of simple confirm
-        if (command === 'UPDATE') {
-            this._showUpdateDelayModal(worldId, worldLabel);
+        // STOP / RESTART / UPDATE: pick the countdown players see before the server saves and stops
+        if (command === 'UPDATE' || command === 'STOP' || command === 'RESTART') {
+            this._showDelayModal(worldId, worldLabel, command);
             return;
         }
 
@@ -230,7 +230,7 @@ const Worlds = {
             try {
                 const result = await API.worlds.executeCommand(worldId, type, command);
                 if (result.ok) {
-                    Toast.success(`Update cancelled for ${worldLabel}`);
+                    Toast.success(`Countdown cancelled for ${worldLabel}`);
                 } else {
                     Toast.error(`Cancel failed for ${worldLabel}: ${result.message || 'Failed'}`);
                 }
@@ -268,9 +268,16 @@ const Worlds = {
         });
     },
 
-    // === Update Delay Modal ===
+    // === Delay Modal (Stop / Restart / Update) ===
 
-    _showUpdateDelayModal(worldId, worldLabel) {
+    _DELAY_ACTIONS: {
+        UPDATE:  { verb: 'Update',  button: 'Update Server' },
+        STOP:    { verb: 'Stop',    button: 'Stop Server' },
+        RESTART: { verb: 'Restart', button: 'Restart Server' },
+    },
+
+    _showDelayModal(worldId, worldLabel, command) {
+        const action = this._DELAY_ACTIONS[command];
         // Remove any existing modal
         document.getElementById('updateDelayModal')?.remove();
 
@@ -280,14 +287,14 @@ const Worlds = {
         modal.innerHTML = `
             <div class="update-delay-modal">
                 <div class="update-delay-header">
-                    <h3>Schedule Server Update</h3>
-                    <span class="update-delay-subtitle">${worldLabel}</span>
+                    <h3>${action.verb} ${worldLabel}</h3>
+                    <span class="update-delay-subtitle">Players see the reboot timer and are saved before the server stops.</span>
                 </div>
                 <div class="update-delay-options">
                     <label class="update-delay-option">
                         <input type="radio" name="updateDelay" value="0" checked>
                         <span class="update-delay-label">Instant</span>
-                        <span class="update-delay-desc">Force-stop and update immediately</span>
+                        <span class="update-delay-desc">Save everyone and stop now</span>
                     </label>
                     <label class="update-delay-option">
                         <input type="radio" name="updateDelay" value="60">
@@ -322,7 +329,7 @@ const Worlds = {
                 </div>
                 <div class="update-delay-actions">
                     <button class="update-delay-btn cancel" id="updateDelayCancel">Cancel</button>
-                    <button class="update-delay-btn execute" id="updateDelayExecute">Execute Update</button>
+                    <button class="update-delay-btn execute" id="updateDelayExecute">${action.button}</button>
                 </div>
             </div>
         `;
@@ -368,20 +375,20 @@ const Worlds = {
 
             try {
                 const args = [{type: 'INT', value: delaySec}];
-                const result = await API.worlds.executeCommand(worldId, 'agent', 'UPDATE', args);
+                const result = await API.worlds.executeCommand(worldId, 'agent', command, args);
 
                 if (result.ok) {
                     if (delaySec > 0) {
                         const minutes = Math.floor(delaySec / 60);
-                        Toast.success(`Update countdown started for ${worldLabel}: ${minutes} minute${minutes !== 1 ? 's' : ''}`);
+                        Toast.success(`${action.verb} countdown started for ${worldLabel}: ${minutes} minute${minutes !== 1 ? 's' : ''}`);
                     } else {
-                        Toast.success(`Instant update started for ${worldLabel}`);
+                        Toast.success(`${action.verb} started for ${worldLabel}: saving everyone and stopping now`);
                     }
                 } else {
-                    Toast.error(`Update failed for ${worldLabel}: ${result.message || 'Failed'}`);
+                    Toast.error(`${action.verb} refused for ${worldLabel}: ${result.message || 'Failed'}`);
                 }
             } catch (error) {
-                Toast.error(`Update failed: ${error.message}`);
+                Toast.error(`${action.verb} failed: ${error.message}`);
             }
 
             setTimeout(() => this.load(), 1500);
