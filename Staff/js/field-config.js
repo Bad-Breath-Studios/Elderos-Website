@@ -733,7 +733,7 @@ const FieldConfig = {
     async resetToConvention() {
         if (!this.editingField) return;
 
-        if (!confirm(`Reset "${this.editingField.column}" to convention defaults? This will remove all customizations.`)) {
+        if (!await ConfirmDialog.ask(`Reset "${this.editingField.column}" to convention defaults? This will remove all customizations.`, { title: 'Reset field', confirmText: 'Reset', danger: true })) {
             return;
         }
 

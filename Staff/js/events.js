@@ -516,7 +516,7 @@ const Events = {
     async _handleAction(action, id) {
         switch (action) {
             case 'start':
-                if (!confirm('Start this event now?')) return;
+                if (!await ConfirmDialog.ask('Start this event now?', { title: 'Start event', confirmText: 'Start' })) return;
                 try {
                     await API.events.start(id);
                     Toast.success('Event started');
@@ -525,7 +525,7 @@ const Events = {
                 } catch (e) { Toast.error(e.message || 'Failed to start event'); }
                 break;
             case 'stop':
-                if (!confirm('Stop this active event?')) return;
+                if (!await ConfirmDialog.ask('Stop this active event?', { title: 'Stop event', confirmText: 'Stop', danger: true })) return;
                 try {
                     await API.events.stop(id);
                     Toast.success('Event stopped');
@@ -534,7 +534,7 @@ const Events = {
                 } catch (e) { Toast.error(e.message || 'Failed to stop event'); }
                 break;
             case 'delete':
-                if (!confirm('Delete this event? This cannot be undone.')) return;
+                if (!await ConfirmDialog.ask('Delete this event? This cannot be undone.', { title: 'Delete event', confirmText: 'Delete', danger: true })) return;
                 try {
                     await API.events.delete(id);
                     Toast.success('Event deleted');
@@ -557,7 +557,7 @@ const Events = {
     },
 
     async _deleteTemplate(id) {
-        if (!confirm('Delete this template?')) return;
+        if (!await ConfirmDialog.ask('Delete this template?', { title: 'Delete template', confirmText: 'Delete', danger: true })) return;
         try {
             await API.events.deleteTemplate(id);
             Toast.success('Template deleted');

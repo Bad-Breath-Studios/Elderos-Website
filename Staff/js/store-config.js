@@ -544,10 +544,10 @@ const StoreConfig = {
         container.querySelector('.sc-add-product')?.addEventListener('click', () => this._addProduct());
 
         container.querySelectorAll('.sc-remove-banner').forEach(btn => {
-            btn.addEventListener('click', (e) => {
+            btn.addEventListener('click', async (e) => {
                 e.stopPropagation();
                 const idx = parseInt(btn.dataset.index);
-                if (confirm('Remove this banner?')) {
+                if (await ConfirmDialog.ask('Remove this banner?', { title: 'Remove banner', confirmText: 'Remove', danger: true })) {
                     this._parsedConfig.banners.splice(idx, 1);
                     this._markVisualDirty();
                     this._renderVisualMode(this._parsedConfig);
@@ -556,10 +556,10 @@ const StoreConfig = {
         });
 
         container.querySelectorAll('.sc-remove-product').forEach(btn => {
-            btn.addEventListener('click', (e) => {
+            btn.addEventListener('click', async (e) => {
                 e.stopPropagation();
                 const idx = parseInt(btn.dataset.index);
-                if (confirm('Remove this product?')) {
+                if (await ConfirmDialog.ask('Remove this product?', { title: 'Remove product', confirmText: 'Remove', danger: true })) {
                     this._parsedConfig.products.splice(idx, 1);
                     this._markVisualDirty();
                     this._renderVisualMode(this._parsedConfig);

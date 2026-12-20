@@ -468,7 +468,7 @@ const Commands = {
             return;
         }
 
-        const confirmed = confirm(`Execute ${this._formatCommandName(command)} on ${this._selectedWorld === 'all' ? 'All Worlds' : 'World ' + this._selectedWorld}?`);
+        const confirmed = await ConfirmDialog.ask(`Execute ${this._formatCommandName(command)} on ${this._selectedWorld === 'all' ? 'All Worlds' : 'World ' + this._selectedWorld}?`, { title: 'Execute command', confirmText: 'Execute', danger: true });
         if (!confirmed) return;
 
         this._doExecute(type, command, args);

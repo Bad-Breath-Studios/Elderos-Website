@@ -241,7 +241,7 @@ const Worlds = {
             return;
         }
 
-        const confirmed = confirm(`Are you sure you want to ${command} ${worldLabel}?`);
+        const confirmed = await ConfirmDialog.ask(`Are you sure you want to ${command} ${worldLabel}?`, { title: 'Confirm action', confirmText: 'Confirm', danger: true });
         if (!confirmed) return;
 
         this._disableWorldButtons(worldId);

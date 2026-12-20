@@ -471,6 +471,123 @@ const Utils = {
     }
 };
 
+/**
+ * In-page confirmation dialog. Replaces window.confirm(), which some browsers
+ * suppress (returns false without showing anything).
+ * Usage: if (!await ConfirmDialog.ask('Delete this?', { danger: true })) return;
+ */
+const ConfirmDialog = {
+    _current: null,
+
+    /**
+     * @param {string} message
+     * @param {{title?: string, confirmText?: string, cancelText?: string, danger?: boolean}} [options]
+     * @returns {Promise<boolean>} true if confirmed, false if cancelled/dismissed/replaced
+     */
+    ask(message, options = {}) {
+        // A new dialog replaces any open one (the earlier one resolves false).
+        if (this._current) this._current.close(false);
+
+        const opts = options || {};
+        const title = opts.title || 'Please confirm';
+        const confirmText = opts.confirmText || 'Confirm';
+        const cancelText = opts.cancelText || 'Cancel';
+        const danger = !!opts.danger;
+        const previousFocus = document.activeElement;
+
+        return new Promise(resolve => {
+            const backdrop = document.createElement('div');
+            backdrop.className = 'modal-backdrop confirm-dialog-backdrop';
+
+            const dialog = document.createElement('div');
+            dialog.className = 'modal confirm-dialog';
+            dialog.setAttribute('role', 'alertdialog');
+            dialog.setAttribute('aria-modal', 'true');
+
+            const header = document.createElement('div');
+            header.className = 'modal-header';
+            const titleEl = document.createElement('h3');
+            titleEl.className = 'modal-title';
+            titleEl.id = 'confirmDialogTitle';
+            titleEl.textContent = title;
+            header.appendChild(titleEl);
+
+            const body = document.createElement('div');
+            body.className = 'modal-body confirm-dialog-message';
+            body.id = 'confirmDialogMessage';
+            body.textContent = message === undefined || message === null ? '' : String(message);
+
+            dialog.setAttribute('aria-labelledby', titleEl.id);
+            dialog.setAttribute('aria-describedby', body.id);
+
+            const footer = document.createElement('div');
+            footer.className = 'modal-footer';
+            const cancelBtn = document.createElement('button');
+            cancelBtn.type = 'button';
+            cancelBtn.className = 'btn btn-secondary';
+            cancelBtn.textContent = cancelText;
+            const confirmBtn = document.createElement('button');
+            confirmBtn.type = 'button';
+            confirmBtn.className = 'btn ' + (danger ? 'btn-danger' : 'btn-primary');
+            confirmBtn.textContent = confirmText;
+            footer.appendChild(cancelBtn);
+            footer.appendChild(confirmBtn);
+
+            dialog.appendChild(header);
+            dialog.appendChild(body);
+            dialog.appendChild(footer);
+            backdrop.appendChild(dialog);
+
+            let done = false;
+            const entry = {
+                close: (result) => {
+                    if (done) return;
+                    done = true;
+                    document.removeEventListener('keydown', onKey, true);
+                    backdrop.remove();
+                    if (ConfirmDialog._current === entry) ConfirmDialog._current = null;
+                    if (previousFocus && typeof previousFocus.focus === 'function' && document.contains(previousFocus)) {
+                        try { previousFocus.focus(); } catch (e) { /* ignore */ }
+                    }
+                    resolve(result);
+                }
+            };
+
+            const onKey = (e) => {
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    entry.close(false);
+                } else if (e.key === 'Enter') {
+                    // Let a focused button handle its own Enter (native click).
+                    if (document.activeElement === cancelBtn || document.activeElement === confirmBtn) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    entry.close(true);
+                } else if (e.key === 'Tab') {
+                    // Keep focus inside the dialog.
+                    e.preventDefault();
+                    const next = document.activeElement === confirmBtn ? cancelBtn : confirmBtn;
+                    next.focus();
+                }
+            };
+
+            cancelBtn.addEventListener('click', () => entry.close(false));
+            confirmBtn.addEventListener('click', () => entry.close(true));
+            backdrop.addEventListener('mousedown', (e) => {
+                if (e.target === backdrop) entry.close(false);
+            });
+            document.addEventListener('keydown', onKey, true);
+
+            ConfirmDialog._current = entry;
+            document.body.appendChild(backdrop);
+            void backdrop.offsetWidth; // flush so the show transition runs
+            backdrop.classList.add('show');
+            (danger ? cancelBtn : confirmBtn).focus();
+        });
+    }
+};
+
 // Export for module usage
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = Utils;

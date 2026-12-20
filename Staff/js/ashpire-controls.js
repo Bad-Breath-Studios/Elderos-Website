@@ -480,7 +480,7 @@ const AshpireControls = {
                 btn.addEventListener('click', async () => {
                     const accountId = btn.dataset.accountId;
                     const username = btn.dataset.username;
-                    if (!confirm(`Kick "${username}" from the staff panel? They will be logged out immediately.`)) return;
+                    if (!await ConfirmDialog.ask(`Kick "${username}" from the staff panel? They will be logged out immediately.`, { title: 'Kick user', confirmText: 'Kick', danger: true })) return;
 
                     btn.disabled = true;
                     btn.textContent = 'Kicking...';

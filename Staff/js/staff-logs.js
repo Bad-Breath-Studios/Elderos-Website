@@ -389,7 +389,7 @@ const StaffLogs = {
                 const logId = btn.dataset.logId;
                 if (!logId) return;
 
-                if (!confirm('Delete this log entry permanently?')) return;
+                if (!await ConfirmDialog.ask('Delete this log entry permanently?', { title: 'Delete log entry', confirmText: 'Delete', danger: true })) return;
 
                 btn.disabled = true;
                 btn.textContent = '...';

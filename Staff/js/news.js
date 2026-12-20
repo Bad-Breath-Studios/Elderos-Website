@@ -442,7 +442,7 @@ const News = {
             return;
         }
 
-        if (!confirm('Are you sure you want to delete this news post? This action cannot be undone.')) {
+        if (!await ConfirmDialog.ask('Are you sure you want to delete this news post? This action cannot be undone.', { title: 'Delete news post', confirmText: 'Delete', danger: true })) {
             return;
         }
 
@@ -510,9 +510,9 @@ const News = {
     /**
      * Close editor
      */
-    closeEditor() {
+    async closeEditor() {
         if (this.editor.unsaved) {
-            if (!confirm('You have unsaved changes. Are you sure you want to leave?')) {
+            if (!await ConfirmDialog.ask('You have unsaved changes. Are you sure you want to leave?', { title: 'Unsaved changes', confirmText: 'Leave', danger: true })) {
                 return;
             }
         }
@@ -905,7 +905,7 @@ const News = {
     },
 
     async _deleteImage(imageId) {
-        if (!confirm('Delete this image?')) return;
+        if (!await ConfirmDialog.ask('Delete this image?', { title: 'Delete image', confirmText: 'Delete', danger: true })) return;
 
         try {
             await API.news.deleteImage(imageId);

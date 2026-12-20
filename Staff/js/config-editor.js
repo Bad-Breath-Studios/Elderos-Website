@@ -648,7 +648,7 @@ class ConfigEditorInstance {
 
     async _reload() {
         if (this.isDirty) {
-            if (!confirm('You have unsaved changes. Reload and discard them?')) return;
+            if (!await ConfirmDialog.ask('You have unsaved changes. Reload and discard them?', { title: 'Discard changes', confirmText: 'Discard', danger: true })) return;
         }
         this._clearDraft();
         this._unregisterSessionDraft();
@@ -691,7 +691,7 @@ class ConfigEditorInstance {
         const warningCount = this.validationErrors.filter(e => e.severity === 'warning').length;
         const issueCount = schemaErrors.length + warningCount;
         if (issueCount > 0) {
-            if (!confirm(`There are ${issueCount} validation issue(s). Publish anyway?`)) return;
+            if (!await ConfirmDialog.ask(`There are ${issueCount} validation issue(s). Publish anyway?`, { title: 'Validation issues', confirmText: 'Publish anyway' })) return;
         }
 
         // Show diff before confirming

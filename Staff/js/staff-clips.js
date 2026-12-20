@@ -136,7 +136,7 @@ const StaffClips = {
     },
 
     async _moderateSubmission(id, action) {
-        if (!confirm(`${action === 'approve' ? 'Approve' : 'Remove'} this submission?`)) return;
+        if (!await ConfirmDialog.ask(`${action === 'approve' ? 'Approve' : 'Remove'} this submission?`, { title: action === 'approve' ? 'Approve submission' : 'Remove submission', confirmText: action === 'approve' ? 'Approve' : 'Remove', danger: action !== 'approve' })) return;
         try {
             if (action === 'approve') {
                 await API.clips.approveSubmission(id);
@@ -233,7 +233,7 @@ const StaffClips = {
     },
 
     async _unblockUser(userId) {
-        if (!confirm('Unblock this user?')) return;
+        if (!await ConfirmDialog.ask('Unblock this user?', { title: 'Unblock user', confirmText: 'Unblock' })) return;
         try {
             await API.clips.unblockUser(userId);
             Popup.toast('User unblocked', 'success');
@@ -244,7 +244,7 @@ const StaffClips = {
     },
 
     async _clearUserSubmissions(userId) {
-        if (!confirm('Delete ALL submissions for this user? This cannot be undone.')) return;
+        if (!await ConfirmDialog.ask('Delete ALL submissions for this user? This cannot be undone.', { title: 'Delete submissions', confirmText: 'Delete all', danger: true })) return;
         try {
             await API.clips.clearUserSubmissions(userId);
             Popup.toast('Submissions cleared', 'success');
@@ -308,7 +308,7 @@ const StaffClips = {
     },
 
     async _finalizePeriod(periodId) {
-        if (!confirm('Finalize this period? This will calculate rankings and notify winners. This cannot be undone.')) return;
+        if (!await ConfirmDialog.ask('Finalize this period? This will calculate rankings and notify winners. This cannot be undone.', { title: 'Finalize period', confirmText: 'Finalize', danger: true })) return;
         try {
             await API.clips.finalizePeriod(periodId);
             Popup.toast('Period finalized', 'success');
@@ -319,7 +319,7 @@ const StaffClips = {
     },
 
     async _archivePeriod(periodId) {
-        if (!confirm('Archive this period?')) return;
+        if (!await ConfirmDialog.ask('Archive this period?', { title: 'Archive period', confirmText: 'Archive' })) return;
         try {
             await API.clips.archivePeriod(periodId);
             Popup.toast('Period archived', 'success');
@@ -423,7 +423,7 @@ const StaffClips = {
 
         document.querySelectorAll('.clips-row-btn[data-bl-id]').forEach(btn => {
             btn.addEventListener('click', async () => {
-                if (!confirm('Remove this IP from the blacklist?')) return;
+                if (!await ConfirmDialog.ask('Remove this IP from the blacklist?', { title: 'Remove from blacklist', confirmText: 'Remove', danger: true })) return;
                 try {
                     await API.clips.removeFromBlacklist(btn.dataset.blId);
                     Popup.toast('IP removed', 'success');
@@ -518,7 +518,7 @@ const StaffClips = {
     _bindPayoutActions() {
         document.querySelectorAll('.clips-row-btn[data-result-id]').forEach(btn => {
             btn.addEventListener('click', async () => {
-                if (!confirm('Mark this prize as paid?')) return;
+                if (!await ConfirmDialog.ask('Mark this prize as paid?', { title: 'Mark as paid', confirmText: 'Mark paid' })) return;
                 try {
                     await API.clips.markPaid(btn.dataset.resultId);
                     Popup.toast('Marked as paid', 'success');
