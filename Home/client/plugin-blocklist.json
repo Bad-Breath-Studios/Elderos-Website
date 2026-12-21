@@ -1,0 +1,5 @@
+{
+  "_how": "Plugins the Elderos client must not load. core = built-in RuneLite plugins by class name (e.g. XpGlobesPlugin); hub = Plugin Hub plugins by internal name (e.g. 117hd). Blocked plugins are hidden completely. The client reads this file once at startup, so players see a change after restarting the client. This list can only add blocks: Bank Tags (BankTagsPlugin) is blocked inside the client itself. Only hub plugins on the client's allowlist (PluginHubAllowlist) can be installed at all.",
+  "core": [],
+  "hub": []
+}
