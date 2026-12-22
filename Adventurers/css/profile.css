@@ -297,15 +297,41 @@ body {
 .world-tab.active.pvp { border-color: rgba(239,68,68,0.2); color: #f87171; }
 .world-tab.active.leagues { border-color: rgba(251,191,36,0.2); color: #fbbf24; }
 
+.world-tab.active.market { border-color: rgba(232,160,58,0.25); color: #e8a03a; }
+
 .world-tab.disabled { opacity: 0.35; cursor: default; }
 .world-tab.disabled:hover { color: rgba(255,255,255,0.18); background: transparent; }
 
 .world-tab .tab-icon { margin-right: 4px; }
 
+@media (max-width: 640px) {
+    .world-tabs { display: grid; grid-template-columns: 1fr 1fr; }
+}
+
 .world-tab-empty {
     font-size: 10px; display: block; color: rgba(255,255,255,0.18);
     font-weight: 400; text-transform: none; margin-top: 1px;
 }
+
+/* ── Marketplace ────────────────────────────────────────────── */
+.market-message { text-align: center; padding: 40px 20px; color: rgba(255,255,255,0.45); }
+.market-private {
+    margin-bottom: 16px; padding: 10px 14px; border-radius: 10px; font-size: 13px;
+    color: rgba(255,255,255,0.6); background: rgba(232,160,58,0.06); border: 1px solid rgba(232,160,58,0.2);
+}
+.market-private a { color: #e8a03a; }
+.market-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
+.market-row {
+    display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 10px;
+    background: var(--bg-elevated, #18181c); border: 1px solid var(--border, rgba(255,255,255,0.05));
+}
+.market-icon { flex: 0 0 36px; display: inline-flex; justify-content: center; }
+.market-info { flex: 1; min-width: 0; }
+.market-name { font-size: 14px; font-weight: 600; color: var(--text-bright, #eeeef0); overflow-wrap: anywhere; }
+.market-world { font-size: 11px; font-weight: 500; color: rgba(255,255,255,0.42); }
+.market-left { font-size: 12px; color: rgba(255,255,255,0.42); }
+.market-price { text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #e8a03a; }
+.market-price span { display: block; font-family: 'Outfit', sans-serif; font-size: 11px; color: rgba(255,255,255,0.42); }
 
 /* ── Quick Stats ────────────────────────────────────────────── */
 .quick-stats {

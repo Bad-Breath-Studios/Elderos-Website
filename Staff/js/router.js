@@ -8,7 +8,7 @@ const Router = {
     pages: [
         'dashboard', 'players',
         'reports', 'bans', 'mutes', 'timeouts',
-        'staff-logs', 'player-logs', 'trade-logs', 'chat-logs',
+        'staff-logs', 'player-logs', 'trade-logs', 'market', 'chat-logs',
         'news', 'events', 'clips',
         'worlds-overview', 'worlds-commands',
         'field-config', 'store-config', 'system-logs', 'vote-config',
@@ -87,6 +87,9 @@ const Router = {
         if (this.currentPage === 'trade-logs' && typeof TradeLogs !== 'undefined') {
             TradeLogs.onPageLeave();
         }
+        if (this.currentPage === 'market' && typeof Market !== 'undefined') {
+            Market.onPageLeave();
+        }
         if (this.currentPage === 'chat-logs' && typeof ChatLogs !== 'undefined') {
             ChatLogs.onPageLeave();
         }
@@ -146,6 +149,7 @@ const Router = {
             'staff-logs': 'Staff Logs',
             'player-logs': 'Player Logs',
             'trade-logs': 'Trades',
+            market: 'Marketplace',
             'chat-logs': 'Chat Logs',
             news: 'News Management',
             events: 'Event Scheduler',
@@ -218,6 +222,9 @@ const Router = {
                 break;
             case 'player-logs':
                 if (typeof PlayerLogs !== 'undefined') { PlayerLogs.onPageLoad(); }
+                break;
+            case 'market':
+                if (typeof Market !== 'undefined') { Market.onPageLoad(); }
                 break;
             case 'trade-logs':
                 if (typeof TradeLogs !== 'undefined') { TradeLogs.onPageLoad(); }

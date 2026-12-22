@@ -696,6 +696,14 @@ const API = {
         },
 
         /**
+         * Get finished Marketplace trades
+         * @param {object} filters - market, account_id, player, items (ids, comma separated), min_value, start_date, end_date
+         */
+        async getMarketTrades(page = 1, limit = 25, filters = {}) {
+            return API.get('/market/trades', { page, limit, ...filters });
+        },
+
+        /**
          * Get chat logs
          * @param {number} page
          * @param {number} limit

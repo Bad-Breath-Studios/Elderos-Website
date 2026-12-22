@@ -15,7 +15,7 @@ const StaffLogs = {
     ACTION_TYPES: [
         'MESSAGE', 'WARNING', 'MUTE', 'UNMUTE', 'KICK',
         'TRADE_BAN', 'UNTRADE_BAN', 'TEMP_BAN', 'PERM_BAN', 'IP_BAN', 'UNBAN', 'TELEPORT',
-        'MODIFY_PLAYER_DATA', 'COMMAND_EXECUTE'
+        'MODIFY_PLAYER_DATA', 'COMMAND_EXECUTE', 'MARKET_OPEN', 'MARKET_CLOSE'
     ],
 
     AUDIT_ACTION_TYPES: [
@@ -485,6 +485,8 @@ const StaffLogs = {
             'KICK': 'warning',
             'TRADE_BAN': 'warning',
             'UNTRADE_BAN': 'success',
+            'MARKET_OPEN': 'success',
+            'MARKET_CLOSE': 'danger',
             'TEMP_BAN': 'danger',
             'PERM_BAN': 'danger',
             'IP_BAN': 'danger',

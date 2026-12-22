@@ -112,6 +112,12 @@ const PlayerViewPanels = {
                     Trades
                 </button>
             `);
+            investigateLinks.push(`
+                <button class="pv-action-btn pv-investigate-btn" onclick="PlayerViewPanels.investigatePlayer('market', { account_id: ${pid} })">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9 5 4h14l2 5"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/></svg>
+                    Marketplace
+                </button>
+            `);
         }
         if (Auth.hasPermission(CONFIG.PERMISSIONS.VIEW_LOGS)) {
             investigateLinks.push(`

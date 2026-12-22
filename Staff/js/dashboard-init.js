@@ -174,6 +174,7 @@
         showNavItem('staff-logs', Auth.hasPermission(CONFIG.PERMISSIONS.VIEW_LOGS));
         showNavItem('player-logs', Auth.hasPermission(CONFIG.PERMISSIONS.VIEW_PLAYER_LOGS));
         showNavItem('trade-logs', Auth.hasPermission(CONFIG.PERMISSIONS.VIEW_PLAYER_LOGS));
+        showNavItem('market', Auth.hasPermission(CONFIG.PERMISSIONS.VIEW_PLAYER_LOGS));
         showNavItem('chat-logs', Auth.hasPermission(CONFIG.PERMISSIONS.VIEW_CHAT_LOGS));
 
         // Content
