@@ -32,8 +32,11 @@ const Events = {
         'All Skills', 'Attack', 'Defence', 'Strength', 'Hitpoints', 'Ranged', 'Prayer',
         'Magic', 'Cooking', 'Woodcutting', 'Fletching', 'Fishing', 'Firemaking',
         'Crafting', 'Smithing', 'Mining', 'Herblore', 'Agility', 'Thieving',
-        'Slayer', 'Farming', 'Runecrafting', 'Hunter', 'Construction'
+        'Slayer', 'Farming', 'Runecrafting', 'Hunter'
     ],
+
+    // Types the game doesn't run yet: they would be announced and then do nothing.
+    NOT_IN_GAME: ['BOSS_MASS', 'SKILL_COMP', 'DOUBLE_VOTE', 'COMMUNITY_GOAL'],
 
     DURATION_PRESETS: [
         { label: '15 minutes', value: 15 },
@@ -627,7 +630,7 @@ const Events = {
                         <div class="evt-form-group">
                             <label class="evt-form-label">Event Type</label>
                             <select class="evt-form-input evt-form-select" id="evtType">
-                                ${Object.entries(this.TYPES).map(([k, v]) => `<option value="${k}" ${k === selectedType ? 'selected' : ''}>${v.label}</option>`).join('')}
+                                ${Object.entries(this.TYPES).map(([k, v]) => `<option value="${k}" ${k === selectedType ? 'selected' : ''} ${this.NOT_IN_GAME.includes(k) && k !== selectedType ? 'disabled' : ''}>${v.label}${this.NOT_IN_GAME.includes(k) ? ' (not in game yet)' : ''}</option>`).join('')}
                             </select>
                         </div>
                         <div class="evt-form-group">
@@ -800,7 +803,7 @@ const Events = {
                         <div class="evt-form-group" style="margin-bottom:0;">
                             <label class="evt-form-label" style="font-size:10px;">Multiplier</label>
                             <select class="evt-form-input evt-form-select" id="evtCondMultiplier">
-                                ${[1.25, 1.5, 2, 3, 5].map(m => `<option value="${m}" ${parseFloat(conditions.multiplier) === m ? 'selected' : ''}>${m}x</option>`).join('')}
+                                ${[1.25, 1.5, 2, 3].map(m => `<option value="${m}" ${parseFloat(conditions.multiplier) === m ? 'selected' : ''}>${m}x</option>`).join('')}
                             </select>
                         </div>
                     </div>`;
@@ -810,7 +813,7 @@ const Events = {
                     <div class="evt-form-group" style="margin-bottom:0;">
                         <label class="evt-form-label" style="font-size:10px;">Multiplier</label>
                         <select class="evt-form-input evt-form-select" id="evtCondMultiplier">
-                            ${[1.25, 1.5, 2, 3, 5].map(m => `<option value="${m}" ${parseFloat(conditions.multiplier) === m ? 'selected' : ''}>${m}x</option>`).join('')}
+                            ${[1.25, 1.5, 2].map(m => `<option value="${m}" ${parseFloat(conditions.multiplier) === m ? 'selected' : ''}>${m}x</option>`).join('')}
                         </select>
                     </div>`;
             case 'BOSS_MASS':
