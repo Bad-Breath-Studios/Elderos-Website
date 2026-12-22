@@ -747,11 +747,6 @@ const PlayerView = {
         // Container fields — show visual editor button instead of raw JSON
         if (this.CONTAINER_KEYS.has(field.key)) {
             const containerType = this._containerType(field.key);
-            let itemCount = 0;
-            try {
-                const parsed = field.value ? JSON.parse(field.value) : [];
-                itemCount = Array.isArray(parsed) ? parsed.length : 0;
-            } catch (e) { /* ignore parse errors */ }
             const labels = { inventory: 'Inventory', equipment: 'Equipment', bank: 'Bank' };
             return `<span class="${valueClass}">
                 <button class="btn-container-view" data-container="${containerType}" onclick="PlayerView.openContainerEditor('${containerType}')">
@@ -760,7 +755,7 @@ const PlayerView = {
                         <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
                         <line x1="12" y1="22.08" x2="12" y2="12"/>
                     </svg>
-                    View ${labels[containerType] || containerType} (${itemCount} items)
+                    View ${labels[containerType] || containerType}
                 </button>
             </span>`;
         }

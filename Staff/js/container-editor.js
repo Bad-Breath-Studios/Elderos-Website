@@ -15,7 +15,7 @@ const ContainerEditor = (() => {
                 5: 'Shield', 7: 'Legs', 9: 'Gloves', 10: 'Boots', 12: 'Ring', 13: 'Ammo'
             }
         },
-        bank:       { type: 'grid', cols: 8, rows: null, maxSlots: 816, slotW: 38, slotH: 34, gap: 2, label: 'Bank', scrollable: true }
+        bank:       { type: 'grid', cols: 8, rows: null, maxSlots: 1400, slotW: 38, slotH: 34, gap: 2, label: 'Bank', scrollable: true }
     };
 
     // Equipment slot key → slot index
@@ -441,7 +441,7 @@ const ContainerEditor = (() => {
         if (!item) return;
         _popoverSlot = slotIndex;
 
-        const itemName = (typeof ItemData !== 'undefined' && ItemData.isLoaded()) ? (ItemData.getName(item.id) || 'Unknown') : 'Item';
+        const itemName = item.name || 'Unknown';
 
         const pop = document.createElement('div');
         pop.className = 'slot-popover';
@@ -561,7 +561,7 @@ const ContainerEditor = (() => {
         let searchTimer = null;
         searchInput.addEventListener('input', () => {
             clearTimeout(searchTimer);
-            searchTimer = setTimeout(() => {
+            searchTimer = setTimeout(async () => {
                 const query = searchInput.value.trim();
                 if (!query || query.length < 2) {
                     resultsDiv.innerHTML = '<div class="slot-popover-empty">Type to search items</div>';
@@ -570,12 +570,14 @@ const ContainerEditor = (() => {
                     return;
                 }
 
-                if (typeof ItemData === 'undefined' || !ItemData.isLoaded()) {
-                    resultsDiv.innerHTML = '<div class="slot-popover-empty">Item data not loaded</div>';
-                    return;
+                let results;
+                try {
+                    results = (await API.search.itemSuggest(query, 20)).suggestions || [];
+                } catch (err) {
+                    results = [];
                 }
-
-                const results = ItemData.search(query, 10);
+                // A slower answer to an earlier search, or the popover is gone
+                if (searchInput.value.trim() !== query || !pop.isConnected) return;
                 if (results.length === 0) {
                     resultsDiv.innerHTML = '<div class="slot-popover-empty">No items found</div>';
                     addRow.style.display = 'none';
@@ -586,7 +588,7 @@ const ContainerEditor = (() => {
                 resultsDiv.innerHTML = results.map(r => `
                     <div class="slot-popover-result" data-item-id="${r.id}">
                         <div class="item-icon-wrapper"></div>
-                        <span class="result-name">${_escHtml(r.name)}</span>
+                        <span class="result-name">${_escHtml(r.name)}${r.noted ? ' (noted)' : ''}</span>
                         <span class="result-id">#${r.id}</span>
                     </div>
                 `).join('');
@@ -600,7 +602,7 @@ const ContainerEditor = (() => {
 
                     row.addEventListener('click', () => {
                         selectedItemId = id;
-                        searchInput.value = ItemData.getName(id) || 'Item #' + id;
+                        searchInput.value = row.querySelector('.result-name').textContent;
                         addRow.style.display = 'flex';
                         addQty.focus();
                         addQty.select();
@@ -739,7 +741,13 @@ const ContainerEditor = (() => {
                     pill.className = 'ce-header-pill ' + (_isOnline ? 'online' : 'offline');
                     pill.innerHTML = `<span class="pill-dot"></span>${_isOnline ? 'Online' : 'Offline'}`;
                 }
+                // The game would write their old items back at the next save.
+                if (_isOnline) {
+                    _canEdit = false;
+                    _overlay.querySelector('#ceClearAll')?.remove();
+                }
                 refreshGrid();
+                if (_isOnline) setStatus('As last saved. They can be changed once the player logs out.');
             } else {
                 setStatus('Failed to load: ' + (result?.message || 'Unknown error'), 'error');
             }
