@@ -59,6 +59,7 @@
     ];
 
     const ACTIVITIES = [
+        { key: 'tournament', name: 'PvP Tournament', icon: '/shared/sprites/minigames/tournament.png' },
         { key: 'barrows', name: 'Barrows', icon: '/shared/sprites/minigames/barrows.png' },
     ];
 
@@ -287,6 +288,21 @@
         sidebar.innerHTML = html;
     }
 
+    const isTournament = () => state.skill === 'tournament';
+
+    // The columns of the table, and the filters: the tournament ranking has its own columns and no filters.
+    function buildColumns() {
+        const [third, fourth, fifth] = isTournament() ? ['Tier', 'Wins', 'Rating'] : ['Grade', 'Level', 'Experience'];
+        $('.hiscores-table .col-grade').textContent = third;
+        $('.hiscores-table .col-level').textContent = fourth;
+        $('.hiscores-table .col-xp').textContent = fifth;
+        $('.hiscores-table .col-grade').style.width = isTournament() ? '110px' : '70px';
+        for (const id of ['#mode-tabs', '#rate-chips', '#donator-chips']) {
+            const row = $(id);
+            if (row) row.hidden = isTournament();
+        }
+    }
+
     // === Build Mode Tabs ===
     function buildModeTabs() {
         const container = $('#mode-tabs');
@@ -455,8 +471,9 @@
 
     // === API Calls ===
     async function fetchHiscores() {
+        buildColumns();
         // If bosses/activities — show coming soon
-        if (state.category !== 'skills') {
+        if (state.category !== 'skills' && !isTournament()) {
             renderComingSoon();
             updatePlayerCount('—');
             return;
@@ -481,7 +498,9 @@
         });
 
         try {
-            const res = await fetch(`${API_BASE}/hiscores?${params}`);
+            const res = await fetch(isTournament()
+                ? `${API_BASE}/hiscores/tournament?page=${state.page}&limit=${state.limit}`
+                : `${API_BASE}/hiscores?${params}`);
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
             apiCache.set(cacheKey, { data, ts: Date.now() });
@@ -508,7 +527,7 @@
         if (!tbody) return;
 
         if (!players || players.length === 0) {
-            renderEmptyState('No players found matching these filters.');
+            renderEmptyState(isTournament() ? 'Nobody has a tournament rank yet. It takes 3 fights.' : 'No players found matching these filters.');
             return;
         }
 
@@ -526,11 +545,19 @@
                         ${renderTags(p)}
                     </div>
                 </td>
-                <td class="grade-cell">${renderGrade(p.xp, isOverall)}</td>
+                ${isTournament() ? renderTournamentCells(p) : `<td class="grade-cell">${renderGrade(p.xp, isOverall)}</td>
                 <td class="level-cell">${formatNumber(p.level)}</td>
-                <td class="xp-cell">${formatNumber(p.xp)}</td>
+                <td class="xp-cell">${formatNumber(p.xp)}</td>`}
             </tr>`;
         }).join('');
+    }
+
+    function renderTournamentCells(p) {
+        const tier = escapeHtml(p.tier);
+        const titles = p.titles > 0 ? ` title="${p.titles} tournament win${p.titles === 1 ? '' : 's'}"` : '';
+        return `<td class="grade-cell"><span class="tier tier-${tier.toLowerCase()}"${titles}>${tier}</span></td>
+                <td class="level-cell">${formatNumber(p.wins)} / ${formatNumber(p.fights)}</td>
+                <td class="xp-cell" title="Best: ${formatNumber(p.best)}">${formatNumber(p.rating)}</td>`;
     }
 
     function renderSkeletons() {

@@ -762,9 +762,15 @@ const Events = {
         this._updateWorldRestrictions(selectedType);
     },
 
+    // The game's tournament setups (server: TournamentSetups.kt). Without one, players vote.
+    TOURNAMENT_SETUPS: {
+        'One style': { dharok: 'Dharok Main', guthan: 'Rune and Guthan', welfare: 'Welfare Main', maxed: 'Maxed Main', torva: 'Torva Main', inquisitor: 'Inquisitor', highrisk: 'High Risk', masori: 'Bow and Maul', karil: 'Karil and Dharok', voidrange: 'Void Ranger', voidmelee: 'Void Melee', zerker: 'Berserker', obby: 'Obsidian Maul Pure', pure: 'Pure Melee', purerange: 'Pure Archer', f2p: 'F2P Warrior', f2ppure: 'F2P Archer' },
+        'Several styles': { mainnh: 'Welfare NH', classicnh: 'Classic NH', maxednh: 'Maxed NH', purenh: 'Pure NH', maxedpurenh: 'Maxed Pure NH', zerkernh: 'Berserker NH', mednh: 'Med Level NH', zerkerbrid: 'Berserker Brid', mainbrid: 'Welfare Brid', medbrid: 'Med Level Brid', maxedbrid: 'Maxed Brid', f2pbrid: 'F2P Brid' }
+    },
+
     _updateWorldRestrictions(eventType) {
         const allowed = {
-            XP_BOOST: null, DROP_RATE: null, BOSS_MASS: ['ECO'], PVP_TOURNAMENT: ['PVP'],
+            XP_BOOST: null, DROP_RATE: null, BOSS_MASS: ['ECO'], PVP_TOURNAMENT: ['ECO', 'PVP'],
             SKILL_COMP: null, DOUBLE_VOTE: null, COMMUNITY_GOAL: null, CUSTOM: null
         };
         const restriction = allowed[eventType];
@@ -817,11 +823,22 @@ const Events = {
             case 'PVP_TOURNAMENT':
                 return `
                     <div class="evt-conditions-title">PvP Tournament Configuration</div>
-                    <div class="evt-form-group" style="margin-bottom:0;">
-                        <label class="evt-form-label" style="font-size:10px;">Bracket Size</label>
-                        <select class="evt-form-input evt-form-select" id="evtCondBracketSize">
-                            ${[8, 16, 32, 64].map(s => `<option value="${s}" ${parseInt(conditions.bracketSize) === s ? 'selected' : ''}>${s} players</option>`).join('')}
-                        </select>
+                    <div class="evt-form-row-3">
+                        <div class="evt-form-group" style="margin-bottom:0;">
+                            <label class="evt-form-label" style="font-size:10px;">Setup</label>
+                            <select class="evt-form-input evt-form-select" id="evtCondSetup">
+                                <option value="">Players vote</option>
+                                ${Object.entries(this.TOURNAMENT_SETUPS).map(([group, setups]) => `<optgroup label="${group}">${Object.entries(setups).map(([key, name]) => `<option value="${key}" ${conditions.setup === key ? 'selected' : ''}>${name}</option>`).join('')}</optgroup>`).join('')}
+                            </select>
+                        </div>
+                        <div class="evt-form-group" style="margin-bottom:0;">
+                            <label class="evt-form-label" style="font-size:10px;">Fewest Players</label>
+                            <input class="evt-form-input" type="number" id="evtCondMinPlayers" min="4" max="64" value="${parseInt(conditions.minPlayers) || 4}" />
+                        </div>
+                        <div class="evt-form-group" style="margin-bottom:0;">
+                            <label class="evt-form-label" style="font-size:10px;">Sign-up Minutes</label>
+                            <input class="evt-form-input" type="number" id="evtCondSignUp" min="1" max="60" value="${parseInt(conditions.signUpMinutes) || 5}" />
+                        </div>
                     </div>`;
             case 'SKILL_COMP':
                 return `
@@ -880,8 +897,10 @@ const Events = {
                 return JSON.stringify({ npcId });
             }
             case 'PVP_TOURNAMENT': {
-                const bracketSize = parseInt(document.getElementById('evtCondBracketSize')?.value || '16');
-                return JSON.stringify({ bracketSize });
+                const setup = document.getElementById('evtCondSetup')?.value || '';
+                const minPlayers = parseInt(document.getElementById('evtCondMinPlayers')?.value) || 4;
+                const signUpMinutes = parseInt(document.getElementById('evtCondSignUp')?.value) || 5;
+                return JSON.stringify({ setup, minPlayers, signUpMinutes });
             }
             case 'SKILL_COMP': {
                 const skill = document.getElementById('evtCondSkill')?.value || 'mining';
