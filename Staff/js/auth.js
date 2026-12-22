@@ -123,6 +123,7 @@ const Auth = {
      */
     canManageBans() {
         return this.hasAnyPermission([
+            CONFIG.PERMISSIONS.TRADE_BAN,
             CONFIG.PERMISSIONS.TEMP_BAN,
             CONFIG.PERMISSIONS.PERM_BAN,
             CONFIG.PERMISSIONS.IP_BAN,

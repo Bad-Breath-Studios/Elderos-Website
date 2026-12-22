@@ -357,9 +357,9 @@ const API = {
         /**
          * Create a punishment
          * @param {number} targetId - Account ID
-         * @param {string} type - KICK, MUTE, TIMEOUT, TEMP_BAN, PERM_BAN, IP_BAN
+         * @param {string} type - KICK, MUTE, TIMEOUT, TRADE_BAN, TEMP_BAN, PERM_BAN, IP_BAN
          * @param {string} reason
-         * @param {number|null} durationMinutes - Required for MUTE, TIMEOUT, TEMP_BAN
+         * @param {number|null} durationMinutes - Required for MUTE, TIMEOUT, TEMP_BAN; a TRADE_BAN without one is permanent
          */
         async create(targetId, type, reason, durationMinutes) {
             return API.post('/punishments/create', { targetId, type, reason, durationMinutes });

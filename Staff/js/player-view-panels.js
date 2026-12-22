@@ -28,8 +28,9 @@ const PlayerViewPanels = {
         const canMute = Auth.hasPermission(CONFIG.PERMISSIONS.MUTE_PLAYER);
         const canKick = Auth.hasPermission(CONFIG.PERMISSIONS.KICK_PLAYER);
         const canTimeout = Auth.hasPermission(CONFIG.PERMISSIONS.MANAGE_TIMEOUTS);
+        const canTradeBan = Auth.hasPermission(CONFIG.PERMISSIONS.TRADE_BAN);
 
-        const hasModeration = canBan || canPermBan || canIpBan || canMute || canKick || canTimeout;
+        const hasModeration = canBan || canPermBan || canIpBan || canMute || canKick || canTimeout || canTradeBan;
 
         const setupPopup = `Popup.currentPlayer = PlayerView.player;`;
 
@@ -56,6 +57,14 @@ const PlayerViewPanels = {
                 <button class="pv-action-btn" onclick="${setupPopup} Popup.performAction('timeout')">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                     Timeout
+                </button>
+            `);
+        }
+        if (canTradeBan) {
+            modButtons.push(`
+                <button class="pv-action-btn" onclick="${setupPopup} Popup.performAction('tradeban')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4 3 8l4 4"/><path d="M3 8h9"/><path d="m17 12 4 4-4 4"/><path d="M21 16h-9"/><line x1="4" y1="21" x2="20" y2="3"/></svg>
+                    Trade Ban
                 </button>
             `);
         }
@@ -229,7 +238,7 @@ const PlayerViewPanels = {
     _renderPunishmentCard(p, isActive) {
         const typeColors = {
             'TEMP_BAN': 'red', 'PERM_BAN': 'red', 'IP_BAN': 'red',
-            'MUTE': 'yellow', 'TIMEOUT': 'purple',
+            'MUTE': 'yellow', 'TIMEOUT': 'purple', 'TRADE_BAN': 'orange',
             'WARNING': 'blue', 'KICK': 'orange'
         };
         const color = typeColors[p.type] || 'blue';
@@ -241,11 +250,11 @@ const PlayerViewPanels = {
         if (p.expiresAt && isActive) {
             const now = Date.now();
             if (p.expiresAt > now) {
-                expiryText = `Expires ${Utils.formatRelativeTime(p.expiresAt)}`;
+                expiryText = `Expires ${new Date(p.expiresAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}`;
             } else {
                 expiryText = 'Expired';
             }
-        } else if (p.type === 'PERM_BAN' && isActive) {
+        } else if ((p.type === 'PERM_BAN' || p.type === 'TRADE_BAN') && isActive) {
             expiryText = 'Permanent';
         }
 
@@ -293,6 +302,7 @@ const PlayerViewPanels = {
             case 'PERM_BAN': return Auth.hasPermission(CONFIG.PERMISSIONS.PERM_BAN) || Auth.hasPermission(CONFIG.PERMISSIONS.UNBAN);
             case 'IP_BAN': return Auth.hasPermission(CONFIG.PERMISSIONS.IP_BAN) || Auth.hasPermission(CONFIG.PERMISSIONS.UNBAN);
             case 'MUTE': return Auth.hasPermission(CONFIG.PERMISSIONS.MUTE_PLAYER) || Auth.hasPermission(CONFIG.PERMISSIONS.UNMUTE_PLAYER);
+            case 'TRADE_BAN': return Auth.hasPermission(CONFIG.PERMISSIONS.TRADE_BAN);
             case 'TIMEOUT': return Auth.hasPermission(CONFIG.PERMISSIONS.MANAGE_TIMEOUTS);
             default: return false;
         }

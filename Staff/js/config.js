@@ -62,6 +62,7 @@ const CONFIG = {
         MUTE_PLAYER: 'MUTE_PLAYER',
         UNMUTE_PLAYER: 'UNMUTE_PLAYER',
         KICK_PLAYER: 'KICK_PLAYER',
+        TRADE_BAN: 'TRADE_BAN',
         TEMP_BAN: 'TEMP_BAN',
         PERM_BAN: 'PERM_BAN',
         IP_BAN: 'IP_BAN',

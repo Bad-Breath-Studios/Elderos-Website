@@ -51,6 +51,9 @@ const Bans = {
                     <button class="punishment-tab ${this._activeTab === 'ip' ? 'active' : ''}" data-tab="ip">
                         IP Bans
                     </button>
+                    <button class="punishment-tab ${this._activeTab === 'trade' ? 'active' : ''}" data-tab="trade">
+                        Trade Bans
+                    </button>
                 </div>
                 <div class="punishment-filters" id="bansFilters">
                     ${this._renderFilters()}
@@ -146,6 +149,7 @@ const Bans = {
             case 'active': return ['TEMP_BAN', 'PERM_BAN'];
             case 'history': return ['TEMP_BAN', 'PERM_BAN'];
             case 'ip': return ['IP_BAN'];
+            case 'trade': return ['TRADE_BAN'];
             default: return ['TEMP_BAN', 'PERM_BAN'];
         }
     },
@@ -207,7 +211,7 @@ const Bans = {
         if (!tableEl) return;
 
         if (this._punishments.length === 0) {
-            const label = this._activeTab === 'ip' ? 'IP bans' : 'bans';
+            const label = { ip: 'IP bans', trade: 'trade bans' }[this._activeTab] || 'bans';
             tableEl.innerHTML = `
                 <div class="punishment-empty">
                     <div class="punishment-empty-text">No ${label} found</div>
@@ -292,7 +296,9 @@ const Bans = {
     },
 
     _canRevoke() {
-        return typeof Auth !== 'undefined' && Auth.hasPermission(CONFIG.PERMISSIONS.UNBAN);
+        return typeof Auth !== 'undefined' && Auth.hasPermission(
+            this._activeTab === 'trade' ? CONFIG.PERMISSIONS.TRADE_BAN : CONFIG.PERMISSIONS.UNBAN
+        );
     },
 
     _bindTableLinks(el) {
@@ -426,7 +432,8 @@ const Bans = {
         const map = {
             'TEMP_BAN': { cls: 'temp-ban', label: 'Temp Ban' },
             'PERM_BAN': { cls: 'perm-ban', label: 'Perm Ban' },
-            'IP_BAN': { cls: 'ip-ban', label: 'IP Ban' }
+            'IP_BAN': { cls: 'ip-ban', label: 'IP Ban' },
+            'TRADE_BAN': { cls: 'temp-ban', label: 'Trade Ban' }
         };
         const info = map[type] || { cls: '', label: type };
         return `<span class="punishment-type-badge ${info.cls}">${info.label}</span>`;

@@ -357,6 +357,7 @@ const Popup = {
         const canMute = Auth.hasPermission(CONFIG.PERMISSIONS.MUTE_PLAYER);
         const canKick = Auth.hasPermission(CONFIG.PERMISSIONS.KICK_PLAYER);
         const canTimeout = Auth.hasPermission(CONFIG.PERMISSIONS.MANAGE_TIMEOUTS);
+        const canTradeBan = Auth.hasPermission(CONFIG.PERMISSIONS.TRADE_BAN);
 
         return `
             <div style="padding: var(--spacing-lg);">
@@ -389,6 +390,12 @@ const Popup = {
                             <polyline points="12 6 12 12 16 14"/>
                         </svg>
                         Timeout Player
+                    </button>
+                    ` : ''}
+                    ${canTradeBan ? `
+                    <button class="action-btn" onclick="Popup.performAction('tradeban')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4 3 8l4 4"/><path d="M3 8h9"/><path d="m17 12 4 4-4 4"/><path d="M21 16h-9"/><line x1="4" y1="21" x2="20" y2="3"/></svg>
+                        Trade Ban
                     </button>
                     ` : ''}
                     ${canBan ? `
@@ -518,7 +525,10 @@ const Popup = {
                    presets: [{l:'1h',v:60},{l:'6h',v:360},{l:'12h',v:720},{l:'24h',v:1440},{l:'3d',v:4320},{l:'7d',v:10080}] },
         timeout: { type: 'TIMEOUT',  title: 'Timeout Player',  needsDuration: true,  danger: false,
                    presets: [{l:'30m',v:30},{l:'1h',v:60},{l:'6h',v:360},{l:'12h',v:720},{l:'24h',v:1440},{l:'3d',v:4320}] },
-        ban:     { type: 'TEMP_BAN', title: 'Ban Player',      needsDuration: true,  danger: true, hasBanType: true,
+        // permanentType: what is sent when "Permanent" is picked, always without a duration
+        tradeban: { type: 'TRADE_BAN', title: 'Trade Ban',     needsDuration: true,  danger: false, permanentType: 'TRADE_BAN',
+                   presets: [{l:'24h',v:1440},{l:'3d',v:4320},{l:'7d',v:10080},{l:'14d',v:20160},{l:'30d',v:43200}] },
+        ban:     { type: 'TEMP_BAN', title: 'Ban Player',      needsDuration: true,  danger: true, permanentType: 'PERM_BAN',
                    presets: [{l:'24h',v:1440},{l:'3d',v:4320},{l:'7d',v:10080},{l:'14d',v:20160},{l:'30d',v:43200}] },
         ipban:   { type: 'IP_BAN',   title: 'IP Ban Player',   needsDuration: false, danger: true }
     },
@@ -553,6 +563,16 @@ const Popup = {
     },
 
     /**
+     * Show the player's new state after an action, if their page is the one on screen
+     */
+    _refreshPlayer(playerId) {
+        const onScreen = !document.getElementById('player-view-container')?.classList.contains('hidden');
+        if (onScreen && typeof PlayerView !== 'undefined' && PlayerView.player && PlayerView.player.id === playerId) {
+            PlayerView.open(playerId);
+        }
+    },
+
+    /**
      * Show the action form modal
      */
     _showActionModal(player, action, config) {
@@ -563,12 +583,12 @@ const Popup = {
         overlay.className = 'action-modal-overlay';
 
         const dangerClass = config.danger ? ' danger' : '';
-        const banTypeSection = config.hasBanType ? `
+        const banTypeSection = config.permanentType ? `
             <div class="action-form-group">
                 <label class="action-form-label">Ban Type</label>
                 <div class="action-ban-type-selector">
-                    <button class="action-ban-type-btn active" data-ban-type="TEMP_BAN">Temporary</button>
-                    <button class="action-ban-type-btn" data-ban-type="PERM_BAN">Permanent</button>
+                    <button class="action-ban-type-btn active">Temporary</button>
+                    <button class="action-ban-type-btn" data-permanent="1">Permanent</button>
                 </div>
             </div>
         ` : '';
@@ -609,7 +629,7 @@ const Popup = {
         document.body.appendChild(overlay);
 
         // State
-        let selectedBanType = 'TEMP_BAN';
+        let permanent = false;
         let selectedDuration = null;
 
         const reasonEl = document.getElementById('actionReasonInput');
@@ -622,8 +642,7 @@ const Popup = {
         // Validate form state
         const validate = () => {
             const reasonOk = reasonEl.value.trim().length >= 5;
-            const currentType = config.hasBanType ? selectedBanType : config.type;
-            const needsDur = config.needsDuration && currentType !== 'PERM_BAN';
+            const needsDur = config.needsDuration && !permanent;
             const durationOk = !needsDur || (selectedDuration && selectedDuration > 0);
             confirmBtn.disabled = !(reasonOk && durationOk);
         };
@@ -664,12 +683,12 @@ const Popup = {
             btn.addEventListener('click', () => {
                 overlay.querySelectorAll('.action-ban-type-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
-                selectedBanType = btn.dataset.banType;
+                permanent = btn.dataset.permanent === '1';
 
-                // Show/hide duration for perm ban
+                // A permanent one has no duration
                 const durGroup = document.getElementById('actionDurationGroup');
                 if (durGroup) {
-                    durGroup.style.display = selectedBanType === 'PERM_BAN' ? 'none' : '';
+                    durGroup.style.display = permanent ? 'none' : '';
                 }
                 validate();
             });
@@ -686,8 +705,8 @@ const Popup = {
             const reason = reasonEl.value.trim();
             if (reason.length < 5) return;
 
-            const punishmentType = config.hasBanType ? selectedBanType : config.type;
-            const needsDur = config.needsDuration && punishmentType !== 'PERM_BAN';
+            const punishmentType = permanent ? config.permanentType : config.type;
+            const needsDur = config.needsDuration && !permanent;
             const duration = needsDur ? selectedDuration : null;
 
             if (needsDur && (!duration || duration < 1)) return;
@@ -699,10 +718,7 @@ const Popup = {
                 const result = await API.punishments.create(player.id, punishmentType, reason, duration);
                 overlay.remove();
                 Toast.success(result.message || `${config.title} successful`);
-                // Refresh player data if popup is still open
-                if (this.currentPlayer && this.currentPlayer.id === player.id) {
-                    this.openPlayer(player.id);
-                }
+                this._refreshPlayer(player.id);
             } catch (error) {
                 Toast.error(error.message || `Failed to ${action} player`);
                 confirmBtn.disabled = false;
@@ -766,9 +782,7 @@ const Popup = {
                 await API.punishments.revoke(punishmentId, reason);
                 overlay.remove();
                 Toast.success('Punishment revoked');
-                if (this.currentPlayer) {
-                    this.openPlayer(this.currentPlayer.id);
-                }
+                this._refreshPlayer(this.currentPlayer?.id);
             } catch (error) {
                 Toast.error(error.message || 'Failed to revoke punishment');
                 confirmBtn.disabled = false;

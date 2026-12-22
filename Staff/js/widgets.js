@@ -760,9 +760,9 @@ const Widgets = {
     _actionColor(type) {
         const colors = {
             'TEMP_BAN': 'red', 'PERM_BAN': 'red', 'IP_BAN': 'red',
-            'UNBAN': 'green', 'UNMUTE': 'green', 'UNTIMEOUT': 'green',
+            'UNBAN': 'green', 'UNTRADE_BAN': 'green', 'UNMUTE': 'green', 'UNTIMEOUT': 'green',
             'MUTE': 'yellow', 'WARNING': 'yellow',
-            'KICK': 'orange', 'TIMEOUT': 'purple',
+            'KICK': 'orange', 'TRADE_BAN': 'orange', 'TIMEOUT': 'purple',
             'MODIFY_PLAYER_DATA': 'blue',
         };
         return colors[type] || 'muted';
@@ -773,6 +773,8 @@ const Widgets = {
             'TEMP_BAN': 'temp banned',
             'PERM_BAN': 'permanently banned',
             'IP_BAN': 'IP banned',
+            'TRADE_BAN': 'trade banned',
+            'UNTRADE_BAN': 'lifted the trade ban of',
             'UNBAN': 'unbanned',
             'MUTE': 'muted',
             'UNMUTE': 'unmuted',
