@@ -72,6 +72,7 @@ const Events = {
 
     onPageLoad() {
         this._loadActiveEvents();
+        this._loadSpotlight();
         this._loadListView();
         this._startPolling();
     },
@@ -83,7 +84,7 @@ const Events = {
     // ── Polling ──
     _startPolling() {
         this._stopPolling();
-        this._pollTimer = setInterval(() => this._loadActiveEvents(), 30000);
+        this._pollTimer = setInterval(() => { this._loadActiveEvents(); this._loadSpotlight(); }, 30000);
         this._countdownTimer = setInterval(() => this._tickCountdowns(), 1000);
     },
 
@@ -107,6 +108,7 @@ const Events = {
             </div>
 
             <div class="active-events-strip" id="evtActiveStrip"></div>
+            <div id="evtSpotlight"></div>
 
             <div class="events-view-tabs">
                 <button class="events-view-tab active" data-view="list">List</button>
@@ -198,6 +200,101 @@ const Events = {
                 </div>
             `;
         }).join('');
+    },
+
+    // ── Spotlight: two skills and two bosses with a bonus, changing every two hours ──
+    async _loadSpotlight() {
+        try {
+            this._spotlight = await API.events.getSpotlight();
+            this._renderSpotlight();
+        } catch (e) {
+            console.error('[Events] Failed to load the Spotlight:', e);
+        }
+    },
+
+    _renderSpotlight() {
+        const box = document.getElementById('evtSpotlight');
+        if (!box) return;
+        const data = this._spotlight;
+        const round = data && data.round;
+        if (!round) {
+            box.innerHTML = `<div class="spotlight-card"><div class="spotlight-title">\u2B50 Spotlight</div>
+                <div class="spotlight-votes">${data && data.available ? 'No round yet: it starts once a world is online.' : 'Not set up: database patch 019 is missing.'}</div></div>`;
+            return;
+        }
+        const name = (kind, key) => {
+            const choice = data.choices[kind].find(c => c.key === key);
+            return this._esc(choice ? choice.name : key);
+        };
+        const pick = (kind, key, bonus) => `<div class="spotlight-pick"><b>${name(kind, key)}</b><span>${bonus}</span></div>`;
+        const leading = kind => {
+            const top = data.choices[kind].filter(c => c.votes > 0).sort((a, b) => b.votes - a.votes).slice(0, 3);
+            return top.length ? top.map(c => `${this._esc(c.name)} (${c.votes})`).join(', ') : 'no votes yet';
+        };
+        const canChange = Auth.hasPermission(CONFIG.PERMISSIONS.MANAGE_EVENTS);
+        box.innerHTML = `
+            <div class="spotlight-card">
+                <div class="spotlight-head">
+                    <div class="spotlight-title">\u2B50 Spotlight</div>
+                    <div class="active-event-timer" data-end="${round.endsAt}">${this._formatCountdown(round.endsAt - Date.now())}</div>
+                    ${canChange ? '<button class="btn btn-secondary" id="evtSpotlightChange">Change</button>' : ''}
+                </div>
+                <div class="spotlight-picks">
+                    ${round.skills.map(k => pick('skill', k, '+35% XP')).join('')}
+                    ${round.bosses.map(k => pick('boss', k, '+10% luck')).join('')}
+                </div>
+                <div class="spotlight-votes">Next skill: ${leading('skill')} &middot; Next boss: ${leading('boss')}${round.changedBy ? ` &middot; Changed by ${this._esc(round.changedBy)}` : ''}</div>
+            </div>`;
+        document.getElementById('evtSpotlightChange')?.addEventListener('click', () => this._openSpotlightModal());
+    },
+
+    _openSpotlightModal() {
+        document.getElementById('evtModalOverlay')?.remove();
+        const { round, choices } = this._spotlight;
+        const select = (id, label, kind, key) => `
+            <div class="evt-form-group">
+                <label class="evt-form-label">${label}</label>
+                <select class="evt-form-input evt-form-select" id="${id}">
+                    ${choices[kind].map(c => `<option value="${this._esc(c.key)}" ${c.key === key ? 'selected' : ''}>${this._esc(c.name)}</option>`).join('')}
+                </select>
+            </div>`;
+        const overlay = document.createElement('div');
+        overlay.className = 'events-modal-overlay';
+        overlay.id = 'evtModalOverlay';
+        overlay.innerHTML = `
+            <div class="events-modal">
+                <div class="events-modal-header">
+                    <div class="events-modal-title">Change the Spotlight</div>
+                    <button class="events-modal-close" id="spotClose">&times;</button>
+                </div>
+                <div class="events-modal-body">
+                    <div class="evt-form-row">${select('spotSkillA', 'Skill 1', 'skill', round.skills[0])}${select('spotSkillB', 'Skill 2', 'skill', round.skills[1])}</div>
+                    <div class="evt-form-row">${select('spotBossA', 'Boss 1', 'boss', round.bosses[0])}${select('spotBossB', 'Boss 2', 'boss', round.bosses[1])}</div>
+                    <div class="spotlight-votes">Every world changes within about ten seconds, until this round ends. The vote goes on as normal.</div>
+                </div>
+                <div class="events-modal-footer">
+                    <button class="btn btn-secondary" id="spotCancel">Cancel</button>
+                    <button class="btn btn-primary" id="spotSave">Change now</button>
+                </div>
+            </div>`;
+        document.body.appendChild(overlay);
+        requestAnimationFrame(() => overlay.classList.add('visible'));
+        const close = () => overlay.remove();
+        const value = id => document.getElementById(id).value;
+        document.getElementById('spotClose').addEventListener('click', close);
+        document.getElementById('spotCancel').addEventListener('click', close);
+        document.getElementById('spotSave').addEventListener('click', async () => {
+            try {
+                this._spotlight = await API.events.changeSpotlight({
+                    startsAt: round.startsAt,
+                    skills: [value('spotSkillA'), value('spotSkillB')],
+                    bosses: [value('spotBossA'), value('spotBossB')]
+                });
+                close();
+                this._renderSpotlight();
+                Toast.success('Spotlight changed');
+            } catch (e) { Toast.error(e.message || 'Failed to change the Spotlight'); }
+        });
     },
 
     _tickCountdowns() {

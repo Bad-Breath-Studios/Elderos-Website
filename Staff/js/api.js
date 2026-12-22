@@ -950,6 +950,14 @@ const API = {
             return API.get('/events/active');
         },
 
+        async getSpotlight() {
+            return API.get('/events/spotlight');
+        },
+
+        async changeSpotlight(data) {
+            return API.post('/events/spotlight', data);
+        },
+
         async get(id) {
             return API.get(`/events/${id}`);
         },
