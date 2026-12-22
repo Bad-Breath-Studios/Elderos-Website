@@ -52,6 +52,8 @@
     console.log('[Dashboard] Timeouts initialized');
     PlayerLogs.init();
     console.log('[Dashboard] PlayerLogs initialized');
+    TradeLogs.init();
+    console.log('[Dashboard] TradeLogs initialized');
     ChatLogs.init();
     console.log('[Dashboard] ChatLogs initialized');
     SystemLogs.init();
@@ -171,6 +173,7 @@
         showSection('nav-section-logs', hasLogs);
         showNavItem('staff-logs', Auth.hasPermission(CONFIG.PERMISSIONS.VIEW_LOGS));
         showNavItem('player-logs', Auth.hasPermission(CONFIG.PERMISSIONS.VIEW_PLAYER_LOGS));
+        showNavItem('trade-logs', Auth.hasPermission(CONFIG.PERMISSIONS.VIEW_PLAYER_LOGS));
         showNavItem('chat-logs', Auth.hasPermission(CONFIG.PERMISSIONS.VIEW_CHAT_LOGS));
 
         // Content

@@ -686,6 +686,16 @@ const API = {
         },
 
         /**
+         * Get finished player trades, each with both sides' items
+         * @param {number} page
+         * @param {number} limit
+         * @param {object} filters - account_id, player, item, min_value, one_sided, world_id, start_date, end_date
+         */
+        async getTradeLogs(page = 1, limit = 25, filters = {}) {
+            return API.get('/logs/trades', { page, limit, ...filters });
+        },
+
+        /**
          * Get chat logs
          * @param {number} page
          * @param {number} limit

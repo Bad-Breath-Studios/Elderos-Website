@@ -11,7 +11,7 @@ const PlayerLogs = {
     _filters: {},
     _isLoading: false,
 
-    ACTIVITY_TYPES: ['LOGIN', 'LOGOUT', 'WORLD_CHANGE', 'DEATH', 'TRADE', 'DROP', 'PICKUP', 'LEVEL_UP'],
+    ACTIVITY_TYPES: ['LOGIN', 'LOGOUT', 'WORLD_CHANGE', 'DEATH', 'DROP', 'PICKUP', 'LEVEL_UP'],
 
     init() {},
 
@@ -256,7 +256,7 @@ const PlayerLogs = {
     _getActivityClass(type) {
         const map = {
             'LOGIN': 'success', 'LOGOUT': 'info', 'WORLD_CHANGE': 'info',
-            'DEATH': 'danger', 'TRADE': 'warning', 'DROP': 'warning',
+            'DEATH': 'danger', 'DROP': 'warning',
             'PICKUP': 'neutral', 'LEVEL_UP': 'success'
         };
         return map[type] || 'neutral';

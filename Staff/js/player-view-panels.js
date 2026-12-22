@@ -96,6 +96,14 @@ const PlayerViewPanels = {
                 </button>
             `);
         }
+        if (Auth.hasPermission(CONFIG.PERMISSIONS.VIEW_PLAYER_LOGS)) {
+            investigateLinks.push(`
+                <button class="pv-action-btn pv-investigate-btn" onclick="PlayerViewPanels.investigatePlayer('trade-logs', { account_id: ${pid} })">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 12 4 4-4 4"/><path d="M21 16H7"/></svg>
+                    Trades
+                </button>
+            `);
+        }
         if (Auth.hasPermission(CONFIG.PERMISSIONS.VIEW_LOGS)) {
             investigateLinks.push(`
                 <button class="pv-action-btn pv-investigate-btn" onclick="PlayerViewPanels.investigatePlayer('staff-logs', { account_id: ${pid} })">

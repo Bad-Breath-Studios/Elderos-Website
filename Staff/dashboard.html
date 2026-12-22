@@ -39,6 +39,7 @@
     <link rel="stylesheet" href="css/mutes.css?v=1">
     <link rel="stylesheet" href="css/timeouts.css?v=1">
     <link rel="stylesheet" href="css/player-logs.css?v=1">
+    <link rel="stylesheet" href="css/trade-logs.css?v=1">
     <link rel="stylesheet" href="css/chat-logs.css?v=4">
     <link rel="stylesheet" href="css/system-logs.css?v=2">
     <link rel="stylesheet" href="css/ashpire-controls.css?v=5">
@@ -149,6 +150,12 @@
                             <path d="M17 11h4M19 9v4"/>
                         </svg>
                         <span class="nav-item-label">Player Logs</span>
+                    </a>
+                    <a href="#trade-logs" class="nav-item" data-page="trade-logs">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 12 4 4-4 4"/><path d="M21 16H7"/>
+                        </svg>
+                        <span class="nav-item-label">Trades</span>
                     </a>
                     <a href="#chat-logs" class="nav-item" data-page="chat-logs">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -714,6 +721,7 @@
 
                 <!-- Player Logs Page -->
                 <div class="page hidden" id="page-player-logs"></div>
+                <div class="page hidden" id="page-trade-logs"></div>
 
                 <!-- Chat Logs Page -->
                 <div class="page hidden" id="page-chat-logs"></div>
@@ -773,17 +781,17 @@
     <script src="/shared/items.js?v=2"></script>
     <script src="js/config.js?v=27"></script>
     <script src="js/utils.js?v=19"></script>
-    <script src="js/api.js?v=49"></script>
+    <script src="js/api.js?v=50"></script>
     <script src="js/auth.js?v=25"></script>
     <script src="js/session-manager.js?v=25"></script>
-    <script src="js/router.js?v=39"></script>
+    <script src="js/router.js?v=40"></script>
     <script src="js/search.js?v=21"></script>
     <script src="js/players.js?v=27"></script>
     <script src="js/item-search.js?v=1"></script>
     <script src="js/popup.js?v=29"></script>
     <script src="js/container-editor.js?v=2"></script>
     <script src="js/skill-editor.js?v=1"></script>
-    <script src="js/player-view-panels.js?v=3"></script>
+    <script src="js/player-view-panels.js?v=4"></script>
     <script src="js/player-view.js?v=39"></script>
     <script src="js/news.js?v=27"></script>
     <script src="js/field-config.js?v=27"></script>
@@ -795,7 +803,8 @@
     <script src="js/bans.js?v=3"></script>
     <script src="js/mutes.js?v=2"></script>
     <script src="js/timeouts.js?v=2"></script>
-    <script src="js/player-logs.js?v=1"></script>
+    <script src="js/player-logs.js?v=2"></script>
+    <script src="js/trade-logs.js?v=1"></script>
     <script src="js/chat-logs.js?v=4"></script>
     <script src="js/system-logs.js?v=2"></script>
     <script src="js/config-schemas.js?v=2"></script>
@@ -809,6 +818,6 @@
     <script src="js/events.js?v=3"></script>
     <script src="js/staff-clips.js?v=3"></script>
     <script src="js/animations.js?v=18"></script>
-    <script src="js/dashboard-init.js?v=2"></script>
+    <script src="js/dashboard-init.js?v=3"></script>
 </body>
 </html>

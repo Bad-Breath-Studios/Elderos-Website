@@ -1,0 +1,74 @@
+/* ============================================================
+   ELDEROS STAFF PANEL - TRADES (with player-logs.css)
+   ============================================================ */
+.trade-logs-row { cursor: pointer; }
+.trade-logs-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.trade-logs-min { min-width: 90px; max-width: 110px; }
+
+.trade-logs-account {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: var(--text-primary);
+}
+
+.trade-logs-check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 0;
+    font-size: 13px;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+.trade-logs-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.trade-logs-sides {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+}
+
+.trade-logs-side {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-default);
+    border: 1px solid var(--border-default);
+    border-radius: 8px;
+    padding: 12px;
+}
+
+.trade-logs-side h4 { margin: 0 0 8px; font-size: 14px; }
+.trade-logs-side ul { flex: 1; margin: 0; padding: 0; list-style: none; }
+
+.trade-logs-side li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    font-size: 13px;
+}
+
+.trade-logs-icon { flex: 0 0 auto; display: inline-flex; }
+.trade-logs-item { flex: 1; overflow-wrap: anywhere; }
+.trade-logs-value { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+.trade-logs-total {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-default);
+    font-size: 13px;
+    font-weight: 600;
+}
