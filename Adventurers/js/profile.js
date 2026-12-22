@@ -71,11 +71,18 @@
 
     const GAMEMODE_ICONS = {
         IRONMAN: '/shared/sprites/game-ranks/IRONMAN.png',
-        HARDCORE: '/shared/sprites/game-ranks/HARDCORE_IRONMAN.png',
-        ULTIMATE: '/shared/sprites/game-ranks/ULTIMATE_IRONMAN.png',
-        GROUP: '/shared/sprites/game-ranks/GROUP_IRONMAN.png',
-        PERMA: '/shared/sprites/game-ranks/PERMA_IRONMAN.png',
+        HARDCORE_IRONMAN: '/shared/sprites/game-ranks/HARDCORE_IRONMAN.png',
+        ULTIMATE_IRONMAN: '/shared/sprites/game-ranks/ULTIMATE_IRONMAN.png',
+        GROUP_IRONMAN: '/shared/sprites/game-ranks/GROUP_IRONMAN.png',
+        PERMA_IRONMAN: '/shared/sprites/game-ranks/PERMA_IRONMAN.png',
     };
+
+    const GAMEMODE_NAMES = {
+        IRONMAN: 'Ironman', HARDCORE_IRONMAN: 'Hardcore Ironman', ULTIMATE_IRONMAN: 'Ultimate Ironman',
+        GROUP_IRONMAN: 'Group Ironman', PERMA_IRONMAN: 'Perma Ironman',
+    };
+
+    const RATE_NAMES = { ADVENTURER: 'Adventurer 10x', CHALLENGER: 'Challenger 3x' };
 
     // Donator ranks that get the name shimmer effect
     const SHIMMER_RANKS = new Set(['ONYX', 'ZENYTE', 'ETERNAL', 'ASCENDANT']);
@@ -474,7 +481,10 @@
         if (data.gameMode && data.gameMode !== 'NORMAL') {
             const gmIcon = GAMEMODE_ICONS[data.gameMode.toUpperCase()];
             const iconHtml = gmIcon ? `<img src="${gmIcon}" class="badge-icon" alt="">` : '';
-            badges += `<span class="badge badge-gamemode">${iconHtml}${escapeHtml(data.gameMode)}</span>`;
+            badges += `<span class="badge badge-gamemode">${iconHtml}${escapeHtml(GAMEMODE_NAMES[data.gameMode.toUpperCase()] || data.gameMode)}</span>`;
+        }
+        if (RATE_NAMES[data.xpRate]) {
+            badges += `<span class="badge badge-gamemode">${RATE_NAMES[data.xpRate]}</span>`;
         }
 
         // Online status

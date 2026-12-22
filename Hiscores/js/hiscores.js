@@ -72,6 +72,13 @@
         { key: 'perma',     label: 'Perma',     icon: '/shared/sprites/game-ranks/PERMA_IRONMAN.png' },
     ];
 
+    const RATES = [
+        { key: 'all',        label: 'All' },
+        { key: 'standard',   label: 'Standard 25x' },
+        { key: 'adventurer', label: 'Adventurer 10x' },
+        { key: 'challenger', label: 'Challenger 3x' },
+    ];
+
     const DONATORS = [
         { key: 'all',         label: 'All',       icon: null },
         { key: 'sapphire',    label: 'Sapphire',  icon: '/shared/sprites/donator-ranks/SAPPHIRE.png' },
@@ -142,11 +149,11 @@
     };
 
     const GAMEMODE_BADGES = {
-        IRONMAN:  '/shared/sprites/game-ranks/IRONMAN.png',
-        HARDCORE: '/shared/sprites/game-ranks/HARDCORE_IRONMAN.png',
-        ULTIMATE: '/shared/sprites/game-ranks/ULTIMATE_IRONMAN.png',
-        GROUP:    '/shared/sprites/game-ranks/GROUP_IRONMAN.png',
-        PERMA:    '/shared/sprites/game-ranks/PERMA_IRONMAN.png',
+        IRONMAN:          { name: 'Ironman',          src: '/shared/sprites/game-ranks/IRONMAN.png' },
+        HARDCORE_IRONMAN: { name: 'Hardcore Ironman', src: '/shared/sprites/game-ranks/HARDCORE_IRONMAN.png' },
+        ULTIMATE_IRONMAN: { name: 'Ultimate Ironman', src: '/shared/sprites/game-ranks/ULTIMATE_IRONMAN.png' },
+        GROUP_IRONMAN:    { name: 'Group Ironman',    src: '/shared/sprites/game-ranks/GROUP_IRONMAN.png' },
+        PERMA_IRONMAN:    { name: 'Perma Ironman',    src: '/shared/sprites/game-ranks/PERMA_IRONMAN.png' },
     };
 
     // === State ===
@@ -154,6 +161,7 @@
         skill: 'overall',
         category: 'skills',   // skills | bosses | activities
         mode: 'all',
+        rate: 'all',
         donator: 'all',
         page: 1,
         limit: 15,
@@ -198,6 +206,7 @@
 
         buildSidebar();
         buildModeTabs();
+        buildRateChips();
         buildDonatorChips();
         bindEvents();
         fetchHiscores();
@@ -209,6 +218,7 @@
 
         if (p.has('skill'))   state.skill   = p.get('skill');
         if (p.has('mode'))    state.mode    = p.get('mode');
+        if (RATES.some(r => r.key === p.get('rate'))) state.rate = p.get('rate');
         if (p.has('donator')) state.donator = p.get('donator');
         if (p.has('page'))    state.page    = parseInt(p.get('page'), 10) || 1;
 
@@ -226,6 +236,7 @@
         const p = new URLSearchParams();
         if (state.skill !== 'overall') p.set('skill', state.skill);
         if (state.mode !== 'all')      p.set('mode', state.mode);
+        if (state.rate !== 'all')      p.set('rate', state.rate);
         if (state.donator !== 'all')   p.set('donator', state.donator);
         if (state.page > 1)            p.set('page', state.page);
         const qs = p.toString();
@@ -285,6 +296,17 @@
         ).join('');
     }
 
+    // === Build XP Rate Filter Chips ===
+    function buildRateChips() {
+        const container = $('#rate-chips');
+        if (!container) return;
+        container.innerHTML =
+            '<span class="filter-label">XP rate:</span>' +
+            RATES.map(r =>
+                `<button class="filter-chip${r.key === state.rate ? ' active' : ''}" data-rate="${r.key}">${r.label}</button>`
+            ).join('');
+    }
+
     // === Build Donator Filter Chips ===
     function buildDonatorChips() {
         const container = $('#donator-chips');
@@ -319,8 +341,9 @@
 
         // Mode tab clicks
         document.addEventListener('click', (e) => {
-            if (e.target.classList.contains('mode-tab')) {
-                state.mode = e.target.dataset.mode;
+            const tab = e.target.closest('.mode-tab');
+            if (tab) {
+                state.mode = tab.dataset.mode;
                 state.page = 1;
                 buildModeTabs();
                 updateUrl();
@@ -328,11 +351,14 @@
             }
         });
 
-        // Donator chip clicks
+        // XP rate and donator chip clicks
         document.addEventListener('click', (e) => {
-            if (e.target.classList.contains('filter-chip')) {
-                state.donator = e.target.dataset.donator;
+            const chip = e.target.closest('.filter-chip');
+            if (chip) {
+                if (chip.dataset.rate) state.rate = chip.dataset.rate;
+                else state.donator = chip.dataset.donator;
                 state.page = 1;
+                buildRateChips();
                 buildDonatorChips();
                 updateUrl();
                 debouncedFetch();
@@ -436,7 +462,7 @@
             return;
         }
 
-        const cacheKey = `${state.skill}:${state.mode}:${state.donator}:${state.page}:${state.limit}`;
+        const cacheKey = `${state.skill}:${state.mode}:${state.rate}:${state.donator}:${state.page}:${state.limit}`;
         const cached = apiCache.get(cacheKey);
         if (cached && Date.now() - cached.ts < CACHE_TTL) {
             applyLeaderboardData(cached.data);
@@ -448,6 +474,7 @@
         const params = new URLSearchParams({
             skill: state.skill,
             mode: state.mode,
+            rate: state.rate,
             donator: state.donator,
             page: state.page,
             limit: state.limit,
@@ -488,7 +515,7 @@
         const isOverall = state.skill === 'overall';
         tbody.innerHTML = players.map(p => {
             const rowClass = getRowClass(p.rank);
-            return `<tr class="${rowClass}" data-username="${escapeHtml(p.username)}">
+            return `<tr class="${rowClass}${p.fallen ? ' fallen' : ''}" data-username="${escapeHtml(p.username)}">
                 <td class="rank-cell">${renderRank(p.rank)}</td>
                 <td>
                     <div class="player-cell">
@@ -496,6 +523,7 @@
                             <span class="player-name">${escapeHtml(p.username)}</span>
                         </a>
                         <span class="player-badges">${renderBadges(p)}</span>
+                        ${renderTags(p)}
                     </div>
                 </td>
                 <td class="grade-cell">${renderGrade(p.xp, isOverall)}</td>
@@ -648,10 +676,25 @@
 
         // Game mode badge (image)
         if (player.gameMode) {
-            const src = GAMEMODE_BADGES[player.gameMode.toUpperCase()];
-            if (src) html += `<img src="${src}" alt="${player.gameMode}" class="badge-icon" title="${player.gameMode}">`;
+            const mode = GAMEMODE_BADGES[player.gameMode.toUpperCase()];
+            if (mode) html += `<img src="${mode.src}" alt="${mode.name}" class="badge-icon" title="${mode.name}">`;
         }
 
+        return html;
+    }
+
+    // Small text tags: a slower XP rate, a fallen Hardcore, a Perma Ironman's deaths
+    function renderTags(player) {
+        let html = '';
+        if (player.xpRate === 'ADVENTURER') html += '<span class="tag tag-adventurer" title="Adventurer XP rate">10x</span>';
+        if (player.xpRate === 'CHALLENGER') html += '<span class="tag tag-challenger" title="Challenger XP rate">3x</span>';
+        if (player.fallen) html += '<span class="tag tag-fallen" title="Lost their Hardcore status; shown as they were when they died">Fallen</span>';
+        if (player.deaths != null) {
+            const deaths = Number(player.deaths);
+            html += deaths === 0
+                ? '<span class="tag tag-deathless">Deathless</span>'
+                : `<span class="tag">${formatNumber(deaths)} death${deaths === 1 ? '' : 's'}</span>`;
+        }
         return html;
     }
 
@@ -726,10 +769,12 @@
             state.skill = 'overall';
             state.category = 'skills';
             state.mode = 'all';
+            state.rate = 'all';
             state.donator = 'all';
             state.page = 1;
             buildSidebar();
             buildModeTabs();
+            buildRateChips();
             buildDonatorChips();
             updateUrl();
             fetchHiscores();
