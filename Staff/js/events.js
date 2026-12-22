@@ -186,17 +186,17 @@ const Events = {
 
         strip.innerHTML = this._activeEvents.map(evt => {
             const type = this.TYPES[evt.eventType] || this.TYPES.CUSTOM;
-            const remaining = evt.endTimeMillis - Date.now();
+            const remaining = this._endOf(evt) - Date.now();
             const worlds = this._renderWorldPills(evt.targetWorlds);
             return `
-                <div class="active-event-card" data-event-id="${evt.id}" data-end="${evt.endTimeMillis}">
+                <div class="active-event-card" data-event-id="${evt.id}" data-end="${this._endOf(evt)}">
                     <span class="active-event-icon">${type.icon}</span>
                     <div class="active-event-info">
                         <div class="active-event-name">${this._esc(evt.name)}</div>
                         <div class="active-event-meta">${type.label} &middot; by ${this._esc(evt.createdByUsername || 'Unknown')}</div>
                         <div class="active-event-worlds">${worlds}</div>
                     </div>
-                    <div class="active-event-timer" data-end="${evt.endTimeMillis}">${this._formatCountdown(remaining)}</div>
+                    <div class="active-event-timer" data-end="${this._endOf(evt)}">${this._formatCountdown(remaining)}</div>
                 </div>
             `;
         }).join('');
@@ -295,6 +295,10 @@ const Events = {
                 Toast.success('Spotlight changed');
             } catch (e) { Toast.error(e.message || 'Failed to change the Spotlight'); }
         });
+    },
+
+    _endOf(evt) {
+        return evt.startTime + evt.durationMinutes * 60000;
     },
 
     _tickCountdowns() {
