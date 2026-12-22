@@ -1,6 +1,6 @@
 /* ============================================================
    ELDEROS STAFF PANEL - MARKETPLACE
-   Tax collected, the switch that closes a market, and every trade.
+   Tax collected and every trade. It is closed on the Switches page.
    ============================================================ */
 const Market = {
     LABELS: { economy: 'Economy worlds', pvp: 'PvP worlds', league: 'League worlds', custom: 'Custom worlds' },
@@ -183,7 +183,7 @@ const Market = {
         const coins = amount => Number(amount || 0).toLocaleString('en-US');
         const tile = (label, amount) =>
             `<div class="market-tile"><span>${label}</span><strong>${coins(amount)}</strong></div>`;
-        const mayManage = Auth.hasPermission(CONFIG.PERMISSIONS.MANAGE_MARKET);
+        const mayManage = Auth.hasPermission(CONFIG.PERMISSIONS.MANAGE_SWITCHES);
         el.innerHTML = `
             <div class="market-tiles">
                 ${tile('Tax collected', m.tax)}
@@ -195,32 +195,11 @@ const Market = {
                     <span>Status</span>
                     <div class="market-status">
                         <span class="activity-badge ${m.enabled ? 'success' : 'danger'}">${m.enabled ? 'Open' : 'Closed'}</span>
-                        ${mayManage ? `<button class="player-logs-filter-clear" id="mkSwitch">${m.enabled ? 'Close' : 'Open'}</button>` : ''}
+                        ${mayManage ? `<a class="player-logs-filter-clear" href="#switches">Switches</a>` : ''}
                     </div>
                 </div>
             </div>
         `;
-        document.getElementById('mkSwitch')?.addEventListener('click', () => this._switch(m));
-    },
-
-    async _switch(m) {
-        const label = this.LABELS[m.market] || m.market;
-        const question = m.enabled
-            ? `Close the Marketplace on ${label}? No new offers and no trades until it opens again. Players can still cancel and collect.`
-            : `Open the Marketplace on ${label}? Waiting offers can trade again straight away.`;
-        const sure = await ConfirmDialog.ask(question, {
-            title: m.enabled ? 'Close the Marketplace' : 'Open the Marketplace',
-            confirmText: m.enabled ? 'Close it' : 'Open it',
-            danger: m.enabled
-        });
-        if (!sure) return;
-        try {
-            const data = await API.post('/market', { market: m.market, enabled: !m.enabled });
-            Toast.success(m.enabled ? 'Marketplace closed' : 'Marketplace opened');
-            if (m.market === this._market) this._showSummary(data);
-        } catch (error) {
-            Toast.error(error.message);
-        }
     },
 
     async _loadTrades() {

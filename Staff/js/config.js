@@ -98,8 +98,8 @@ const CONFIG = {
         VIEW_CHAT_LOGS: 'VIEW_CHAT_LOGS',
         VIEW_PLAYER_LOGS: 'VIEW_PLAYER_LOGS',
         VIEW_SYSTEM_LOGS: 'VIEW_SYSTEM_LOGS',
-        // Marketplace
-        MANAGE_MARKET: 'MANAGE_MARKET',
+        // Kill switches
+        MANAGE_SWITCHES: 'MANAGE_SWITCHES',
         // Store (Phase 6+)
         MANAGE_STORE: 'MANAGE_STORE',
         // Timeouts

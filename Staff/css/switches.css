@@ -1,0 +1,79 @@
+/* ============================================================
+   ELDEROS STAFF PANEL - SWITCHES (the popup is events.css's)
+   ============================================================ */
+.switches-summary {
+    padding: 12px 16px;
+    border: 1px solid var(--border-default);
+    border-left: 3px solid #3fb950;
+    border-radius: 8px;
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    font-size: 13px;
+}
+.switches-summary.off { border-left-color: #f85149; }
+.switches-title { margin: 24px 0 10px; font-size: 14px; font-weight: 600; color: var(--text-bright); }
+.switches-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+
+.switch-card {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-content: start;
+    gap: 4px 12px;
+    padding: 12px 14px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.switch-card:hover { border-color: var(--border-hover); }
+.switch-card:focus-visible { outline: 2px solid var(--text-bright); outline-offset: 2px; }
+.switch-card.off { border-color: #f85149; background: rgba(248, 81, 73, 0.08); }
+.switch-name { font-size: 13px; font-weight: 600; color: var(--text-bright); }
+.switch-state { font-size: 12px; color: #3fb950; }
+.switch-card.off .switch-state { color: #f85149; }
+.switch-why { grid-column: 1 / -1; font-size: 12px; overflow-wrap: anywhere; }
+.switch-why em, .switches-change em { color: var(--text-secondary); font-style: normal; }
+
+.switch-knob {
+    grid-row: 1 / 3;
+    grid-column: 2;
+    align-self: center;
+    width: 34px;
+    height: 18px;
+    border-radius: 9px;
+    background: #2ea043;
+    position: relative;
+}
+.switch-knob::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 18px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+}
+.switch-card.off .switch-knob { background: #da3633; }
+.switch-card.off .switch-knob::after { left: 2px; }
+
+.switches-history { display: grid; gap: 6px; }
+.switches-change {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    padding: 8px 12px;
+    background: var(--bg-elevated);
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+.switches-change em { margin-left: auto; }
+.switches-note { margin: 0 0 16px; font-size: 13px; color: var(--text-secondary); }
+.switches-check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-primary); cursor: pointer; }
+.switches-check input { flex: none; width: 16px; height: 16px; margin: 0; }

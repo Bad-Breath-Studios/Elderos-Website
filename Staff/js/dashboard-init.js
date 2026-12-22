@@ -191,6 +191,7 @@
         showSection('nav-section-worlds', hasWorlds);
         showNavItem('worlds-overview', Auth.hasPermission(CONFIG.PERMISSIONS.VIEW_WORLDS));
         showNavItem('worlds-commands', Auth.hasPermission(CONFIG.PERMISSIONS.EXECUTE_COMMANDS));
+        showNavItem('switches', Auth.hasPermission(CONFIG.PERMISSIONS.MANAGE_SWITCHES));
 
         // System (Developer+ role)
         const isDev = user.role === 'DEVELOPER' || user.role === 'OWNER';
