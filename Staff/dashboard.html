@@ -40,6 +40,7 @@
     <link rel="stylesheet" href="css/timeouts.css?v=1">
     <link rel="stylesheet" href="css/player-logs.css?v=1">
     <link rel="stylesheet" href="css/trade-logs.css?v=1">
+    <link rel="stylesheet" href="css/market.css?v=1">
     <link rel="stylesheet" href="css/chat-logs.css?v=4">
     <link rel="stylesheet" href="css/system-logs.css?v=2">
     <link rel="stylesheet" href="css/ashpire-controls.css?v=5">
@@ -156,6 +157,12 @@
                             <path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 12 4 4-4 4"/><path d="M21 16H7"/>
                         </svg>
                         <span class="nav-item-label">Trades</span>
+                    </a>
+                    <a href="#market" class="nav-item" data-page="market">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 9 5 4h14l2 5"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/>
+                        </svg>
+                        <span class="nav-item-label">Marketplace</span>
                     </a>
                     <a href="#chat-logs" class="nav-item" data-page="chat-logs">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -722,6 +729,7 @@
                 <!-- Player Logs Page -->
                 <div class="page hidden" id="page-player-logs"></div>
                 <div class="page hidden" id="page-trade-logs"></div>
+                <div class="page hidden" id="page-market"></div>
 
                 <!-- Chat Logs Page -->
                 <div class="page hidden" id="page-chat-logs"></div>
@@ -779,19 +787,19 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/yaml/yaml.min.js" integrity="sha512-Prlj899DsOyGWU8noS4ZqQ8Z4jy+215JiZPxt/cT3ds3VqbwwsjSYZ64zCWQ/Z7AUZvymKGRllUSLPW5RKylNQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js" integrity="sha512-CSBhVREyzHAjAFfBlIBakjoRUKp5h7VSweP0InR/pAJyptH7peuhCsqAI/snV+TwZmXZqoUklpXp6R6wMnYf5Q==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="/shared/items.js?v=2"></script>
-    <script src="js/config.js?v=28"></script>
+    <script src="js/config.js?v=29"></script>
     <script src="js/utils.js?v=19"></script>
-    <script src="js/api.js?v=50"></script>
+    <script src="js/api.js?v=51"></script>
     <script src="js/auth.js?v=26"></script>
     <script src="js/session-manager.js?v=25"></script>
-    <script src="js/router.js?v=40"></script>
+    <script src="js/router.js?v=41"></script>
     <script src="js/search.js?v=21"></script>
     <script src="js/players.js?v=27"></script>
     <script src="js/item-search.js?v=1"></script>
     <script src="js/popup.js?v=30"></script>
     <script src="js/container-editor.js?v=2"></script>
     <script src="js/skill-editor.js?v=1"></script>
-    <script src="js/player-view-panels.js?v=5"></script>
+    <script src="js/player-view-panels.js?v=6"></script>
     <script src="js/player-view.js?v=39"></script>
     <script src="js/news.js?v=27"></script>
     <script src="js/field-config.js?v=27"></script>
@@ -799,12 +807,13 @@
     <script src="js/telemetry.js?v=3"></script>
     <script src="js/worlds.js?v=8"></script>
     <script src="js/commands.js?v=2"></script>
-    <script src="js/staff-logs.js?v=4"></script>
+    <script src="js/staff-logs.js?v=5"></script>
     <script src="js/bans.js?v=4"></script>
     <script src="js/mutes.js?v=2"></script>
     <script src="js/timeouts.js?v=2"></script>
     <script src="js/player-logs.js?v=2"></script>
     <script src="js/trade-logs.js?v=1"></script>
+    <script src="js/market.js?v=1"></script>
     <script src="js/chat-logs.js?v=4"></script>
     <script src="js/system-logs.js?v=2"></script>
     <script src="js/config-schemas.js?v=2"></script>
@@ -818,6 +827,6 @@
     <script src="js/events.js?v=3"></script>
     <script src="js/staff-clips.js?v=3"></script>
     <script src="js/animations.js?v=18"></script>
-    <script src="js/dashboard-init.js?v=3"></script>
+    <script src="js/dashboard-init.js?v=4"></script>
 </body>
 </html>
