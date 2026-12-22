@@ -98,6 +98,9 @@ const CONFIG = {
         VIEW_CHAT_LOGS: 'VIEW_CHAT_LOGS',
         VIEW_PLAYER_LOGS: 'VIEW_PLAYER_LOGS',
         VIEW_SYSTEM_LOGS: 'VIEW_SYSTEM_LOGS',
+        // Group Ironman
+        RENAME_GROUPS: 'RENAME_GROUPS',
+
         // Kill switches
         MANAGE_SWITCHES: 'MANAGE_SWITCHES',
         // Store (Phase 6+)

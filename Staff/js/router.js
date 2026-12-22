@@ -8,7 +8,7 @@ const Router = {
     pages: [
         'dashboard', 'players',
         'reports', 'bans', 'mutes', 'timeouts',
-        'staff-logs', 'player-logs', 'trade-logs', 'market', 'chat-logs',
+        'staff-logs', 'player-logs', 'trade-logs', 'groups', 'market', 'chat-logs',
         'news', 'events', 'clips',
         'worlds-overview', 'worlds-commands', 'switches',
         'field-config', 'store-config', 'system-logs', 'vote-config',
@@ -87,6 +87,9 @@ const Router = {
         if (this.currentPage === 'trade-logs' && typeof TradeLogs !== 'undefined') {
             TradeLogs.onPageLeave();
         }
+        if (this.currentPage === 'groups' && typeof Groups !== 'undefined') {
+            Groups.onPageLeave();
+        }
         if (this.currentPage === 'switches' && typeof Switches !== 'undefined') {
             Switches.onPageLeave();
         }
@@ -159,6 +162,7 @@ const Router = {
             clips: 'Top 10 Clips',
             'worlds-overview': 'Worlds Overview',
             'worlds-commands': 'Game Commands',
+            groups: 'Groups',
             switches: 'Switches',
             'field-config': 'Field Configuration',
             'store-config': 'Store Configuration',
@@ -226,6 +230,9 @@ const Router = {
                 break;
             case 'player-logs':
                 if (typeof PlayerLogs !== 'undefined') { PlayerLogs.onPageLoad(); }
+                break;
+            case 'groups':
+                if (typeof Groups !== 'undefined') { Groups.onPageLoad(); }
                 break;
             case 'switches':
                 if (typeof Switches !== 'undefined') { Switches.onPageLoad(); }

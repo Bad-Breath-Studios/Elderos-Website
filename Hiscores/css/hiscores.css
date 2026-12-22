@@ -991,3 +991,7 @@ body {
 @media (min-width: 1101px) {
     .mobile-search { display: none; }
 }
+
+/* === Group ranking: the members under the group's name === */
+.group-members { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 4px; font-size: 12px; opacity: 0.75; }
+.group-members .player-link:hover { opacity: 1; }

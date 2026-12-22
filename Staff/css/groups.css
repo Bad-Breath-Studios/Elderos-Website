@@ -1,0 +1,27 @@
+/* ============================================================
+   ELDEROS STAFF PANEL - GROUPS (tables are player-logs.css's, the popup events.css's)
+   ============================================================ */
+.groups-search { display: flex; align-items: flex-end; gap: 12px; }
+.groups-row { cursor: pointer; }
+.groups-row:focus-visible { outline: 2px solid var(--text-bright); outline-offset: -2px; }
+.groups-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.groups-head #groupsRename { margin-left: auto; }
+.groups-name { font-size: 18px; font-weight: 600; color: var(--text-bright); overflow-wrap: anywhere; }
+.groups-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+.groups-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 6px 10px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--text-primary);
+}
+.groups-item span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.groups-item strong { color: var(--text-bright); }
+.groups-items .player-logs-empty { grid-column: 1 / -1; }
+.player-logs-data-table td.groups-in { color: #3fb950; }
+.player-logs-data-table td.groups-out { color: #f85149; }

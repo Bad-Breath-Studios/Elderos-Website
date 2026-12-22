@@ -80,6 +80,15 @@
         { key: 'challenger', label: 'Challenger 3x' },
     ];
 
+    // How many members a group has, on the group board
+    const SIZES = [
+        { key: 'all', label: 'All' },
+        { key: '2',   label: '2 players' },
+        { key: '3',   label: '3 players' },
+        { key: '4',   label: '4 players' },
+        { key: '5',   label: '5 players' },
+    ];
+
     const DONATORS = [
         { key: 'all',         label: 'All',       icon: null },
         { key: 'sapphire',    label: 'Sapphire',  icon: '/shared/sprites/donator-ranks/SAPPHIRE.png' },
@@ -164,6 +173,7 @@
         mode: 'all',
         rate: 'all',
         donator: 'all',
+        size: 'all',
         page: 1,
         limit: 15,
         totalPlayers: 0,
@@ -221,6 +231,7 @@
         if (p.has('mode'))    state.mode    = p.get('mode');
         if (RATES.some(r => r.key === p.get('rate'))) state.rate = p.get('rate');
         if (p.has('donator')) state.donator = p.get('donator');
+        if (SIZES.some(s => s.key === p.get('size'))) state.size = p.get('size');
         if (p.has('page'))    state.page    = parseInt(p.get('page'), 10) || 1;
 
         // Determine category from skill key
@@ -239,6 +250,7 @@
         if (state.mode !== 'all')      p.set('mode', state.mode);
         if (state.rate !== 'all')      p.set('rate', state.rate);
         if (state.donator !== 'all')   p.set('donator', state.donator);
+        if (isGroups() && state.size !== 'all') p.set('size', state.size);
         if (state.page > 1)            p.set('page', state.page);
         const qs = p.toString();
         const url = window.location.pathname + (qs ? '?' + qs : '');
@@ -290,9 +302,12 @@
 
     const isTournament = () => state.skill === 'tournament';
 
-    // The columns of the table, and the filters: the tournament ranking has its own columns and no filters.
+    // Overall for Group Ironmen ranks whole groups; every other skill still ranks the players in them.
+    const isGroups = () => state.category === 'skills' && state.skill === 'overall' && state.mode === 'group';
+
+    // The columns of the table, and the filters: the tournament and group rankings have their own columns, the tournament no filters.
     function buildColumns() {
-        const [third, fourth, fifth] = isTournament() ? ['Tier', 'Wins', 'Rating'] : ['Grade', 'Level', 'Experience'];
+        const [third, fourth, fifth] = isTournament() ? ['Tier', 'Wins', 'Rating'] : isGroups() ? ['Players', 'Avg. level', 'Avg. XP'] : ['Grade', 'Level', 'Experience'];
         $('.hiscores-table .col-grade').textContent = third;
         $('.hiscores-table .col-level').textContent = fourth;
         $('.hiscores-table .col-xp').textContent = fifth;
@@ -301,6 +316,8 @@
             const row = $(id);
             if (row) row.hidden = isTournament();
         }
+        $('.hiscores-table th:nth-child(2)').textContent = isGroups() ? 'Group' : 'Player';
+        buildDonatorChips();
     }
 
     // === Build Mode Tabs ===
@@ -327,6 +344,14 @@
     function buildDonatorChips() {
         const container = $('#donator-chips');
         if (!container) return;
+        if (isGroups()) {
+            container.innerHTML =
+                '<span class="filter-label">Group size:</span>' +
+                SIZES.map(s =>
+                    `<button class="filter-chip${s.key === state.size ? ' active' : ''}" data-size="${s.key}">${s.label}</button>`
+                ).join('');
+            return;
+        }
         container.innerHTML =
             '<span class="filter-label">Donator:</span>' +
             DONATORS.map(d =>
@@ -372,6 +397,7 @@
             const chip = e.target.closest('.filter-chip');
             if (chip) {
                 if (chip.dataset.rate) state.rate = chip.dataset.rate;
+                else if (chip.dataset.size) state.size = chip.dataset.size;
                 else state.donator = chip.dataset.donator;
                 state.page = 1;
                 buildRateChips();
@@ -479,7 +505,7 @@
             return;
         }
 
-        const cacheKey = `${state.skill}:${state.mode}:${state.rate}:${state.donator}:${state.page}:${state.limit}`;
+        const cacheKey = `${state.skill}:${state.mode}:${state.rate}:${isGroups() ? 'size' + state.size : state.donator}:${state.page}:${state.limit}`;
         const cached = apiCache.get(cacheKey);
         if (cached && Date.now() - cached.ts < CACHE_TTL) {
             applyLeaderboardData(cached.data);
@@ -500,6 +526,8 @@
         try {
             const res = await fetch(isTournament()
                 ? `${API_BASE}/hiscores/tournament?page=${state.page}&limit=${state.limit}`
+                : isGroups()
+                ? `${API_BASE}/hiscores/groups?size=${state.size}&rate=${state.rate}&page=${state.page}&limit=${state.limit}`
                 : `${API_BASE}/hiscores?${params}`);
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
@@ -514,6 +542,15 @@
     }
 
     function applyLeaderboardData(data) {
+        if (data.groups) {
+            state.totalPlayers = data.totalGroups || 0;
+            $('#player-unit').textContent = state.totalPlayers === 1 ? 'group' : 'groups';
+            updatePlayerCount(state.totalPlayers.toLocaleString());
+            renderGroups(data.groups);
+            renderPagination(state.totalPlayers, state.page, state.limit, 'group');
+            return;
+        }
+        $('#player-unit').textContent = 'adventurers';
         state.totalPlayers = data.totalPlayers || 0;
         state.players = data.players || [];
         updatePlayerCount(state.totalPlayers.toLocaleString());
@@ -550,6 +587,30 @@
                 <td class="xp-cell">${formatNumber(p.xp)}</td>`}
             </tr>`;
         }).join('');
+    }
+
+    function renderGroups(groups) {
+        const tbody = $('#table-body');
+        if (!tbody) return;
+        if (groups.length === 0) {
+            renderEmptyState('No groups found. A group needs at least 2 players to be ranked.');
+            return;
+        }
+        tbody.innerHTML = groups.map(g => `<tr class="${getRowClass(g.rank)} group-row">
+                <td class="rank-cell">${renderRank(g.rank)}</td>
+                <td>
+                    <div class="player-cell">
+                        <span class="player-name">${escapeHtml(g.name)}</span>
+                        <span class="player-badges">${renderBadges({ gameMode: 'GROUP_IRONMAN' })}</span>
+                        ${renderTags(g)}
+                    </div>
+                    <div class="group-members">${g.members.map(m =>
+                        `<a href="${ADVENTURERS_BASE}/${encodeURIComponent(m)}" class="player-link">${escapeHtml(m)}</a>`).join('')}</div>
+                </td>
+                <td class="grade-cell">${g.members.length}</td>
+                <td class="level-cell">${formatNumber(g.level)}</td>
+                <td class="xp-cell">${formatNumber(g.xp)}</td>
+            </tr>`).join('');
     }
 
     function renderTournamentCells(p) {
@@ -618,14 +679,14 @@
         if (pag) pag.innerHTML = '';
     }
 
-    function renderPagination(total, page, limit) {
+    function renderPagination(total, page, limit, unit = 'player') {
         const container = $('#pagination');
         if (!container) return;
 
         const totalPages = Math.max(1, Math.ceil(total / limit));
 
         if (totalPages <= 1) {
-            container.innerHTML = `<div class="pagination-info">Showing ${total} player${total !== 1 ? 's' : ''}</div><div></div>`;
+            container.innerHTML = `<div class="pagination-info">Showing ${total} ${unit}${total !== 1 ? 's' : ''}</div><div></div>`;
             return;
         }
 
@@ -798,6 +859,7 @@
             state.mode = 'all';
             state.rate = 'all';
             state.donator = 'all';
+            state.size = 'all';
             state.page = 1;
             buildSidebar();
             buildModeTabs();
