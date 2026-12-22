@@ -22,7 +22,10 @@
     font-size: 13px;
     color: var(--text-primary);
     cursor: pointer;
+    white-space: nowrap;
 }
+
+.trade-logs-check input { width: auto; margin: 0; }
 
 .trade-logs-meta {
     display: flex;
