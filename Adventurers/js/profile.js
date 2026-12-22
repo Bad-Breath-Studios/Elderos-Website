@@ -437,6 +437,9 @@
         html += '<div style="text-align:center;padding:40px;color:rgba(255,255,255,0.18);">Leagues coming soon.</div>';
         html += '</div>';
 
+        // Marketplace listings (loaded when the tab is opened)
+        html += '<div id="market-content" class="market-content" style="display:none"></div>';
+
         html += '</div>';
 
         root.innerHTML = html;
@@ -565,6 +568,9 @@
                     <span class="tab-icon">🏆</span> Leagues
                     ${!hasLeagues ? '<span class="world-tab-empty">No data</span>' : ''}
                 </button>
+                <button class="world-tab" data-world="market">
+                    <span class="tab-icon">🪙</span> Marketplace
+                </button>
             </div>`;
     }
 
@@ -575,13 +581,14 @@
                 const world = tab.dataset.world;
                 if (tab.classList.contains('disabled')) return;
                 switchWorld(world);
+                if (world === 'market') loadListings(data);
             });
         });
     }
 
     function switchWorld(world) {
         // Hide all content
-        ['eco-content', 'pvp-content', 'leagues-content'].forEach(id => {
+        ['eco-content', 'pvp-content', 'leagues-content', 'market-content'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.style.display = 'none';
         });
@@ -592,12 +599,77 @@
 
         // Update tab states
         document.querySelectorAll('.world-tab').forEach(t => {
-            t.classList.remove('active', 'eco', 'pvp', 'leagues');
+            t.classList.remove('active', 'eco', 'pvp', 'leagues', 'market');
         });
         const activeTab = document.querySelector(`.world-tab[data-world="${world}"]`);
         if (activeTab) {
             activeTab.classList.add('active', world);
         }
+    }
+
+    // === Marketplace ===
+    const MARKET_NAMES = { pvp: 'PvP', league: 'Leagues', custom: 'Custom' };
+
+    async function loadListings(data) {
+        const box = document.getElementById('market-content');
+        const message = text => { box.innerHTML = `<div class="market-message">${escapeHtml(text)}</div>`; };
+        if (!box.firstChild) message('Loading...');
+        try {
+            const headers = {};
+            if (typeof Auth !== 'undefined' && Auth.isLoggedIn() && Auth.getToken()) {
+                headers['Authorization'] = `Bearer ${Auth.getToken()}`;
+            }
+            const name = decodeURIComponent(window.location.pathname.slice(1)) || data.username;
+            const [res] = await Promise.all([
+                fetch(`${API_BASE}/api/v1/profile/${encodeURIComponent(name)}/market`, { headers }),
+                ItemData.load(),
+            ]);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            renderListings(box, message, data, await res.json());
+        } catch (err) {
+            console.error('Marketplace listings failed:', err);
+            message('Failed to load the listings. Please try again.');
+        }
+    }
+
+    function renderListings(box, message, data, listings) {
+        if (!listings.visible) {
+            message(`${data.username} keeps their Marketplace listings private.`);
+            return;
+        }
+        const hidden = listings.public ? '' : `
+            <div class="market-private">Only you can see this. <a href="https://account.elderos.io/">Change it in your account settings</a></div>`;
+        if (!listings.offers.length) {
+            message(`${data.username} has no open offers right now.`);
+            box.insertAdjacentHTML('afterbegin', hidden);
+            return;
+        }
+        const group = (title, offers) => !offers.length ? '' : `
+            <div class="section">
+                <div class="section-head"><span class="section-title">${title}</span><span class="section-sub">${offers.length} ${offers.length === 1 ? 'offer' : 'offers'}</span></div>
+                <div class="market-grid">${offers.map(listing).join('')}</div>
+            </div>`;
+        box.innerHTML = hidden
+            + group('Selling', listings.offers.filter(o => o.selling))
+            + group('Buying', listings.offers.filter(o => !o.selling));
+        if (ItemData.isLoaded()) {
+            box.querySelectorAll('.market-icon').forEach(slot => {
+                slot.appendChild(ItemData.createIcon(Number(slot.dataset.itemId), { size: 'md' }));
+            });
+        }
+    }
+
+    function listing(o) {
+        const world = MARKET_NAMES[o.market];
+        return `
+            <div class="market-row">
+                <span class="market-icon" data-item-id="${Number(o.itemId)}"></span>
+                <div class="market-info">
+                    <div class="market-name">${escapeHtml(ItemData.getName(o.itemId) || `Item ${o.itemId}`)}${world ? ` <span class="market-world">${world}</span>` : ''}</div>
+                    <div class="market-left">${formatNumber(o.left)} of ${formatNumber(o.amount)} left</div>
+                </div>
+                <div class="market-price">${formatNumber(o.price)}<span>each</span></div>
+            </div>`;
     }
 
     // === ECO View ===

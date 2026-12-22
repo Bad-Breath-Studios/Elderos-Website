@@ -146,6 +146,8 @@
             $('name-revert').hidden = true;
         }
 
+        renderMarket(a);
+
         if (a.discordId) {
             $('discord-unlinked').hidden = true;
             $('discord-linked').hidden = false;
@@ -163,6 +165,15 @@
             $('discord-linked').hidden = true;
             $('discord-unlinked').hidden = false;
         }
+    }
+
+    // Hidden until the Hub knows the setting
+    function renderMarket(a) {
+        const known = typeof a.marketPublic === 'boolean';
+        $('market-setting').hidden = !known;
+        if (!known) return;
+        $('market-public').checked = a.marketPublic;
+        $('market-public-note').textContent = a.marketPublic ? 'Everyone can see them.' : 'Only you can see them.';
     }
 
     // #security / #two-factor (the old /security page redirects here): the section only exists
@@ -208,6 +219,22 @@
                 adoptAccount(data.account);
                 Account.show($('name-success'), data.message || 'Display name reverted.');
             });
+        });
+
+        $('market-public').addEventListener('change', async (e) => {
+            const box = e.currentTarget;
+            const wanted = box.checked;
+            Account.hide($('market-error'));
+            box.disabled = true;
+            try {
+                const data = await Account.api('/api/auth/market-visibility', { auth: true, body: { public: wanted } });
+                adoptAccount(data.account);
+            } catch (ex) {
+                box.checked = !wanted;
+                if (ex.code !== 'session_expired') Account.show($('market-error'), ex.message);
+            } finally {
+                box.disabled = false;
+            }
         });
 
         $('discord-link-btn').addEventListener('click', (e) => {
