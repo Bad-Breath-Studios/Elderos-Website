@@ -21,3 +21,8 @@
 .market-tile strong { font-size: 18px; color: var(--text-primary); font-variant-numeric: tabular-nums; }
 .market-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .market-item { display: flex; align-items: center; gap: 8px; }
+
+/* Narrow screens: the table scrolls, not the page */
+#page-market .player-logs-page > * { min-width: 0; }
+#page-market .player-logs-table { overflow-x: auto; contain: inline-size; }
+#page-market .player-logs-data-table { white-space: nowrap; }
