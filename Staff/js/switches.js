@@ -6,7 +6,7 @@ const Switches = {
     CATEGORIES: { economy: 'Items and trading', pvp: 'PvP', minigame: 'Minigames', raid: 'Raids', boss: 'Bosses' },
     /** What happens to what is going on. */
     NOTES: {
-        trading: 'Open trades are cancelled and everyone keeps their items.',
+        trading: 'Open trades are cancelled and everyone keeps their items. Group Ironman storages are closed too.',
         marketplace: 'No new offers and no trades. Players can still cancel and collect.',
         stores: 'Open stores are closed.',
         drops: "Players can't drop items, or pick up what belongs to someone else.",
