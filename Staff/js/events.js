@@ -20,7 +20,7 @@ const Events = {
     TYPES: {
         XP_BOOST:        { label: 'XP Boost',    icon: '\u26A1', css: 'xp_boost' },
         DROP_RATE:       { label: 'Drop Rate',    icon: '\uD83C\uDF40', css: 'drop_rate' },
-        BOSS_MASS:       { label: 'Boss Mass',    icon: '\uD83D\uDC80', css: 'boss_mass' },
+        BOSS_MASS:       { label: 'World Boss',   icon: '\uD83D\uDC80', css: 'boss_mass' },
         PVP_TOURNAMENT:  { label: 'PvP',          icon: '\u2694\uFE0F', css: 'pvp_tournament' },
         SKILL_COMP:      { label: 'Skill Comp',   icon: '\u26CF\uFE0F', css: 'skill_comp' },
         DOUBLE_VOTE:     { label: 'Vote',         icon: '\uD83D\uDDF3\uFE0F', css: 'double_vote' },
@@ -35,8 +35,11 @@ const Events = {
         'Slayer', 'Farming', 'Runecrafting', 'Hunter'
     ],
 
+    /** The world bosses of the game server (WorldBosses.kt): key, name. */
+    WORLD_BOSSES: { skotizo: 'Skotizo' },
+
     // Types the game doesn't run yet: they would be announced and then do nothing.
-    NOT_IN_GAME: ['BOSS_MASS', 'SKILL_COMP', 'DOUBLE_VOTE', 'COMMUNITY_GOAL'],
+    NOT_IN_GAME: ['SKILL_COMP', 'DOUBLE_VOTE', 'COMMUNITY_GOAL'],
 
     DURATION_PRESETS: [
         { label: '15 minutes', value: 15 },
@@ -919,10 +922,13 @@ const Events = {
                     </div>`;
             case 'BOSS_MASS':
                 return `
-                    <div class="evt-conditions-title">Boss Mass Configuration</div>
+                    <div class="evt-conditions-title">World Boss Configuration</div>
                     <div class="evt-form-group" style="margin-bottom:0;">
-                        <label class="evt-form-label" style="font-size:10px;">NPC ID</label>
-                        <input class="evt-form-input" type="number" id="evtCondNpcId" min="1" value="${conditions.npcId || ''}" placeholder="e.g. 319 (Corp)" />
+                        <label class="evt-form-label" style="font-size:10px;">Boss (comes 1 minute after the start)</label>
+                        <select class="evt-form-input evt-form-select" id="evtCondBoss">
+                            <option value="">Whose turn it is</option>
+                            ${Object.entries(this.WORLD_BOSSES).map(([key, name]) => `<option value="${key}" ${conditions.boss === key ? 'selected' : ''}>${name}</option>`).join('')}
+                        </select>
                     </div>`;
             case 'PVP_TOURNAMENT':
                 return `
@@ -997,8 +1003,7 @@ const Events = {
                 return JSON.stringify({ multiplier });
             }
             case 'BOSS_MASS': {
-                const npcId = parseInt(document.getElementById('evtCondNpcId')?.value || '0');
-                return JSON.stringify({ npcId });
+                return JSON.stringify({ boss: document.getElementById('evtCondBoss')?.value || '' });
             }
             case 'PVP_TOURNAMENT': {
                 const setup = document.getElementById('evtCondSetup')?.value || '';
