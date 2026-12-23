@@ -147,6 +147,7 @@
         }
 
         renderMarket(a);
+        renderCasino(a);
 
         if (a.discordId) {
             $('discord-unlinked').hidden = true;
@@ -174,6 +175,32 @@
         if (!known) return;
         $('market-public').checked = a.marketPublic;
         $('market-public-note').textContent = a.marketPublic ? 'Everyone can see them.' : 'Only you can see them.';
+    }
+
+    function renderCasino(a) {
+        const known = typeof a.casinoPublic === 'boolean';
+        $('casino-setting').hidden = !known;
+        if (!known) return;
+        $('casino-public').checked = a.casinoPublic;
+        $('casino-public-note').textContent = a.casinoPublic ? 'Everyone can see it.' : 'Only you can see it.';
+    }
+
+    function bindVisibility(part) {
+        $(`${part}-public`).addEventListener('change', async (e) => {
+            const box = e.currentTarget;
+            const wanted = box.checked;
+            Account.hide($(`${part}-error`));
+            box.disabled = true;
+            try {
+                const data = await Account.api(`/api/auth/${part}-visibility`, { auth: true, body: { public: wanted } });
+                adoptAccount(data.account);
+            } catch (ex) {
+                box.checked = !wanted;
+                if (ex.code !== 'session_expired') Account.show($(`${part}-error`), ex.message);
+            } finally {
+                box.disabled = false;
+            }
+        });
     }
 
     // #security / #two-factor (the old /security page redirects here): the section only exists
@@ -221,21 +248,8 @@
             });
         });
 
-        $('market-public').addEventListener('change', async (e) => {
-            const box = e.currentTarget;
-            const wanted = box.checked;
-            Account.hide($('market-error'));
-            box.disabled = true;
-            try {
-                const data = await Account.api('/api/auth/market-visibility', { auth: true, body: { public: wanted } });
-                adoptAccount(data.account);
-            } catch (ex) {
-                box.checked = !wanted;
-                if (ex.code !== 'session_expired') Account.show($('market-error'), ex.message);
-            } finally {
-                box.disabled = false;
-            }
-        });
+        bindVisibility('market');
+        bindVisibility('casino');
 
         $('discord-link-btn').addEventListener('click', (e) => {
             Account.runButton(e.currentTarget, $('discord-error'), async () => {
