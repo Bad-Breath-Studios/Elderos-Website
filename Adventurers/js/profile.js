@@ -698,7 +698,7 @@
 
     // === Casino ===
     // Games the site does not know yet still show, by the name the game server gave them
-    const CASINO_GAMES = { slots: ['🎰', 'Slot machines'], blackjack: ['🃏', 'Blackjack'], roulette: ['🎡', 'Roulette'] };
+    const CASINO_GAMES = { slots: ['🎰', 'Slot machines'], blackjack: ['🃏', 'Blackjack'], roulette: ['🎡', 'Roulette'], poker: ['♠️', 'Poker'] };
 
     async function loadCasino(data) {
         const box = document.getElementById('casino-content');
