@@ -36,7 +36,7 @@ const Events = {
     ],
 
     /** The world bosses of the game server (WorldBosses.kt): key, name. */
-    WORLD_BOSSES: { skotizo: 'Skotizo' },
+    WORLD_BOSSES: { skotizo: 'Skotizo', glod: 'Glod', tarn: 'Mutant Tarn' },
 
     // Types the game doesn't run yet: they would be announced and then do nothing.
     NOT_IN_GAME: ['SKILL_COMP', 'DOUBLE_VOTE', 'COMMUNITY_GOAL'],
