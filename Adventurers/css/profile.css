@@ -306,6 +306,7 @@ body {
 
 @media (max-width: 640px) {
     .world-tabs { display: grid; grid-template-columns: 1fr 1fr; }
+    .world-tab:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 
 .world-tab-empty {
@@ -836,3 +837,39 @@ body {
 ::-webkit-scrollbar { width: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.06); border-radius: 3px; }
+
+/* ── Casino record ──────────────────────────────────────────── */
+.world-tab.active.casino { border-color: rgba(212,54,74,0.35); background: rgba(166,28,48,0.14); color: #f0808c; }
+
+.casino-hero {
+    display: grid; grid-template-columns: minmax(200px, 1fr) 2.4fr; gap: 1px; margin-bottom: 24px;
+    border: 1px solid rgba(232,184,74,0.28); border-radius: 12px; overflow: hidden; background: rgba(232,184,74,0.14);
+}
+.casino-profit {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 26px 16px;
+    background: radial-gradient(circle at 50% 30%, #5e1622, #2a0b12 75%);
+}
+.casino-profit-value { font-family: 'JetBrains Mono', monospace; font-size: 34px; font-weight: 700; color: #fff; }
+.casino-stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1px; }
+.casino-stat { grid-column: span 2; padding: 18px 10px; text-align: center; background: #15110f; }
+.casino-stat:nth-child(n+4) { grid-column: span 3; }
+.casino-stat-value { font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+.casino-label { font-size: 11px; color: rgba(255,255,255,0.55); }
+.casino-content .up { color: #4ade80; }
+.casino-content .down { color: #f87171; }
+.casino-content .gold { color: #f2c75c; }
+.casino-games { display: grid; gap: 8px; }
+.casino-game {
+    display: grid; grid-template-columns: 170px 1fr; align-items: center; gap: 12px; padding: 14px 16px;
+    border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; background: rgba(255,255,255,0.02);
+}
+.casino-game-name { display: flex; align-items: center; gap: 10px; font-weight: 600; color: #eeeef0; }
+.casino-game-cells { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.casino-game-cells div { display: flex; flex-direction: column; gap: 2px; }
+.casino-game-cells strong { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #eeeef0; }
+.casino-game-cells strong.up { color: #4ade80; }
+
+@media (max-width: 720px) {
+    .casino-hero, .casino-game { grid-template-columns: 1fr; }
+    .casino-game-cells { grid-template-columns: repeat(3, 1fr); }
+}
