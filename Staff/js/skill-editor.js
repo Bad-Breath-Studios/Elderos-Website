@@ -322,7 +322,7 @@ const SkillEditor = (() => {
                 <div class="se-popover-edit">
                     <div class="se-popover-input-row">
                         <label>XP:</label>
-                        <input type="number" class="se-xp-input" id="seXpInput" value="${xp}" min="0" max="200000000">
+                        <input type="number" class="se-xp-input" id="seXpInput" value="${xp}" min="0" max="1000000000">
                     </div>
                     <div class="se-popover-computed">
                         Level: <strong id="seComputedLevel">${levelForXp(xp)}</strong>
@@ -389,7 +389,7 @@ const SkillEditor = (() => {
                 performAction({
                     action: 'set',
                     skillId: skillId,
-                    xp: Math.max(0, Math.min(newXp, 200000000)),
+                    xp: Math.max(0, Math.min(newXp, 1000000000)),
                     currentLevel: Math.max(0, Math.min(newCurrent, 255))
                 });
             });
