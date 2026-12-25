@@ -27,11 +27,12 @@ const ProfileEditor = (() => {
 
     // === Start ===
     function init(profile, presets) {
-        if (!Profile.isOwner(profile) || !presets || !Array.isArray(presets.presets)) return;
+        if (!Profile.isOwner(profile)) return;
         data = profile;
         catalogue = presets;
+        Profile.canCustomise = !Profile.styleUnavailable && ProfileModel.canCustomise(presets);
         Profile.openEditor = openEditor;
-        if (Profile.styleUnavailable) return;
+        if (!Profile.canCustomise) return;
 
         const button = document.createElement('button');
         button.type = 'button';
@@ -55,8 +56,8 @@ const ProfileEditor = (() => {
 
     function openEditor() {
         if (open) return;
-        if (Profile.styleUnavailable) {
-            // The page got an empty style, and saving replaces all of it: the player's real one would be lost
+        if (!Profile.canCustomise) {
+            // An empty style or catalogue arrived, and saving replaces the whole style: the player's real one would be lost
             showToast("Your profile style can't be loaded right now. Try again in a minute.", 'error');
             return;
         }
@@ -125,8 +126,7 @@ const ProfileEditor = (() => {
     }
 
     function keep() {
-        const body = ProfileModel.styleBody(open.draft);
-        try { if (body) sessionStorage.setItem(keptKey(), ProfileModel.packDraft(data.username, body, Date.now())); } catch { /* not kept */ }
+        try { sessionStorage.setItem(keptKey(), ProfileModel.packDraft(data.username, open.draft.changes, Date.now())); } catch { /* not kept */ }
     }
 
     function forgetKept() {
@@ -136,7 +136,7 @@ const ProfileEditor = (() => {
     // === Building the panel ===
     function view(draft) {
         const groups = GROUPS
-            .map(group => ({ ...group, presets: catalogue.presets.filter(p => p && p.kind === group.kind && usable(p)) }))
+            .map(group => ({ ...group, presets: catalogue.presets.filter(p => ProfileModel.usable(p) && p.kind === group.kind) }))
             .filter(group => group.presets.length);
         const sections = groups.map(group => ({ id: group.kind, title: group.title, html: presetGroup(group, draft) }));
         const showcase = { id: 'showcase', title: 'Showcase', html: showcaseGroup(draft) };
@@ -175,11 +175,6 @@ const ProfileEditor = (() => {
             <button type="button" class="ed-btn ed-save ed-back" data-do="edit" hidden>Back to editing</button>`;
     }
 
-    // A preset the page could not show is not offered
-    function usable(preset) {
-        return !!ProfileModel.presetClass(preset.id) && (preset.kind !== 'banner' || !!ProfileModel.bannerUrl(preset.image));
-    }
-
     function isUnlocked(preset) {
         return ProfileModel.unlocked(preset, data.donatorRank, catalogue);
     }
@@ -195,7 +190,7 @@ const ProfileEditor = (() => {
 
     // `preset` null is the "None" swatch
     function swatch(kind, title, preset, picked) {
-        const name = preset ? preset.name : 'None';
+        const name = preset ? preset.name || preset.id : 'None';
         const locked = !!preset && !isUnlocked(preset);
         return `
             <div class="ed-swatch ${locked ? 'ed-locked' : ''}">
@@ -266,6 +261,7 @@ const ProfileEditor = (() => {
 
     // The row of section buttons fades out on a side where there are more
     function fadeJump() {
+        if (!open) return; // a scroll event can still arrive after the panel has closed
         const row = open.root.querySelector('.ed-jump');
         row.classList.toggle('ed-more-left', row.scrollLeft > 4);
         row.classList.toggle('ed-more-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 4);
@@ -338,7 +334,7 @@ const ProfileEditor = (() => {
 
     function pick(button) {
         const { kind, id } = button.dataset;
-        open.draft[kind] = id || null;
+        ProfileModel.changePreset(open.draft, kind, id || null);
         open.root.querySelectorAll(`.ed-pick[data-kind="${kind}"]`).forEach(b => b.setAttribute('aria-pressed', String(b === button)));
         if (kind === 'theme') dressSamples();
         showDraft();
@@ -347,7 +343,7 @@ const ProfileEditor = (() => {
     function onChange(e) {
         const { slot: index } = e.target.dataset;
         if (index === undefined) return;
-        open.draft.slots[index] = e.target.value;
+        ProfileModel.changeStat(open.draft, index, e.target.value);
         open.showcaseShown = true;
         lockTakenStats();
         showDraft();

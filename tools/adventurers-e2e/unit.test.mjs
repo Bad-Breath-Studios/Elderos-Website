@@ -232,21 +232,22 @@ test('formatters', () => {
 });
 
 // === Customise editor ===
+const UNCHANGED = { kinds: {}, slots: {} };
 const NOTHING = { banner: null, frame: null, theme: null, pattern: null, nameStyle: null, effect: null };
 
 test('editorDraft: the saved style as something to edit', () => {
   const data = { donatorRank: 'RUBY', showcaseSlots: 4,
     style: { theme: 'theme_ruby', frame: 'frame_gold', nameStyle: null, showcase: ['totalLevel', 'boss:vorkath'] } };
   assert.deepEqual(M.editorDraft(data, PRESETS),
-    { ...NOTHING, theme: 'theme_ruby', frame: 'frame_gold', slots: ['totalLevel', 'boss:vorkath', '', ''], removed: [] });
-  assert.deepEqual(M.editorDraft({}, PRESETS), { ...NOTHING, slots: ['', '', ''], removed: [] });
+    { ...NOTHING, theme: 'theme_ruby', frame: 'frame_gold', slots: ['totalLevel', 'boss:vorkath', '', ''], removed: [], changes: UNCHANGED });
+  assert.deepEqual(M.editorDraft({}, PRESETS), { ...NOTHING, slots: ['', '', ''], removed: [], changes: UNCHANGED });
 });
 
 test('editorDraft leaves out what the Hub would refuse', () => {
   const style = { theme: 'theme_gone', frame: 'theme_ruby', effect: 'effect_snow', pattern: 5,
     showcase: ['totalLevel', 'totalLevel', null, 'playtime', 'pvpRating', 'clueTotal'] };
   assert.deepEqual(M.editorDraft({ donatorRank: null, showcaseSlots: 3, style }, PRESETS),
-    { ...NOTHING, slots: ['totalLevel', 'playtime', 'pvpRating'], removed: ['theme_ruby', 'theme_gone', '5', 'Snow', 'Clues Completed'] });
+    { ...NOTHING, slots: ['totalLevel', 'playtime', 'pvpRating'], removed: ['theme_ruby', 'theme_gone', '5', 'Snow', 'Clues Completed'], changes: UNCHANGED });
 });
 
 test('styleBody: always all six kinds and the showcase', () => {
@@ -305,17 +306,78 @@ test('editorDraft names every saved choice it has to leave out', () => {
   assert.equal('removed' in M.styleBody(draft), false);
 });
 
-test('a kept draft: 30 minutes, the same player, and only what is still allowed', () => {
-  const body = { ...NOTHING, theme: 'theme_emerald', frame: 'frame_crown', showcase: ['playtime'] };
+test('a kept draft: 30 minutes and the same player', () => {
+  const changes = { kinds: { theme: 'theme_emerald', effect: null }, slots: { 1: 'playtime' } };
   const now = 1_800_000_000_000;
-  const text = M.packDraft('Tester', body, now);
-  assert.deepEqual(M.unpackDraft(text, 'tester', now + 29 * 60_000), body);
+  const text = M.packDraft('Tester', changes, now);
+  assert.deepEqual(M.unpackDraft(text, 'tester', now + 29 * 60_000), changes);
   assert.equal(M.unpackDraft(text, 'Tester', now + 31 * 60_000), null);
   assert.equal(M.unpackDraft(text, 'Other', now), null);
-  for (const bad of [null, '', '{', '5', 'null', '{"user":"tester"}']) assert.equal(M.unpackDraft(bad, 'tester', now), null, String(bad));
+  for (const bad of [null, '', '{', '5', 'null', '{"user":"tester"}', JSON.stringify({ user: 'tester', at: now, changes: 5 }),
+    JSON.stringify({ user: 'tester', at: now, changes: { kinds: {} } })]) assert.equal(M.unpackDraft(bad, 'tester', now), null, String(bad));
+});
 
-  const data = { donatorRank: 'RUBY', showcaseSlots: 4, style: { theme: 'theme_ruby', frame: 'frame_gold', pattern: 'pattern_regal', showcase: ['totalLevel'] } };
-  const draft = M.resumeDraft(body, data, PRESETS);
-  // The crown is above this rank, so the saved frame stays; the note is about the saved style only
-  assert.deepEqual(draft, { ...NOTHING, theme: 'theme_emerald', frame: 'frame_gold', slots: ['playtime', '', '', ''], removed: ['Regal'] });
+const SAVED = { ...NOTHING, theme: 'theme_ruby', frame: 'frame_gold', nameStyle: 'name_sunset', showcase: ['totalLevel', 'playtime'] };
+const RUBY = { donatorRank: 'RUBY', showcaseSlots: 4, style: SAVED };
+// What the editor does around a new login: the changes go through sessionStorage as text
+const reload = (draft, data = RUBY, catalogue = PRESETS) => M.resumeDraft(M.unpackDraft(M.packDraft('a', draft.changes, 0), 'a', 1), data, catalogue);
+
+test('resumeDraft: what the editor left out by itself comes back with the full catalogue or the right rank', () => {
+  const empty = { ...PRESETS, presets: [] };
+  const cases = [M.editorDraft(RUBY, empty), M.editorDraft({ ...RUBY, donatorRank: null, showcaseSlots: 1 }, PRESETS)];
+  for (const before of cases) {
+    assert.equal(before.theme, null);
+    assert.ok(before.removed.length >= 3);
+    const after = reload(before);
+    assert.deepEqual(M.styleBody(after), SAVED);
+    assert.deepEqual(after.removed, []);
+  }
+});
+
+test('resumeDraft keeps the choices of the player, "None" and emptied slots too', () => {
+  const draft = M.editorDraft(RUBY, PRESETS);
+  M.changePreset(draft, 'theme', 'theme_emerald');
+  M.changePreset(draft, 'frame', null);
+  M.changeStat(draft, 0, '');
+  M.changeStat(draft, 1, 'totalLevel');
+  M.changeStat(draft, 3, 'boss:vorkath');
+  const after = reload(draft);
+  assert.deepEqual(after, draft);
+  assert.deepEqual(M.styleBody(after), { ...SAVED, theme: 'theme_emerald', frame: null, showcase: ['totalLevel', 'boss:vorkath'] });
+  assert.deepEqual(reload(after), draft, 'and over a second login');
+});
+
+test('resumeDraft drops a choice that is not allowed any more: the saved one is back', () => {
+  const draft = M.editorDraft({ ...RUBY, donatorRank: 'ASCENDANT', showcaseSlots: 8 }, PRESETS);
+  M.changePreset(draft, 'frame', 'frame_crown');
+  M.changePreset(draft, 'nameStyle', 'name_gone');
+  M.changePreset(draft, 'theme', 'frame_iron');
+  M.changeStat(draft, 0, 'noSuchStat');
+  M.changeStat(draft, 6, 'clueTotal');
+  const after = reload(draft);
+  assert.deepEqual(M.styleBody(after), SAVED);
+  assert.deepEqual(after.removed, []);
+  assert.deepEqual(after.changes, UNCHANGED);
+});
+
+test('resumeDraft: the note is about the saved style as it is now, and a stat is never in two slots', () => {
+  const draft = M.editorDraft(RUBY, PRESETS);
+  M.changeStat(draft, 2, 'clueTotal');
+  const now = { ...RUBY, style: { ...SAVED, pattern: 'pattern_regal', showcase: ['clueTotal', 'playtime'] } };
+  const after = reload(draft, now);
+  assert.deepEqual(after.removed, ['Regal']);
+  assert.deepEqual(after.slots, ['', 'playtime', 'clueTotal', '']);
+});
+
+test('a preset without a name is noted by its id', () => {
+  const catalogue = { ...PRESETS, presets: [{ id: 'frame_new', kind: 'frame', rank: 'ASCENDANT' }] };
+  assert.deepEqual(M.editorDraft({ donatorRank: 'RUBY', style: { frame: 'frame_new' } }, catalogue).removed, ['frame_new']);
+});
+
+test('canCustomise needs a catalogue with ranks and a preset the page can show', () => {
+  assert.equal(M.canCustomise(PRESETS), true);
+  for (const bad of [null, {}, { ...PRESETS, presets: [] }, { ...PRESETS, presets: null }, { ...PRESETS, ranks: [] },
+    { ...PRESETS, presets: [null, { id: 'a b', kind: 'theme' }, { id: 'banner_x', kind: 'banner', image: 'x.jpg' }] }]) {
+    assert.equal(M.canCustomise(bad), false);
+  }
 });

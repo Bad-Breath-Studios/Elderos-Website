@@ -1020,6 +1020,7 @@
         section, empty, tile, tiles, bar, bossRow, summaryNote,
         refresh,
         styleUnavailable: false, // true: `style` is empty because the Hub could not read it, so it must not be edited
+        canCustomise: false, // set by editor.js, with Profile.openEditor
         tabs: {},
     };
 

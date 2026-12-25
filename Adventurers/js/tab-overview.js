@@ -21,11 +21,11 @@
         if (cards.length) return `<div class="pf-showcase ${cards.length > 6 || cards.length === 4 ? 'pf-by-four' : ''}">${cards.join('')}</div>`;
         // The Hub could not read the style: the player may well have picks, so don't ask for new ones
         if (!isOwner(data) || Profile.styleUnavailable) return '';
-        // Profile.openEditor comes with the Customise editor
+        // The Customise editor sets both
         return `
             <div class="pf-pin">
                 <span>Pin your best stats</span>
-                ${Profile.openEditor ? '<button type="button" class="pf-customise">Customise</button>' : ''}
+                ${Profile.canCustomise ? '<button type="button" class="pf-customise">Customise</button>' : ''}
             </div>`;
     }
 

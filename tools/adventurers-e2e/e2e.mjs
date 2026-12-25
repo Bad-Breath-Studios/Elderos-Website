@@ -337,7 +337,7 @@ async function run() {
     same(await evaluate(`document.activeElement.id`), 'customise-btn');
   });
   await check('a kept draft is not used for another player or after 30 minutes, and a save clears it', async () => {
-    const store = (age) => evaluate(`sessionStorage.setItem('elderos_profile_draft:lowercase', JSON.stringify({ user: 'lowercase', at: Date.now() - ${age}, body: { theme: 'theme_diamond', showcase: [] } }))`);
+    const store = (age) => evaluate(`sessionStorage.setItem('elderos_profile_draft:lowercase', JSON.stringify({ user: 'lowercase', at: Date.now() - ${age}, changes: { kinds: { theme: 'theme_diamond' }, slots: {} } }))`);
     await store(0);
     await asOwner('Nopicks');
     same(await isOpen(), false, 'open for someone else');
@@ -350,6 +350,37 @@ async function run() {
     await save();
     await waitFor(`!${IS_OPEN}`, 'the panel to close');
     same(await kept(), 0, 'kept drafts');
+  });
+
+  const setCatalogue = (kinds) => fetch(`${SITE}/__catalogue?kinds=${kinds}`);
+  await check('what a partial catalogue hid is back after logging in again, with no note', async () => {
+    await setCatalogue('theme');
+    await asOwner('Freshruby');
+    await openEditor();
+    ok((await evaluate(`document.querySelector('.ed-removed').textContent`)).endsWith(': frame_gold, name_sunset'), 'no note at first');
+    await choose(1, 'playtime');
+    await failNext('unauthorized');
+    await save();
+    await waitFor(`document.getElementById('nav-login-modal').classList.contains('active')`, 'the login window');
+    await setCatalogue('all');
+    await asOwner('Freshruby');
+    same(await isOpen(), true, 'open');
+    same(await evaluate(`document.querySelector('.ed-removed') === null`), true, 'no note');
+    await save();
+    await waitFor(`!${IS_OPEN}`, 'the panel to close');
+    same(JSON.parse((await puts()).at(-1)), { banner: null, frame: 'frame_gold', theme: 'theme_ruby', pattern: null, nameStyle: 'name_sunset',
+      effect: null, showcase: ['totalLevel', 'playtime'] });
+  });
+  await check('an empty catalogue: no button, and openEditor refuses', async () => {
+    await setCatalogue('none');
+    await visit('/__login?name=Unpinned', READY);
+    await evaluate(`Profile.refresh('overview')`);
+    same(await evaluate(`!!document.querySelector('.pf-pin')`), true, 'pin box');
+    same(await evaluate(`document.querySelectorAll('#customise-btn, .pf-customise').length`), 0, 'buttons');
+    await evaluate(`Profile.openEditor()`);
+    same(await isOpen(), false, 'open');
+    same(await evaluate(`document.querySelector('.profile-toast').textContent`), "Your profile style can't be loaded right now. Try again in a minute.");
+    await setCatalogue('all');
   });
 
   // ---- motion ----

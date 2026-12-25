@@ -210,18 +210,37 @@ const ProfileModel = (() => {
     }
 
     // === Customise editor ===
+    // A preset the page could show
+    function usable(preset) {
+        return !!preset && !!presetClass(preset.id) && (preset.kind !== 'banner' || !!bannerUrl(preset.image));
+    }
+
+    // Without ranks or presets every saved choice would look lost, so then there is no editor
+    function canCustomise(catalogue) {
+        return !!catalogue && Array.isArray(catalogue.ranks) && catalogue.ranks.length > 0
+            && Array.isArray(catalogue.presets) && catalogue.presets.some(usable);
+    }
+
+    function findPreset(id, kind, catalogue) {
+        return ((catalogue && catalogue.presets) || []).find((p) => p && p.id === id && p.kind === kind);
+    }
+
+    function isStat(key, catalogue) {
+        return typeof key === 'string' && (((catalogue && catalogue.showcaseKeys) || []).includes(key) || /^(skill|boss):\w+$/.test(key));
+    }
+
     // The saved style as something to edit: a preset id or null per kind, and one entry per showcase slot ('' = empty).
     // What the Hub would refuse now is left out, or nothing could be saved until the player finds and clears it;
     // `removed` names those choices, and the editor must show them: a save takes them away for good.
+    // `changes` is what the player has done since (changePreset, changeStat).
     function editorDraft(data, catalogue) {
         const style = (data && data.style) || {};
-        const presets = (catalogue && catalogue.presets) || [];
         const draft = {};
         const removed = [];
         for (const kind of STYLE_KINDS) {
-            const preset = presets.find((p) => p && p.id === style[kind] && p.kind === kind);
+            const preset = findPreset(style[kind], kind, catalogue);
             draft[kind] = preset && unlocked(preset, data.donatorRank, catalogue) ? preset.id : null;
-            if (style[kind] && !draft[kind]) removed.push(preset ? preset.name : String(style[kind]));
+            if (style[kind] && !draft[kind]) removed.push((preset && preset.name) || String(style[kind]));
         }
         const count = (data && data.showcaseSlots) ?? DEFAULT_SLOTS;
         const keys = Array.isArray(style.showcase) ? style.showcase.filter((k) => k && typeof k === 'string') : [];
@@ -229,34 +248,54 @@ const ProfileModel = (() => {
         removed.push(...picks.splice(count).map(statName));
         draft.slots = Array.from({ length: count }, (_, i) => picks[i] || '');
         draft.removed = removed;
+        draft.changes = { kinds: {}, slots: {} };
         return draft;
     }
 
-    // Unsaved choices outlive the page reload that comes with logging in again: text for sessionStorage and back
-    const DRAFT_LIFE = 30 * 60 * 1000;
-
-    function packDraft(username, body, now) {
-        return JSON.stringify({ user: String(username).toLowerCase(), at: now, body });
+    function changePreset(draft, kind, id) {
+        draft[kind] = id;
+        draft.changes.kinds[kind] = id;
     }
 
-    // The style body that was kept; null when it is too old, someone else's or not readable
+    function changeStat(draft, index, key) {
+        draft.slots[index] = key;
+        draft.changes.slots[index] = key;
+    }
+
+    // Unsaved changes outlive the page reload that comes with logging in again: text for sessionStorage and back
+    const DRAFT_LIFE = 30 * 60 * 1000;
+
+    function packDraft(username, changes, now) {
+        return JSON.stringify({ user: String(username).toLowerCase(), at: now, changes });
+    }
+
+    // The changes that were kept; null when they are too old, someone else's or not readable
     function unpackDraft(text, username, now) {
         try {
-            const { user, at, body } = JSON.parse(text);
-            return user === String(username).toLowerCase() && now - at < DRAFT_LIFE && body ? body : null;
+            const { user, at, changes } = JSON.parse(text);
+            const readable = !!changes && !!changes.kinds && !!changes.slots;
+            return readable && user === String(username).toLowerCase() && now - at < DRAFT_LIFE ? changes : null;
         } catch {
             return null;
         }
     }
 
-    // A kept body as a draft for the profile as it is now. A choice that is not allowed any more falls back to the saved one
-    function resumeDraft(body, data, catalogue) {
-        const saved = editorDraft(data, catalogue);
-        const draft = editorDraft({ ...data, style: body }, catalogue);
+    // Kept changes on top of the profile as it is now. Only what the player did is carried over, never what the editor
+    // had left out by itself: that may be allowed again. A change that is not allowed any more is dropped
+    function resumeDraft(changes, data, catalogue) {
+        const draft = editorDraft(data, catalogue);
         for (const kind of STYLE_KINDS) {
-            if (body[kind] && !draft[kind]) draft[kind] = saved[kind];
+            if (!has(changes.kinds, kind)) continue;
+            const id = changes.kinds[kind];
+            const preset = findPreset(id, kind, catalogue);
+            if (id === null || (preset && unlocked(preset, data.donatorRank, catalogue))) changePreset(draft, kind, id);
         }
-        draft.removed = saved.removed;
+        draft.slots.forEach((_, i) => {
+            if (has(changes.slots, i) && (changes.slots[i] === '' || isStat(changes.slots[i], catalogue))) changeStat(draft, i, changes.slots[i]);
+        });
+        // A stat the player picked can be in a saved slot by now
+        const picked = Object.values(draft.changes.slots);
+        draft.slots = draft.slots.map((key, i) => (has(draft.changes.slots, i) || !picked.includes(key) ? key : ''));
         return draft;
     }
 
@@ -277,7 +316,8 @@ const ProfileModel = (() => {
     return {
         TABS, STYLE_KINDS, parseTab, ticksToTime, bossIcon, presetClass, bannerUrl, chosenPreset, styleClasses, safeColour,
         slotsFor, unlocked, showcaseKeys, showcase, showcaseLabel, statName, rankKey,
-        editorDraft, styleBody, slotRank, packDraft, unpackDraft, resumeDraft,
+        editorDraft, styleBody, slotRank, changePreset, changeStat, packDraft, unpackDraft, resumeDraft,
+        usable, canCustomise,
         formatNumber, formatShort, formatPlaytime,
     };
 })();

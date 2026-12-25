@@ -18,6 +18,7 @@ Testing as a logged-in player (only with --fixture; the server listens on 127.0.
   server stops.
 - /__fail?code=<code> makes the next PUT fail: any error code of the endpoint, "server_error" (500, not JSON) or "drop"
   (the connection closes).
+- /__catalogue?kinds=theme,frame leaves only those kinds in /presets ("none": no presets, "all": everything again).
 - /__puts lists the bodies of all PUTs so far.
 """
 import argparse
@@ -58,6 +59,7 @@ ERRORS = {  # code: (status, the Hub's text)
 saved_styles = {}  # lower-case name: style
 puts = []
 fail_next = []
+catalogue_kinds = []  # empty: all
 
 
 def read_json(path):  # read each time, so edits show on reload
@@ -143,6 +145,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.end_headers()
         if path == "/__fail":
             fail_next[:] = [query["code"]]
+        if path == "/__catalogue":
+            catalogue_kinds[:] = [] if query["kinds"] == "all" else query["kinds"].split(",")
         self.send_json(200, puts)
 
     def do_PUT(self):
@@ -174,6 +178,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             status, body = 200, LANDING
         elif parts == ["presets"]:
             status, body = 200, read_json(os.path.join(FIXTURES, "presets.json"))
+            body["presets"] = [p for p in body["presets"] if not catalogue_kinds or p["kind"] in catalogue_kinds]
         elif len(parts) == 1 and parts[0].lower() != "nobody":
             status, body = 200, profile
         elif len(parts) == 2 and parts[1] in answers:

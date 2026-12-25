@@ -166,5 +166,36 @@
     "playtime"
    ]
   }
+ },
+ "freshruby": {
+  "username": "Freshruby",
+  "donatorRank": "ruby",
+  "showcaseSlots": 4,
+  "style": {
+   "banner": null,
+   "frame": "frame_gold",
+   "theme": "theme_ruby",
+   "pattern": null,
+   "nameStyle": "name_sunset",
+   "effect": null,
+   "showcase": [
+    "totalLevel"
+   ]
+  }
+ },
+ "unpinned": {
+  "username": "Unpinned",
+  "donatorRank": null,
+  "showcaseSlots": 3,
+  "clan": null,
+  "style": {
+   "banner": null,
+   "frame": null,
+   "theme": null,
+   "pattern": null,
+   "nameStyle": null,
+   "effect": null,
+   "showcase": []
+  }
  }
 }
