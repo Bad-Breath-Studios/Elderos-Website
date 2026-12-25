@@ -238,15 +238,15 @@ test('editorDraft: the saved style as something to edit', () => {
   const data = { donatorRank: 'RUBY', showcaseSlots: 4,
     style: { theme: 'theme_ruby', frame: 'frame_gold', nameStyle: null, showcase: ['totalLevel', 'boss:vorkath'] } };
   assert.deepEqual(M.editorDraft(data, PRESETS),
-    { ...NOTHING, theme: 'theme_ruby', frame: 'frame_gold', slots: ['totalLevel', 'boss:vorkath', '', ''] });
-  assert.deepEqual(M.editorDraft({}, PRESETS), { ...NOTHING, slots: ['', '', ''] });
+    { ...NOTHING, theme: 'theme_ruby', frame: 'frame_gold', slots: ['totalLevel', 'boss:vorkath', '', ''], removed: [] });
+  assert.deepEqual(M.editorDraft({}, PRESETS), { ...NOTHING, slots: ['', '', ''], removed: [] });
 });
 
 test('editorDraft leaves out what the Hub would refuse', () => {
   const style = { theme: 'theme_gone', frame: 'theme_ruby', effect: 'effect_snow', pattern: 5,
     showcase: ['totalLevel', 'totalLevel', null, 'playtime', 'pvpRating', 'clueTotal'] };
   assert.deepEqual(M.editorDraft({ donatorRank: null, showcaseSlots: 3, style }, PRESETS),
-    { ...NOTHING, slots: ['totalLevel', 'playtime', 'pvpRating'] });
+    { ...NOTHING, slots: ['totalLevel', 'playtime', 'pvpRating'], removed: ['theme_ruby', 'theme_gone', '5', 'Snow', 'Clues Completed'] });
 });
 
 test('styleBody: always all six kinds and the showcase', () => {
@@ -271,4 +271,51 @@ test('slotRank: which rank opens a slot', () => {
 test('showcaseLabel', () => {
   for (const key of PRESETS.showcaseKeys) assert.equal(M.showcaseLabel(key), M.showcase(key, DATA(), SKILLS).label);
   for (const none of ['nope', 'constructor', null]) assert.equal(M.showcaseLabel(none), null);
+});
+
+test('ranks match in any letter case (the Hub sends the stored text as it is)', () => {
+  const ruby = PRESETS.presets.find((p) => p.id === 'name_sunset');
+  const crown = PRESETS.presets.find((p) => p.id === 'frame_crown');
+  for (const rank of ['ruby', 'Ruby', ' rUbY ']) {
+    assert.equal(M.unlocked(ruby, rank, PRESETS), true, rank);
+    assert.equal(M.unlocked(crown, rank, PRESETS), false, rank);
+    assert.equal(M.slotsFor(rank, PRESETS), 4, rank);
+  }
+  assert.equal(M.unlocked({ rank: 'ruby' }, 'RUBY', PRESETS), true);
+  assert.equal(M.slotsFor('ascendant', PRESETS), 8);
+  assert.equal(M.slotsFor('Dragonstone', PRESETS), 6);
+  assert.equal(M.slotsFor(5, PRESETS), 3);
+});
+
+test('editorDraft keeps the style of a player whose rank is stored in lower case', () => {
+  const style = { ...NOTHING, theme: 'theme_ruby', frame: 'frame_gold', nameStyle: 'name_sunset', showcase: ['totalLevel'] };
+  for (const donatorRank of ['ruby', 'Ruby']) {
+    const draft = M.editorDraft({ donatorRank, showcaseSlots: 4, style }, PRESETS);
+    assert.deepEqual(M.styleBody(draft), style);
+    assert.deepEqual(draft.removed, []);
+  }
+});
+
+test('editorDraft names every saved choice it has to leave out', () => {
+  const style = { theme: 'theme_gone', frame: 'frame_crown', nameStyle: 'name_sunset', effect: 'effect_snow',
+    showcase: ['totalLevel', 'playtime', 'skill:mining', 'clueTotal', 'boss:king_black_dragon', 'pvpRating', 'pvpRating'] };
+  const draft = M.editorDraft({ donatorRank: 'RUBY', showcaseSlots: 4, style }, PRESETS);
+  assert.deepEqual(draft.removed, ['Crown', 'theme_gone', 'Snow', 'King black dragon', 'PvP Rating']);
+  assert.equal(draft.nameStyle, 'name_sunset');
+  assert.equal('removed' in M.styleBody(draft), false);
+});
+
+test('a kept draft: 30 minutes, the same player, and only what is still allowed', () => {
+  const body = { ...NOTHING, theme: 'theme_emerald', frame: 'frame_crown', showcase: ['playtime'] };
+  const now = 1_800_000_000_000;
+  const text = M.packDraft('Tester', body, now);
+  assert.deepEqual(M.unpackDraft(text, 'tester', now + 29 * 60_000), body);
+  assert.equal(M.unpackDraft(text, 'Tester', now + 31 * 60_000), null);
+  assert.equal(M.unpackDraft(text, 'Other', now), null);
+  for (const bad of [null, '', '{', '5', 'null', '{"user":"tester"}']) assert.equal(M.unpackDraft(bad, 'tester', now), null, String(bad));
+
+  const data = { donatorRank: 'RUBY', showcaseSlots: 4, style: { theme: 'theme_ruby', frame: 'frame_gold', pattern: 'pattern_regal', showcase: ['totalLevel'] } };
+  const draft = M.resumeDraft(body, data, PRESETS);
+  // The crown is above this rank, so the saved frame stays; the note is about the saved style only
+  assert.deepEqual(draft, { ...NOTHING, theme: 'theme_emerald', frame: 'frame_gold', slots: ['playtime', '', '', ''], removed: ['Regal'] });
 });

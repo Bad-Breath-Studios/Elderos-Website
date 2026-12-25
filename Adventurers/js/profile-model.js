@@ -106,10 +106,15 @@ const ProfileModel = (() => {
         return typeof value === 'string' && hex.test(value) ? value : fallback;
     }
 
+    // A rank as the catalogue writes it. The Hub sends an account's rank as it is stored, and "ruby" is as real as "RUBY"
+    function rankKey(rank) {
+        return String(rank || '').trim().toUpperCase();
+    }
+
     // Position of a donator rank on the catalogue's ladder; an unknown or missing rank counts as NONE
     function rankIndex(rank, catalogue) {
         const ranks = (catalogue && catalogue.ranks) || [];
-        return Math.max(ranks.indexOf(rank), 0);
+        return Math.max(ranks.indexOf(rankKey(rank)), 0);
     }
 
     function slotsFor(rank, catalogue) {
@@ -123,7 +128,7 @@ const ProfileModel = (() => {
 
     function unlocked(preset, rank, catalogue) {
         const ranks = (catalogue && catalogue.ranks) || [];
-        const needed = preset ? ranks.indexOf(preset.rank) : -1;
+        const needed = preset ? ranks.indexOf(rankKey(preset.rank)) : -1;
         return needed >= 0 && rankIndex(rank, catalogue) >= needed;
     }
 
@@ -177,6 +182,12 @@ const ProfileModel = (() => {
         return has(LABELS, key) ? LABELS[key] : null;
     }
 
+    // A name for any key, also one that is on no list: "boss:king_black_dragon" is "King black dragon"
+    function statName(key) {
+        const name = key.split(':').pop().replace(/_/g, ' ');
+        return showcaseLabel(key) || name.charAt(0).toUpperCase() + name.slice(1);
+    }
+
     function showcase(key, data, skills) {
         if (typeof key !== 'string' || !data) return null;
         const eco = data.worlds?.eco || {};
@@ -200,19 +211,52 @@ const ProfileModel = (() => {
 
     // === Customise editor ===
     // The saved style as something to edit: a preset id or null per kind, and one entry per showcase slot ('' = empty).
-    // What the Hub would refuse now is left out, or nothing could be saved until the player finds and clears it.
+    // What the Hub would refuse now is left out, or nothing could be saved until the player finds and clears it;
+    // `removed` names those choices, and the editor must show them: a save takes them away for good.
     function editorDraft(data, catalogue) {
         const style = (data && data.style) || {};
         const presets = (catalogue && catalogue.presets) || [];
         const draft = {};
+        const removed = [];
         for (const kind of STYLE_KINDS) {
             const preset = presets.find((p) => p && p.id === style[kind] && p.kind === kind);
             draft[kind] = preset && unlocked(preset, data.donatorRank, catalogue) ? preset.id : null;
+            if (style[kind] && !draft[kind]) removed.push(preset ? preset.name : String(style[kind]));
         }
         const count = (data && data.showcaseSlots) ?? DEFAULT_SLOTS;
         const keys = Array.isArray(style.showcase) ? style.showcase.filter((k) => k && typeof k === 'string') : [];
-        const picks = [...new Set(keys)].slice(0, count);
+        const picks = [...new Set(keys)];
+        removed.push(...picks.splice(count).map(statName));
         draft.slots = Array.from({ length: count }, (_, i) => picks[i] || '');
+        draft.removed = removed;
+        return draft;
+    }
+
+    // Unsaved choices outlive the page reload that comes with logging in again: text for sessionStorage and back
+    const DRAFT_LIFE = 30 * 60 * 1000;
+
+    function packDraft(username, body, now) {
+        return JSON.stringify({ user: String(username).toLowerCase(), at: now, body });
+    }
+
+    // The style body that was kept; null when it is too old, someone else's or not readable
+    function unpackDraft(text, username, now) {
+        try {
+            const { user, at, body } = JSON.parse(text);
+            return user === String(username).toLowerCase() && now - at < DRAFT_LIFE && body ? body : null;
+        } catch {
+            return null;
+        }
+    }
+
+    // A kept body as a draft for the profile as it is now. A choice that is not allowed any more falls back to the saved one
+    function resumeDraft(body, data, catalogue) {
+        const saved = editorDraft(data, catalogue);
+        const draft = editorDraft({ ...data, style: body }, catalogue);
+        for (const kind of STYLE_KINDS) {
+            if (body[kind] && !draft[kind]) draft[kind] = saved[kind];
+        }
+        draft.removed = saved.removed;
         return draft;
     }
 
@@ -232,8 +276,8 @@ const ProfileModel = (() => {
 
     return {
         TABS, STYLE_KINDS, parseTab, ticksToTime, bossIcon, presetClass, bannerUrl, chosenPreset, styleClasses, safeColour,
-        slotsFor, unlocked, showcaseKeys, showcase, showcaseLabel,
-        editorDraft, styleBody, slotRank,
+        slotsFor, unlocked, showcaseKeys, showcase, showcaseLabel, statName, rankKey,
+        editorDraft, styleBody, slotRank, packDraft, unpackDraft, resumeDraft,
         formatNumber, formatShort, formatPlaytime,
     };
 })();

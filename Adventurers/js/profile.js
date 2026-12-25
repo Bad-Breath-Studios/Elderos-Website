@@ -553,6 +553,7 @@
         getCatalogue().then(presets => {
             ProfileStyleView.apply(data.style, presets);
             ProfileEditor.init(data, presets);
+            root.dataset.ready = 'true'; // the page is complete (tests wait for it)
         });
     }
 

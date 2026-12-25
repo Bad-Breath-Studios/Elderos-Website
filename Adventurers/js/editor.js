@@ -22,7 +22,7 @@ const ProfileEditor = (() => {
     let data = null;
     let catalogue = null;
 
-    // While the editor is open: { root, panel, draft, savedStyle, showcaseShown, opener, saving }
+    // While the editor is open: { root, panel, draft, savedStyle, showcaseShown, opener, saving, watcher }
     let open = null;
 
     // === Start ===
@@ -43,6 +43,14 @@ const ProfileEditor = (() => {
         social.classList.add('ed-has-btn');
         social.append(button);
         Profile.refresh('overview'); // its "Pin your best stats" box has a button too
+
+        const kept = readKept();
+        if (kept) {
+            button.focus(); // where the focus goes back to
+            openWith(ProfileModel.resumeDraft(kept, data, catalogue));
+            open.showcaseShown = true;
+            showDraft();
+        }
     }
 
     function openEditor() {
@@ -53,7 +61,10 @@ const ProfileEditor = (() => {
             return;
         }
 
-        const draft = ProfileModel.editorDraft(data, catalogue);
+        openWith(ProfileModel.editorDraft(data, catalogue));
+    }
+
+    function openWith(draft) {
         const root = document.createElement('div');
         root.className = 'ed';
         root.innerHTML = view(draft);
@@ -61,13 +72,17 @@ const ProfileEditor = (() => {
         document.body.classList.add('ed-is-open');
         open = {
             root, draft, panel: root.querySelector('.ed-panel'), savedStyle: data.style,
-            showcaseShown: false, opener: document.activeElement, saving: false,
+            showcaseShown: false, opener: document.activeElement, saving: false, watcher: null,
         };
 
         root.querySelectorAll('.ps-particles').forEach(box => ProfileStyleView.fill(box, ProfileStyleView.HEADER_PARTICLES));
         dressSamples();
         lockTakenStats();
+        stopUnseenMotion();
+        fadeJump();
 
+        root.querySelector('.ed-jump').addEventListener('scroll', fadeJump);
+        window.addEventListener('resize', fadeJump);
         root.addEventListener('click', onClick);
         root.addEventListener('change', onChange);
         document.addEventListener('keydown', onKey, true); // before the navbar's: its Escape closes the login window
@@ -76,8 +91,11 @@ const ProfileEditor = (() => {
 
     // Takes the editor away; what the page shows is the caller's business
     function close() {
-        const { root, opener } = open;
+        const { root, opener, watcher } = open;
         open = null;
+        forgetKept();
+        watcher.disconnect();
+        window.removeEventListener('resize', fadeJump);
         document.removeEventListener('keydown', onKey, true);
         document.body.classList.remove('ed-is-open');
         root.remove();
@@ -98,6 +116,23 @@ const ProfileEditor = (() => {
         if (redrawShowcase) Profile.refresh('overview');
     }
 
+    // === Choices kept over a new login, which reloads the page ===
+    const keptKey = () => `elderos_profile_draft:${data.username.toLowerCase()}`;
+
+    // sessionStorage can be switched off; then the choices are simply not kept
+    function readKept() {
+        try { return ProfileModel.unpackDraft(sessionStorage.getItem(keptKey()), data.username, Date.now()); } catch { return null; }
+    }
+
+    function keep() {
+        const body = ProfileModel.styleBody(open.draft);
+        try { if (body) sessionStorage.setItem(keptKey(), ProfileModel.packDraft(data.username, body, Date.now())); } catch { /* not kept */ }
+    }
+
+    function forgetKept() {
+        try { sessionStorage.removeItem(keptKey()); } catch { /* nothing was kept */ }
+    }
+
     // === Building the panel ===
     function view(draft) {
         const groups = GROUPS
@@ -111,7 +146,7 @@ const ProfileEditor = (() => {
 
         return `
             <div class="ed-backdrop"></div>
-            <section class="ed-panel" role="dialog" aria-modal="true" aria-labelledby="ed-title" tabindex="-1">
+            <section class="ed-panel" role="dialog" aria-modal="true" aria-labelledby="ed-title" ${draft.removed.length ? 'aria-describedby="ed-removed"' : ''} tabindex="-1">
                 <div class="ed-head">
                     <h2 id="ed-title">Customise</h2>
                     <button type="button" class="ed-close" data-do="cancel" aria-label="Close without saving">&times;</button>
@@ -120,6 +155,7 @@ const ProfileEditor = (() => {
                     ${sections.map(s => `<button type="button" data-jump="${s.id}">${s.title}</button>`).join('')}
                 </nav>
                 <div class="ed-body">
+                    ${draft.removed.length ? `<p class="ed-removed" id="ed-removed">Some of your saved choices are no longer available and will be removed when you save: <strong>${escapeHtml(draft.removed.join(', '))}</strong></p>` : ''}
                     ${sections.map(s => `
                     <div class="ed-group" role="group" aria-labelledby="ed-h-${s.id}" data-group="${s.id}">
                         <h3 id="ed-h-${s.id}">${s.title}</h3>
@@ -178,7 +214,8 @@ const ProfileEditor = (() => {
     }
 
     // Which rank opens something, as a link to where ranks are sold. rank-<name> gives it that rank's colours
-    function lock(rank, what) {
+    function lock(rawRank, what) {
+        const rank = ProfileModel.rankKey(rawRank);
         const known = /^[A-Z]+$/.test(rank);
         return `
             <a class="ed-lock ${known ? `rank-${rank.toLowerCase()}` : ''}" href="${STORE_URL}" target="_blank" rel="noopener noreferrer">
@@ -219,6 +256,21 @@ const ProfileEditor = (() => {
         });
     }
 
+    // Only the groups in view move
+    function stopUnseenMotion() {
+        open.watcher = new IntersectionObserver(entries => {
+            entries.forEach(e => e.target.classList.toggle('ed-still', !e.isIntersecting));
+        }, { root: open.root.querySelector('.ed-body') });
+        open.root.querySelectorAll('.ed-swatches').forEach(box => open.watcher.observe(box));
+    }
+
+    // The row of section buttons fades out on a side where there are more
+    function fadeJump() {
+        const row = open.root.querySelector('.ed-jump');
+        row.classList.toggle('ed-more-left', row.scrollLeft > 4);
+        row.classList.toggle('ed-more-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 4);
+    }
+
     // === Showcase ===
     function showcaseGroup(draft) {
         const total = Math.max(draft.slots.length, ...Object.values(catalogue.showcaseSlots || {}).filter(Number.isFinite));
@@ -257,8 +309,7 @@ const ProfileEditor = (() => {
 
         // A saved pick that is on none of the lists (its boss kills could not be read just now, say) stays picked
         if (picked && !groups.some(([, options]) => options.some(o => o.key === picked))) {
-            const name = picked.split(':').pop().replace(/_/g, ' ');
-            groups.push(['Saved', [option(picked, name.charAt(0).toUpperCase() + name.slice(1))]]);
+            groups.push(['Saved', [option(picked, ProfileModel.statName(picked))]]);
         }
         return groups.filter(([, options]) => options.length);
     }
@@ -324,6 +375,7 @@ const ProfileEditor = (() => {
             window.scrollTo(0, 0);
             back.focus();
         } else {
+            fadeJump();
             open.root.querySelector('.ed-preview').focus();
         }
     }
@@ -436,6 +488,7 @@ const ProfileEditor = (() => {
 
     // The navbar has no Log In button while it still thinks the player is logged in, and then openLogin() does nothing
     function openLogin() {
+        keep();
         ElderosNav.openLogin();
         if (!loginWindowOpen()) document.getElementById('nav-login-modal')?.classList.add('active');
         document.getElementById('nav-login-username')?.focus();
