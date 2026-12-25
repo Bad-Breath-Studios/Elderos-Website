@@ -93,5 +93,39 @@
     "skill:mining"
    ]
   }
+ },
+ "overflow": {
+  "username": "Overflow",
+  "showcaseSlots": 4,
+  "style": {
+   "banner": null,
+   "frame": "frame_ember",
+   "theme": "theme_sapphire",
+   "pattern": null,
+   "nameStyle": null,
+   "effect": null,
+   "showcase": [
+    "achievementPoints",
+    "clueTotal",
+    "slayerTasks",
+    "castleRating",
+    "renownPoints",
+    "collectionTotal",
+    "playtime"
+   ]
+  }
+ },
+ "unavailable": {
+  "username": "Unavailable",
+  "styleUnavailable": true,
+  "style": {
+   "banner": null,
+   "frame": null,
+   "theme": null,
+   "pattern": null,
+   "nameStyle": null,
+   "effect": null,
+   "showcase": []
+  }
  }
 }

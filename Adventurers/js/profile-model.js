@@ -138,19 +138,26 @@ const ProfileModel = (() => {
     }
 
     const SPRITES = '/shared/sprites';
+    const OWN = '/assets/showcase'; // item sprites cut from the shared sheet
 
     const FIXED_CARDS = {
         totalLevel: (eco) => card('Total Level', eco.totalLevel, `${SPRITES}/total-level.png`),
         combatLevel: (eco) => card('Combat Level', eco.combatLevel, `${SPRITES}/combat-level.png`),
-        renownPoints: (eco, sum) => card('Renown Points', sum.renown?.points, `${SPRITES}/skills/overall.png`),
+        renownPoints: (eco, sum) => card('Renown Points', sum.renown?.points, `${OWN}/renown.png`),
         pvpRating: (eco) => card('PvP Rating', eco.pvp?.rating, `${SPRITES}/minigames/tournament.png`),
-        achievementPoints: (eco, sum) => card('Achievement Points', sum.achievements?.points, null),
-        clueTotal: (eco, sum) => card('Clues Completed', clueTotal(sum.clues), null),
+        achievementPoints: (eco, sum) => card('Achievement Points', sum.achievements?.points, `${OWN}/achievements.png`),
+        clueTotal: (eco, sum) => card('Clues Completed', clueTotal(sum.clues), `${OWN}/clues.png`),
         slayerTasks: (eco, sum) => card('Slayer Tasks', sum.slayer?.tasks, `${SPRITES}/skills/slayer.png`),
-        collectionTotal: (eco, sum) => card('Collection Log', sum.collection?.got, null),
-        castleRating: (eco, sum) => card('Castle Royale', sum.castle?.rating, null),
-        playtime: (eco, sum, data) => card('Playtime', data.totalPlaytimeMinutes, null, formatPlaytime),
+        collectionTotal: (eco, sum) => card('Collection Log', sum.collection?.got, `${OWN}/collection.png`),
+        castleRating: (eco, sum) => card('Castle Royale', sum.castle?.rating, `${OWN}/castle.png`),
+        playtime: (eco, sum, data) => card('Playtime', data.totalPlaytimeMinutes, `${OWN}/playtime.png`, formatPlaytime),
     };
+
+    // The picks to show: never more than the profile has slots for
+    function showcaseKeys(data) {
+        const keys = data && data.style && data.style.showcase;
+        return Array.isArray(keys) ? keys.slice(0, data.showcaseSlots ?? DEFAULT_SLOTS) : [];
+    }
 
     function showcase(key, data, skills) {
         if (typeof key !== 'string' || !data) return null;
@@ -175,7 +182,7 @@ const ProfileModel = (() => {
 
     return {
         TABS, STYLE_KINDS, parseTab, ticksToTime, bossIcon, presetClass, bannerUrl, chosenPreset, styleClasses, safeColour,
-        slotsFor, unlocked, showcase,
+        slotsFor, unlocked, showcaseKeys, showcase,
         formatNumber, formatShort, formatPlaytime,
     };
 })();

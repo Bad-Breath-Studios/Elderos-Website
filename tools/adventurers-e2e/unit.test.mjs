@@ -165,11 +165,26 @@ test('showcase: every fixed key', () => {
     castleRating: ['Castle Royale', M.formatNumber(1120)],
     playtime: ['Playtime', '1d 2h'],
   };
+  const icons = new Set();
   for (const [key, [label, value]] of Object.entries(want)) {
     const got = M.showcase(key, DATA(), SKILLS);
     assert.equal(got.label, label, key);
     assert.equal(got.value, value, key);
-    assert.ok(got.icon === null || existsSync(root + got.icon.slice(1)), key);
+    // /assets/ is the site's own folder, /shared/ is copied into every site
+    assert.ok(existsSync(root + got.icon.replace(/^\/assets\//, 'Adventurers/assets/').replace(/^\//, '')), key);
+    icons.add(got.icon);
+  }
+  assert.equal(icons.size, 10, 'every key has its own icon');
+});
+
+test('showcaseKeys keeps to the slots of the profile', () => {
+  const showcase = ['totalLevel', 'combatLevel', 'playtime', 'pvpRating', 'clueTotal'];
+  assert.deepEqual(M.showcaseKeys({ style: { showcase }, showcaseSlots: 4 }), showcase.slice(0, 4));
+  assert.deepEqual(M.showcaseKeys({ style: { showcase }, showcaseSlots: 8 }), showcase);
+  assert.deepEqual(M.showcaseKeys({ style: { showcase } }), showcase.slice(0, 3));
+  assert.deepEqual(M.showcaseKeys({ style: { showcase }, showcaseSlots: null }), showcase.slice(0, 3));
+  for (const none of [null, {}, { style: null }, { style: {} }, { style: { showcase: 'totalLevel' } }]) {
+    assert.deepEqual(M.showcaseKeys(none), []);
   }
 });
 

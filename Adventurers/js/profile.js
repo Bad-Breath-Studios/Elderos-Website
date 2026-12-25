@@ -530,6 +530,7 @@
 
     function renderProfile(root, data) {
         current = data;
+        Profile.styleUnavailable = data.styleUnavailable === true;
         const worlds = availableWorlds(data);
         root.innerHTML = `
             <div class="page-content">
@@ -786,7 +787,7 @@
             <div class="profile-header">
                 <div class="profile-header-glow"></div>
                 <div class="profile-header-inner">
-                    <div class="profile-avatar-frame"><div class="profile-avatar">${avatarContent}</div></div>
+                    <div class="profile-avatar-frame"><span class="ps-frame-art" aria-hidden="true"></span><div class="profile-avatar">${avatarContent}</div></div>
                     <div class="profile-info">
                         <div class="profile-name-row">
                             <div class="profile-name">
@@ -1014,6 +1015,7 @@
         escapeHtml, gradeBadge, showToast, isOwner, fetchPart, eco, hasEco, getCatalogue, skillByName,
         section, empty, tile, tiles, bar, bossRow, summaryNote,
         refresh,
+        styleUnavailable: false, // true: `style` is empty because the Hub could not read it, so it must not be edited
         tabs: {},
     };
 

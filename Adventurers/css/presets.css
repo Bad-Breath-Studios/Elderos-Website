@@ -1,12 +1,12 @@
 /* ================================================================
    Elderos Adventurers — profile presets
    js/style.js puts one ps-<preset id> class per kind on #profile-root. Presets dress the header, the
-   Overview showcase and the page behind the content; the stats tabs never change.
+   Overview showcase and the page behind the content, and a theme colours the tab bar; what is in the
+   stats tabs never changes.
    No images here (a banner brings its own). Everything that moves stops at the end of this file.
    ================================================================ */
 
 @property --ps-hue { syntax: '<number>'; inherits: true; initial-value: 265; }
-@property --ps-turn { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
 
 /* The badge says which rank the player has, so it keeps that rank's colour under any theme */
 #profile-root {
@@ -16,46 +16,48 @@
 
 /* ── Layers behind the content ──────────────────────────────── */
 .ps-backdrop, .ps-particles { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.ps-header-particles { position: absolute; inset: 0; opacity: 0.7; overflow: hidden; pointer-events: none; }
+/* Right of the text only: a particle between two words reads as punctuation */
+.ps-header-particles { position: absolute; inset: 0 0 0 70%; opacity: 0.7; overflow: hidden; pointer-events: none; }
 
 /* ── Themes ─────────────────────────────────────────────────── */
-#profile-root.ps-theme-sapphire :is(.profile-header, #showcase, .ps-backdrop) {
+#profile-root.ps-theme-sapphire :is(.profile-header, .pf-tabs, #showcase, .ps-backdrop) {
     --rank-primary: #38a8f8; --rank-secondary: #0b5fc4; --rank-glow: rgba(24,120,240,0.32); --rank-border: rgba(56,168,248,0.50); --rank-dim: rgba(56,168,248,0.13); --ps-deep: #071c3d;
 }
-#profile-root.ps-theme-emerald :is(.profile-header, #showcase, .ps-backdrop) {
+#profile-root.ps-theme-emerald :is(.profile-header, .pf-tabs, #showcase, .ps-backdrop) {
     --rank-primary: #3ddc84; --rank-secondary: #0f8a4a; --rank-glow: rgba(30,190,100,0.26); --rank-border: rgba(61,220,132,0.45); --rank-dim: rgba(61,220,132,0.12); --ps-deep: #052a19;
 }
-#profile-root.ps-theme-ruby :is(.profile-header, #showcase, .ps-backdrop) {
+#profile-root.ps-theme-ruby :is(.profile-header, .pf-tabs, #showcase, .ps-backdrop) {
     --rank-primary: #ff6262; --rank-secondary: #b3121d; --rank-glow: rgba(225,30,45,0.32); --rank-border: rgba(255,98,98,0.48); --rank-dim: rgba(255,98,98,0.13); --ps-deep: #38060c;
 }
-#profile-root.ps-theme-diamond :is(.profile-header, #showcase, .ps-backdrop) {
+#profile-root.ps-theme-diamond :is(.profile-header, .pf-tabs, #showcase, .ps-backdrop) {
     --rank-primary: #d6ecff; --rank-secondary: #7fb2dc; --rank-glow: rgba(170,210,245,0.22); --rank-border: rgba(214,236,255,0.52); --rank-dim: rgba(214,236,255,0.11); --ps-deep: #1d2a38;
 }
-#profile-root.ps-theme-dragonstone :is(.profile-header, #showcase, .ps-backdrop) {
+#profile-root.ps-theme-dragonstone :is(.profile-header, .pf-tabs, #showcase, .ps-backdrop) {
     --rank-primary: #ff72c0; --rank-secondary: #b8186f; --rank-glow: rgba(230,40,145,0.30); --rank-border: rgba(255,114,192,0.48); --rank-dim: rgba(255,114,192,0.13); --ps-deep: #35062a;
 }
-#profile-root.ps-theme-onyx :is(.profile-header, #showcase, .ps-backdrop) {
+#profile-root.ps-theme-onyx :is(.profile-header, .pf-tabs, #showcase, .ps-backdrop) {
     --rank-primary: #9a8cff; --rank-secondary: #3a2a9c; --rank-glow: rgba(70,50,190,0.30); --rank-border: rgba(154,140,255,0.38); --rank-dim: rgba(154,140,255,0.11); --ps-deep: #04030c;
 }
-#profile-root.ps-theme-zenyte :is(.profile-header, #showcase, .ps-backdrop) {
+#profile-root.ps-theme-zenyte :is(.profile-header, .pf-tabs, #showcase, .ps-backdrop) {
     --rank-primary: #ff9440; --rank-secondary: #b84708; --rank-glow: rgba(240,100,15,0.30); --rank-border: rgba(255,148,64,0.48); --rank-dim: rgba(255,148,64,0.13); --ps-deep: #371503;
 }
-#profile-root.ps-theme-eternal :is(.profile-header, #showcase, .ps-backdrop) {
+#profile-root.ps-theme-eternal :is(.profile-header, .pf-tabs, #showcase, .ps-backdrop) {
     --rank-primary: #d58bff; --rank-secondary: #7d1fd0; --rank-glow: rgba(160,50,240,0.34); --rank-border: rgba(213,139,255,0.50); --rank-dim: rgba(213,139,255,0.13); --ps-deep: #25063f;
 }
-#profile-root.ps-theme-ascendant :is(.profile-header, #showcase, .ps-backdrop) {
+#profile-root.ps-theme-ascendant :is(.profile-header, .pf-tabs, #showcase, .ps-backdrop) {
     --rank-primary: #ffd75e; --rank-secondary: #b8860b; --rank-glow: rgba(255,170,40,0.27); --rank-border: rgba(255,215,94,0.58); --rank-dim: rgba(255,205,94,0.13); --ps-deep: #33200a;
 }
-#profile-root.ps-theme-prismatic :is(.profile-header, #showcase, .ps-backdrop) {
+#profile-root.ps-theme-prismatic :is(.profile-header, .pf-tabs, #showcase, .ps-backdrop) {
     --rank-primary: hsl(var(--ps-hue) 95% 76%); --rank-secondary: hsl(calc(var(--ps-hue) + 70) 75% 52%);
     --rank-glow: hsl(var(--ps-hue) 85% 55% / 0.30); --rank-border: hsl(var(--ps-hue) 90% 74% / 0.55);
     --rank-dim: hsl(var(--ps-hue) 90% 70% / 0.13); --ps-deep: hsl(calc(var(--ps-hue) + 40) 60% 11%);
 }
-/* A few steps a second: smooth at this speed, and the page is not restyled on every frame */
-#profile-root.ps-theme-prismatic { animation: ps-hue 36s steps(180) infinite; }
+/* A few steps a second, and only on what the theme colours, so the rest of the page is never restyled */
+#profile-root.ps-theme-prismatic :is(.profile-header, .pf-tabs, #showcase, .ps-backdrop) { animation: ps-hue 36s steps(180) infinite; }
 @keyframes ps-hue { from { --ps-hue: 265; } to { --ps-hue: 625; } }
 
-/* What every theme does with its colours: a cut-gem header and light from above */
+/* What every theme does with its colours: the open tab, a cut-gem header and light from above */
+#profile-root[class*="ps-theme-"] .pf-tabs .world-tab.active { border-color: var(--rank-border); color: var(--rank-primary); }
 #profile-root[class*="ps-theme-"] .profile-header {
     background: linear-gradient(115deg, var(--ps-deep), var(--bg-card) 48%, var(--ps-deep) 100%);
 }
@@ -134,25 +136,27 @@
     background: repeating-conic-gradient(from 3deg, #0d222b 0 9deg, #5ff0ff 9deg 11deg, #0d222b 11deg 14deg, #5ff0ff 14deg 15.5deg, #0d222b 15.5deg 22.5deg);
 }
 
-/* Ember: a ring of fire that turns */
+/* Ember and Tide: a ring whose colours turn. .ps-frame-art cuts out the shape and only the picture in it is
+   rotated, so the browser moves a finished layer and paints nothing new */
+.ps-frame-art { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
+#profile-root:is(.ps-frame-ember, .ps-frame-tide) .ps-frame-art::before {
+    content: ''; position: absolute; inset: -25%; background: var(--ring); will-change: transform; animation: ps-turn 7s linear infinite;
+}
 #profile-root.ps-frame-ember .profile-avatar-frame {
+    --ring: conic-gradient(#ffde7a, #ff8a1f 40deg, #c42a00 90deg, #4a0b00 130deg, #ff6a13 175deg, #ffcf5c 205deg, #e04400 250deg, #5c0f00 300deg, #ff9a2e 335deg, #ffde7a);
     padding: 6px; border-radius: 18px;
-    animation: ps-turn 7s linear infinite;
 }
 #profile-root.ps-frame-ember .profile-avatar { border-radius: 12px; }
-#profile-root.ps-frame-ember .profile-avatar-frame::before, #profile-root.ps-frame-ember .profile-avatar-frame::after {
-    content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
-    background: conic-gradient(from var(--ps-turn), #ffde7a, #ff8a1f 40deg, #c42a00 90deg, #4a0b00 130deg, #ff6a13 175deg, #ffcf5c 205deg, #e04400 250deg, #5c0f00 300deg, #ff9a2e 335deg, #ffde7a);
+#profile-root.ps-frame-ember .profile-avatar-frame::before {
+    content: ''; position: absolute; inset: -5px; z-index: -1; border-radius: inherit; background: var(--ring);
+    filter: blur(9px); opacity: 0.75; will-change: opacity; animation: ps-flicker 2.6s ease-in-out infinite;
 }
-#profile-root.ps-frame-ember .profile-avatar-frame::before { inset: -5px; filter: blur(9px); opacity: 0.75; animation: ps-flicker 2.6s ease-in-out infinite; }
 
-/* Tide: a round porthole with rings of water running out */
 #profile-root.ps-frame-tide .profile-avatar-frame {
-    padding: 6px; border-radius: 50%;
-    background: conic-gradient(from calc(var(--ps-turn) * -1), #e6fffb, #35c9d6 50deg, #0c5f8f 120deg, #0a3358 170deg, #1fa3bd 230deg, #d3fbff 262deg, #1786ab 300deg, #e6fffb);
-    box-shadow: 0 0 20px rgba(40,190,215,0.38);
-    animation: ps-turn 12s linear infinite;
+    --ring: conic-gradient(#e6fffb, #35c9d6 50deg, #0c5f8f 120deg, #0a3358 170deg, #1fa3bd 230deg, #d3fbff 262deg, #1786ab 300deg, #e6fffb);
+    padding: 6px; border-radius: 50%; box-shadow: 0 0 20px rgba(40,190,215,0.38);
 }
+#profile-root.ps-frame-tide .ps-frame-art::before { animation-duration: 12s; animation-direction: reverse; }
 #profile-root.ps-frame-tide .profile-avatar { border-radius: 50%; }
 #profile-root.ps-frame-tide .profile-avatar-frame::before, #profile-root.ps-frame-tide .profile-avatar-frame::after {
     content: ''; position: absolute; inset: -5px; z-index: -1; border-radius: 50%; border: 2px solid rgba(95,225,235,0.55);
@@ -179,7 +183,7 @@
         #d8981f;
     animation: ps-sheen 5s ease-in-out infinite;
 }
-@keyframes ps-turn { to { --ps-turn: 360deg; } }
+@keyframes ps-turn { to { transform: rotate(360deg); } }
 @keyframes ps-flicker { 0%, 100% { opacity: 0.6; } 30% { opacity: 0.95; } 45% { opacity: 0.7; } 70% { opacity: 1; } }
 @keyframes ps-ripple { from { transform: scale(0.94); opacity: 1; } to { transform: scale(1.18); opacity: 0; } }
 @keyframes ps-sheen { 0%, 25% { background-position: 0 0, 0 0, 0 0, 0 0, 100% 0, 0 0; } 75%, 100% { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; } }
@@ -320,6 +324,12 @@
     0%, 100% { transform: translate(0, 0) rotate(45deg) scale(0.7); opacity: 0.25; } 50% { transform: translate(12px, -34px) rotate(45deg) scale(1.1); opacity: 0.95; }
 }
 
+/* The likes and views are on that side, so they get a ground of their own */
+#profile-root[class*="ps-effect-"] :is(.profile-views, .profile-like-btn) { background-color: rgba(12,12,18,0.92); }
+
+@media (max-width: 1080px) { /* no free side any more */
+    .ps-header-particles { display: none; }
+}
 @media (max-width: 700px) {
     .ps-particles, .ps-header-particles { display: none; }
 }
@@ -327,8 +337,8 @@
 /* ── Reduced motion: nothing above moves, and effects are off ── */
 @media (prefers-reduced-motion: reduce) {
     .ps-particles, .ps-header-particles { display: none; }
-    #profile-root[class*="ps-"],
-    #profile-root[class*="ps-"] :is(.profile-avatar-frame, .profile-username),
+    #profile-root[class*="ps-"] :is(.profile-header, .pf-tabs, #showcase, .ps-backdrop, .profile-username),
+    #profile-root[class*="ps-"] .ps-frame-art::before,
     #profile-root[class*="ps-"] .profile-avatar-frame::before,
     #profile-root[class*="ps-"] .profile-avatar-frame::after { animation: none !important; }
 }

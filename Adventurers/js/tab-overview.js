@@ -17,10 +17,10 @@
 
     // The player's picked stats; a pick this profile has no value for is left out
     function showcase(data) {
-        const keys = (data.style && data.style.showcase) || [];
-        const cards = keys.map(key => card(key, ProfileModel.showcase(key, data, SKILLS))).filter(Boolean);
+        const cards = ProfileModel.showcaseKeys(data).map(key => card(key, ProfileModel.showcase(key, data, SKILLS))).filter(Boolean);
         if (cards.length) return `<div class="pf-showcase ${cards.length > 6 || cards.length === 4 ? 'pf-by-four' : ''}">${cards.join('')}</div>`;
-        if (!isOwner(data)) return '';
+        // The Hub could not read the style: the player may well have picks, so don't ask for new ones
+        if (!isOwner(data) || Profile.styleUnavailable) return '';
         // Profile.openEditor comes with the Customise editor
         return `
             <div class="pf-pin">

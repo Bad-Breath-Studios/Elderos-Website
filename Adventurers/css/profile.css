@@ -142,8 +142,8 @@ body {
 }
 
 .badge-gamemode {
-    background: rgba(255,255,255,0.05); color: var(--text-secondary, rgba(255,255,255,0.42));
-    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(8,8,13,0.45); color: rgba(255,255,255,0.75);
+    border: 1px solid rgba(255,255,255,0.16);
 }
 
 .badge img, .badge-icon {
@@ -163,7 +163,7 @@ body {
     font-family: 'Outfit', sans-serif;
 }
 
-.profile-views svg { color: rgba(255,255,255,0.18); }
+.profile-views svg { color: rgba(255,255,255,0.5); }
 
 .views-count {
     font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600;
@@ -190,7 +190,7 @@ body {
 .profile-like-btn.liked .like-heart { color: #ef4444; }
 
 .like-heart {
-    font-size: 16px; color: rgba(255,255,255,0.18); transition: all 200ms; line-height: 1;
+    font-size: 16px; color: rgba(255,255,255,0.5); transition: all 200ms; line-height: 1;
 }
 
 .like-count {
@@ -942,8 +942,8 @@ body .pf-tabs .world-tab.active.casino { border-color: rgba(212,54,74,0.35); col
     flex: 0 0 42px; height: 42px; display: flex; align-items: center; justify-content: center; border-radius: 9px;
     background: var(--rank-dim); border: 1px solid var(--rank-border);
 }
-.pf-card-icon img { max-width: 26px; max-height: 26px; min-width: 20px; object-fit: contain; image-rendering: pixelated; }
-.pf-card-gem { width: 13px; height: 13px; transform: rotate(45deg); background: linear-gradient(135deg, var(--rank-primary), var(--rank-secondary)); }
+.pf-card-icon img { max-width: 32px; max-height: 32px; min-width: 20px; object-fit: contain; image-rendering: pixelated; }
+.pf-card-gem { width: 13px; height: 13px; transform: rotate(45deg); background: rgba(255,255,255,0.4); } /* a boss or skill without a sprite */
 .pf-card-text { min-width: 0; }
 .pf-card-value { font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; line-height: 1.25; color: #fff; }
 .pf-card-value small { margin-left: 5px; font-family: 'Outfit', sans-serif; font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.6); }
