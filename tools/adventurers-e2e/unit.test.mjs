@@ -1,0 +1,174 @@
+// Unit tests for Adventurers/js/profile-model.js.
+// run: node --test tools/adventurers-e2e/unit.test.mjs   (from the Elderos-Website root)
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { existsSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const M = require('../../Adventurers/js/profile-model.js');
+const root = fileURLToPath(new URL('../../', import.meta.url));
+
+const SKILLS = [
+  { key: 'mining', name: 'Mining', icon: '/shared/sprites/skills/mining.png' },
+  { key: 'slayer', name: 'Slayer', icon: '/shared/sprites/skills/slayer.png' },
+];
+
+const DATA = () => ({
+  totalPlaytimeMinutes: 1570,
+  worlds: {
+    eco: {
+      totalLevel: 1500,
+      combatLevel: 99,
+      skills: { mining: { level: 85, xp: 3300000, rank: 12 } },
+      bossKills: [{ key: 'vorkath', name: 'Vorkath', kills: 12, bestTicks: 210 }],
+      pvp: { rating: 1040, best: 1100, fights: 9, wins: 5, titles: 0, tier: 'Silver', ranked: true },
+      summary: {
+        slayer: { tasks: 41 },
+        clues: [{ tier: 'Beginner', done: 2 }, { tier: 'Easy', done: 14 }],
+        renown: { points: 6 },
+        achievements: { points: 140 },
+        collection: { got: 18, total: 140 },
+        castle: { rating: 1120 },
+      },
+    },
+  },
+});
+
+const CATALOGUE = {
+  ranks: ['NONE', 'SAPPHIRE', 'EMERALD', 'RUBY', 'DIAMOND', 'DRAGONSTONE', 'ONYX', 'ZENYTE', 'ETERNAL', 'ASCENDANT'],
+  showcaseSlots: { NONE: 3, SAPPHIRE: 4, DRAGONSTONE: 6, ASCENDANT: 8 },
+};
+
+test('tabs and parseTab', () => {
+  assert.deepEqual(M.TABS, ['overview', 'skills', 'combat', 'progress', 'market', 'casino']);
+  assert.equal(M.parseTab('#combat'), 'combat');
+  assert.equal(M.parseTab('casino'), 'casino');
+  for (const bad of ['#x', '', '#', undefined, null]) assert.equal(M.parseTab(bad), 'overview');
+});
+
+test('ticksToTime', () => {
+  assert.equal(M.ticksToTime(210), '2:06.0');
+  assert.equal(M.ticksToTime(1), '0:00.6');
+  assert.equal(M.ticksToTime(99), '0:59.4');
+  assert.equal(M.ticksToTime(100), '1:00.0');
+  for (const none of [null, undefined, 0, -5, NaN]) assert.equal(M.ticksToTime(none), '—');
+});
+
+test('bossIcon maps Hub keys to the sprite files', () => {
+  assert.equal(M.bossIcon('vorkath'), '/shared/sprites/bosses/vorkath.png');
+  assert.equal(M.bossIcon('general_graardor'), '/shared/sprites/bosses/general_graador.png');
+  assert.equal(M.bossIcon('kreearra'), '/shared/sprites/bosses/kree_arra.png');
+  assert.equal(M.bossIcon('kril_tsutsaroth'), '/shared/sprites/bosses/kril_tsutsaroth.png');
+  assert.equal(M.bossIcon('tztokjad'), '/shared/sprites/bosses/jad.png');
+  for (const bad of ['yama', 'constructor', '../x', '', null]) assert.equal(M.bossIcon(bad), null);
+});
+
+test('bossIcon covers every sprite file, and every path exists', () => {
+  const keys = ['callisto', 'cerberus', 'chaos_elemental', 'commander_zilyana', 'corporeal_beast',
+    'general_graardor', 'giant_mole', 'tztokjad', 'kalphite_queen', 'king_black_dragon', 'kraken', 'kreearra',
+    'kril_tsutsaroth', 'nex', 'nightmare', 'scorpia', 'vorkath', 'zulrah'];
+  const paths = keys.map(M.bossIcon);
+  for (const p of paths) assert.ok(existsSync(root + p.slice(1)), p);
+  assert.equal(new Set(paths).size, readdirSync(root + 'shared/sprites/bosses').length);
+});
+
+test('presetClass', () => {
+  assert.equal(M.presetClass('frame_gold'), 'ps-frame-gold');
+  assert.equal(M.presetClass('name_sunset'), 'ps-name-sunset');
+  for (const bad of [null, undefined, '', 'a b', 'x"y', 5]) assert.equal(M.presetClass(bad), null);
+});
+
+test('safeColour', () => {
+  for (const ok of ['#abc', '#abcd', '#e8a03a', '#E8A03A80']) assert.equal(M.safeColour(ok, 'f'), ok);
+  for (const bad of ['red', '#ab', '#abcde', '#abcdefa', '#abcdefabc', '#ggg', '#fff;x', null, 12]) {
+    assert.equal(M.safeColour(bad, '#000'), '#000');
+  }
+});
+
+test('slotsFor takes the highest entry at or below the rank', () => {
+  assert.equal(M.slotsFor('NONE', CATALOGUE), 3);
+  assert.equal(M.slotsFor('RUBY', CATALOGUE), 4);
+  assert.equal(M.slotsFor('DRAGONSTONE', CATALOGUE), 6);
+  assert.equal(M.slotsFor('ASCENDANT', CATALOGUE), 8);
+  assert.equal(M.slotsFor(null, CATALOGUE), 3);
+  assert.equal(M.slotsFor('BOGUS', CATALOGUE), 3);
+  assert.equal(M.slotsFor('RUBY', null), 3);
+});
+
+test('unlocked', () => {
+  const ruby = { rank: 'RUBY' };
+  assert.equal(M.unlocked(ruby, 'EMERALD', CATALOGUE), false);
+  assert.equal(M.unlocked(ruby, 'RUBY', CATALOGUE), true);
+  assert.equal(M.unlocked(ruby, 'ASCENDANT', CATALOGUE), true);
+  assert.equal(M.unlocked(ruby, null, CATALOGUE), false);
+  assert.equal(M.unlocked({ rank: 'NONE' }, null, CATALOGUE), true);
+  assert.equal(M.unlocked({ rank: 'BOGUS' }, 'ASCENDANT', CATALOGUE), false);
+  assert.equal(M.unlocked(null, 'ASCENDANT', CATALOGUE), false);
+  assert.equal(M.unlocked(ruby, 'ASCENDANT', null), false);
+});
+
+test('showcase: every fixed key', () => {
+  const want = {
+    totalLevel: ['Total Level', M.formatNumber(1500)],
+    combatLevel: ['Combat Level', '99'],
+    renownPoints: ['Renown Points', '6'],
+    pvpRating: ['PvP Rating', M.formatNumber(1040)],
+    achievementPoints: ['Achievement Points', '140'],
+    clueTotal: ['Clues Completed', '16'],
+    slayerTasks: ['Slayer Tasks', '41'],
+    collectionTotal: ['Collection Log', '18'],
+    castleRating: ['Castle Royale', M.formatNumber(1120)],
+    playtime: ['Playtime', '1d 2h'],
+  };
+  for (const [key, [label, value]] of Object.entries(want)) {
+    const got = M.showcase(key, DATA(), SKILLS);
+    assert.equal(got.label, label, key);
+    assert.equal(got.value, value, key);
+    assert.ok(got.icon === null || existsSync(root + got.icon.slice(1)), key);
+  }
+});
+
+test('showcase: skill and boss keys', () => {
+  assert.deepEqual(M.showcase('skill:mining', DATA(), SKILLS),
+    { label: 'Mining', value: '85', icon: '/shared/sprites/skills/mining.png' });
+  assert.deepEqual(M.showcase('boss:vorkath', DATA(), SKILLS),
+    { label: 'Vorkath', value: '12', icon: '/shared/sprites/bosses/vorkath.png' });
+});
+
+test('showcase: a real zero is shown', () => {
+  const data = DATA();
+  data.worlds.eco.summary.slayer.tasks = 0;
+  data.worlds.eco.summary.clues = [{ tier: 'Easy', done: 0 }];
+  assert.equal(M.showcase('slayerTasks', data, SKILLS).value, '0');
+  assert.equal(M.showcase('clueTotal', data, SKILLS).value, '0');
+});
+
+test('showcase: missing data or unknown key is null', () => {
+  const bare = { worlds: { eco: { skills: {}, bossKills: null, pvp: null, summary: null } } };
+  const keys = ['totalLevel', 'combatLevel', 'renownPoints', 'pvpRating', 'achievementPoints', 'clueTotal',
+    'slayerTasks', 'collectionTotal', 'castleRating', 'playtime', 'skill:mining', 'boss:vorkath'];
+  for (const key of keys) {
+    assert.equal(M.showcase(key, bare, SKILLS), null, key);
+    assert.equal(M.showcase(key, {}, SKILLS), null, key);
+    assert.equal(M.showcase(key, null, SKILLS), null, key);
+  }
+  for (const key of ['nope', 'constructor', 'skill:nope', 'skill:slayer', 'boss:zulrah', 'boss:', '', null]) {
+    assert.equal(M.showcase(key, DATA(), SKILLS), null, String(key));
+  }
+});
+
+test('formatters', () => {
+  assert.equal(M.formatNumber(null), '0');
+  assert.equal(M.formatNumber(1234567), (1234567).toLocaleString());
+  assert.equal(M.formatShort(null), '0');
+  assert.equal(M.formatShort(999), '999');
+  assert.equal(M.formatShort(1500), '2K');
+  assert.equal(M.formatShort(2_500_000), '2.5M');
+  assert.equal(M.formatShort(1_200_000_000), '1.2B');
+  assert.equal(M.formatPlaytime(0), '0h');
+  assert.equal(M.formatPlaytime(undefined), '0h');
+  assert.equal(M.formatPlaytime(75), '1h 15m');
+  assert.equal(M.formatPlaytime(1570), '1d 2h');
+});

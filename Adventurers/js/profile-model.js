@@ -1,0 +1,162 @@
+/*
+ * Elderos Adventurers — pure profile helpers (no DOM, no network).
+ * Unit-tested in tools/adventurers-e2e/unit.test.mjs.
+ */
+const ProfileModel = (() => {
+    'use strict';
+
+    const TABS = ['overview', 'skills', 'combat', 'progress', 'market', 'casino'];
+    const NONE = '—';
+    const DEFAULT_SLOTS = 3;
+
+    // Hub boss key -> sprite file (some file names differ from the key)
+    const BOSS_FILES = {
+        callisto: 'callisto',
+        cerberus: 'cerberus',
+        chaos_elemental: 'chaos_elemental',
+        commander_zilyana: 'commander_zilyana',
+        corporeal_beast: 'corporeal_beast',
+        general_graardor: 'general_graador',
+        giant_mole: 'giant_mole',
+        tztokjad: 'jad',
+        kalphite_queen: 'kalphite_queen',
+        king_black_dragon: 'king_black_dragon',
+        kraken: 'kraken',
+        kreearra: 'kree_arra',
+        kril_tsutsaroth: 'kril_tsutsaroth',
+        nex: 'nex',
+        nightmare: 'nightmare',
+        scorpia: 'scorpia',
+        vorkath: 'vorkath',
+        zulrah: 'zulrah',
+    };
+
+    // === Formatting ===
+    function formatNumber(n) {
+        if (n == null) return '0';
+        return Number(n).toLocaleString();
+    }
+
+    function formatShort(n) {
+        if (n == null) return '0';
+        if (n >= 1_000_000_000) return (n / 1_000_000_000).toFixed(1) + 'B';
+        if (n >= 1_000_000) return (n / 1_000_000).toFixed(1) + 'M';
+        if (n >= 1_000) return (n / 1_000).toFixed(0) + 'K';
+        return n.toString();
+    }
+
+    function formatPlaytime(minutes) {
+        if (!minutes || minutes <= 0) return '0h';
+        const hours = Math.floor(minutes / 60);
+        const days = Math.floor(hours / 24);
+        if (days > 0) return `${days}d ${hours % 24}h`;
+        return `${hours}h ${minutes % 60}m`;
+    }
+
+    // Game ticks (0.6 s each) as m:ss.s; counted in tenths of a second to stay exact
+    function ticksToTime(ticks) {
+        if (!Number.isFinite(ticks) || ticks <= 0) return NONE;
+        const tenths = Math.round(ticks * 6);
+        const seconds = ((tenths % 600) / 10).toFixed(1).padStart(4, '0');
+        return `${Math.floor(tenths / 600)}:${seconds}`;
+    }
+
+    // === Page ===
+    function parseTab(hash) {
+        const tab = String(hash || '').replace(/^#/, '');
+        return TABS.includes(tab) ? tab : TABS[0];
+    }
+
+    function has(obj, key) {
+        return !!obj && Object.prototype.hasOwnProperty.call(obj, key);
+    }
+
+    function bossIcon(key) {
+        return has(BOSS_FILES, key) ? `/shared/sprites/bosses/${BOSS_FILES[key]}.png` : null;
+    }
+
+    // === Style ===
+    function presetClass(id) {
+        if (typeof id !== 'string' || !/^[A-Za-z0-9_]+$/.test(id)) return null;
+        return `ps-${id.replace(/_/g, '-')}`;
+    }
+
+    function safeColour(value, fallback) {
+        const hex = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+        return typeof value === 'string' && hex.test(value) ? value : fallback;
+    }
+
+    // Position of a donator rank on the catalogue's ladder; an unknown or missing rank counts as NONE
+    function rankIndex(rank, catalogue) {
+        const ranks = (catalogue && catalogue.ranks) || [];
+        return Math.max(ranks.indexOf(rank), 0);
+    }
+
+    function slotsFor(rank, catalogue) {
+        const ranks = (catalogue && catalogue.ranks) || [];
+        const slots = catalogue && catalogue.showcaseSlots;
+        for (let i = rankIndex(rank, catalogue); i >= 0; i--) {
+            if (has(slots, ranks[i])) return slots[ranks[i]];
+        }
+        return DEFAULT_SLOTS;
+    }
+
+    function unlocked(preset, rank, catalogue) {
+        const ranks = (catalogue && catalogue.ranks) || [];
+        const needed = preset ? ranks.indexOf(preset.rank) : -1;
+        return needed >= 0 && rankIndex(rank, catalogue) >= needed;
+    }
+
+    // === Showcase ===
+    function card(label, number, icon, format = formatNumber) {
+        return Number.isFinite(number) ? { label, value: format(number), icon } : null;
+    }
+
+    function clueTotal(clues) {
+        if (!Array.isArray(clues)) return undefined;
+        return clues.reduce((sum, c) => sum + (Number(c && c.done) || 0), 0);
+    }
+
+    const SPRITES = '/shared/sprites';
+
+    const FIXED_CARDS = {
+        totalLevel: (eco) => card('Total Level', eco.totalLevel, `${SPRITES}/total-level.png`),
+        combatLevel: (eco) => card('Combat Level', eco.combatLevel, `${SPRITES}/combat-level.png`),
+        renownPoints: (eco, sum) => card('Renown Points', sum.renown?.points, `${SPRITES}/skills/overall.png`),
+        pvpRating: (eco) => card('PvP Rating', eco.pvp?.rating, `${SPRITES}/minigames/tournament.png`),
+        achievementPoints: (eco, sum) => card('Achievement Points', sum.achievements?.points, null),
+        clueTotal: (eco, sum) => card('Clues Completed', clueTotal(sum.clues), null),
+        slayerTasks: (eco, sum) => card('Slayer Tasks', sum.slayer?.tasks, `${SPRITES}/skills/slayer.png`),
+        collectionTotal: (eco, sum) => card('Collection Log', sum.collection?.got, null),
+        castleRating: (eco, sum) => card('Castle Royale', sum.castle?.rating, null),
+        playtime: (eco, sum, data) => card('Playtime', data.totalPlaytimeMinutes, null, formatPlaytime),
+    };
+
+    function showcase(key, data, skills) {
+        if (typeof key !== 'string' || !data) return null;
+        const eco = data.worlds?.eco || {};
+
+        if (has(FIXED_CARDS, key)) return FIXED_CARDS[key](eco, eco.summary || {}, data);
+
+        if (key.startsWith('skill:')) {
+            const skill = (skills || []).find((s) => s.key === key.slice('skill:'.length));
+            if (!skill || !has(eco.skills, skill.key)) return null;
+            return card(skill.name, eco.skills[skill.key]?.level, skill.icon);
+        }
+
+        if (key.startsWith('boss:')) {
+            const bossKey = key.slice('boss:'.length);
+            const boss = (eco.bossKills || []).find((b) => b.key === bossKey);
+            return boss ? card(boss.name, boss.kills, bossIcon(bossKey)) : null;
+        }
+
+        return null;
+    }
+
+    return {
+        TABS, parseTab, ticksToTime, bossIcon, presetClass, safeColour, slotsFor, unlocked, showcase,
+        formatNumber, formatShort, formatPlaytime,
+    };
+})();
+
+if (typeof module !== 'undefined' && module.exports) module.exports = ProfileModel;
