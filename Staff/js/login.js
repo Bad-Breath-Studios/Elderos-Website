@@ -416,6 +416,12 @@
         codeInputs.forEach((input, index) => {
             input.addEventListener('input', (e) => {
                 const value = e.target.value.replace(/\D/g, '');
+
+                // Several digits at once: a code filled in by the keyboard or a password manager
+                if (value.length > 1) {
+                    fillCode(value, index);
+                    return;
+                }
                 e.target.value = value;
 
                 if (value) {
@@ -441,22 +447,16 @@
                     updateVerifyButton();
                 }
 
-                // Handle paste
-                if (e.key === 'v' && (e.ctrlKey || e.metaKey)) {
-                    e.preventDefault();
-                    navigator.clipboard.readText().then(text => {
-                        const digits = text.replace(/\D/g, '').slice(0, 6);
-                        digits.split('').forEach((digit, i) => {
-                            if (codeInputs[i]) {
-                                codeInputs[i].value = digit;
-                                codeInputs[i].classList.add('filled');
-                            }
-                        });
-                        if (digits.length === 6) {
-                            codeInputs[5].focus();
-                        }
-                        updateVerifyButton();
-                    });
+            });
+
+            // Paste from anywhere: keyboard shortcut, long-press menu on a phone, or the keyboard's own
+            // clipboard button. A whole code always starts at the first box.
+            input.addEventListener('paste', (e) => {
+                const text = (e.clipboardData || window.clipboardData).getData('text') || '';
+                const digits = text.replace(/\D/g, '');
+                e.preventDefault();
+                if (digits) {
+                    fillCode(digits, digits.length >= codeInputs.length ? 0 : index);
                 }
             });
 
@@ -464,6 +464,19 @@
                 e.target.select();
             });
         });
+    }
+
+    // Spreads digits over the boxes, one each, starting at box `from`
+    function fillCode(digits, from) {
+        if (digits.length >= codeInputs.length) from = 0;
+        digits.slice(0, codeInputs.length - from).split('').forEach((digit, i) => {
+            codeInputs[from + i].value = digit;
+            codeInputs[from + i].classList.add('filled');
+        });
+        const next = Math.min(from + digits.length, codeInputs.length - 1);
+        codeInputs[next].focus();
+        updateVerifyButton();
+        hideError();
     }
 
     function updateVerifyButton() {

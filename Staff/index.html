@@ -17,7 +17,7 @@
 
     <!-- Styles -->
     <link rel="stylesheet" href="css/global.css?v=9">
-    <link rel="stylesheet" href="css/login.css?v=8">
+    <link rel="stylesheet" href="css/login.css?v=9">
 </head>
 <body>
     <div class="login-page">
@@ -116,12 +116,12 @@
 
                     <form id="twoFactorForm">
                         <div class="code-input-container">
-                            <input type="text" class="code-input" maxlength="1" data-index="0" inputmode="numeric" pattern="[0-9]">
-                            <input type="text" class="code-input" maxlength="1" data-index="1" inputmode="numeric" pattern="[0-9]">
-                            <input type="text" class="code-input" maxlength="1" data-index="2" inputmode="numeric" pattern="[0-9]">
-                            <input type="text" class="code-input" maxlength="1" data-index="3" inputmode="numeric" pattern="[0-9]">
-                            <input type="text" class="code-input" maxlength="1" data-index="4" inputmode="numeric" pattern="[0-9]">
-                            <input type="text" class="code-input" maxlength="1" data-index="5" inputmode="numeric" pattern="[0-9]">
+                            <input type="text" class="code-input" data-index="0" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]">
+                            <input type="text" class="code-input" autocomplete="off" data-index="1" inputmode="numeric" pattern="[0-9]">
+                            <input type="text" class="code-input" autocomplete="off" data-index="2" inputmode="numeric" pattern="[0-9]">
+                            <input type="text" class="code-input" autocomplete="off" data-index="3" inputmode="numeric" pattern="[0-9]">
+                            <input type="text" class="code-input" autocomplete="off" data-index="4" inputmode="numeric" pattern="[0-9]">
+                            <input type="text" class="code-input" autocomplete="off" data-index="5" inputmode="numeric" pattern="[0-9]">
                         </div>
 
                         <div class="form-group remember-group">
@@ -256,6 +256,6 @@
     <script src="js/config.js"></script>
     <script src="js/api.js"></script>
     <script src="js/auth.js"></script>
-    <script src="js/login.js?v=1"></script>
+    <script src="js/login.js?v=2"></script>
 </body>
 </html>
