@@ -126,9 +126,9 @@ Replies `{"success":true,"style":{...},"showcaseSlots":n}` with `Cache-Control: 
 Task 1 first. Then three tracks in parallel, each sequential inside: Hub (2, 3, 4), Server (5), Website
 (6, 7, 8, 9, 10). Task 11 last.
 
-### Task 1: Database patch 033
+### Task 1: Database patch 034
 
-**Files:** Create `patches/033_profiles.sql` in the Database worktree; add both tables and the column to
+**Files:** Create `patches/034_profiles.sql` in the Database worktree; add both tables and the column to
 `elderos_main_schema.sql` in the style of the neighbouring entries; one line in `README.md` if it lists patches.
 
 - [ ] Write the patch: header comment (what, "Safe to run more than once"), `BEGIN;`, then
@@ -157,7 +157,7 @@ COMMIT;
 ```
 
 - [ ] Check no other branch or worktree already has a `033_*.sql` (`git -C <Database main> branch -a`,
-  `ls $ROOT/.worktrees/database/*/patches | grep 033`); if one does, report it and stop.
+  `ls $ROOT/.worktrees/database/*/patches | grep 034`); if one does, report it and stop.
 - [ ] Commit. Do **not** run the patch: the controller applies it to the local database in Task 11.
 
 ### Task 2: Hub — rank order, preset catalogue, style validation (pure)
@@ -424,7 +424,7 @@ hash routing), `js/tab-overview.js`, `tab-skills.js`, `tab-combat.js`, `tab-prog
 
 ### Task 11: Integration (controller, not a subagent)
 
-- [ ] Apply patch 033 to the **local** database only.
+- [ ] Apply patch 034 to the **local** database only.
 - [ ] Build and start a local Hub from the Hub worktree (`--autostart=DATABASE_API,API_SERVICES`, config copied
   from the main checkout, never committed); start the session's own world 2 from the Server worktree.
 - [ ] Log a test client in on world 2, play briefly, log out; confirm a `profile_summaries` row and read it.

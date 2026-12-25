@@ -28,7 +28,7 @@ Character picture, uploads, PvP and Leagues world data, the hiscores' boss and a
 
 Four parts, each testable alone. Deploy order: database, Hub, server, website.
 
-### 1. Database (patch 033, local and VPS)
+### 1. Database (patch 034, local and VPS)
 
 ```sql
 CREATE TABLE profile_summaries (
