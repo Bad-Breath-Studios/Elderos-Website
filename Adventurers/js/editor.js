@@ -155,7 +155,7 @@ const ProfileEditor = (() => {
                     ${sections.map(s => `<button type="button" data-jump="${s.id}">${s.title}</button>`).join('')}
                 </nav>
                 <div class="ed-body">
-                    ${draft.removed.length ? `<p class="ed-removed" id="ed-removed">Some of your saved choices are no longer available and will be removed when you save: <strong>${escapeHtml(draft.removed.join(', '))}</strong></p>` : ''}
+                    ${draft.removed.length ? `<p class="ed-removed" id="ed-removed">Some of your saved choices are no longer available and will be removed when you save: <strong>${escapeHtml(draft.removed.join(', '))}</strong>${draft.returns ? ". They come back if your rank does, as long as you don't save." : ''}</p>` : ''}
                     ${sections.map(s => `
                     <div class="ed-group" role="group" aria-labelledby="ed-h-${s.id}" data-group="${s.id}">
                         <h3 id="ed-h-${s.id}">${s.title}</h3>
@@ -423,6 +423,7 @@ const ProfileEditor = (() => {
 
         if (answer.style) {
             if (Number.isFinite(answer.showcaseSlots)) data.showcaseSlots = answer.showcaseSlots;
+            delete data.styleHidden; // the save took those choices away
             showStyle(answer.style, true);
             close();
             showToast('Profile saved!', 'success');

@@ -851,7 +851,7 @@ body .pf-tabs .world-tab.active.casino { border-color: rgba(212,54,74,0.35); col
     .newest-grid { grid-template-columns: repeat(2, 1fr); }
     .search-title { font-size: 22px; letter-spacing: 1px; }
     .search-bar { flex-direction: column; }
-    .search-input, .search-btn { width: 100%; }
+    .search-input, .search-btn { flex: none; width: 100%; }
 }
 
 /* ── Scrollbar ──────────────────────────────────────────────── */

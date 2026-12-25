@@ -239,15 +239,15 @@ test('editorDraft: the saved style as something to edit', () => {
   const data = { donatorRank: 'RUBY', showcaseSlots: 4,
     style: { theme: 'theme_ruby', frame: 'frame_gold', nameStyle: null, showcase: ['totalLevel', 'boss:vorkath'] } };
   assert.deepEqual(M.editorDraft(data, PRESETS),
-    { ...NOTHING, theme: 'theme_ruby', frame: 'frame_gold', slots: ['totalLevel', 'boss:vorkath', '', ''], removed: [], changes: UNCHANGED });
-  assert.deepEqual(M.editorDraft({}, PRESETS), { ...NOTHING, slots: ['', '', ''], removed: [], changes: UNCHANGED });
+    { ...NOTHING, theme: 'theme_ruby', frame: 'frame_gold', slots: ['totalLevel', 'boss:vorkath', '', ''], removed: [], changes: UNCHANGED, returns: false });
+  assert.deepEqual(M.editorDraft({}, PRESETS), { ...NOTHING, slots: ['', '', ''], removed: [], changes: UNCHANGED, returns: false });
 });
 
 test('editorDraft leaves out what the Hub would refuse', () => {
   const style = { theme: 'theme_gone', frame: 'theme_ruby', effect: 'effect_snow', pattern: 5,
     showcase: ['totalLevel', 'totalLevel', null, 'playtime', 'pvpRating', 'clueTotal'] };
   assert.deepEqual(M.editorDraft({ donatorRank: null, showcaseSlots: 3, style }, PRESETS),
-    { ...NOTHING, slots: ['totalLevel', 'playtime', 'pvpRating'], removed: ['theme_ruby', 'theme_gone', '5', 'Snow', 'Clues Completed'], changes: UNCHANGED });
+    { ...NOTHING, slots: ['totalLevel', 'playtime', 'pvpRating'], removed: ['theme_ruby', 'theme_gone', '5', 'Snow', 'Clues Completed'], changes: UNCHANGED, returns: false });
 });
 
 test('styleBody: always all six kinds and the showcase', () => {
@@ -380,4 +380,42 @@ test('canCustomise needs a catalogue with ranks and a preset the page can show',
     { ...PRESETS, presets: [null, { id: 'a b', kind: 'theme' }, { id: 'banner_x', kind: 'banner', image: 'x.jpg' }] }]) {
     assert.equal(M.canCustomise(bad), false);
   }
+});
+
+// The Hub cleans the style it sends; what it took out is in styleHidden, for the owner only
+const CLEANED = () => ({ donatorRank: 'EMERALD', showcaseSlots: 4,
+  style: { ...NOTHING, theme: 'theme_emerald', showcase: ['totalLevel'] },
+  styleHidden: { presets: [{ kind: 'frame', id: 'frame_crown' }, { kind: 'effect', id: 'effect_motes' }], showcase: ['boss:vorkath', 'playtime'] } });
+
+test('editorDraft names what the Hub has hidden', () => {
+  const draft = M.editorDraft(CLEANED(), PRESETS);
+  assert.deepEqual(draft.removed, ['Crown', 'Motes', 'Vorkath', 'Playtime']);
+  assert.equal(draft.returns, true);
+  assert.deepEqual(M.styleBody(draft), CLEANED().style, 'a save still sends only what is allowed');
+  const resumed = M.resumeDraft({ kinds: { theme: null }, slots: {} }, CLEANED(), PRESETS);
+  assert.deepEqual(resumed.removed, draft.removed);
+  assert.equal(resumed.returns, true);
+});
+
+test('editorDraft: a hidden preset the catalogue does not have is named by its id, and no rank brings it back', () => {
+  const data = { ...CLEANED(), styleHidden: { presets: [{ kind: 'frame', id: 'frame_old' }] } };
+  const draft = M.editorDraft(data, PRESETS);
+  assert.deepEqual(draft.removed, ['frame_old']);
+  assert.equal(draft.returns, false);
+});
+
+test('editorDraft ignores hidden entries it cannot trust', () => {
+  const styles = [null, 5, 'x', [], {}, { presets: 'x', showcase: 5 },
+    { presets: [null, 5, {}, { kind: 'showcase', id: 'frame_crown' }, { kind: 'constructor', id: 'frame_crown' }, { kind: 'frame', id: '<b>x' },
+      { kind: 'frame', id: 5 }], showcase: [null, 5, {}, 'boss:<b>', 'nope', 'constructor', ''] }];
+  for (const styleHidden of styles) {
+    const draft = M.editorDraft({ ...CLEANED(), styleHidden }, PRESETS);
+    assert.deepEqual(draft.removed, [], JSON.stringify(styleHidden));
+    assert.equal(draft.returns, false);
+  }
+});
+
+test('editorDraft: a hidden stat is named once, and not when a slot still shows it', () => {
+  const data = { ...CLEANED(), styleHidden: { showcase: ['totalLevel', 'playtime', 'playtime'] } };
+  assert.deepEqual(M.editorDraft(data, PRESETS).removed, ['Playtime']);
 });

@@ -94,7 +94,7 @@
 
     function collection(c) {
         if (!c) return section('Collection log', empty());
-        const logs = (c.logs || []).map(l => `
+        const logs = (c.logs || []).filter(l => l.total > 0).map(l => `
             <div class="kc-row pf-log ${l.total > 0 && l.got >= l.total ? 'done' : ''}">
                 <span class="kc-name pf-bright">${escapeHtml(l.name)}</span>
                 <span class="kc-value">${formatNumber(l.got)} / ${formatNumber(l.total)}</span>

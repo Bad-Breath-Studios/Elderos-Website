@@ -304,9 +304,13 @@ async function run() {
     const shown = await classes();
     await openEditor();
     same(await evaluate(`document.querySelector('.ed-removed').textContent`), 'Some of your saved choices are no longer available and will be removed when you save: '
-      + 'Crown, Regal, Royal, Motes, PvP Rating, Collection Log, Clues Completed, Playtime');
-    await press('Escape');
-    same(await classes(), shown, 'after Escape');
+      + 'Crown, Regal, Royal, Motes, PvP Rating, Collection Log, Clues Completed, Playtime'
+      + ". They come back if your rank does, as long as you don't save.");
+    const before = (await puts()).length;
+    await pick('theme_ruby');
+    await click('.ed-actions [data-do="cancel"]');
+    same((await puts()).length, before, 'requests after Cancel');
+    same(await classes(), shown, 'after Cancel');
     await openEditor();
     await save();
     await waitFor(`!${IS_OPEN}`, 'the panel to close');
@@ -450,7 +454,23 @@ async function run() {
     same(await evaluate(`document.querySelectorAll('#customise-btn, .pf-customise').length`), 0, 'buttons');
   });
 
+  // ---- the page itself ----
+  await check('Overview follows the chosen theme, the other tabs keep the rank colour, and empty collection logs are left out', async () => {
+    await visit(`/Themed${API}`, READY);
+    const accent = (tab) => evaluate(`getComputedStyle(document.getElementById('tab-${tab}')).getPropertyValue('--rank-primary').trim()`);
+    same(await accent('overview'), '#3ddc84', 'Overview (Emerald theme)');
+    same(await accent('progress'), '#f87171', 'Progress (Ruby rank)');
+    await evaluate(`location.hash = 'progress'`);
+    await waitFor(`document.querySelector('.pf-logs')`, 'the collection log');
+    same(await evaluate(`document.querySelector('.pf-logs').textContent.includes('Loot Casket')`), false, 'empty log shown');
+  });
+
   // ---- phone ----
+  await check('phone: the search box on the landing page keeps its height', async () => {
+    await send('Emulation.setDeviceMetricsOverride', { width: 360, height: 740, deviceScaleFactor: 1, mobile: true });
+    await visit(`/${API}`, `document.getElementById('landing-search')`);
+    same(await evaluate(`document.getElementById('landing-search').offsetHeight`), 46);
+  });
   await check('phone: a full-screen sheet that steps aside for the preview', async () => {
     await send('Emulation.setDeviceMetricsOverride', { width: 360, height: 740, deviceScaleFactor: 1, mobile: true });
     await asOwner('Ascendant');

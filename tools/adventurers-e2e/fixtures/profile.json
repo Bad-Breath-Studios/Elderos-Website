@@ -432,6 +432,11 @@
      "total": 940,
      "logs": [
       {
+       "name": "Loot Casket Small",
+       "got": 0,
+       "total": 0
+      },
+      {
        "name": "Vorkath",
        "got": 5,
        "total": 9

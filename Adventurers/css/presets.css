@@ -1,8 +1,8 @@
 /* ================================================================
    Elderos Adventurers — profile presets
-   js/style.js puts one ps-<preset id> class per kind on #profile-root. Presets dress the header, the
-   Overview showcase and the page behind the content, and a theme colours the tab bar; what is in the
-   stats tabs never changes.
+   js/style.js puts one ps-<preset id> class per kind on #profile-root. Presets dress the header and the
+   page behind the content, and a theme colours the tab bar and the Overview tab; the other tabs never
+   change.
    .ps-demo is a small sample of a preset (a swatch in js/editor.js): the same classes go on it, so there is one copy of each look.
    No images here (a banner brings its own). Everything that moves stops at the end of this file.
    ================================================================ */
@@ -21,40 +21,40 @@
 .ps-header-particles { position: absolute; inset: 0 0 0 70%; opacity: 0.7; overflow: hidden; pointer-events: none; }
 
 /* ── Themes ─────────────────────────────────────────────────── */
-:is(#profile-root, .ps-demo).ps-theme-sapphire :is(.profile-header, .pf-tabs, #showcase, .ps-backdrop) {
+:is(#profile-root, .ps-demo).ps-theme-sapphire :is(.profile-header, .pf-tabs, #tab-overview, .ps-backdrop) {
     --rank-primary: #38a8f8; --rank-secondary: #0b5fc4; --rank-glow: rgba(24,120,240,0.32); --rank-border: rgba(56,168,248,0.50); --rank-dim: rgba(56,168,248,0.13); --ps-deep: #071c3d;
 }
-:is(#profile-root, .ps-demo).ps-theme-emerald :is(.profile-header, .pf-tabs, #showcase, .ps-backdrop) {
+:is(#profile-root, .ps-demo).ps-theme-emerald :is(.profile-header, .pf-tabs, #tab-overview, .ps-backdrop) {
     --rank-primary: #3ddc84; --rank-secondary: #0f8a4a; --rank-glow: rgba(30,190,100,0.26); --rank-border: rgba(61,220,132,0.45); --rank-dim: rgba(61,220,132,0.12); --ps-deep: #052a19;
 }
-:is(#profile-root, .ps-demo).ps-theme-ruby :is(.profile-header, .pf-tabs, #showcase, .ps-backdrop) {
+:is(#profile-root, .ps-demo).ps-theme-ruby :is(.profile-header, .pf-tabs, #tab-overview, .ps-backdrop) {
     --rank-primary: #ff6262; --rank-secondary: #b3121d; --rank-glow: rgba(225,30,45,0.32); --rank-border: rgba(255,98,98,0.48); --rank-dim: rgba(255,98,98,0.13); --ps-deep: #38060c;
 }
-:is(#profile-root, .ps-demo).ps-theme-diamond :is(.profile-header, .pf-tabs, #showcase, .ps-backdrop) {
+:is(#profile-root, .ps-demo).ps-theme-diamond :is(.profile-header, .pf-tabs, #tab-overview, .ps-backdrop) {
     --rank-primary: #d6ecff; --rank-secondary: #7fb2dc; --rank-glow: rgba(170,210,245,0.22); --rank-border: rgba(214,236,255,0.52); --rank-dim: rgba(214,236,255,0.11); --ps-deep: #1d2a38;
 }
-:is(#profile-root, .ps-demo).ps-theme-dragonstone :is(.profile-header, .pf-tabs, #showcase, .ps-backdrop) {
+:is(#profile-root, .ps-demo).ps-theme-dragonstone :is(.profile-header, .pf-tabs, #tab-overview, .ps-backdrop) {
     --rank-primary: #ff72c0; --rank-secondary: #b8186f; --rank-glow: rgba(230,40,145,0.30); --rank-border: rgba(255,114,192,0.48); --rank-dim: rgba(255,114,192,0.13); --ps-deep: #35062a;
 }
-:is(#profile-root, .ps-demo).ps-theme-onyx :is(.profile-header, .pf-tabs, #showcase, .ps-backdrop) {
+:is(#profile-root, .ps-demo).ps-theme-onyx :is(.profile-header, .pf-tabs, #tab-overview, .ps-backdrop) {
     --rank-primary: #9a8cff; --rank-secondary: #3a2a9c; --rank-glow: rgba(70,50,190,0.30); --rank-border: rgba(154,140,255,0.38); --rank-dim: rgba(154,140,255,0.11); --ps-deep: #04030c;
 }
-:is(#profile-root, .ps-demo).ps-theme-zenyte :is(.profile-header, .pf-tabs, #showcase, .ps-backdrop) {
+:is(#profile-root, .ps-demo).ps-theme-zenyte :is(.profile-header, .pf-tabs, #tab-overview, .ps-backdrop) {
     --rank-primary: #ff9440; --rank-secondary: #b84708; --rank-glow: rgba(240,100,15,0.30); --rank-border: rgba(255,148,64,0.48); --rank-dim: rgba(255,148,64,0.13); --ps-deep: #371503;
 }
-:is(#profile-root, .ps-demo).ps-theme-eternal :is(.profile-header, .pf-tabs, #showcase, .ps-backdrop) {
+:is(#profile-root, .ps-demo).ps-theme-eternal :is(.profile-header, .pf-tabs, #tab-overview, .ps-backdrop) {
     --rank-primary: #d58bff; --rank-secondary: #7d1fd0; --rank-glow: rgba(160,50,240,0.34); --rank-border: rgba(213,139,255,0.50); --rank-dim: rgba(213,139,255,0.13); --ps-deep: #25063f;
 }
-:is(#profile-root, .ps-demo).ps-theme-ascendant :is(.profile-header, .pf-tabs, #showcase, .ps-backdrop) {
+:is(#profile-root, .ps-demo).ps-theme-ascendant :is(.profile-header, .pf-tabs, #tab-overview, .ps-backdrop) {
     --rank-primary: #ffd75e; --rank-secondary: #b8860b; --rank-glow: rgba(255,170,40,0.27); --rank-border: rgba(255,215,94,0.58); --rank-dim: rgba(255,205,94,0.13); --ps-deep: #33200a;
 }
-:is(#profile-root, .ps-demo).ps-theme-prismatic :is(.profile-header, .pf-tabs, #showcase, .ps-backdrop) {
+:is(#profile-root, .ps-demo).ps-theme-prismatic :is(.profile-header, .pf-tabs, #tab-overview, .ps-backdrop) {
     --rank-primary: hsl(var(--ps-hue) 95% 76%); --rank-secondary: hsl(calc(var(--ps-hue) + 70) 75% 52%);
     --rank-glow: hsl(var(--ps-hue) 85% 55% / 0.30); --rank-border: hsl(var(--ps-hue) 90% 74% / 0.55);
     --rank-dim: hsl(var(--ps-hue) 90% 70% / 0.13); --ps-deep: hsl(calc(var(--ps-hue) + 40) 60% 11%);
 }
 /* A few steps a second, and only on what the theme colours, so the rest of the page is never restyled */
-:is(#profile-root, .ps-demo).ps-theme-prismatic :is(.profile-header, .pf-tabs, #showcase, .ps-backdrop) { animation: ps-hue 36s steps(180) infinite; }
+:is(#profile-root, .ps-demo).ps-theme-prismatic :is(.profile-header, .pf-tabs, #tab-overview, .ps-backdrop) { animation: ps-hue 36s steps(180) infinite; }
 @keyframes ps-hue { from { --ps-hue: 265; } to { --ps-hue: 625; } }
 
 /* What every theme does with its colours: the open tab, a cut-gem header and light from above */
@@ -338,7 +338,7 @@
 /* ── Reduced motion: nothing above moves, and effects are off ── */
 @media (prefers-reduced-motion: reduce) {
     .ps-particles, .ps-header-particles { display: none; }
-    :is(#profile-root, .ps-demo)[class*="ps-"] :is(.profile-header, .pf-tabs, #showcase, .ps-backdrop, .profile-username),
+    :is(#profile-root, .ps-demo)[class*="ps-"] :is(.profile-header, .pf-tabs, #tab-overview, .ps-backdrop, .profile-username),
     :is(#profile-root, .ps-demo)[class*="ps-"] .ps-frame-art::before,
     :is(#profile-root, .ps-demo)[class*="ps-"] .profile-avatar-frame::before,
     :is(#profile-root, .ps-demo)[class*="ps-"] .profile-avatar-frame::after { animation: none !important; }

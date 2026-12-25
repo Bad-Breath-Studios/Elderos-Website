@@ -229,9 +229,24 @@ const ProfileModel = (() => {
         return typeof key === 'string' && (((catalogue && catalogue.showcaseKeys) || []).includes(key) || /^(skill|boss):\w+$/.test(key));
     }
 
+    // What the player saved but the Hub took out of the style it sent, because their rank does not allow it now:
+    // { names, returns }. `returns`: a higher rank would bring some of it back
+    function hiddenChoices(data, shown, catalogue) {
+        const { presets, showcase: keys } = (data && data.styleHidden) || {};
+        const list = (value) => (Array.isArray(value) ? value : []);
+        const lost = list(presets).filter((p) => p && STYLE_KINDS.includes(p.kind) && presetClass(p.id));
+        const found = lost.map((p) => findPreset(p.id, p.kind, catalogue));
+        const stats = [...new Set(list(keys))].filter((key) => isStat(key, catalogue) && !shown.includes(key));
+        return {
+            names: [...lost.map((p, i) => (found[i] && found[i].name) || p.id), ...stats.map(statName)],
+            returns: found.some(Boolean) || stats.length > 0,
+        };
+    }
+
     // The saved style as something to edit: a preset id or null per kind, and one entry per showcase slot ('' = empty).
     // What the Hub would refuse now is left out, or nothing could be saved until the player finds and clears it;
     // `removed` names those choices, and the editor must show them: a save takes them away for good.
+    // `returns` is true when some of them come back with a higher rank, as long as nothing is saved.
     // `changes` is what the player has done since (changePreset, changeStat).
     function editorDraft(data, catalogue) {
         const style = (data && data.style) || {};
@@ -247,7 +262,9 @@ const ProfileModel = (() => {
         const picks = [...new Set(keys)];
         removed.push(...picks.splice(count).map(statName));
         draft.slots = Array.from({ length: count }, (_, i) => picks[i] || '');
-        draft.removed = removed;
+        const hidden = hiddenChoices(data, picks, catalogue);
+        draft.removed = [...removed, ...hidden.names];
+        draft.returns = hidden.returns;
         draft.changes = { kinds: {}, slots: {} };
         return draft;
     }

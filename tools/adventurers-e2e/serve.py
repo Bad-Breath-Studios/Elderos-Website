@@ -72,6 +72,7 @@ def load_profile(name):
     profile.update(read_json(os.path.join(FIXTURES, "variants.json")).get(name.lower(), {}))
     if name.lower() in saved_styles:
         profile["style"] = saved_styles[name.lower()]
+        profile.pop("styleHidden", None)
     return profile
 
 
@@ -171,6 +172,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def send_api(self, parts):
         profile = load_profile(parts[0])
         answers = profile.pop("_parts", {})
+        if (token_name(self.headers.get("Authorization")) or "").lower() != parts[0].lower():
+            profile.pop("styleHidden", None)  # for the owner only
         eco = (profile.get("worlds") or {}).get("eco") or {}
         if eco.get("summaryUpdatedAt"):  # always "5 minutes ago", whatever the file says
             eco["summaryUpdatedAt"] = int((time.time() - 300) * 1000)

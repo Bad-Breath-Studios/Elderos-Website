@@ -150,16 +150,38 @@
   "showcaseSlots": 4,
   "style": {
    "banner": null,
-   "frame": "frame_crown",
+   "frame": null,
    "theme": "theme_emerald",
-   "pattern": "pattern_regal",
-   "nameStyle": "name_royal",
-   "effect": "effect_motes",
+   "pattern": null,
+   "nameStyle": null,
+   "effect": null,
    "showcase": [
     "totalLevel",
     "combatLevel",
     "boss:vorkath",
-    "skill:mining",
+    "skill:mining"
+   ]
+  },
+  "styleHidden": {
+   "presets": [
+    {
+     "kind": "frame",
+     "id": "frame_crown"
+    },
+    {
+     "kind": "pattern",
+     "id": "pattern_regal"
+    },
+    {
+     "kind": "nameStyle",
+     "id": "name_royal"
+    },
+    {
+     "kind": "effect",
+     "id": "effect_motes"
+    }
+   ],
+   "showcase": [
     "pvpRating",
     "collectionTotal",
     "clueTotal",
@@ -197,5 +219,27 @@
    "effect": null,
    "showcase": []
   }
+ },
+ "themed": {
+  "username": "Themed",
+  "showcaseSlots": 4,
+  "style": {
+   "banner": null,
+   "frame": null,
+   "theme": "theme_emerald",
+   "pattern": null,
+   "nameStyle": null,
+   "effect": null,
+   "showcase": [
+    "achievementPoints",
+    "clueTotal",
+    "slayerTasks",
+    "castleRating",
+    "renownPoints",
+    "collectionTotal",
+    "playtime"
+   ]
+  },
+  "donatorRank": "RUBY"
  }
 }
