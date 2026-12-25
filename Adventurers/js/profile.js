@@ -1,13 +1,21 @@
 /* ================================================================
-   Elderos Adventurers — Profile v3
-   World tabs, rank theming, likes, skill grades, PVP view
+   Elderos Adventurers — profile page core
+   Shared helpers (window.Profile), landing page, 404, header, tab bar.
+   Each tab lives in its own tab-<name>.js and registers itself in Profile.tabs.
    ================================================================ */
 (function () {
     'use strict';
 
+    const { formatNumber, formatShort, formatPlaytime } = ProfileModel;
+
     // === Config ===
     const API_BASE = (() => {
         const h = window.location.hostname;
+        if (h === 'localhost' || h === '127.0.0.1') {
+            // Tests only: ?api=http://127.0.0.1:<port> points the page at a stub. Never read on the real site.
+            const api = new URLSearchParams(window.location.search).get('api');
+            if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(api || '')) return api;
+        }
         if (h === 'localhost' || h === '127.0.0.1' || h === '' || window.location.protocol === 'file:')
             return 'http://localhost:8084';
         return 'https://api.elderos.io';
@@ -39,6 +47,12 @@
         { key: 'augmentation', name: 'Augmentation',   icon: '/shared/sprites/skills/augmentation.png' },
         { key: 'hunter',       name: 'Hunter',        icon: '/shared/sprites/skills/hunter.png' },
     ];
+
+    // Every skill at 99
+    const MAX_TOTAL = 2277;
+
+    // Names the game server uses that differ from the ones above
+    const SKILL_ALIASES = { artifice: 'augmentation' };
 
     const STAFF_MAP = {
         OWNER: 'Owner', CO_OWNER: 'Co-owner', DEVELOPER: 'Developer', MANAGER: 'Manager',
@@ -91,38 +105,10 @@
     const ROMAN = ['—', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
     // === Helpers ===
+    // Safe in text and in quoted attributes
+    const HTML_ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
     function escapeHtml(str) {
-        if (!str) return '';
-        const d = document.createElement('div');
-        d.textContent = str;
-        return d.innerHTML;
-    }
-
-    function formatNumber(n) {
-        if (n == null) return '0';
-        return Number(n).toLocaleString();
-    }
-
-    function formatXpShort(xp) {
-        if (xp >= 1_000_000_000) return (xp / 1_000_000_000).toFixed(1) + 'B';
-        if (xp >= 1_000_000) return (xp / 1_000_000).toFixed(1) + 'M';
-        if (xp >= 1_000) return (xp / 1_000).toFixed(0) + 'K';
-        return xp.toString();
-    }
-
-    function formatGp(value) {
-        if (value >= 1_000_000_000) return (value / 1_000_000_000).toFixed(1) + 'B';
-        if (value >= 1_000_000) return (value / 1_000_000).toFixed(1) + 'M';
-        if (value >= 1_000) return (value / 1_000).toFixed(0) + 'K';
-        return value.toString();
-    }
-
-    function formatPlaytime(minutes) {
-        if (!minutes || minutes <= 0) return '0h';
-        const hours = Math.floor(minutes / 60);
-        const days = Math.floor(hours / 24);
-        if (days > 0) return `${days}d ${hours % 24}h`;
-        return `${hours}h ${minutes % 60}m`;
+        return str == null ? '' : String(str).replace(/[&<>"']/g, c => HTML_ENTITIES[c]);
     }
 
     function timeAgo(timestamp) {
@@ -160,9 +146,107 @@
         return `<span class="${cls} g${g}"><span class="numeral">${ROMAN[g] || '—'}</span></span>`;
     }
 
-    // === Init ===
-    let _profileData = null;
+    // === Shared by the tabs ===
+    function isOwner(data) {
+        return typeof Auth !== 'undefined' && Auth.isLoggedIn()
+            && !!Auth.getUsername() && Auth.getUsername().toLowerCase() === data.username.toLowerCase();
+    }
 
+    // Part of a profile that its player can keep private; they still see their own, so it asks as whoever is logged in
+    function fetchPart(data, part) {
+        const headers = {};
+        if (typeof Auth !== 'undefined' && Auth.isLoggedIn() && Auth.getToken()) {
+            headers['Authorization'] = `Bearer ${Auth.getToken()}`;
+        }
+        return fetch(`${API_BASE}/api/v1/profile/${encodeURIComponent(data.username)}/${part}`, { headers });
+    }
+
+    const ONLY_YOU = `
+            <div class="market-private">Only you can see this. <a href="https://account.elderos.io/">Change it in your account settings</a></div>`;
+
+    // The economy world's data, {} when the player has none
+    function eco(data) {
+        return (data.worlds && data.worlds.eco) || {};
+    }
+
+    // A skill's entry in SKILLS from its display name, or undefined
+    function skillByName(name) {
+        const key = String(name || '').toLowerCase();
+        return SKILLS.find(s => s.name.toLowerCase() === (SKILL_ALIASES[key] || key));
+    }
+
+    // `sub` and `body` are HTML
+    function section(title, body, sub = '') {
+        return `
+            <div class="section">
+                <div class="section-head"><span class="section-title">${escapeHtml(title)}</span>${sub ? `<span class="section-sub pf-sub">${sub}</span>` : ''}</div>
+                ${body}
+            </div>`;
+    }
+
+    function empty(text = 'Nothing yet') {
+        return `<div class="pf-empty">${escapeHtml(text)}</div>`;
+    }
+
+    // One stat box; `value` is HTML
+    function tile(value, label, icon) {
+        return `
+            <div class="quick-stat">
+                <div class="quick-stat-value">${value}</div>
+                <div class="quick-stat-label">${icon ? `<img src="${escapeHtml(icon)}" class="qs-icon" alt="">` : ''}${escapeHtml(label)}</div>
+            </div>`;
+    }
+
+    function tiles(items, columns) {
+        return `<div class="quick-stats pf-tiles pf-tiles-${columns}">${items.join('')}</div>`;
+    }
+
+    // Labelled progress bar; `extra` is HTML shown under the bar
+    function bar(label, got, total, extra = '') {
+        const pct = total > 0 ? Math.min(100, Math.max(0, got / total * 100)) : 0;
+        return `
+            <div class="progress-item">
+                <div class="progress-top">
+                    <span class="progress-label">${escapeHtml(label)}</span>
+                    <span class="progress-count">${formatNumber(got)} / ${formatNumber(total)}</span>
+                </div>
+                <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${pct.toFixed(1)}%"></div></div>
+                ${extra}
+            </div>`;
+    }
+
+    // One boss line; the best time only when asked for
+    function bossRow(boss, withTime) {
+        const icon = ProfileModel.bossIcon(boss.key);
+        return `
+            <div class="kc-row pf-boss">
+                ${icon ? `<img class="pf-boss-icon" src="${icon}" alt="">`
+                    : `<span class="pf-boss-icon pf-boss-none" aria-hidden="true">${escapeHtml(String(boss.name || '?').charAt(0))}</span>`}
+                <span class="kc-name pf-bright">${escapeHtml(boss.name)}</span>
+                ${withTime ? `<span class="pf-time" title="Best time">${ProfileModel.ticksToTime(boss.bestTicks)}</span>` : ''}
+                <span class="kc-value" title="Kills">${formatNumber(boss.kills)}</span>
+            </div>`;
+    }
+
+    const NO_SUMMARY = 'Updates the next time this player logs in.';
+
+    // When the game server last wrote the summary, or why there is none
+    function summaryNote(ecoData) {
+        if (!ecoData.summary) return `<div class="pf-note">${NO_SUMMARY}</div>`;
+        if (!ecoData.summaryUpdatedAt) return '';
+        return `<div class="pf-updated">Updated ${longAgo(ecoData.summaryUpdatedAt)}</div>`;
+    }
+
+    function longAgo(timestamp) {
+        const minutes = Math.floor((Date.now() - timestamp) / 60000);
+        const say = (n, unit) => `${n} ${unit}${n === 1 ? '' : 's'} ago`;
+        if (minutes < 1) return 'just now';
+        if (minutes < 60) return say(minutes, 'minute');
+        if (minutes < 1440) return say(Math.floor(minutes / 60), 'hour');
+        return say(Math.floor(minutes / 1440), 'day');
+    }
+
+    // === Init ===
     async function init() {
         const root = document.getElementById('profile-root');
         if (!root) return;
@@ -268,7 +352,7 @@
                 const initial = (p.username || '?').charAt(0).toUpperCase();
                 const rc = rankClass(p.donatorRank);
                 const rankLabel = p.donatorRank && p.donatorRank.toUpperCase() !== 'NONE'
-                    ? `<span class="liked-badge ${rc}">${p.donatorRank.charAt(0).toUpperCase() + p.donatorRank.slice(1).toLowerCase()}</span>` : '';
+                    ? `<span class="liked-badge ${rc}">${escapeHtml(p.donatorRank.charAt(0).toUpperCase() + p.donatorRank.slice(1).toLowerCase())}</span>` : '';
                 html += `
                     <a href="${profileHref(p.username)}" class="liked-card">
                         <span class="liked-rank">${i + 1}</span>
@@ -279,7 +363,7 @@
                         </div>
                         <div class="liked-likes">
                             <span class="liked-heart">❤️</span>
-                            <span class="liked-count">${p.likes || 0}</span>
+                            <span class="liked-count">${formatNumber(p.likes)}</span>
                         </div>
                     </a>`;
             });
@@ -301,7 +385,7 @@
                         <div class="online-avatar ${rc}">${avatarInner(p.avatarUrl, initial)}</div>
                         <div class="online-info">
                             <div class="online-name">${escapeHtml(p.username)}</div>
-                            <div class="online-detail">Combat ${p.combatLevel || 3} · Total ${formatNumber(p.totalLevel || 0)}</div>
+                            <div class="online-detail">Combat ${formatNumber(p.combatLevel || 3)} · Total ${formatNumber(p.totalLevel || 0)}</div>
                         </div>
                         <div class="online-status">
                             <div class="online-dot"></div>
@@ -334,14 +418,26 @@
         }
 
         body.innerHTML = html;
+        bindAvatarFallback(body);
     }
 
     /** Build avatar inner HTML — Discord image with initial fallback, or just initial */
     function avatarInner(avatarUrl, initial) {
         if (avatarUrl) {
-            return `<img src="${escapeHtml(avatarUrl)}" alt="${initial}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span style="display:none;align-items:center;justify-content:center;width:100%;height:100%">${initial}</span>`;
+            const letter = escapeHtml(initial);
+            return `<img src="${escapeHtml(avatarUrl)}" alt="${letter}"><span style="display:none;align-items:center;justify-content:center;width:100%;height:100%">${letter}</span>`;
         }
-        return initial;
+        return escapeHtml(initial);
+    }
+
+    // Picture failed to load: show the initial behind it (listeners, not onerror="", so the CSP can refuse inline scripts)
+    function bindAvatarFallback(box) {
+        box.querySelectorAll('.liked-avatar img, .online-avatar img, .newest-avatar img').forEach(img => {
+            img.addEventListener('error', () => {
+                img.style.display = 'none';
+                img.nextElementSibling.style.display = 'flex';
+            });
+        });
     }
 
     function joinedAgo(timestamp) {
@@ -391,12 +487,9 @@
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
             const data = await res.json();
-            _profileData = data;
 
-            // Apply rank theme
             applyRankTheme(data.donatorRank);
 
-            // Update page title
             document.title = `${data.username} — Elderos Adventurers`;
 
             renderProfile(root, data);
@@ -413,553 +506,120 @@
     }
 
     // === Render Full Profile ===
+    let current = null; // the profile on the page
+
     function renderProfile(root, data) {
-        let html = '<div class="page-content">';
+        current = data;
+        const worlds = availableWorlds(data);
+        root.innerHTML = `
+            <div class="page-content">
+                ${renderHeader(data)}
+                ${renderWorldSwitch(worlds)}
+                <div id="world-eco">
+                    ${renderTabBar()}
+                    ${ProfileModel.TABS.map(t => `<div id="tab-${t}" class="pf-panel ${t}-content" hidden></div>`).join('')}
+                </div>
+                <div id="world-pvp" hidden></div>
+                <div id="world-leagues" hidden></div>
+            </div>`;
 
-        // Header
-        html += renderHeader(data);
-
-        // World tabs
-        html += renderWorldTabs(data.worlds);
-
-        // ECO content
-        html += '<div id="eco-content" class="eco-content">';
-        if (data.worlds && data.worlds.eco) {
-            html += renderEcoView(data.worlds.eco);
-        } else {
-            html += '<div style="text-align:center;padding:40px;color:rgba(255,255,255,0.18);">No economy data available.</div>';
-        }
-        html += '</div>';
-
-        // PVP content (hidden by default)
-        html += '<div id="pvp-content" class="pvp-content" style="display:none">';
-        if (data.worlds && data.worlds.pvp) {
-            html += renderPvpView(data.worlds.pvp);
-        } else {
-            html += '<div style="text-align:center;padding:40px;color:rgba(255,255,255,0.18);">No PvP data available.</div>';
-        }
-        html += '</div>';
-
-        // Leagues content (hidden by default)
-        html += '<div id="leagues-content" class="leagues-content" style="display:none">';
-        html += '<div style="text-align:center;padding:40px;color:rgba(255,255,255,0.18);">Leagues coming soon.</div>';
-        html += '</div>';
-
-        // Marketplace listings (loaded when the tab is opened)
-        html += '<div id="market-content" class="market-content" style="display:none"></div>';
-
-        // Casino record (loaded when the tab is opened)
-        html += '<div id="casino-content" class="casino-content" style="display:none"></div>';
-
-        html += '</div>';
-
-        root.innerHTML = html;
-
-        // Bind events
-        bindWorldTabs(data);
+        bindHeaderAvatar(root);
+        bindWorldSwitch(data);
         bindBioEditor(data);
         bindLikeButton(data);
+        window.addEventListener('hashchange', openTabFromHash);
+        openTabFromHash();
     }
 
-    // === Header ===
-    function renderHeader(data) {
-        const initial = (data.username || '?').charAt(0).toUpperCase();
-        let avatarContent;
-        if (data.discordAvatarUrl) {
-            avatarContent = `<img src="${escapeHtml(data.discordAvatarUrl)}" alt="${initial}" onerror="this.parentElement.textContent='${initial}'">`;
-        } else {
-            avatarContent = initial;
-        }
+    // === Tabs ===
+    const TAB_NAMES = {
+        overview: 'Overview', skills: 'Skills', combat: 'Combat',
+        progress: 'Progress', market: 'Marketplace', casino: 'Casino',
+    };
 
-        // Badges (with rank icons)
-        let badges = '';
-        if (data.staffRole && STAFF_MAP[data.staffRole.toUpperCase()]) {
-            const staffIcon = STAFF_ICONS[data.staffRole.toUpperCase()];
-            const iconHtml = staffIcon ? `<img src="${staffIcon}" class="badge-icon" alt="">` : '';
-            badges += `<span class="badge badge-staff">${iconHtml}${STAFF_MAP[data.staffRole.toUpperCase()]}</span>`;
-        }
-        if (data.donatorRank) {
-            const rankKey = data.donatorRank.toUpperCase();
-            const donatorIcon = DONATOR_ICONS[rankKey];
-            const iconHtml = donatorIcon ? `<img src="${donatorIcon}" class="badge-icon" alt="">` : '';
-            const rank = data.donatorRank.charAt(0).toUpperCase() + data.donatorRank.slice(1).toLowerCase();
-            badges += `<span class="badge badge-donator">${iconHtml}${escapeHtml(rank)}</span>`;
-        }
-        if (data.gameMode && data.gameMode !== 'NORMAL') {
-            const gmIcon = GAMEMODE_ICONS[data.gameMode.toUpperCase()];
-            const iconHtml = gmIcon ? `<img src="${gmIcon}" class="badge-icon" alt="">` : '';
-            badges += `<span class="badge badge-gamemode">${iconHtml}${escapeHtml(GAMEMODE_NAMES[data.gameMode.toUpperCase()] || data.gameMode)}</span>`;
-        }
-        if (RATE_NAMES[data.xpRate]) {
-            badges += `<span class="badge badge-gamemode">${RATE_NAMES[data.xpRate]}</span>`;
-        }
+    const rendered = new Set();
+    const loaded = new Set();
 
-        // Online status
-        let statusHtml;
-        if (data.online) {
-            statusHtml = `<div class="status-dot online"></div>
-                <span class="status-text">Online</span>
-                ${data.world ? `<span class="status-world">&middot; ${escapeHtml(data.world)}</span>` : ''}`;
-        } else {
-            statusHtml = `<div class="status-dot offline"></div>
-                <span class="status-text">Last seen ${timeAgo(data.lastSeen)}</span>`;
-        }
-
-        // Bio
-        const isOwnProfile = typeof Auth !== 'undefined' && Auth.isLoggedIn()
-            && Auth.getUsername() && Auth.getUsername().toLowerCase() === data.username.toLowerCase();
-
-        let bioHtml = '';
-        if (data.bio) {
-            bioHtml = `<div class="profile-bio" id="bio-text">${escapeHtml(data.bio)}</div>`;
-        } else if (isOwnProfile) {
-            bioHtml = `<div class="profile-bio profile-bio-empty" id="bio-text">No bio set.</div>`;
-        }
-
-        let bioEditBtn = '';
-        if (isOwnProfile) {
-            bioEditBtn = `<button class="bio-edit-btn" id="bio-edit-btn">Edit</button>`;
-        }
-
-        // Like button
-        const liked = data.likedByViewer ? 'liked' : '';
-        const likeCount = data.likes || 0;
-
-        return `
-            <div class="profile-header">
-                <div class="profile-header-glow"></div>
-                <div class="profile-header-inner">
-                    <div class="profile-avatar">${avatarContent}</div>
-                    <div class="profile-info">
-                        <div class="profile-name-row">
-                            <span class="profile-username${data.donatorRank && SHIMMER_RANKS.has(data.donatorRank.toUpperCase()) ? ' shimmer' : ''}">${escapeHtml(data.username)}</span>
-                            <div class="profile-badges">${badges}</div>
-                        </div>
-                        <div class="profile-row-2">
-                            <div class="profile-status">${statusHtml}</div>
-                        </div>
-                        <div class="bio-edit-row">
-                            ${bioHtml}
-                            ${bioEditBtn}
-                        </div>
-                        <div class="bio-editor" id="bio-editor" style="display:none"></div>
-                        <div class="profile-meta">
-                            <span>Joined ${formatDate(data.createdAt)}</span>
-                            <span class="profile-meta-sep"></span>
-                            <span>Playtime: ${formatPlaytime(data.totalPlaytimeMinutes)}</span>
-                        </div>
-                    </div>
-                    <div class="profile-social">
-                        <div class="profile-views" title="Profile views">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                            <span class="views-count">${formatNumber(data.views || 0)}</span>
-                        </div>
-                        <div class="profile-like-btn ${liked}" id="like-btn" title="${isOwnProfile ? 'You cannot like your own profile' : 'Like this profile'}">
-                            <span class="like-heart">${data.likedByViewer ? '❤️' : '🤍'}</span>
-                            <span class="like-count" id="like-count">${likeCount}</span>
-                        </div>
-                    </div>
-                </div>
-            </div>`;
+    function renderTabBar() {
+        const links = ProfileModel.TABS.map(t => `<a class="world-tab" href="#${t}" data-tab="${t}">${TAB_NAMES[t]}</a>`);
+        return `<nav class="world-tabs pf-tabs" id="profile-tabs" aria-label="Profile sections">${links.join('')}</nav>`;
     }
 
-    // === World Tabs ===
-    function renderWorldTabs(worlds) {
-        const hasEco = worlds && worlds.eco;
-        const hasPvp = worlds && worlds.pvp;
-        const hasLeagues = worlds && worlds.leagues;
-
-        return `
-            <div class="world-tabs" id="world-tabs">
-                <button class="world-tab active eco" data-world="eco" ${!hasEco ? 'disabled' : ''}>
-                    <span class="tab-icon">⚔️</span> Economy
-                </button>
-                <button class="world-tab ${!hasPvp ? 'disabled' : ''}" data-world="pvp" ${!hasPvp ? '' : ''}>
-                    <span class="tab-icon">💀</span> PvP
-                    ${!hasPvp ? '<span class="world-tab-empty">No data</span>' : ''}
-                </button>
-                <button class="world-tab ${!hasLeagues ? 'disabled' : ''}" data-world="leagues" ${!hasLeagues ? '' : ''}>
-                    <span class="tab-icon">🏆</span> Leagues
-                    ${!hasLeagues ? '<span class="world-tab-empty">No data</span>' : ''}
-                </button>
-                <button class="world-tab" data-world="market">
-                    <span class="tab-icon">🪙</span> Marketplace
-                </button>
-                <button class="world-tab" data-world="casino">
-                    <span class="tab-icon">🎰</span> Casino
-                </button>
-            </div>`;
+    function openTabFromHash() {
+        openTab(ProfileModel.parseTab(window.location.hash));
     }
 
-    function bindWorldTabs(data) {
-        const tabs = document.querySelectorAll('.world-tab');
-        tabs.forEach(tab => {
-            tab.addEventListener('click', () => {
-                const world = tab.dataset.world;
-                if (tab.classList.contains('disabled')) return;
-                switchWorld(world);
-                if (world === 'market') loadListings(data);
-                if (world === 'casino') loadCasino(data);
-            });
-        });
-    }
+    function openTab(name) {
+        ProfileModel.TABS.forEach(t => { document.getElementById(`tab-${t}`).hidden = t !== name; });
 
-    function switchWorld(world) {
-        // Hide all content
-        ['eco-content', 'pvp-content', 'leagues-content', 'market-content', 'casino-content'].forEach(id => {
-            const el = document.getElementById(id);
-            if (el) el.style.display = 'none';
-        });
-
-        // Show selected
-        const content = document.getElementById(`${world}-content`);
-        if (content) content.style.display = 'block';
-
-        // Update tab states
-        document.querySelectorAll('.world-tab').forEach(t => {
-            t.classList.remove('active', 'eco', 'pvp', 'leagues', 'market', 'casino');
-        });
-        const activeTab = document.querySelector(`.world-tab[data-world="${world}"]`);
-        if (activeTab) {
-            activeTab.classList.add('active', world);
-        }
-    }
-
-    // === Marketplace ===
-    const MARKET_NAMES = { pvp: 'PvP', league: 'Leagues', custom: 'Custom' };
-
-    // Part of a profile that its player can keep private; they still see their own, so it asks as whoever is logged in
-    function fetchPart(data, part) {
-        const headers = {};
-        if (typeof Auth !== 'undefined' && Auth.isLoggedIn() && Auth.getToken()) {
-            headers['Authorization'] = `Bearer ${Auth.getToken()}`;
-        }
-        const name = decodeURIComponent(window.location.pathname.slice(1)) || data.username;
-        return fetch(`${API_BASE}/api/v1/profile/${encodeURIComponent(name)}/${part}`, { headers });
-    }
-
-    const ONLY_YOU = `
-            <div class="market-private">Only you can see this. <a href="https://account.elderos.io/">Change it in your account settings</a></div>`;
-
-    async function loadListings(data) {
-        const box = document.getElementById('market-content');
-        const message = text => { box.innerHTML = `<div class="market-message">${escapeHtml(text)}</div>`; };
-        if (!box.firstChild) message('Loading...');
-        try {
-            const [res] = await Promise.all([
-                fetchPart(data, 'market'),
-                ItemData.load(),
-            ]);
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            renderListings(box, message, data, await res.json());
-        } catch (err) {
-            console.error('Marketplace listings failed:', err);
-            message('Failed to load the listings. Please try again.');
-        }
-    }
-
-    function renderListings(box, message, data, listings) {
-        if (!listings.visible) {
-            message(`${data.username} keeps their Marketplace listings private.`);
-            return;
-        }
-        const hidden = listings.public ? '' : ONLY_YOU;
-        if (!listings.offers.length) {
-            message(`${data.username} has no open offers right now.`);
-            box.insertAdjacentHTML('afterbegin', hidden);
-            return;
-        }
-        const group = (title, offers) => !offers.length ? '' : `
-            <div class="section">
-                <div class="section-head"><span class="section-title">${title}</span><span class="section-sub">${offers.length} ${offers.length === 1 ? 'offer' : 'offers'}</span></div>
-                <div class="market-grid">${offers.map(listing).join('')}</div>
-            </div>`;
-        box.innerHTML = hidden
-            + group('Selling', listings.offers.filter(o => o.selling))
-            + group('Buying', listings.offers.filter(o => !o.selling));
-        if (ItemData.isLoaded()) {
-            box.querySelectorAll('.market-icon').forEach(slot => {
-                slot.appendChild(ItemData.createIcon(Number(slot.dataset.itemId), { size: 'md' }));
-            });
-        }
-    }
-
-    function listing(o) {
-        const world = MARKET_NAMES[o.market];
-        return `
-            <div class="market-row">
-                <span class="market-icon" data-item-id="${Number(o.itemId)}"></span>
-                <div class="market-info">
-                    <div class="market-name">${escapeHtml(ItemData.getName(o.itemId) || `Item ${o.itemId}`)}${world ? ` <span class="market-world">${world}</span>` : ''}</div>
-                    <div class="market-left">${formatNumber(o.left)} of ${formatNumber(o.amount)} left</div>
-                </div>
-                <div class="market-price">${formatNumber(o.price)}<span>each</span></div>
-            </div>`;
-    }
-
-    // === Casino ===
-    // Games the site does not know yet still show, by the name the game server gave them
-    const CASINO_GAMES = { slots: ['🎰', 'Slot machines'], blackjack: ['🃏', 'Blackjack'], roulette: ['🎡', 'Roulette'], poker: ['♠️', 'Poker'], flower: ['🌷', 'Flower poker'], beetles: ['🪲', 'Beetle race'] };
-
-    async function loadCasino(data) {
-        const box = document.getElementById('casino-content');
-        const message = text => { box.innerHTML = `<div class="market-message">${escapeHtml(text)}</div>`; };
-        if (!box.firstChild) message('Loading...');
-        try {
-            const res = await fetchPart(data, 'casino');
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            renderCasino(box, message, data, await res.json());
-        } catch (err) {
-            console.error('Casino record failed:', err);
-            message('Failed to load the casino record. Please try again.');
-        }
-    }
-
-    function renderCasino(box, message, data, casino) {
-        if (!casino.visible) {
-            message(`${data.username} keeps their casino record private.`);
-            return;
-        }
-        const hidden = casino.public ? '' : ONLY_YOU;
-        const games = casino.games.filter(g => g.market === 'economy');
-        const all = games.find(g => g.game === 'all');
-        if (!all) {
-            message(`${data.username} hasn't played at the casino yet.`);
-            box.insertAdjacentHTML('afterbegin', hidden);
-            return;
-        }
-        box.innerHTML = `${hidden}
-            <div class="casino-hero">
-                <div class="casino-profit">
-                    <div class="casino-label">Profit</div>
-                    <div class="casino-profit-value ${profitClass(all.profit)}" title="${formatNumber(all.profit)} coins">${formatProfit(all.profit)}</div>
-                </div>
-                <div class="casino-stats">
-                    ${casinoStat('Total games', formatNumber(all.games))}
-                    ${casinoStat('Total bet', formatGp(all.bet), all.bet)}
-                    ${casinoStat('Total gains', formatGp(all.won), all.won, 'up')}
-                    ${casinoStat('Total losses', formatGp(all.lost), all.lost, 'down')}
-                    ${casinoStat('Biggest win', formatGp(all.bestWin), all.bestWin, 'gold')}
-                </div>
-            </div>
-            <div class="section">
-                <div class="section-head"><span class="section-title">By game</span></div>
-                <div class="casino-games">${games.filter(g => g !== all).map(casinoGame).join('')}</div>
-            </div>`;
-    }
-
-    function casinoStat(label, value, coins, tone = '') {
-        return `
-            <div class="casino-stat"${coins == null ? '' : ` title="${formatNumber(coins)} coins"`}>
-                <div class="casino-stat-value ${tone}">${value}</div>
-                <div class="casino-label">${label}</div>
-            </div>`;
-    }
-
-    function casinoGame(g) {
-        const [icon, name] = CASINO_GAMES[g.game] || ['🎲', g.game.charAt(0).toUpperCase() + g.game.slice(1)];
-        const cell = (label, value, tone = '') => `<div><span class="casino-label">${label}</span><strong class="${tone}">${value}</strong></div>`;
-        return `
-            <div class="casino-game">
-                <div class="casino-game-name"><span>${icon}</span>${escapeHtml(name)}</div>
-                <div class="casino-game-cells">
-                    ${cell('Games', formatNumber(g.games))}
-                    ${cell('Bet', formatGp(g.bet))}
-                    ${cell('Gains', formatGp(g.won), 'up')}
-                    ${cell('Losses', formatGp(g.lost), 'down')}
-                    ${cell('Best win', formatGp(g.bestWin), 'gold')}
-                    ${cell('Profit', formatProfit(g.profit), profitClass(g.profit))}
-                </div>
-            </div>`;
-    }
-
-    function formatProfit(coins) {
-        return (coins > 0 ? '+' : coins < 0 ? '-' : '') + formatGp(Math.abs(coins));
-    }
-
-    function profitClass(coins) {
-        return coins > 0 ? 'up' : coins < 0 ? 'down' : '';
-    }
-
-    // === ECO View ===
-    function renderEcoView(eco) {
-        let html = '';
-
-        // Quick stats
-        html += renderQuickStats(eco);
-
-        // Skills section
-        html += '<div class="section">';
-        html += '<div class="section-head"><span class="section-title">Skills</span></div>';
-        html += renderSkillsGrid(eco.skills);
-        html += '</div>';
-
-        // Two-column: Boss KC + Progress
-        const hasBoss = eco.bossKills && eco.bossKills.length > 0;
-        const hasProgress = eco.progress;
-
-        if (hasBoss || hasProgress) {
-            html += '<div class="two-col">';
-            if (hasBoss) {
-                html += '<div class="section">';
-                html += '<div class="section-head"><span class="section-title">Boss Kill Counts</span><span class="section-sub">Top bosses</span></div>';
-                html += renderBossKills(eco.bossKills);
-                html += '</div>';
+        const nav = document.getElementById('profile-tabs');
+        nav.querySelectorAll('.world-tab').forEach(link => {
+            const active = link.dataset.tab === name;
+            link.classList.toggle('active', active);
+            link.classList.toggle(link.dataset.tab, active);
+            if (active) {
+                link.setAttribute('aria-current', 'page');
+                // Phones: the bar scrolls sideways, keep the open tab in view
+                nav.scrollLeft = link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2;
+            } else {
+                link.removeAttribute('aria-current');
             }
-            if (hasProgress) {
-                html += '<div class="section">';
-                html += '<div class="section-head"><span class="section-title">Progress</span></div>';
-                html += renderProgress(eco.progress);
-                html += '</div>';
-            }
-            html += '</div>';
-        }
+        });
 
-        return html;
+        if (!rendered.has(name)) refresh(name);
+        loadTab(name);
     }
 
-    // === Quick Stats ===
-    function renderQuickStats(eco) {
-        const rank = eco.overallRank || '—';
-        const grade = typeof eco.overallGrade === 'number' ? eco.overallGrade : 0;
-
-        return `
-            <div class="quick-stats">
-                <div class="quick-stat">
-                    <div class="quick-stat-value ranked">#${formatNumber(rank)} ${gradeBadge(grade)}</div>
-                    <div class="quick-stat-label">Overall Rank</div>
-                </div>
-                <div class="quick-stat">
-                    <div class="quick-stat-value">${formatNumber(eco.totalLevel)}</div>
-                    <div class="quick-stat-label"><img src="/shared/sprites/total-level.png" class="qs-icon" alt="">Total Level</div>
-                    <div class="quick-stat-sub">/ 2,277</div>
-                </div>
-                <div class="quick-stat">
-                    <div class="quick-stat-value">${formatXpShort(eco.totalXp || 0)}</div>
-                    <div class="quick-stat-label">Total XP</div>
-                </div>
-                <div class="quick-stat">
-                    <div class="quick-stat-value">${eco.combatLevel || 3}</div>
-                    <div class="quick-stat-label"><img src="/shared/sprites/combat-level.png" class="qs-icon" alt="">Combat Level</div>
-                </div>
-                <div class="quick-stat">
-                    <div class="quick-stat-value ranked">${eco.prestige ? 'P' + eco.prestige : '—'}</div>
-                    <div class="quick-stat-label">Prestige</div>
-                </div>
-            </div>`;
+    // Draws a tab again from the profile data (does nothing before the profile has loaded)
+    function refresh(name) {
+        if (!current) return;
+        const box = document.getElementById(`tab-${name}`);
+        try {
+            Profile.tabs[name].render(box, current);
+            rendered.add(name);
+        } catch (err) {
+            console.error(`Tab ${name} failed:`, err);
+            box.innerHTML = empty('This section could not be shown.');
+        }
     }
 
-    // === Skills Grid ===
-    function renderSkillsGrid(skills) {
-        if (!skills) return '';
-
-        let html = '<div class="skills-grid">';
-
-        for (let i = 0; i < SKILLS.length; i++) {
-            const s = SKILLS[i];
-            const data = skills[s.key];
-            const level = data ? data.level : 1;
-            const xp = data ? data.xp : 0;
-            const grade = data ? (typeof data.grade === 'number' ? data.grade : 0) : 0;
-            const isMaxed = level >= 99;
-
-            html += `
-                <div class="skill-row">
-                    <img class="skill-icon" src="${s.icon}" alt="${s.name}">
-                    <div class="skill-info">
-                        <div class="skill-name">${s.name}</div>
-                        <div class="skill-xp">${formatNumber(xp)} xp</div>
-                    </div>
-                    <div class="skill-right">
-                        <span class="skill-level ${isMaxed ? 'maxed' : ''}">${level}</span>
-                        ${gradeBadge(grade, true)}
-                    </div>
-                </div>`;
-        }
-
-        // Totals cell — fills the empty 3rd slot on the last row
-        const overall = skills.overall;
-        const totalLevel = overall ? overall.level : 0;
-        const totalXp = overall ? overall.xp : 0;
-
-        const atk = (skills.attack || {}).level || 1;
-        const str = (skills.strength || {}).level || 1;
-        const def = (skills.defence || {}).level || 1;
-        const hp = (skills.hitpoints || {}).level || 10;
-        const rng = (skills.ranged || {}).level || 1;
-        const pray = (skills.prayer || {}).level || 1;
-        const mag = (skills.magic || {}).level || 1;
-        const base = (def + hp + Math.floor(pray / 2)) / 4;
-        const melee = (atk + str) * 0.325;
-        const range = rng * 1.5 * 0.325;
-        const mage = mag * 1.5 * 0.325;
-        const combatLevel = Math.floor(base + Math.max(melee, Math.max(range, mage)));
-
-        html += `
-            <div class="skill-totals-cell">
-                <span class="skill-totals-val primary">${formatNumber(totalLevel)}</span>
-                <span class="skill-totals-label">/ 2,277</span>
-                <div class="skill-totals-sep"></div>
-                <img src="/shared/sprites/combat-level.png" class="totals-icon" alt="">
-                <span class="skill-totals-val">${combatLevel}</span>
-                <div class="skill-totals-sep"></div>
-                <span class="skill-totals-val xp">${formatXpShort(totalXp)}</span>
-            </div>`;
-
-        html += '</div>';
-
-        return html;
+    // Runs a tab's load() once; one that failed (false) runs again the next time the tab is opened
+    async function loadTab(name) {
+        const tab = Profile.tabs[name];
+        if (!tab.load || loaded.has(name)) return;
+        loaded.add(name);
+        const ok = await tab.load(document.getElementById(`tab-${name}`), current);
+        if (ok === false) loaded.delete(name);
     }
 
-    // === Boss Kills ===
-    function renderBossKills(bossKills) {
-        if (!bossKills || bossKills.length === 0) return '';
+    // === Worlds ===
+    const WORLD_NAMES = { eco: 'Economy', pvp: 'PvP', leagues: 'Leagues' };
 
-        let html = '<div class="kc-grid">';
-        for (const boss of bossKills) {
-            html += `
-                <div class="kc-row">
-                    <span class="kc-name">${escapeHtml(boss.name)}</span>
-                    <div>
-                        <span class="kc-value">${formatNumber(boss.kc)}</span>
-                        ${boss.rank ? `<span class="kc-rank">#${boss.rank}</span>` : ''}
-                    </div>
-                </div>`;
-        }
-        html += '</div>';
-        return html;
+    function availableWorlds(data) {
+        return Object.keys(WORLD_NAMES).filter(w => data.worlds && data.worlds[w]);
     }
 
-    // === Progress Trackers ===
-    function renderProgress(progress) {
-        if (!progress) return '';
+    // Only shown when there is something to switch to
+    function renderWorldSwitch(worlds) {
+        if (worlds.length < 2) return '';
+        const buttons = worlds.map(w => `<button class="world-tab" data-world="${w}">${WORLD_NAMES[w]}</button>`);
+        return `<div class="world-tabs" id="world-switch">${buttons.join('')}</div>`;
+    }
 
-        const trackers = [
-            { key: 'achievements', label: 'Achievements', icon: '🏆' },
-            { key: 'collectionLog', label: 'Collection Log', icon: '📖' },
-            { key: 'combatAchievements', label: 'Combat Achievements', icon: '📜' },
-            { key: 'achievementDiaries', label: 'Achievement Diaries', icon: '📋' },
-        ];
-
-        let html = '<div class="progress-grid">';
-        for (const t of trackers) {
-            const data = progress[t.key];
-            if (!data) continue;
-
-            const pct = data.total > 0 ? ((data.completed / data.total) * 100).toFixed(1) : 0;
-            html += `
-                <div class="progress-item">
-                    <div class="progress-top">
-                        <span class="progress-label">${t.icon} ${t.label}</span>
-                        <span class="progress-count">${formatNumber(data.completed)} / ${formatNumber(data.total)}</span>
-                    </div>
-                    <div class="progress-bar-track">
-                        <div class="progress-bar-fill" style="width:${pct}%"></div>
-                    </div>
-                </div>`;
-        }
-        html += '</div>';
-        return html;
+    function bindWorldSwitch(data) {
+        const buttons = document.querySelectorAll('#world-switch .world-tab');
+        if (!buttons.length) return;
+        document.getElementById('world-pvp').innerHTML = renderPvpView(data.worlds.pvp);
+        document.getElementById('world-leagues').innerHTML = empty('Leagues coming soon.');
+        const show = world => {
+            Object.keys(WORLD_NAMES).forEach(w => { document.getElementById(`world-${w}`).hidden = w !== world; });
+            buttons.forEach(b => {
+                b.classList.toggle('active', b.dataset.world === world);
+                b.classList.toggle(b.dataset.world, b.dataset.world === world);
+            });
+        };
+        buttons.forEach(b => b.addEventListener('click', () => show(b.dataset.world)));
+        show(buttons[0].dataset.world);
     }
 
     // === PVP View ===
@@ -1003,12 +663,12 @@
         html += '<div class="pvp-records">';
         html += pvpRecord('Highest Kill Streak', formatNumber(pvp.bestKillstreak), 'green');
         html += pvpRecord('Current Streak', formatNumber(pvp.currentStreak), 'green');
-        html += pvpRecord('Highest Risk Kill', formatGp(pvp.highestRiskKillValue || 0) + ' GP', '');
-        html += pvpRecord('Total GP Earned', formatGp(pvp.totalGpEarned || 0), 'green');
-        html += pvpRecord('Total GP Lost', formatGp(pvp.totalGpLost || 0), 'red');
+        html += pvpRecord('Highest Risk Kill', formatShort(pvp.highestRiskKillValue || 0) + ' GP', '');
+        html += pvpRecord('Total GP Earned', formatShort(pvp.totalGpEarned || 0), 'green');
+        html += pvpRecord('Total GP Lost', formatShort(pvp.totalGpLost || 0), 'red');
 
         const netProfit = (pvp.totalGpEarned || 0) - (pvp.totalGpLost || 0);
-        html += pvpRecord('Net Profit', (netProfit >= 0 ? '+' : '') + formatGp(Math.abs(netProfit)), netProfit >= 0 ? 'green' : 'red');
+        html += pvpRecord('Net Profit', (netProfit >= 0 ? '+' : '') + formatShort(Math.abs(netProfit)), netProfit >= 0 ? 'green' : 'red');
 
         html += pvpRecord('Wilderness Kills', formatNumber(pvp.wildernessKills), '');
         html += pvpRecord('PvP Arena Wins', formatNumber(pvp.pvpArenaWins), '');
@@ -1033,15 +693,120 @@
         </div>`;
     }
 
+    // === Header ===
+    function renderHeader(data) {
+        const initial = (data.username || '?').charAt(0).toUpperCase();
+        let avatarContent;
+        if (data.discordAvatarUrl) {
+            avatarContent = `<img src="${escapeHtml(data.discordAvatarUrl)}" alt="${escapeHtml(initial)}">`;
+        } else {
+            avatarContent = escapeHtml(initial);
+        }
+
+        // Badges (with rank icons)
+        let badges = '';
+        if (data.staffRole && STAFF_MAP[data.staffRole.toUpperCase()]) {
+            const staffIcon = STAFF_ICONS[data.staffRole.toUpperCase()];
+            const iconHtml = staffIcon ? `<img src="${staffIcon}" class="badge-icon" alt="">` : '';
+            badges += `<span class="badge badge-staff">${iconHtml}${STAFF_MAP[data.staffRole.toUpperCase()]}</span>`;
+        }
+        if (data.donatorRank) {
+            const rankKey = data.donatorRank.toUpperCase();
+            const donatorIcon = DONATOR_ICONS[rankKey];
+            const iconHtml = donatorIcon ? `<img src="${donatorIcon}" class="badge-icon" alt="">` : '';
+            const rank = data.donatorRank.charAt(0).toUpperCase() + data.donatorRank.slice(1).toLowerCase();
+            badges += `<span class="badge badge-donator">${iconHtml}${escapeHtml(rank)}</span>`;
+        }
+        if (data.gameMode && data.gameMode !== 'NORMAL') {
+            const gmIcon = GAMEMODE_ICONS[data.gameMode.toUpperCase()];
+            const iconHtml = gmIcon ? `<img src="${gmIcon}" class="badge-icon" alt="">` : '';
+            badges += `<span class="badge badge-gamemode">${iconHtml}${escapeHtml(GAMEMODE_NAMES[data.gameMode.toUpperCase()] || data.gameMode)}</span>`;
+        }
+        if (RATE_NAMES[data.xpRate]) {
+            badges += `<span class="badge badge-gamemode">${RATE_NAMES[data.xpRate]}</span>`;
+        }
+
+        // Online status
+        let statusHtml;
+        if (data.online) {
+            statusHtml = `<div class="status-dot online"></div>
+                <span class="status-text">Online</span>
+                ${data.world ? `<span class="status-world">&middot; ${escapeHtml(data.world)}</span>` : ''}`;
+        } else {
+            statusHtml = `<div class="status-dot offline"></div>
+                <span class="status-text">Last seen ${timeAgo(data.lastSeen)}</span>`;
+        }
+
+        // Bio
+        const isOwnProfile = isOwner(data);
+
+        let bioHtml = '';
+        if (data.bio) {
+            bioHtml = `<div class="profile-bio" id="bio-text">${escapeHtml(data.bio)}</div>`;
+        } else if (isOwnProfile) {
+            bioHtml = `<div class="profile-bio profile-bio-empty" id="bio-text">No bio set.</div>`;
+        }
+
+        let bioEditBtn = '';
+        if (isOwnProfile) {
+            bioEditBtn = `<button class="bio-edit-btn" id="bio-edit-btn">Edit</button>`;
+        }
+
+        // Like button
+        const liked = data.likedByViewer ? 'liked' : '';
+        const likeCount = formatNumber(data.likes);
+
+        return `
+            <div class="profile-header">
+                <div class="profile-header-glow"></div>
+                <div class="profile-header-inner">
+                    <div class="profile-avatar">${avatarContent}</div>
+                    <div class="profile-info">
+                        <div class="profile-name-row">
+                            <span class="profile-username${data.donatorRank && SHIMMER_RANKS.has(data.donatorRank.toUpperCase()) ? ' shimmer' : ''}">${escapeHtml(data.username)}</span>
+                            <div class="profile-badges">${badges}</div>
+                        </div>
+                        <div class="profile-row-2">
+                            <div class="profile-status">${statusHtml}</div>
+                        </div>
+                        <div class="bio-edit-row">
+                            ${bioHtml}
+                            ${bioEditBtn}
+                        </div>
+                        <div class="bio-editor" id="bio-editor" style="display:none"></div>
+                        <div class="profile-meta">
+                            <span>Joined ${formatDate(data.createdAt)}</span>
+                            <span class="profile-meta-sep"></span>
+                            <span>Playtime: ${formatPlaytime(data.totalPlaytimeMinutes)}</span>
+                        </div>
+                    </div>
+                    <div class="profile-social">
+                        <div class="profile-views" title="Profile views">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <span class="views-count">${formatNumber(data.views || 0)}</span>
+                        </div>
+                        <div class="profile-like-btn ${liked}" id="like-btn" title="${isOwnProfile ? 'You cannot like your own profile' : 'Like this profile'}">
+                            <span class="like-heart">${data.likedByViewer ? '❤️' : '🤍'}</span>
+                            <span class="like-count" id="like-count">${likeCount}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+    }
+
+    // Picture failed to load: show the initial instead
+    function bindHeaderAvatar(root) {
+        const img = root.querySelector('.profile-avatar img');
+        if (img) img.addEventListener('error', () => img.replaceWith(img.alt));
+    }
+
     // === Like Button ===
     function bindLikeButton(data) {
         const btn = document.getElementById('like-btn');
         if (!btn) return;
 
         // Can't like own profile
-        const isOwnProfile = typeof Auth !== 'undefined' && Auth.isLoggedIn()
-            && Auth.getUsername() && Auth.getUsername().toLowerCase() === data.username.toLowerCase();
-        if (isOwnProfile) {
+        if (isOwner(data)) {
             btn.style.cursor = 'default';
             btn.style.opacity = '0.5';
             return;
@@ -1199,11 +964,19 @@
         setTimeout(() => toast.classList.remove('show'), 3000);
     }
 
-    // === Init ===
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init);
-    } else {
+    window.Profile = {
+        API_BASE, SKILLS, ROMAN, MAX_TOTAL, ONLY_YOU, NO_SUMMARY,
+        escapeHtml, gradeBadge, showToast, isOwner, fetchPart, eco, skillByName,
+        section, empty, tile, tiles, bar, bossRow, summaryNote,
+        refresh,
+        tabs: {},
+    };
+
+    // The tab files load after this one, so wait for the whole document
+    if (document.readyState === 'complete') {
         init();
+    } else {
+        document.addEventListener('DOMContentLoaded', init);
     }
 
 })();
