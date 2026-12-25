@@ -162,7 +162,7 @@ const ProfileModel = (() => {
         totalLevel: (eco) => card(LABELS.totalLevel, eco.totalLevel, `${SPRITES}/total-level.png`),
         combatLevel: (eco) => card(LABELS.combatLevel, eco.combatLevel, `${SPRITES}/combat-level.png`),
         renownPoints: (eco, sum) => card(LABELS.renownPoints, sum.renown?.points, `${OWN}/renown.png`),
-        pvpRating: (eco) => card(LABELS.pvpRating, eco.pvp?.rating, `${SPRITES}/minigames/tournament.png`),
+        pvpRating: (eco) => card(LABELS.pvpRating, eco.pvp?.rating, `${OWN}/pvp.png`),
         achievementPoints: (eco, sum) => card(LABELS.achievementPoints, sum.achievements?.points, `${OWN}/achievements.png`),
         clueTotal: (eco, sum) => card(LABELS.clueTotal, clueTotal(sum.clues), `${OWN}/clues.png`),
         slayerTasks: (eco, sum) => card(LABELS.slayerTasks, sum.slayer?.tasks, `${SPRITES}/skills/slayer.png`),
@@ -230,7 +230,7 @@ const ProfileModel = (() => {
     }
 
     // What the player saved but the Hub took out of the style it sent, because their rank does not allow it now:
-    // { names, returns }. `returns`: a higher rank would bring some of it back
+    // { names, returning }. `returning` counts those a higher rank would bring back; a preset the catalogue has lost never comes back
     function hiddenChoices(data, shown, catalogue) {
         const { presets, showcase: keys } = (data && data.styleHidden) || {};
         const list = (value) => (Array.isArray(value) ? value : []);
@@ -239,14 +239,14 @@ const ProfileModel = (() => {
         const stats = [...new Set(list(keys))].filter((key) => isStat(key, catalogue) && !shown.includes(key));
         return {
             names: [...lost.map((p, i) => (found[i] && found[i].name) || p.id), ...stats.map(statName)],
-            returns: found.some(Boolean) || stats.length > 0,
+            returning: found.filter(Boolean).length + stats.length,
         };
     }
 
     // The saved style as something to edit: a preset id or null per kind, and one entry per showcase slot ('' = empty).
     // What the Hub would refuse now is left out, or nothing could be saved until the player finds and clears it;
     // `removed` names those choices, and the editor must show them: a save takes them away for good.
-    // `returns` is true when some of them come back with a higher rank, as long as nothing is saved.
+    // `returns` ('all', 'some', 'none') is how many of them come back with a higher rank, as long as nothing is saved.
     // `changes` is what the player has done since (changePreset, changeStat).
     function editorDraft(data, catalogue) {
         const style = (data && data.style) || {};
@@ -264,7 +264,7 @@ const ProfileModel = (() => {
         draft.slots = Array.from({ length: count }, (_, i) => picks[i] || '');
         const hidden = hiddenChoices(data, picks, catalogue);
         draft.removed = [...removed, ...hidden.names];
-        draft.returns = hidden.returns;
+        draft.returns = !hidden.returning ? 'none' : hidden.returning === draft.removed.length ? 'all' : 'some';
         draft.changes = { kinds: {}, slots: {} };
         return draft;
     }
@@ -307,7 +307,9 @@ const ProfileModel = (() => {
             const preset = findPreset(id, kind, catalogue);
             if (id === null || (preset && unlocked(preset, data.donatorRank, catalogue))) changePreset(draft, kind, id);
         }
-        draft.slots.forEach((_, i) => {
+        // A stat moved to a slot that is gone would vanish without a word, so then the saved showcase stays as it is
+        const outside = Object.keys(changes.slots).some((i) => changes.slots[i] && Number(i) >= draft.slots.length);
+        if (!outside) draft.slots.forEach((_, i) => {
             if (has(changes.slots, i) && (changes.slots[i] === '' || isStat(changes.slots[i], catalogue))) changeStat(draft, i, changes.slots[i]);
         });
         // A stat the player picked can be in a saved slot by now

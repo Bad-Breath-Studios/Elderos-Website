@@ -50,7 +50,7 @@
 .ed-group h3 { font: 700 16px 'Cinzel', serif; margin-bottom: 10px; }
 .ed-note { margin: -6px 0 10px; font-size: 13px; color: var(--ed-soft); }
 /* Saved choices a save would take away */
-.ed-removed { margin-top: 18px; padding: 11px 13px; border-radius: 8px; font-size: 14px; line-height: 1.4; color: #ffe9c2; background: rgba(251,191,36,0.11); border: 1px solid rgba(251,191,36,0.45); }
+.ed-removed { margin-top: 18px; scroll-margin-top: 18px; padding: 11px 13px; border-radius: 8px; font-size: 14px; line-height: 1.4; color: #ffe9c2; background: rgba(251,191,36,0.11); border: 1px solid rgba(251,191,36,0.45); }
 .ed-removed strong { font-weight: 600; color: #fff; overflow-wrap: anywhere; }
 .ed-help { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--ed-line); font-size: 13px; color: var(--ed-soft); }
 .ed-help a { color: var(--accent); }
@@ -122,6 +122,8 @@
 
 /* ── Bottom bar ─────────────────────────────────────────────── */
 .ed-foot { padding: 14px 22px; border-top: 1px solid var(--ed-line); background: var(--bg-elevated); }
+.ed-remind { display: block; margin: -4px 0 10px auto; padding: 2px 0; border: none; background: none; font-size: 13px; color: #fbd38a !important; text-decoration: underline; text-underline-offset: 3px; }
+.ed-remind:hover { color: #fff !important; }
 .ed-error:not(:empty) {
     display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; padding: 10px 12px; border-radius: 8px;
     font-size: 14px; line-height: 1.35; color: #ffd9d9; background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.5);

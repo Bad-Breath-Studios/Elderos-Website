@@ -231,13 +231,10 @@
    "nameStyle": null,
    "effect": null,
    "showcase": [
-    "achievementPoints",
+    "pvpRating",
     "clueTotal",
     "slayerTasks",
-    "castleRating",
-    "renownPoints",
-    "collectionTotal",
-    "playtime"
+    "castleRating"
    ]
   },
   "donatorRank": "RUBY"

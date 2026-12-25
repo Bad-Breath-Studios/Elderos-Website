@@ -18,7 +18,7 @@
 /* ── Layers behind the content ──────────────────────────────── */
 .ps-backdrop, .ps-particles { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 /* Right of the text only: a particle between two words reads as punctuation */
-.ps-header-particles { position: absolute; inset: 0 0 0 70%; opacity: 0.7; overflow: hidden; pointer-events: none; }
+.ps-header-particles { position: absolute; inset: 0 0 0 75%; opacity: 0.7; overflow: hidden; pointer-events: none; }
 
 /* ── Themes ─────────────────────────────────────────────────── */
 :is(#profile-root, .ps-demo).ps-theme-sapphire :is(.profile-header, .pf-tabs, #tab-overview, .ps-backdrop) {

@@ -239,15 +239,15 @@ test('editorDraft: the saved style as something to edit', () => {
   const data = { donatorRank: 'RUBY', showcaseSlots: 4,
     style: { theme: 'theme_ruby', frame: 'frame_gold', nameStyle: null, showcase: ['totalLevel', 'boss:vorkath'] } };
   assert.deepEqual(M.editorDraft(data, PRESETS),
-    { ...NOTHING, theme: 'theme_ruby', frame: 'frame_gold', slots: ['totalLevel', 'boss:vorkath', '', ''], removed: [], changes: UNCHANGED, returns: false });
-  assert.deepEqual(M.editorDraft({}, PRESETS), { ...NOTHING, slots: ['', '', ''], removed: [], changes: UNCHANGED, returns: false });
+    { ...NOTHING, theme: 'theme_ruby', frame: 'frame_gold', slots: ['totalLevel', 'boss:vorkath', '', ''], removed: [], changes: UNCHANGED, returns: 'none' });
+  assert.deepEqual(M.editorDraft({}, PRESETS), { ...NOTHING, slots: ['', '', ''], removed: [], changes: UNCHANGED, returns: 'none' });
 });
 
 test('editorDraft leaves out what the Hub would refuse', () => {
   const style = { theme: 'theme_gone', frame: 'theme_ruby', effect: 'effect_snow', pattern: 5,
     showcase: ['totalLevel', 'totalLevel', null, 'playtime', 'pvpRating', 'clueTotal'] };
   assert.deepEqual(M.editorDraft({ donatorRank: null, showcaseSlots: 3, style }, PRESETS),
-    { ...NOTHING, slots: ['totalLevel', 'playtime', 'pvpRating'], removed: ['theme_ruby', 'theme_gone', '5', 'Snow', 'Clues Completed'], changes: UNCHANGED, returns: false });
+    { ...NOTHING, slots: ['totalLevel', 'playtime', 'pvpRating'], removed: ['theme_ruby', 'theme_gone', '5', 'Snow', 'Clues Completed'], changes: UNCHANGED, returns: 'none' });
 });
 
 test('styleBody: always all six kinds and the showcase', () => {
@@ -390,18 +390,18 @@ const CLEANED = () => ({ donatorRank: 'EMERALD', showcaseSlots: 4,
 test('editorDraft names what the Hub has hidden', () => {
   const draft = M.editorDraft(CLEANED(), PRESETS);
   assert.deepEqual(draft.removed, ['Crown', 'Motes', 'Vorkath', 'Playtime']);
-  assert.equal(draft.returns, true);
+  assert.equal(draft.returns, 'all');
   assert.deepEqual(M.styleBody(draft), CLEANED().style, 'a save still sends only what is allowed');
   const resumed = M.resumeDraft({ kinds: { theme: null }, slots: {} }, CLEANED(), PRESETS);
   assert.deepEqual(resumed.removed, draft.removed);
-  assert.equal(resumed.returns, true);
+  assert.equal(resumed.returns, 'all');
 });
 
 test('editorDraft: a hidden preset the catalogue does not have is named by its id, and no rank brings it back', () => {
   const data = { ...CLEANED(), styleHidden: { presets: [{ kind: 'frame', id: 'frame_old' }] } };
   const draft = M.editorDraft(data, PRESETS);
   assert.deepEqual(draft.removed, ['frame_old']);
-  assert.equal(draft.returns, false);
+  assert.equal(draft.returns, 'none');
 });
 
 test('editorDraft ignores hidden entries it cannot trust', () => {
@@ -411,11 +411,40 @@ test('editorDraft ignores hidden entries it cannot trust', () => {
   for (const styleHidden of styles) {
     const draft = M.editorDraft({ ...CLEANED(), styleHidden }, PRESETS);
     assert.deepEqual(draft.removed, [], JSON.stringify(styleHidden));
-    assert.equal(draft.returns, false);
+    assert.equal(draft.returns, 'none');
   }
 });
 
 test('editorDraft: a hidden stat is named once, and not when a slot still shows it', () => {
   const data = { ...CLEANED(), styleHidden: { showcase: ['totalLevel', 'playtime', 'playtime'] } };
   assert.deepEqual(M.editorDraft(data, PRESETS).removed, ['Playtime']);
+});
+
+test('editorDraft: which hidden choices a higher rank brings back', () => {
+  const returns = (presets, showcase, style = {}) => M.editorDraft({ ...CLEANED(), style, styleHidden: { presets, showcase } }, PRESETS).returns;
+  const locked = { kind: 'frame', id: 'frame_crown' };
+  const retired = { kind: 'theme', id: 'theme_old' };
+  assert.equal(returns([locked], ['playtime']), 'all');
+  assert.equal(returns([locked, retired]), 'some');
+  assert.equal(returns([retired], ['playtime']), 'some');
+  assert.equal(returns([retired]), 'none');
+  assert.equal(returns([locked], [], { theme: 'theme_gone' }), 'some', 'a retired one still in the style counts too');
+});
+
+test('resumeDraft keeps the saved showcase when a stat was put in a slot that is gone', () => {
+  const eight = ['totalLevel', 'combatLevel', 'pvpRating', 'clueTotal', 'playtime', 'slayerTasks', 'castleRating', ''];
+  const draft = M.editorDraft({ donatorRank: 'ASCENDANT', showcaseSlots: 8, style: { showcase: eight } }, PRESETS);
+  M.changeStat(draft, 0, '');
+  M.changeStat(draft, 7, 'totalLevel');
+  M.changePreset(draft, 'theme', 'theme_ruby');
+  const now = { donatorRank: 'RUBY', showcaseSlots: 4, style: { showcase: eight.slice(0, 4) } };
+  const after = reload(draft, now);
+  assert.deepEqual(after.slots, eight.slice(0, 4));
+  assert.deepEqual(after.changes, { kinds: { theme: 'theme_ruby' }, slots: {} });
+
+  // Emptying a slot that is gone loses nothing
+  const emptied = M.editorDraft({ donatorRank: 'ASCENDANT', showcaseSlots: 8, style: { showcase: eight } }, PRESETS);
+  M.changeStat(emptied, 0, 'renownPoints');
+  M.changeStat(emptied, 6, '');
+  assert.deepEqual(reload(emptied, now).slots, ['renownPoints', 'combatLevel', 'pvpRating', 'clueTotal']);
 });

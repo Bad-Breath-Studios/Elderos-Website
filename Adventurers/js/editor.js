@@ -134,6 +134,12 @@ const ProfileEditor = (() => {
     }
 
     // === Building the panel ===
+    const COME_BACK = {
+        all: ". They come back if your rank does, as long as you don't save.",
+        some: ". Some come back if your rank does, as long as you don't save.",
+        none: '',
+    };
+
     function view(draft) {
         const groups = GROUPS
             .map(group => ({ ...group, presets: catalogue.presets.filter(p => ProfileModel.usable(p) && p.kind === group.kind) }))
@@ -155,7 +161,7 @@ const ProfileEditor = (() => {
                     ${sections.map(s => `<button type="button" data-jump="${s.id}">${s.title}</button>`).join('')}
                 </nav>
                 <div class="ed-body">
-                    ${draft.removed.length ? `<p class="ed-removed" id="ed-removed">Some of your saved choices are no longer available and will be removed when you save: <strong>${escapeHtml(draft.removed.join(', '))}</strong>${draft.returns ? ". They come back if your rank does, as long as you don't save." : ''}</p>` : ''}
+                    ${draft.removed.length ? `<p class="ed-removed" id="ed-removed">Some of your saved choices are no longer available and will be removed when you save: <strong>${escapeHtml(draft.removed.join(', '))}</strong>${COME_BACK[draft.returns]}</p>` : ''}
                     ${sections.map(s => `
                     <div class="ed-group" role="group" aria-labelledby="ed-h-${s.id}" data-group="${s.id}">
                         <h3 id="ed-h-${s.id}">${s.title}</h3>
@@ -164,6 +170,7 @@ const ProfileEditor = (() => {
                     <p class="ed-help">Clan, Marketplace and Casino visibility are on <a href="${ACCOUNT_URL}" target="_blank" rel="noopener noreferrer">your Account page</a>.</p>
                 </div>
                 <div class="ed-foot">
+                    ${draft.removed.length ? `<button type="button" class="ed-remind" data-do="note">Saving removes ${draft.removed.length} saved ${draft.removed.length === 1 ? 'choice' : 'choices'}</button>` : ''}
                     <div class="ed-error" role="alert"></div>
                     <div class="ed-actions">
                         <button type="button" class="ed-btn ed-preview" data-do="preview">Preview</button>
@@ -324,11 +331,12 @@ const ProfileEditor = (() => {
         const button = e.target.closest('button');
         if (!button) return;
         if (button.dataset.kind) pick(button);
-        else if (button.dataset.jump) jump(button.dataset.jump);
+        else if (button.dataset.jump) reveal(`[data-group="${button.dataset.jump}"]`);
         else if (button.dataset.do === 'cancel') cancel();
         else if (button.dataset.do === 'save') save();
         else if (button.dataset.do === 'preview') setPreview(true);
         else if (button.dataset.do === 'edit') setPreview(false);
+        else if (button.dataset.do === 'note') reveal('.ed-removed');
         else if (button.dataset.do === 'login') openLogin();
     }
 
@@ -356,9 +364,9 @@ const ProfileEditor = (() => {
         if (style) showStyle(style, open.showcaseShown);
     }
 
-    function jump(id) {
+    function reveal(selector) {
         const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        open.root.querySelector(`[data-group="${id}"]`).scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' });
+        open.root.querySelector(selector).scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' });
     }
 
     // Small screens: the panel covers the page, so it can step aside

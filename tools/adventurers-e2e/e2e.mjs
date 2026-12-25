@@ -306,6 +306,14 @@ async function run() {
     same(await evaluate(`document.querySelector('.ed-removed').textContent`), 'Some of your saved choices are no longer available and will be removed when you save: '
       + 'Crown, Regal, Royal, Motes, PvP Rating, Collection Log, Clues Completed, Playtime'
       + ". They come back if your rank does, as long as you don't save.");
+    // The note scrolls away, the reminder beside Save does not
+    const inView = (selector) => evaluate(`(() => { const r = document.querySelector('${selector}').getBoundingClientRect(); const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !!e?.closest('${selector}'); })()`);
+    await evaluate(`document.querySelector('.ed-body').scrollTo({ top: 99999, behavior: 'instant' })`);
+    same(await inView('.ed-removed'), false, 'note in view at the bottom');
+    same(await inView('.ed-remind'), true, 'reminder in view at the bottom');
+    same(await evaluate(`document.querySelector('.ed-remind').textContent`), 'Saving removes 8 saved choices');
+    await click('.ed-remind');
+    await waitFor(`document.querySelector('.ed-body').scrollTop < 5`, 'the note');
     const before = (await puts()).length;
     await pick('theme_ruby');
     await click('.ed-actions [data-do="cancel"]');
@@ -317,7 +325,7 @@ async function run() {
     same(JSON.parse((await puts()).at(-1)), { banner: null, frame: null, theme: 'theme_emerald', pattern: null, nameStyle: null, effect: null,
       showcase: ['totalLevel', 'combatLevel', 'boss:vorkath', 'skill:mining'] });
     await openEditor();
-    same(await evaluate(`document.querySelector('.ed-removed') === null`), true, 'no note after the save');
+    same(await evaluate(`document.querySelectorAll('.ed-removed, .ed-remind').length`), 0, 'notes after the save');
     await press('Escape');
   });
 
