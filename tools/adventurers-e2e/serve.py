@@ -95,6 +95,7 @@ def check_style(raw, rank):
         return None, "invalid_body"
     catalogue = read_json(os.path.join(FIXTURES, "presets.json"))
     ranks = catalogue["ranks"]
+    rank = (rank or "").upper()  # stored in either case, like on the real Hub
     level = ranks.index(rank) if rank in ranks else 0
     presets = {p["id"]: p for p in catalogue["presets"]}
     style = {}

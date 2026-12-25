@@ -127,5 +127,44 @@
    "effect": null,
    "showcase": []
   }
+ },
+ "lowercase": {
+  "username": "Lowercase",
+  "donatorRank": "ruby",
+  "showcaseSlots": 4,
+  "style": {
+   "banner": null,
+   "frame": "frame_gold",
+   "theme": "theme_ruby",
+   "pattern": null,
+   "nameStyle": "name_sunset",
+   "effect": null,
+   "showcase": [
+    "totalLevel"
+   ]
+  }
+ },
+ "downgraded": {
+  "username": "Downgraded",
+  "donatorRank": "EMERALD",
+  "showcaseSlots": 4,
+  "style": {
+   "banner": null,
+   "frame": "frame_crown",
+   "theme": "theme_emerald",
+   "pattern": "pattern_regal",
+   "nameStyle": "name_royal",
+   "effect": "effect_motes",
+   "showcase": [
+    "totalLevel",
+    "combatLevel",
+    "boss:vorkath",
+    "skill:mining",
+    "pvpRating",
+    "collectionTotal",
+    "clueTotal",
+    "playtime"
+   ]
+  }
  }
 }
