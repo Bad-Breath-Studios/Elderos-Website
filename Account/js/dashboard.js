@@ -148,6 +148,7 @@
 
         renderMarket(a);
         renderCasino(a);
+        renderClan(a);
 
         if (a.discordId) {
             $('discord-unlinked').hidden = true;
@@ -183,6 +184,16 @@
         if (!known) return;
         $('casino-public').checked = a.casinoPublic;
         $('casino-public-note').textContent = a.casinoPublic ? 'Everyone can see it.' : 'Only you can see it.';
+    }
+
+    // Unlike the two above, a Hub that doesn't send the setting yet counts as public
+    function renderClan(a) {
+        const shown = a.clanPublic !== false;
+        $('clan-setting').hidden = false;
+        $('clan-public').checked = shown;
+        $('clan-public-note').textContent = shown
+            ? 'Your clan, tag and rank show in your profile header.'
+            : 'Hidden from others. You still see it on your own profile.';
     }
 
     function bindVisibility(part) {
@@ -250,6 +261,7 @@
 
         bindVisibility('market');
         bindVisibility('casino');
+        bindVisibility('clan');
 
         $('discord-link-btn').addEventListener('click', (e) => {
             Account.runButton(e.currentTarget, $('discord-error'), async () => {
