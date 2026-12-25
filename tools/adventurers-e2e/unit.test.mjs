@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
@@ -78,6 +78,49 @@ test('presetClass', () => {
   assert.equal(M.presetClass('frame_gold'), 'ps-frame-gold');
   assert.equal(M.presetClass('name_sunset'), 'ps-name-sunset');
   for (const bad of [null, undefined, '', 'a b', 'x"y', 5]) assert.equal(M.presetClass(bad), null);
+});
+
+const PRESETS = JSON.parse(readFileSync(new URL('./fixtures/presets.json', import.meta.url), 'utf8'));
+
+test('presets fixture: the first catalogue, and presets.css dresses every one of them', () => {
+  const css = readFileSync(root + 'Adventurers/css/presets.css', 'utf8');
+  assert.equal(PRESETS.presets.length, 29);
+  for (const p of PRESETS.presets) {
+    assert.ok(new RegExp(`#profile-root\\.${M.presetClass(p.id)}[ .:{,)]`).test(css), p.id);
+  }
+});
+
+test('bannerUrl only accepts files of the banner folder', () => {
+  for (const ok of ['/assets/banners/dark_wood.jpg', '/assets/banners/a1.webp', '/assets/banners/x.png']) {
+    assert.equal(M.bannerUrl(ok), ok);
+  }
+  for (const bad of ['/assets/banners/../x.jpg', '/assets/banners/a.svg', '/assets/banners/A.jpg', 'x.jpg',
+    'https://evil.example/assets/banners/a.jpg', '//evil.example/a.jpg', '/assets/banners/a.jpg?x', '/assets/banners/a.jpg\n',
+    '/assets/banners/a");x.jpg', '', null, 5]) assert.equal(M.bannerUrl(bad), null, String(bad));
+});
+
+test('styleClasses: one class per chosen preset', () => {
+  assert.deepEqual(M.styleClasses({ theme: 'theme_ruby', frame: 'frame_gold', nameStyle: 'name_royal',
+    pattern: 'pattern_stars', effect: 'effect_snow', banner: null, showcase: ['totalLevel'] }, PRESETS),
+  ['ps-frame-gold', 'ps-theme-ruby', 'ps-pattern-stars', 'ps-name-royal', 'ps-effect-snow']);
+});
+
+test('styleClasses ignores unknown, misplaced and malformed choices', () => {
+  assert.deepEqual(M.styleClasses({ theme: 'theme_gone', frame: 'theme_ruby', effect: 5, pattern: 'constructor' }, PRESETS), []);
+  assert.deepEqual(M.styleClasses(null, PRESETS), []);
+  assert.deepEqual(M.styleClasses(undefined, PRESETS), []);
+  for (const none of [null, undefined, {}, { presets: null }, { presets: [null, {}] }]) {
+    assert.deepEqual(M.styleClasses({ theme: 'theme_ruby' }, none), []);
+  }
+});
+
+test('chosenPreset: a banner needs a usable image', () => {
+  const good = { id: 'banner_wood', kind: 'banner', image: '/assets/banners/wood.jpg' };
+  const bad = { id: 'banner_bad', kind: 'banner', image: 'https://evil.example/a.jpg' };
+  const catalogue = { presets: [good, bad] };
+  assert.equal(M.chosenPreset({ banner: 'banner_wood' }, 'banner', catalogue), good);
+  assert.equal(M.chosenPreset({ banner: 'banner_bad' }, 'banner', catalogue), null);
+  assert.deepEqual(M.styleClasses({ banner: 'banner_wood' }, catalogue), ['ps-banner-wood']);
 });
 
 test('safeColour', () => {

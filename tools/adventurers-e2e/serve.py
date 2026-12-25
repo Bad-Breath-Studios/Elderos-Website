@@ -8,6 +8,8 @@ usage: python serve.py <website-repo-root> [port] [--fixture <file.json>]
 - --fixture also answers the profile API from a JSON file. Open the page with
   ?api=http://127.0.0.1:<port> to use it, e.g. /Tester?api=http://127.0.0.1:8731#combat
   The file is one profile response; its optional "_parts" object holds the /market and /casino answers.
+  fixtures/presets.json answers /presets. A name in fixtures/variants.json (/Ascendant, /Freebie, ...) gets the
+  profile with that entry's top-level fields put over it.
 """
 import argparse
 import http.server
@@ -29,8 +31,13 @@ API = "/api/v1/profile"
 _htaccess = open(os.path.join(SITE, ".htaccess"), encoding="utf-8").read()
 CSP = re.search(r'Content-Security-Policy "([^"]+)"', _htaccess).group(1)
 CSP = CSP.replace("connect-src 'self'", "connect-src 'self' http://localhost:8084", 1)
-PRESETS = {"ranks": [], "showcaseSlots": {}, "showcaseKeys": [], "presets": []}
+FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures")
 LANDING = {"mostLiked": [], "recentlyActive": [], "newest": []}
+
+
+def read_json(path):  # read each time, so edits show on reload
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -44,8 +51,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         return super().do_GET()
 
     def send_api(self, parts):
-        with open(args.fixture, encoding="utf-8") as f:  # read each time, so edits show on reload
-            profile = json.load(f)
+        profile = read_json(args.fixture)
+        profile.update(read_json(os.path.join(FIXTURES, "variants.json")).get(parts[0].lower(), {}))
         answers = profile.pop("_parts", {})
         eco = (profile.get("worlds") or {}).get("eco") or {}
         if eco.get("summaryUpdatedAt"):  # always "5 minutes ago", whatever the file says
@@ -53,7 +60,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if parts == [""]:
             status, body = 200, LANDING
         elif parts == ["presets"]:
-            status, body = 200, PRESETS
+            status, body = 200, read_json(os.path.join(FIXTURES, "presets.json"))
         elif len(parts) == 1 and parts[0].lower() != "nobody":
             status, body = 200, profile
         elif len(parts) == 2 and parts[1] in answers:

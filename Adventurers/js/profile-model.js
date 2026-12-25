@@ -81,6 +81,26 @@ const ProfileModel = (() => {
         return `ps-${id.replace(/_/g, '-')}`;
     }
 
+    const STYLE_KINDS = ['banner', 'frame', 'theme', 'pattern', 'nameStyle', 'effect'];
+
+    function bannerUrl(image) {
+        const file = typeof image === 'string' && image.startsWith('/assets/banners/') ? image.slice('/assets/banners/'.length) : '';
+        return /^[a-z0-9_]+\.(webp|jpg|png)$/.test(file) ? image : null;
+    }
+
+    // The catalogue's entry for what `style` picks of one kind; null when nothing usable is picked
+    function chosenPreset(style, kind, catalogue) {
+        const id = style && style[kind];
+        const presets = catalogue && catalogue.presets;
+        if (!presetClass(id) || !Array.isArray(presets)) return null;
+        const preset = presets.find((p) => p && p.id === id && p.kind === kind);
+        return preset && (kind !== 'banner' || bannerUrl(preset.image)) ? preset : null;
+    }
+
+    function styleClasses(style, catalogue) {
+        return STYLE_KINDS.map((kind) => chosenPreset(style, kind, catalogue)).filter(Boolean).map((p) => presetClass(p.id));
+    }
+
     function safeColour(value, fallback) {
         const hex = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
         return typeof value === 'string' && hex.test(value) ? value : fallback;
@@ -154,7 +174,8 @@ const ProfileModel = (() => {
     }
 
     return {
-        TABS, parseTab, ticksToTime, bossIcon, presetClass, safeColour, slotsFor, unlocked, showcase,
+        TABS, STYLE_KINDS, parseTab, ticksToTime, bossIcon, presetClass, bannerUrl, chosenPreset, styleClasses, safeColour,
+        slotsFor, unlocked, showcase,
         formatNumber, formatShort, formatPlaytime,
     };
 })();

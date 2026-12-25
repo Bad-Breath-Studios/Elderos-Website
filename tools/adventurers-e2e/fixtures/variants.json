@@ -1,0 +1,97 @@
+{
+ "ascendant": {
+  "username": "Aurelius",
+  "donatorRank": "ASCENDANT",
+  "gameMode": "NORMAL",
+  "bio": "First to the summit, last to leave the party.",
+  "showcaseSlots": 8,
+  "style": {
+   "banner": null,
+   "frame": "frame_crown",
+   "theme": "theme_prismatic",
+   "pattern": "pattern_regal",
+   "nameStyle": "name_royal",
+   "effect": "effect_motes",
+   "showcase": [
+    "totalLevel",
+    "combatLevel",
+    "boss:vorkath",
+    "skill:mining",
+    "pvpRating",
+    "collectionTotal",
+    "clueTotal",
+    "playtime"
+   ]
+  }
+ },
+ "freebie": {
+  "username": "Freebie",
+  "donatorRank": null,
+  "gameMode": "NORMAL",
+  "bio": null,
+  "showcaseSlots": 3,
+  "clan": null,
+  "style": {
+   "banner": null,
+   "frame": null,
+   "theme": null,
+   "pattern": null,
+   "nameStyle": null,
+   "effect": null,
+   "showcase": [
+    "totalLevel",
+    "boss:general_graardor",
+    "skill:slayer"
+   ]
+  }
+ },
+ "nopicks": {
+  "username": "Nopicks",
+  "donatorRank": null,
+  "showcaseSlots": 3,
+  "clan": null,
+  "style": {
+   "banner": null,
+   "frame": null,
+   "theme": null,
+   "pattern": null,
+   "nameStyle": null,
+   "effect": null,
+   "showcase": []
+  }
+ },
+ "newcomer": {
+  "username": "Newcomer",
+  "donatorRank": null,
+  "online": false,
+  "worlds": {},
+  "showcaseSlots": 3,
+  "clan": null,
+  "style": {
+   "banner": null,
+   "frame": null,
+   "theme": null,
+   "pattern": null,
+   "nameStyle": null,
+   "effect": null,
+   "showcase": [
+    "totalLevel"
+   ]
+  }
+ },
+ "leftover": {
+  "username": "Leftover",
+  "style": {
+   "banner": null,
+   "frame": "theme_ruby",
+   "theme": "theme_removed",
+   "pattern": null,
+   "nameStyle": "name_glacier",
+   "effect": null,
+   "showcase": [
+    "boss:gone",
+    "skill:mining"
+   ]
+  }
+ }
+}
