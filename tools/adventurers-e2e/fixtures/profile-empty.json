@@ -1,0 +1,203 @@
+{
+ "username": "Newcomer",
+ "accountId": 102,
+ "staffRole": null,
+ "donatorRank": null,
+ "gameMode": "NORMAL",
+ "xpRate": "ADVENTURER",
+ "bio": null,
+ "createdAt": 1749320000000,
+ "totalPlaytimeMinutes": 4,
+ "lastSeen": 1766600000000,
+ "online": false,
+ "world": null,
+ "discordAvatarUrl": null,
+ "likes": 0,
+ "likedByViewer": false,
+ "views": 1,
+ "worlds": {
+  "eco": {
+   "skills": {
+    "attack": {
+     "rank": 900,
+     "level": 1,
+     "xp": 0,
+     "grade": 0
+    },
+    "defence": {
+     "rank": 900,
+     "level": 1,
+     "xp": 0,
+     "grade": 0
+    },
+    "strength": {
+     "rank": 900,
+     "level": 1,
+     "xp": 0,
+     "grade": 0
+    },
+    "hitpoints": {
+     "rank": 900,
+     "level": 10,
+     "xp": 1154,
+     "grade": 0
+    },
+    "ranged": {
+     "rank": 900,
+     "level": 1,
+     "xp": 0,
+     "grade": 0
+    },
+    "prayer": {
+     "rank": 900,
+     "level": 1,
+     "xp": 0,
+     "grade": 0
+    },
+    "magic": {
+     "rank": 900,
+     "level": 1,
+     "xp": 0,
+     "grade": 0
+    },
+    "cooking": {
+     "rank": 900,
+     "level": 1,
+     "xp": 0,
+     "grade": 0
+    },
+    "woodcutting": {
+     "rank": 900,
+     "level": 1,
+     "xp": 0,
+     "grade": 0
+    },
+    "fletching": {
+     "rank": 900,
+     "level": 1,
+     "xp": 0,
+     "grade": 0
+    },
+    "fishing": {
+     "rank": 900,
+     "level": 1,
+     "xp": 0,
+     "grade": 0
+    },
+    "firemaking": {
+     "rank": 900,
+     "level": 1,
+     "xp": 0,
+     "grade": 0
+    },
+    "crafting": {
+     "rank": 900,
+     "level": 1,
+     "xp": 0,
+     "grade": 0
+    },
+    "smithing": {
+     "rank": 900,
+     "level": 1,
+     "xp": 0,
+     "grade": 0
+    },
+    "mining": {
+     "rank": 900,
+     "level": 1,
+     "xp": 0,
+     "grade": 0
+    },
+    "herblore": {
+     "rank": 900,
+     "level": 1,
+     "xp": 0,
+     "grade": 0
+    },
+    "agility": {
+     "rank": 900,
+     "level": 1,
+     "xp": 0,
+     "grade": 0
+    },
+    "thieving": {
+     "rank": 900,
+     "level": 1,
+     "xp": 0,
+     "grade": 0
+    },
+    "slayer": {
+     "rank": 900,
+     "level": 1,
+     "xp": 0,
+     "grade": 0
+    },
+    "farming": {
+     "rank": 900,
+     "level": 1,
+     "xp": 0,
+     "grade": 0
+    },
+    "runecraft": {
+     "rank": 900,
+     "level": 1,
+     "xp": 0,
+     "grade": 0
+    },
+    "hunter": {
+     "rank": 900,
+     "level": 1,
+     "xp": 0,
+     "grade": 0
+    },
+    "augmentation": {
+     "rank": 900,
+     "level": 1,
+     "xp": 0,
+     "grade": 0
+    },
+    "overall": {
+     "rank": 900,
+     "level": 32,
+     "xp": 1154,
+     "grade": 0
+    }
+   },
+   "totalLevel": 32,
+   "totalXp": 1154,
+   "combatLevel": 3,
+   "overallRank": 900,
+   "overallGrade": 0,
+   "bossKills": [],
+   "progress": null,
+   "pvp": null,
+   "summary": null,
+   "summaryUpdatedAt": null
+  },
+  "pvp": null,
+  "leagues": null
+ },
+ "style": {
+  "banner": null,
+  "frame": null,
+  "theme": null,
+  "pattern": null,
+  "nameStyle": null,
+  "effect": null,
+  "showcase": []
+ },
+ "showcaseSlots": 3,
+ "clan": null,
+ "_parts": {
+  "market": {
+   "public": true,
+   "visible": true,
+   "offers": []
+  },
+  "casino": {
+   "public": true,
+   "visible": true,
+   "games": []
+  }
+ }
+}

@@ -1,0 +1,580 @@
+{
+ "username": "Mistwalker",
+ "accountId": 101,
+ "staffRole": null,
+ "donatorRank": "RUBY",
+ "gameMode": "IRONMAN",
+ "xpRate": "ADVENTURER",
+ "bio": "Chasing the last few pets. <b>Say hi</b> & \"trade\" me.",
+ "createdAt": 1749320000000,
+ "totalPlaytimeMinutes": 61234,
+ "lastSeen": 1766600000000,
+ "online": true,
+ "world": "World 1",
+ "discordAvatarUrl": null,
+ "likes": 37,
+ "likedByViewer": false,
+ "views": 1523,
+ "worlds": {
+  "eco": {
+   "skills": {
+    "attack": {
+     "rank": 10,
+     "level": 99,
+     "xp": 13034431,
+     "grade": 8
+    },
+    "defence": {
+     "rank": 17,
+     "level": 99,
+     "xp": 15534431,
+     "grade": 7
+    },
+    "strength": {
+     "rank": 24,
+     "level": 99,
+     "xp": 18034431,
+     "grade": 9
+    },
+    "hitpoints": {
+     "rank": 31,
+     "level": 99,
+     "xp": 20534431,
+     "grade": 10
+    },
+    "ranged": {
+     "rank": 38,
+     "level": 92,
+     "xp": 2340000,
+     "grade": 5
+    },
+    "prayer": {
+     "rank": 45,
+     "level": 77,
+     "xp": 2550000,
+     "grade": 3
+    },
+    "magic": {
+     "rank": 52,
+     "level": 94,
+     "xp": 2760000,
+     "grade": 6
+    },
+    "cooking": {
+     "rank": 59,
+     "level": 80,
+     "xp": 2970000,
+     "grade": 4
+    },
+    "woodcutting": {
+     "rank": 66,
+     "level": 99,
+     "xp": 33034431,
+     "grade": 8
+    },
+    "fletching": {
+     "rank": 73,
+     "level": 85,
+     "xp": 3390000,
+     "grade": 2
+    },
+    "fishing": {
+     "rank": 80,
+     "level": 88,
+     "xp": 3600000,
+     "grade": 1
+    },
+    "firemaking": {
+     "rank": 87,
+     "level": 99,
+     "xp": 40534431,
+     "grade": 8
+    },
+    "crafting": {
+     "rank": 94,
+     "level": 99,
+     "xp": 43034431,
+     "grade": 7
+    },
+    "smithing": {
+     "rank": 101,
+     "level": 99,
+     "xp": 45534431,
+     "grade": 9
+    },
+    "mining": {
+     "rank": 108,
+     "level": 99,
+     "xp": 48034431,
+     "grade": 10
+    },
+    "herblore": {
+     "rank": 115,
+     "level": 92,
+     "xp": 4650000,
+     "grade": 5
+    },
+    "agility": {
+     "rank": 122,
+     "level": 77,
+     "xp": 4860000,
+     "grade": 3
+    },
+    "thieving": {
+     "rank": 129,
+     "level": 94,
+     "xp": 5070000,
+     "grade": 6
+    },
+    "slayer": {
+     "rank": 136,
+     "level": 80,
+     "xp": 5280000,
+     "grade": 4
+    },
+    "farming": {
+     "rank": 143,
+     "level": 99,
+     "xp": 60534431,
+     "grade": 8
+    },
+    "runecraft": {
+     "rank": 150,
+     "level": 85,
+     "xp": 5700000,
+     "grade": 2
+    },
+    "hunter": {
+     "rank": 157,
+     "level": 88,
+     "xp": 5910000,
+     "grade": 1
+    },
+    "augmentation": {
+     "rank": 164,
+     "level": 99,
+     "xp": 68034431,
+     "grade": 8
+    },
+    "overall": {
+     "rank": 42,
+     "level": 2121,
+     "xp": 454958741,
+     "grade": 7
+    }
+   },
+   "totalLevel": 2121,
+   "totalXp": 454958741,
+   "combatLevel": 121,
+   "overallRank": 42,
+   "overallGrade": 7,
+   "bossKills": [
+    {
+     "key": "vorkath",
+     "name": "Vorkath",
+     "kills": 1284,
+     "bestTicks": 95
+    },
+    {
+     "key": "zulrah",
+     "name": "Zulrah",
+     "kills": 902,
+     "bestTicks": 112
+    },
+    {
+     "key": "general_graardor",
+     "name": "General Graardor",
+     "kills": 640,
+     "bestTicks": 61
+    },
+    {
+     "key": "kreearra",
+     "name": "Kree'arra",
+     "kills": 311,
+     "bestTicks": 140
+    },
+    {
+     "key": "the_hueycoatl",
+     "name": "The Hueycoatl",
+     "kills": 207,
+     "bestTicks": 515
+    },
+    {
+     "key": "vardorvis",
+     "name": "Vardorvis",
+     "kills": 166,
+     "bestTicks": 122
+    },
+    {
+     "key": "king_black_dragon",
+     "name": "King Black Dragon",
+     "kills": 120,
+     "bestTicks": 38
+    },
+    {
+     "key": "venenatis",
+     "name": "Venenatis",
+     "kills": 44,
+     "bestTicks": null
+    },
+    {
+     "key": "corporeal_beast",
+     "name": "Corporeal Beast",
+     "kills": 12,
+     "bestTicks": 1210
+    }
+   ],
+   "progress": null,
+   "pvp": {
+    "rating": 1240,
+    "best": 1312,
+    "fights": 48,
+    "wins": 29,
+    "titles": 2,
+    "tier": "Gold",
+    "ranked": true
+   },
+   "summary": {
+    "slayer": {
+     "tasks": 241,
+     "streak": 17,
+     "bestStreak": 62,
+     "points": 310,
+     "pointsEarned": 2900
+    },
+    "clues": [
+     {
+      "tier": "Beginner",
+      "done": 12
+     },
+     {
+      "tier": "Easy",
+      "done": 64
+     },
+     {
+      "tier": "Medium",
+      "done": 41
+     },
+     {
+      "tier": "Hard",
+      "done": 88
+     },
+     {
+      "tier": "Elite",
+      "done": 19
+     },
+     {
+      "tier": "Master",
+      "done": 3
+     }
+    ],
+    "quests": {
+     "done": 3,
+     "total": 5,
+     "list": [
+      {
+       "name": "The Silent Bell",
+       "done": true
+      },
+      {
+       "name": "Salt and Cinders",
+       "done": true
+      },
+      {
+       "name": "The Hollow Crown",
+       "done": true
+      },
+      {
+       "name": "A Lantern for the Drowned",
+       "done": false
+      },
+      {
+       "name": "The Last Warden",
+       "done": false
+      }
+     ]
+    },
+    "regionTasks": {
+     "done": 82,
+     "total": 120
+    },
+    "renown": {
+     "points": 23,
+     "skills": [
+      {
+       "skill": "Attack",
+       "tier": 3
+      },
+      {
+       "skill": "Defence",
+       "tier": 10
+      },
+      {
+       "skill": "Strength",
+       "tier": 0
+      },
+      {
+       "skill": "Hitpoints",
+       "tier": 1
+      },
+      {
+       "skill": "Ranged",
+       "tier": 2
+      },
+      {
+       "skill": "Prayer",
+       "tier": 0
+      },
+      {
+       "skill": "Magic",
+       "tier": 5
+      },
+      {
+       "skill": "Cooking",
+       "tier": 0
+      },
+      {
+       "skill": "Woodcutting",
+       "tier": 3
+      },
+      {
+       "skill": "Fletching",
+       "tier": 10
+      },
+      {
+       "skill": "Fishing",
+       "tier": 0
+      },
+      {
+       "skill": "Firemaking",
+       "tier": 1
+      },
+      {
+       "skill": "Crafting",
+       "tier": 2
+      },
+      {
+       "skill": "Smithing",
+       "tier": 0
+      },
+      {
+       "skill": "Mining",
+       "tier": 5
+      },
+      {
+       "skill": "Herblore",
+       "tier": 0
+      },
+      {
+       "skill": "Agility",
+       "tier": 3
+      },
+      {
+       "skill": "Thieving",
+       "tier": 10
+      },
+      {
+       "skill": "Slayer",
+       "tier": 0
+      },
+      {
+       "skill": "Farming",
+       "tier": 1
+      },
+      {
+       "skill": "Runecraft",
+       "tier": 2
+      },
+      {
+       "skill": "Hunter",
+       "tier": 0
+      },
+      {
+       "skill": "Artifice",
+       "tier": 5
+      }
+     ]
+    },
+    "capes": {
+     "mastery": [
+      "Defence",
+      "Fletching",
+      "Runecraft",
+      "Artifice"
+     ],
+     "max": true
+    },
+    "battlePass": {
+     "season": "The Castaway",
+     "level": 27,
+     "max": 40
+    },
+    "title": {
+     "text": "the Castaway",
+     "colour": "#e8a03a",
+     "before": false
+    },
+    "titles": {
+     "unlocked": 19,
+     "total": 60
+    },
+    "achievements": {
+     "points": 640,
+     "done": 188,
+     "total": 312,
+     "latest": {
+      "name": "Cow Tipper",
+      "tier": "Dragon"
+     }
+    },
+    "collection": {
+     "got": 218,
+     "total": 940,
+     "logs": [
+      {
+       "name": "Vorkath",
+       "got": 5,
+       "total": 9
+      },
+      {
+       "name": "Zulrah",
+       "got": 7,
+       "total": 7
+      },
+      {
+       "name": "General Graardor",
+       "got": 3,
+       "total": 8
+      },
+      {
+       "name": "Barrows",
+       "got": 18,
+       "total": 25
+      },
+      {
+       "name": "Tempoross",
+       "got": 4,
+       "total": 12
+      },
+      {
+       "name": "Wintertodt",
+       "got": 9,
+       "total": 10
+      },
+      {
+       "name": "The Great Hunt",
+       "got": 0,
+       "total": 14
+      }
+     ]
+    },
+    "pets": {
+     "level": 34,
+     "form": "Kitten",
+     "owned": 6,
+     "total": 40
+    },
+    "castle": {
+     "rating": 1185,
+     "rank": "Silver",
+     "won": 31,
+     "lost": 19,
+     "streak": 4
+    }
+   },
+   "summaryUpdatedAt": 1766600000000
+  },
+  "pvp": null,
+  "leagues": null
+ },
+ "style": {
+  "banner": null,
+  "frame": null,
+  "theme": null,
+  "pattern": null,
+  "nameStyle": null,
+  "effect": null,
+  "showcase": [
+   "totalLevel",
+   "boss:vorkath",
+   "skill:mining"
+  ]
+ },
+ "showcaseSlots": 4,
+ "clan": {
+  "name": "Castaways",
+  "tag": "CST",
+  "rank": "Leader"
+ },
+ "_parts": {
+  "market": {
+   "public": true,
+   "visible": true,
+   "offers": [
+    {
+     "market": "economy",
+     "selling": true,
+     "itemId": 4151,
+     "amount": 3,
+     "left": 2,
+     "price": 1850000,
+     "createdAt": 1766600000000
+    },
+    {
+     "market": "economy",
+     "selling": true,
+     "itemId": 11832,
+     "amount": 1,
+     "left": 1,
+     "price": 24500000,
+     "createdAt": 1766600000000
+    },
+    {
+     "market": "pvp",
+     "selling": false,
+     "itemId": 560,
+     "amount": 10000,
+     "left": 6400,
+     "price": 212,
+     "createdAt": 1766600000000
+    }
+   ]
+  },
+  "casino": {
+   "public": true,
+   "visible": true,
+   "games": [
+    {
+     "market": "economy",
+     "game": "all",
+     "games": 412,
+     "bet": 91000000,
+     "won": 44000000,
+     "lost": 38500000,
+     "profit": 5500000,
+     "bestWin": 12000000
+    },
+    {
+     "market": "economy",
+     "game": "blackjack",
+     "games": 200,
+     "bet": 61000000,
+     "won": 30000000,
+     "lost": 21000000,
+     "profit": 9000000,
+     "bestWin": 12000000
+    },
+    {
+     "market": "economy",
+     "game": "slots",
+     "games": 212,
+     "bet": 30000000,
+     "won": 14000000,
+     "lost": 17500000,
+     "profit": -3500000,
+     "bestWin": 4000000
+    }
+   ]
+  }
+ }
+}
