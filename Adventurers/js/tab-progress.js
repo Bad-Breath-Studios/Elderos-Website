@@ -72,15 +72,16 @@
             `${formatNumber(r.points)} points`);
     }
 
+    // `max` is every skill at 99, not the cape itself
     function capes(c) {
         if (!c) return section('Mastery capes', empty());
         const claimed = new Set((c.mastery || []).map(skillByName).filter(Boolean));
         const icons = SKILLS.map(s => {
-            const state = `${s.name}: ${claimed.has(s) ? 'claimed' : 'not claimed'}`;
-            return `<div class="pf-cape ${claimed.has(s) ? 'lit' : ''}" title="${state}"><img src="${s.icon}" alt="${state}"></div>`;
+            const state = claimed.has(s) ? 'Claimed' : 'Not claimed';
+            return `<div class="pf-cape ${claimed.has(s) ? 'lit' : ''}" title="${state}"><img src="${s.icon}" alt="${state}"><span>${s.name}</span></div>`;
         });
         return section('Mastery capes', `<div class="pf-capes">${icons.join('')}</div>`,
-            `${claimed.size} / ${SKILLS.length}${c.max ? ' <span class="pf-tag">Max cape</span>' : ''}`);
+            `${claimed.size} / ${SKILLS.length}${c.max ? ' <span class="pf-tag">Maxed</span>' : ''}`);
     }
 
     function pets(p) {

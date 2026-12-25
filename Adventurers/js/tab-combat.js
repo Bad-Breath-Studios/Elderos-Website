@@ -8,21 +8,23 @@
     function render(box, data) {
         const eco = Profile.eco(data);
         const sum = eco.summary;
-        // Without a summary the note at the top stands in for the sections it feeds
+        // Bosses and PvP are live. The rest comes from the summary, so its note sits right above
+        // (and stands in for those sections when there is no summary)
         box.innerHTML = `
-            ${summaryNote(eco)}
             ${bosses(eco.bossKills || [])}
-            ${sum ? slayer(sum.slayer) + clues(sum.clues) : ''}
-            <div class="${sum ? 'two-col pf-two-col' : ''}">
-                ${pvp(eco.pvp)}
-                ${sum ? castle(sum.castle) : ''}
-            </div>`;
+            ${pvp(eco.pvp)}
+            ${summaryNote(eco)}
+            ${sum ? slayer(sum.slayer) + clues(sum.clues) + castle(sum.castle) : ''}`;
     }
 
     function bosses(list) {
         if (!list.length) return section('Bosses', empty('No kills yet'));
         const kills = list.reduce((sum, b) => sum + (Number(b.kills) || 0), 0);
-        return section('Bosses', `<div class="kc-grid">${list.map(b => Profile.bossRow(b, true)).join('')}</div>`,
+        // One heading per column of the list; phones have one column
+        const head = '<div class="pf-boss-head"><span>Best time</span><span>Kills</span></div>';
+        return section('Bosses', `
+            <div class="kc-grid pf-boss-heads">${list.length > 1 ? head + head : head}</div>
+            <div class="kc-grid">${list.map(b => Profile.bossRow(b, true)).join('')}</div>`,
             `${formatNumber(kills)} kills`);
     }
 
@@ -51,7 +53,7 @@
             tile(formatNumber(p.fights), 'Fights'),
             tile(formatNumber(p.wins), 'Wins'),
             tile(formatNumber(p.titles), 'Tournaments won'),
-        ], 3));
+        ], 6));
     }
 
     function castle(c) {
@@ -64,7 +66,7 @@
             tile(formatNumber(c.won), 'Won'),
             tile(formatNumber(c.lost), 'Lost'),
             tile(games ? `${Math.round(c.won / games * 100)}%` : '—', 'Win rate'),
-        ], 3));
+        ], 6));
     }
 
     Profile.tabs.combat = { render };

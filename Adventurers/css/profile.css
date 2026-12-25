@@ -80,7 +80,12 @@ body {
     width: 100%; height: 100%; object-fit: cover;
 }
 
+.profile-avatar-frame { position: relative; flex-shrink: 0; }
+
 .profile-info { flex: 1; min-width: 0; }
+
+.profile-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; min-width: 0; }
+.profile-title { font-family: 'Cinzel', serif; font-size: 16px; font-weight: 700; color: var(--text-bright, #eeeef0); overflow-wrap: anywhere; }
 
 .profile-name-row {
     display: flex; align-items: center; gap: 12px; margin-bottom: 4px; flex-wrap: wrap;
@@ -114,13 +119,16 @@ body {
     0%, 100% { background-position: 100% 0; }
     50% { background-position: 0% 0; }
 }
+@media (prefers-reduced-motion: reduce) {
+    .profile-username.shimmer { animation: none; }
+}
 
-.profile-badges { display: flex; align-items: center; gap: 6px; }
+.profile-badges { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 
 .badge {
     display: inline-flex; align-items: center; gap: 4px;
     padding: 3px 10px; border-radius: 5px;
-    font-size: 10px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; white-space: nowrap;
 }
 
 .badge-staff {
@@ -159,7 +167,7 @@ body {
 
 .views-count {
     font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600;
-    color: rgba(255,255,255,0.42);
+    color: rgba(255,255,255,0.7);
 }
 
 /* ── Like Button ────────────────────────────────────────────── */
@@ -187,24 +195,37 @@ body {
 
 .like-count {
     font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600;
-    color: rgba(255,255,255,0.42);
+    color: rgba(255,255,255,0.7);
 }
 
 .profile-like-btn.liked .like-count { color: #f87171; }
 
 /* ── Status + Bio + Meta ────────────────────────────────────── */
-.profile-row-2 { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.profile-row-2 { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 6px 0 10px; }
+
+/* Clan: fixed colours on its own dark ground, so it reads the same on every theme and banner */
+.profile-clan { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; min-width: 0; font-size: 12px; }
+.profile-clan-chip {
+    display: inline-flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; min-width: 0; padding: 4px 10px; border-radius: 7px;
+    background: rgba(8,8,13,0.72); border: 1px solid rgba(255,255,255,0.18);
+}
+.profile-clan-chip strong { font-weight: 600; color: #fff; overflow-wrap: anywhere; }
+.profile-clan-tag {
+    padding: 0 6px; border-radius: 4px; font: 700 10px/16px 'JetBrains Mono', monospace; color: #0a0a0f; background: #d5d7e0;
+}
+.profile-clan-rank { color: rgba(255,255,255,0.75); }
+.profile-clan-hidden { font-size: 11px; color: rgba(255,255,255,0.55); }
 
 .profile-status { display: flex; align-items: center; gap: 6px; font-size: 12px; }
 
 .status-dot { width: 7px; height: 7px; border-radius: 50%; }
 .status-dot.online { background: #22c55e; box-shadow: 0 0 6px rgba(34,197,94,0.5); }
 .status-dot.offline { background: #666; }
-.status-text { color: rgba(255,255,255,0.42); }
-.status-world { color: rgba(255,255,255,0.18); }
+.status-text { color: rgba(255,255,255,0.65); }
+.status-world { color: rgba(255,255,255,0.55); }
 
 .profile-bio {
-    font-size: 13px; color: rgba(255,255,255,0.42); font-style: italic;
+    font-size: 13px; color: rgba(255,255,255,0.72); font-style: italic;
     margin-bottom: 8px; max-width: 500px;
 }
 
@@ -212,12 +233,12 @@ body {
 
 .profile-meta {
     display: flex; align-items: center; gap: 16px;
-    font-size: 11px; color: rgba(255,255,255,0.18);
+    font-size: 11px; color: rgba(255,255,255,0.55);
 }
 
 .profile-meta-sep {
     width: 3px; height: 3px; border-radius: 50%;
-    background: rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.35);
 }
 
 /* ── Bio Editor ─────────────────────────────────────────────── */
@@ -807,8 +828,8 @@ body .pf-tabs .world-tab.active.casino { border-color: rgba(212,54,74,0.35); col
     .pvp-stats-grid { grid-template-columns: repeat(2, 1fr); }
     .pvp-records { grid-template-columns: 1fr; }
     .profile-header-inner { flex-direction: column; text-align: center; }
-    .profile-name-row { justify-content: center; }
-    .profile-row-2 { justify-content: center; }
+    .profile-name-row, .profile-name, .profile-badges { justify-content: center; }
+    .profile-row-2, .profile-clan, .profile-clan-chip, .bio-edit-row { justify-content: center; }
     .profile-status { justify-content: center; }
     .profile-meta { justify-content: center; }
     .profile-social { margin: 8px auto 0; justify-content: center; }
@@ -909,16 +930,47 @@ body .pf-tabs .world-tab.active.casino { border-color: rgba(212,54,74,0.35); col
 .pf-line { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; font-size: 12px; color: rgba(255,255,255,0.55); }
 .pf-line strong { font-weight: 600; text-align: right; color: var(--text-bright, #eeeef0); }
 
+/* Showcase */
+.pf-showcase { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+.pf-card {
+    flex: 1 1 30%; min-width: 0; display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 12px;
+    background: linear-gradient(150deg, var(--rank-dim), transparent 65%), var(--bg-card, #111114);
+    border: 1px solid var(--rank-border); box-shadow: inset 0 2px 0 -1px var(--rank-border);
+}
+.pf-by-four .pf-card { flex-basis: 22%; }
+.pf-card-icon {
+    flex: 0 0 42px; height: 42px; display: flex; align-items: center; justify-content: center; border-radius: 9px;
+    background: var(--rank-dim); border: 1px solid var(--rank-border);
+}
+.pf-card-icon img { max-width: 26px; max-height: 26px; min-width: 20px; object-fit: contain; image-rendering: pixelated; }
+.pf-card-gem { width: 13px; height: 13px; transform: rotate(45deg); background: linear-gradient(135deg, var(--rank-primary), var(--rank-secondary)); }
+.pf-card-text { min-width: 0; }
+.pf-card-value { font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; line-height: 1.25; color: #fff; }
+.pf-card-value small { margin-left: 5px; font-family: 'Outfit', sans-serif; font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.6); }
+.pf-card-label { font-size: 12px; line-height: 1.3; color: rgba(255,255,255,0.72); overflow-wrap: anywhere; }
+.pf-pin {
+    display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; margin-bottom: 20px; padding: 18px;
+    border: 1px dashed var(--rank-border); border-radius: 12px; font-size: 14px; color: var(--text-bright, #eeeef0);
+}
+.pf-customise {
+    padding: 7px 16px; border-radius: 7px; border: 1px solid var(--rank-border); cursor: pointer;
+    font: 600 13px 'Outfit', sans-serif; color: var(--rank-primary); background: var(--rank-dim);
+}
+.pf-customise:hover { border-color: var(--rank-primary); }
+
 /* Bosses */
 .pf-boss { gap: 10px; }
 .pf-boss .kc-name { flex: 1; min-width: 0; font-size: 12px; }
-.pf-boss .kc-value { min-width: 44px; text-align: right; }
+.pf-boss .kc-value { min-width: 48px; text-align: right; }
 .pf-boss-icon { flex: 0 0 22px; width: 22px; height: 22px; object-fit: contain; image-rendering: pixelated; }
 .pf-boss-none {
     display: inline-flex; align-items: center; justify-content: center; border-radius: 4px;
     font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.5);
     background: var(--bg-elevated, #18181c); border: 1px solid rgba(255,255,255,0.10);
 }
+.pf-boss-heads { margin-bottom: 6px; }
+.pf-boss-head { display: flex; justify-content: flex-end; gap: 10px; padding: 0 13px; font-size: 11px; color: rgba(255,255,255,0.6); }
+.pf-boss-head span:last-child { min-width: 48px; text-align: right; }
 .pf-time { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: rgba(255,255,255,0.55); }
 
 /* Quests */
@@ -938,12 +990,18 @@ body .pf-tabs .world-tab.active.casino { border-color: rgba(212,54,74,0.35); col
 .pf-cells { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .pf-capes { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; }
 .pf-cape {
-    display: flex; align-items: center; justify-content: center; height: 38px; border-radius: 8px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 9px 2px 7px; border-radius: 8px;
     background: var(--bg-card, #111114); border: 1px solid var(--border, rgba(255,255,255,0.05));
 }
-.pf-cape img { width: 20px; height: 20px; object-fit: contain; image-rendering: pixelated; filter: grayscale(1); opacity: 0.45; }
+.pf-cape span { font-size: 10px; line-height: 1.2; color: rgba(255,255,255,0.6); }
+.pf-cape.lit span { color: var(--text-bright, #eeeef0); }
+/* The thin light edge keeps the black sprites (Agility, Thieving, Hunter) visible */
+.pf-cape img {
+    width: 20px; height: 20px; object-fit: contain; image-rendering: pixelated;
+    filter: grayscale(1) brightness(1.5) drop-shadow(0 0 1px rgba(255,255,255,0.8)); opacity: 0.6;
+}
 .pf-cape.lit { background: var(--rank-dim); border-color: var(--rank-border); }
-.pf-cape.lit img { filter: none; opacity: 1; }
+.pf-cape.lit img { filter: drop-shadow(0 0 1px rgba(255,255,255,0.6)); opacity: 1; }
 .pf-logs { margin-top: 8px; }
 .pf-log { gap: 12px; }
 .pf-log .kc-name { font-size: 12px; min-width: 0; }
@@ -958,5 +1016,9 @@ body .pf-tabs .world-tab.active.casino { border-color: rgba(212,54,74,0.35); col
 @media (max-width: 500px) {
     .pf-tiles-5, .pf-tiles-6 { grid-template-columns: repeat(3, 1fr); }
     .pf-tiles .quick-stat-value { font-size: 15px; }
-    .pf-capes { grid-template-columns: repeat(8, 1fr); }
+    .pf-capes { grid-template-columns: repeat(4, 1fr); }
+    .pf-boss-head:last-child:not(:first-child) { display: none; }
+    .pf-card, .pf-by-four .pf-card { flex-basis: 40%; padding: 12px 10px; gap: 10px; }
+    .pf-card-icon { flex-basis: 34px; height: 34px; }
+    .pf-card-value { font-size: 17px; }
 }

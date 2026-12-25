@@ -2,11 +2,11 @@
 (function () {
     'use strict';
 
-    const { SKILLS, MAX_TOTAL, gradeBadge, section, empty } = Profile;
+    const { SKILLS, MAX_TOTAL, gradeBadge, section, empty, hasEco, NO_ECO } = Profile;
     const { formatNumber, formatShort } = ProfileModel;
 
     function render(box, data) {
-        box.innerHTML = section('Skills', renderSkillsGrid(Profile.eco(data).skills));
+        box.innerHTML = section('Skills', hasEco(data) ? renderSkillsGrid(Profile.eco(data).skills) : empty(NO_ECO));
     }
 
     function renderSkillsGrid(skills) {

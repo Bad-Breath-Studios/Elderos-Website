@@ -44,15 +44,12 @@
         { key: 'runecraft',    name: 'Runecraft',     icon: '/shared/sprites/skills/runecrafting.png' },
         { key: 'slayer',       name: 'Slayer',        icon: '/shared/sprites/skills/slayer.png' },
         { key: 'farming',      name: 'Farming',       icon: '/shared/sprites/skills/farming.png' },
-        { key: 'augmentation', name: 'Augmentation',   icon: '/shared/sprites/skills/augmentation.png' },
+        { key: 'augmentation', name: 'Artifice',      icon: '/shared/sprites/skills/augmentation.png' },
         { key: 'hunter',       name: 'Hunter',        icon: '/shared/sprites/skills/hunter.png' },
     ];
 
     // Every skill at 99
     const MAX_TOTAL = 2277;
-
-    // Names the game server uses that differ from the ones above
-    const SKILL_ALIASES = { artifice: 'augmentation' };
 
     const STAFF_MAP = {
         OWNER: 'Owner', CO_OWNER: 'Co-owner', DEVELOPER: 'Developer', MANAGER: 'Manager',
@@ -169,10 +166,14 @@
         return (data.worlds && data.worlds.eco) || {};
     }
 
+    function hasEco(data) {
+        return !!(data.worlds && data.worlds.eco);
+    }
+
     // A skill's entry in SKILLS from its display name, or undefined
     function skillByName(name) {
         const key = String(name || '').toLowerCase();
-        return SKILLS.find(s => s.name.toLowerCase() === (SKILL_ALIASES[key] || key));
+        return SKILLS.find(s => s.name.toLowerCase() === key);
     }
 
     // `sub` and `body` are HTML
@@ -228,6 +229,7 @@
             </div>`;
     }
 
+    const NO_ECO = 'No economy data yet.';
     const NO_SUMMARY = 'Updates the next time this player logs in.';
 
     // When the game server last wrote the summary, or why there is none
@@ -258,6 +260,7 @@
             renderSearch(root);
         } else {
             renderLoading(root);
+            getCatalogue(); // asked for now, so it is there soon after the profile
             await fetchProfile(username, root);
         }
     }
@@ -474,6 +477,23 @@
         input.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
     }
 
+    // === Preset catalogue ===
+    let catalogue = null;
+
+    // Asked for once per page; null when it could not be loaded
+    function getCatalogue() {
+        catalogue ??= fetch(`${API_BASE}/api/v1/profile/presets`)
+            .then(res => {
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                return res.json();
+            })
+            .catch(err => {
+                console.warn('Preset catalogue fetch failed:', err);
+                return null;
+            });
+        return catalogue;
+    }
+
     // === Fetch Profile ===
     async function fetchProfile(username, root) {
         try {
@@ -529,6 +549,7 @@
         bindLikeButton(data);
         window.addEventListener('hashchange', openTabFromHash);
         openTabFromHash();
+        getCatalogue().then(presets => ProfileStyleView.apply(data.style, presets));
     }
 
     // === Tabs ===
@@ -726,6 +747,11 @@
             badges += `<span class="badge badge-gamemode">${RATE_NAMES[data.xpRate]}</span>`;
         }
 
+        // Active in-game title, before or after the name
+        const { title } = eco(data).summary || {};
+        const titleHtml = title && title.text
+            ? `<span class="profile-title" style="color:${ProfileModel.safeColour(title.colour, 'inherit')}">${escapeHtml(title.text)}</span>` : '';
+
         // Online status
         let statusHtml;
         if (data.online) {
@@ -760,14 +786,19 @@
             <div class="profile-header">
                 <div class="profile-header-glow"></div>
                 <div class="profile-header-inner">
-                    <div class="profile-avatar">${avatarContent}</div>
+                    <div class="profile-avatar-frame"><div class="profile-avatar">${avatarContent}</div></div>
                     <div class="profile-info">
                         <div class="profile-name-row">
-                            <span class="profile-username${data.donatorRank && SHIMMER_RANKS.has(data.donatorRank.toUpperCase()) ? ' shimmer' : ''}">${escapeHtml(data.username)}</span>
+                            <div class="profile-name">
+                                ${title && title.before ? titleHtml : ''}
+                                <span class="profile-username${data.donatorRank && SHIMMER_RANKS.has(data.donatorRank.toUpperCase()) ? ' shimmer' : ''}">${escapeHtml(data.username)}</span>
+                                ${title && !title.before ? titleHtml : ''}
+                            </div>
                             <div class="profile-badges">${badges}</div>
                         </div>
                         <div class="profile-row-2">
                             <div class="profile-status">${statusHtml}</div>
+                            ${renderClan(data, isOwnProfile)}
                         </div>
                         <div class="bio-edit-row">
                             ${bioHtml}
@@ -792,6 +823,20 @@
                     </div>
                 </div>
             </div>`;
+    }
+
+    // `clan` is null when there is none or this viewer may not see it, so then nothing is said about it
+    function renderClan({ clan, clanPublic }, isOwnProfile) {
+        if (!clan) return '';
+        return `
+                            <div class="profile-clan">
+                                <span class="profile-clan-chip" title="Clan">
+                                    <strong>${escapeHtml(clan.name)}</strong>
+                                    ${clan.tag ? `<span class="profile-clan-tag">${escapeHtml(clan.tag)}</span>` : ''}
+                                    ${clan.rank ? `<span class="profile-clan-rank">${escapeHtml(clan.rank)}</span>` : ''}
+                                </span>
+                                ${isOwnProfile && clanPublic === false ? '<span class="profile-clan-hidden">Hidden from others</span>' : ''}
+                            </div>`;
     }
 
     // Picture failed to load: show the initial instead
@@ -965,8 +1010,8 @@
     }
 
     window.Profile = {
-        API_BASE, SKILLS, ROMAN, MAX_TOTAL, ONLY_YOU, NO_SUMMARY,
-        escapeHtml, gradeBadge, showToast, isOwner, fetchPart, eco, skillByName,
+        API_BASE, SKILLS, ROMAN, MAX_TOTAL, ONLY_YOU, NO_SUMMARY, NO_ECO,
+        escapeHtml, gradeBadge, showToast, isOwner, fetchPart, eco, hasEco, getCatalogue, skillByName,
         section, empty, tile, tiles, bar, bossRow, summaryNote,
         refresh,
         tabs: {},
