@@ -3,9 +3,10 @@
    Turns parts of the game off and on, on every world.
    ============================================================ */
 const Switches = {
-    CATEGORIES: { economy: 'Items and trading', pvp: 'PvP', minigame: 'Minigames', raid: 'Raids', boss: 'Bosses' },
+    CATEGORIES: { economy: 'Items and trading', pvp: 'PvP', minigame: 'Minigames', raid: 'Raids', boss: 'Bosses', curio: 'Merged curios' },
     /** What happens to what is going on. */
     NOTES: {
+        curio: 'This merged curio stops working. Players who made it get their 50 points back; their two tier 5 curios stay.',
         trading: 'Open trades are cancelled and everyone keeps their items. Group Ironman storages are closed too.',
         marketplace: 'No new offers and no trades. Players can still cancel and collect.',
         stores: 'Open stores are closed.',
