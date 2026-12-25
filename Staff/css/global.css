@@ -396,6 +396,21 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
     color: var(--role-developer);
 }
 
+.badge-co_owner {
+    background-color: rgba(207, 117, 96, 0.15);
+    color: #f2a68c;
+}
+
+.badge-manager {
+    background-color: rgba(31, 154, 67, 0.15);
+    color: #46d67a;
+}
+
+.badge-head_moderator {
+    background-color: rgba(47, 116, 224, 0.15);
+    color: #5fa8ff;
+}
+
 .badge-administrator {
     background-color: rgba(59, 130, 246, 0.15);
     color: var(--role-administrator);
@@ -475,6 +490,24 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
     background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(220, 38, 38, 0.2));
     color: #ef4444;
     border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.rank-badge-coowner {
+    background: rgba(207, 117, 96, 0.2);
+    color: #f2a68c;
+    border: 1px solid rgba(207, 117, 96, 0.3);
+}
+
+.rank-badge-manager {
+    background: rgba(31, 154, 67, 0.2);
+    color: #46d67a;
+    border: 1px solid rgba(31, 154, 67, 0.3);
+}
+
+.rank-badge-headmod {
+    background: rgba(47, 116, 224, 0.2);
+    color: #5fa8ff;
+    border: 1px solid rgba(47, 116, 224, 0.3);
 }
 
 .rank-badge-developer {

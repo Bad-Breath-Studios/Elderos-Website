@@ -59,7 +59,7 @@
         $('logged-out').hidden = false;
     }
 
-    const STAFF_ROLES = ['OWNER', 'DEVELOPER', 'ADMINISTRATOR', 'MODERATOR', 'SUPPORT'];
+    const STAFF_ROLES = ['OWNER', 'CO_OWNER', 'DEVELOPER', 'MANAGER', 'ADMINISTRATOR', 'HEAD_MODERATOR', 'MODERATOR', 'SUPPORT'];
     const SNOWFLAKE = /^\d{5,25}$/;
     const AVATAR_HASH = /^(a_)?[0-9a-f]{32}$/;
 

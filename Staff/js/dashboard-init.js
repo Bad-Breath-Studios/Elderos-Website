@@ -195,7 +195,7 @@
         showNavItem('switches', Auth.hasPermission(CONFIG.PERMISSIONS.MANAGE_SWITCHES));
 
         // System (Developer+ role)
-        const isDev = user.role === 'DEVELOPER' || user.role === 'OWNER';
+        const isDev = Auth.hasRoleLevel(CONFIG.ROLES.DEVELOPER.level);
         showSection('nav-section-system', isDev);
         showNavItem('store-config', Auth.hasPermission(CONFIG.PERMISSIONS.MANAGE_STORE));
         showNavItem('system-logs', Auth.hasPermission(CONFIG.PERMISSIONS.VIEW_SYSTEM_LOGS));

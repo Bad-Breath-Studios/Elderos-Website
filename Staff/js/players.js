@@ -860,10 +860,11 @@ const Players = {
     getStaffRankIcon(staffRole) {
         const iconMap = {
             'OWNER': 'OWNER.png',
+            'CO_OWNER': 'CO_OWNER.png',
             'DEVELOPER': 'DEVELOPER.png',
             'MANAGER': 'MANAGER.png',
             'ADMINISTRATOR': 'ADMIN.png',
-            'HEAD_MODERATOR': 'MOD.png',
+            'HEAD_MODERATOR': 'HEAD_MOD.png',
             'MODERATOR': 'MOD.png',
             'SUPPORT': 'SUPPORT.png',
             'YOUTUBER': 'YOUTUBER.png'

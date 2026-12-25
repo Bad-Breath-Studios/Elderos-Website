@@ -323,6 +323,9 @@ body {
 .chip::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .chip--donator { --chip: var(--gold); }
 .chip--OWNER { --chip: #ef4444; }
+.chip--CO_OWNER { --chip: #cf7560; }
+.chip--MANAGER { --chip: #1f9a43; }
+.chip--HEAD_MODERATOR { --chip: #2f74e0; }
 .chip--DEVELOPER { --chip: #8b5cf6; }
 .chip--ADMINISTRATOR { --chip: #3b82f6; }
 .chip--MODERATOR { --chip: #22c55e; }

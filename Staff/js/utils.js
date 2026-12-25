@@ -288,10 +288,11 @@ const Utils = {
      */
     STAFF_RANK_ICONS: {
         'OWNER': 'OWNER.png',
+        'CO_OWNER': 'CO_OWNER.png',
         'DEVELOPER': 'DEVELOPER.png',
         'MANAGER': 'MANAGER.png',
         'ADMINISTRATOR': 'ADMIN.png',
-        'HEAD_MODERATOR': 'MOD.png',
+        'HEAD_MODERATOR': 'HEAD_MOD.png',
         'MODERATOR': 'MOD.png',
         'SUPPORT': 'SUPPORT.png',
         'YOUTUBER': 'YOUTUBER.png'
@@ -302,8 +303,11 @@ const Utils = {
      */
     STAFF_RANK_CLASSES: {
         'OWNER': 'owner',
+        'CO_OWNER': 'coowner',
         'DEVELOPER': 'developer',
+        'MANAGER': 'manager',
         'ADMINISTRATOR': 'admin',
+        'HEAD_MODERATOR': 'headmod',
         'MODERATOR': 'mod',
         'SUPPORT': 'support',
         'PLAYER': 'member'
@@ -335,7 +339,7 @@ const Utils = {
 
         const roleUpper = staffRole.toUpperCase();
         const badgeClass = this.STAFF_RANK_CLASSES[roleUpper] || 'member';
-        const label = this.capitalize(staffRole.replace('_', ' '));
+        const label = CONFIG.ROLES[roleUpper]?.label || this.capitalize(staffRole.replace('_', ' '));
         const iconFile = this.STAFF_RANK_ICONS[roleUpper];
 
         let iconHtml = '';

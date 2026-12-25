@@ -387,7 +387,7 @@
         applyPrelaunchClasses(lockedPages, regClosed, staff);
 
         if (siteLocked) {
-            const bypassRoles = ['ADMINISTRATOR', 'DEVELOPER', 'OWNER'];
+            const bypassRoles = ['ADMINISTRATOR', 'MANAGER', 'DEVELOPER', 'CO_OWNER', 'OWNER'];
             const canBypass = data.adminBypass && user && bypassRoles.includes(user.staffRole);
             if (!canBypass) {
                 window.location.replace('https://elderos.io');

@@ -47,7 +47,7 @@ const AshpireControls = {
         const container = document.getElementById('page-ashpire-controls');
         if (!container) return;
 
-        const roles = ['ALL', 'SUPPORT', 'MODERATOR', 'ADMINISTRATOR', 'DEVELOPER', 'OWNER'];
+        const roles = ['ALL', 'SUPPORT', 'MODERATOR', 'HEAD_MODERATOR', 'ADMINISTRATOR', 'MANAGER', 'DEVELOPER', 'CO_OWNER', 'OWNER'];
         const currentLockdownRole = data.lockdownMinRole || 'ALL';
 
         container.innerHTML = `

@@ -272,6 +272,31 @@
     50% { box-shadow: 0 0 18px rgba(139, 92, 246, 0.18), inset 0 1px 0 rgba(139, 92, 246, 0.1); }
 }
 
+/* CO-OWNER, MANAGER, HEAD MODERATOR - their icon colours, steady */
+.user-pill[data-rank="co_owner"] {
+    border-color: rgba(207, 117, 96, 0.35);
+    background: rgba(207, 117, 96, 0.08);
+}
+.user-pill[data-rank="co_owner"] .user-avatar { border-color: #cf7560; }
+.user-pill[data-rank="co_owner"] .user-avatar-initial { color: #cf7560; }
+.user-pill[data-rank="co_owner"] .user-name { color: #f2a68c; }
+
+.user-pill[data-rank="manager"] {
+    border-color: rgba(31, 154, 67, 0.35);
+    background: rgba(31, 154, 67, 0.08);
+}
+.user-pill[data-rank="manager"] .user-avatar { border-color: #1f9a43; }
+.user-pill[data-rank="manager"] .user-avatar-initial { color: #1f9a43; }
+.user-pill[data-rank="manager"] .user-name { color: #46d67a; }
+
+.user-pill[data-rank="head_moderator"] {
+    border-color: rgba(47, 116, 224, 0.35);
+    background: rgba(47, 116, 224, 0.08);
+}
+.user-pill[data-rank="head_moderator"] .user-avatar { border-color: #2f74e0; }
+.user-pill[data-rank="head_moderator"] .user-avatar-initial { color: #2f74e0; }
+.user-pill[data-rank="head_moderator"] .user-name { color: #5fa8ff; }
+
 /* ADMINISTRATOR — Blue with steady glow */
 .user-pill[data-rank="administrator"] {
     border-color: rgba(59, 130, 246, 0.3);

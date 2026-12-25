@@ -209,7 +209,7 @@ const Worlds = {
                 <button class="world-action-btn stop" data-world-id="${world.id}" data-type="agent" data-command="STOP" ${!isRunning ? 'disabled' : ''}>Stop</button>
                 <button class="world-action-btn restart" data-world-id="${world.id}" data-type="agent" data-command="RESTART" ${!isRunning ? 'disabled' : ''}>Restart</button>
                 <button class="world-action-btn update" data-world-id="${world.id}" data-type="agent" data-command="UPDATE" ${isUpdating ? 'disabled' : ''}>Update</button>
-                ${Auth.hasRoleLevel(4) ? `<button class="world-action-btn update-agent" data-world-id="${world.id}" data-type="agent" data-command="UPDATE_AGENT">Update Agent</button>` : ''}
+                ${Auth.hasRoleLevel(CONFIG.ROLES.DEVELOPER.level) ? `<button class="world-action-btn update-agent" data-world-id="${world.id}" data-type="agent" data-command="UPDATE_AGENT">Update Agent</button>` : ''}
             </div>
         `;
     },

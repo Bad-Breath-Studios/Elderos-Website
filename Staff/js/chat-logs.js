@@ -662,8 +662,8 @@ const ChatLogs = {
 
     // Staff rank icon filename map (matches Utils.STAFF_RANK_ICONS)
     STAFF_RANK_ICONS: {
-        'OWNER': 'OWNER.png', 'DEVELOPER': 'DEVELOPER.png', 'MANAGER': 'MANAGER.png',
-        'ADMINISTRATOR': 'ADMIN.png', 'HEAD_MODERATOR': 'MOD.png', 'MODERATOR': 'MOD.png',
+        'OWNER': 'OWNER.png', 'CO_OWNER': 'CO_OWNER.png', 'DEVELOPER': 'DEVELOPER.png', 'MANAGER': 'MANAGER.png',
+        'ADMINISTRATOR': 'ADMIN.png', 'HEAD_MODERATOR': 'HEAD_MOD.png', 'MODERATOR': 'MOD.png',
         'SUPPORT': 'SUPPORT.png', 'YOUTUBER': 'YOUTUBER.png'
     },
 

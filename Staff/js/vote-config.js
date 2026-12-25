@@ -29,7 +29,7 @@ const VoteConfigEditor = {
 
         // Dev+ check
         const user = Auth.getUser();
-        if (!user || (user.role !== 'DEVELOPER' && user.role !== 'OWNER')) {
+        if (!user || !Auth.hasRoleLevel(CONFIG.ROLES.DEVELOPER.level)) {
             Router.navigate('dashboard');
             return;
         }

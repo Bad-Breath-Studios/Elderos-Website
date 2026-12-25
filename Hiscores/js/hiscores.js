@@ -137,10 +137,11 @@
     // Badge image maps
     const STAFF_BADGES = {
         OWNER:          '/shared/sprites/staff-ranks/OWNER.png',
+        CO_OWNER:       '/shared/sprites/staff-ranks/CO_OWNER.png',
         DEVELOPER:      '/shared/sprites/staff-ranks/DEVELOPER.png',
         MANAGER:        '/shared/sprites/staff-ranks/MANAGER.png',
         ADMINISTRATOR:  '/shared/sprites/staff-ranks/ADMIN.png',
-        HEAD_MODERATOR: '/shared/sprites/staff-ranks/MOD.png',
+        HEAD_MODERATOR: '/shared/sprites/staff-ranks/HEAD_MOD.png',
         MODERATOR:      '/shared/sprites/staff-ranks/MOD.png',
         SUPPORT:        '/shared/sprites/staff-ranks/SUPPORT.png',
         YOUTUBER:       '/shared/sprites/staff-ranks/YOUTUBER.png',

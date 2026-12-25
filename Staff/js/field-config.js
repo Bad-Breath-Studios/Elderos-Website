@@ -42,7 +42,7 @@ const FieldConfig = {
 
         // Check permission (Developer or Owner only)
         const user = Auth.getUser();
-        if (!user || (user.role !== 'DEVELOPER' && user.role !== 'OWNER')) {
+        if (!user || !Auth.hasRoleLevel(CONFIG.ROLES.DEVELOPER.level)) {
             Utils.showToast('Access denied. Developer or Owner access required.', 'error');
             Router.navigate('dashboard');
             return;

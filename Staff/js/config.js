@@ -38,9 +38,12 @@ const CONFIG = {
 
     // Staff Roles (hierarchical order)
     ROLES: {
-        OWNER: { level: 5, color: '#ef4444', label: 'Owner' },
-        DEVELOPER: { level: 4, color: '#8b5cf6', label: 'Developer' },
-        ADMINISTRATOR: { level: 3, color: '#3b82f6', label: 'Administrator' },
+        OWNER: { level: 8, color: '#ef4444', label: 'Owner' },
+        CO_OWNER: { level: 7, color: '#cf7560', label: 'Co-owner' },
+        DEVELOPER: { level: 6, color: '#8b5cf6', label: 'Developer' },
+        MANAGER: { level: 5, color: '#1f9a43', label: 'Manager' },
+        ADMINISTRATOR: { level: 4, color: '#3b82f6', label: 'Administrator' },
+        HEAD_MODERATOR: { level: 3, color: '#2f74e0', label: 'Head Moderator' },
         MODERATOR: { level: 2, color: '#22c55e', label: 'Moderator' },
         SUPPORT: { level: 1, color: '#06b6d4', label: 'Support' }
     },
