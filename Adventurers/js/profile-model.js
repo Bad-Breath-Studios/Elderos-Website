@@ -140,23 +140,41 @@ const ProfileModel = (() => {
     const SPRITES = '/shared/sprites';
     const OWN = '/assets/showcase'; // item sprites cut from the shared sheet
 
+    const LABELS = {
+        totalLevel: 'Total Level',
+        combatLevel: 'Combat Level',
+        renownPoints: 'Renown Points',
+        pvpRating: 'PvP Rating',
+        achievementPoints: 'Achievement Points',
+        clueTotal: 'Clues Completed',
+        slayerTasks: 'Slayer Tasks',
+        collectionTotal: 'Collection Log',
+        castleRating: 'Castle Royale',
+        playtime: 'Playtime',
+    };
+
     const FIXED_CARDS = {
-        totalLevel: (eco) => card('Total Level', eco.totalLevel, `${SPRITES}/total-level.png`),
-        combatLevel: (eco) => card('Combat Level', eco.combatLevel, `${SPRITES}/combat-level.png`),
-        renownPoints: (eco, sum) => card('Renown Points', sum.renown?.points, `${OWN}/renown.png`),
-        pvpRating: (eco) => card('PvP Rating', eco.pvp?.rating, `${SPRITES}/minigames/tournament.png`),
-        achievementPoints: (eco, sum) => card('Achievement Points', sum.achievements?.points, `${OWN}/achievements.png`),
-        clueTotal: (eco, sum) => card('Clues Completed', clueTotal(sum.clues), `${OWN}/clues.png`),
-        slayerTasks: (eco, sum) => card('Slayer Tasks', sum.slayer?.tasks, `${SPRITES}/skills/slayer.png`),
-        collectionTotal: (eco, sum) => card('Collection Log', sum.collection?.got, `${OWN}/collection.png`),
-        castleRating: (eco, sum) => card('Castle Royale', sum.castle?.rating, `${OWN}/castle.png`),
-        playtime: (eco, sum, data) => card('Playtime', data.totalPlaytimeMinutes, `${OWN}/playtime.png`, formatPlaytime),
+        totalLevel: (eco) => card(LABELS.totalLevel, eco.totalLevel, `${SPRITES}/total-level.png`),
+        combatLevel: (eco) => card(LABELS.combatLevel, eco.combatLevel, `${SPRITES}/combat-level.png`),
+        renownPoints: (eco, sum) => card(LABELS.renownPoints, sum.renown?.points, `${OWN}/renown.png`),
+        pvpRating: (eco) => card(LABELS.pvpRating, eco.pvp?.rating, `${SPRITES}/minigames/tournament.png`),
+        achievementPoints: (eco, sum) => card(LABELS.achievementPoints, sum.achievements?.points, `${OWN}/achievements.png`),
+        clueTotal: (eco, sum) => card(LABELS.clueTotal, clueTotal(sum.clues), `${OWN}/clues.png`),
+        slayerTasks: (eco, sum) => card(LABELS.slayerTasks, sum.slayer?.tasks, `${SPRITES}/skills/slayer.png`),
+        collectionTotal: (eco, sum) => card(LABELS.collectionTotal, sum.collection?.got, `${OWN}/collection.png`),
+        castleRating: (eco, sum) => card(LABELS.castleRating, sum.castle?.rating, `${OWN}/castle.png`),
+        playtime: (eco, sum, data) => card(LABELS.playtime, data.totalPlaytimeMinutes, `${OWN}/playtime.png`, formatPlaytime),
     };
 
     // The picks to show: never more than the profile has slots for
     function showcaseKeys(data) {
         const keys = data && data.style && data.style.showcase;
         return Array.isArray(keys) ? keys.slice(0, data.showcaseSlots ?? DEFAULT_SLOTS) : [];
+    }
+
+    // The name of a fixed showcase key; null for any other key
+    function showcaseLabel(key) {
+        return has(LABELS, key) ? LABELS[key] : null;
     }
 
     function showcase(key, data, skills) {
@@ -180,9 +198,42 @@ const ProfileModel = (() => {
         return null;
     }
 
+    // === Customise editor ===
+    // The saved style as something to edit: a preset id or null per kind, and one entry per showcase slot ('' = empty).
+    // What the Hub would refuse now is left out, or nothing could be saved until the player finds and clears it.
+    function editorDraft(data, catalogue) {
+        const style = (data && data.style) || {};
+        const presets = (catalogue && catalogue.presets) || [];
+        const draft = {};
+        for (const kind of STYLE_KINDS) {
+            const preset = presets.find((p) => p && p.id === style[kind] && p.kind === kind);
+            draft[kind] = preset && unlocked(preset, data.donatorRank, catalogue) ? preset.id : null;
+        }
+        const count = (data && data.showcaseSlots) ?? DEFAULT_SLOTS;
+        const keys = Array.isArray(style.showcase) ? style.showcase.filter((k) => k && typeof k === 'string') : [];
+        const picks = [...new Set(keys)].slice(0, count);
+        draft.slots = Array.from({ length: count }, (_, i) => picks[i] || '');
+        return draft;
+    }
+
+    // The whole style to save (the Hub replaces all of it); null when a stat is picked twice
+    function styleBody(draft) {
+        const body = {};
+        for (const kind of STYLE_KINDS) body[kind] = draft[kind] || null;
+        body.showcase = draft.slots.filter(Boolean);
+        return new Set(body.showcase).size === body.showcase.length ? body : null;
+    }
+
+    // The lowest rank that has showcase slot `index` (from 0); null when no rank has it
+    function slotRank(index, catalogue) {
+        const ranks = (catalogue && catalogue.ranks) || [];
+        return ranks.find((rank) => slotsFor(rank, catalogue) > index) || null;
+    }
+
     return {
         TABS, STYLE_KINDS, parseTab, ticksToTime, bossIcon, presetClass, bannerUrl, chosenPreset, styleClasses, safeColour,
-        slotsFor, unlocked, showcaseKeys, showcase,
+        slotsFor, unlocked, showcaseKeys, showcase, showcaseLabel,
+        editorDraft, styleBody, slotRank,
         formatNumber, formatShort, formatPlaytime,
     };
 })();

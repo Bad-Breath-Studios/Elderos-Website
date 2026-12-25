@@ -67,5 +67,5 @@ const ProfileStyleView = (() => {
         e.target.getAnimations().filter(a => a.animationName === 'ps-hue').forEach(a => { a.startTime = 0; });
     });
 
-    return { apply };
+    return { apply, fill, HEADER_PARTICLES };
 })();

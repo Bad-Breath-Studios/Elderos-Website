@@ -86,7 +86,7 @@ test('presets fixture: the first catalogue, and presets.css dresses every one of
   const css = readFileSync(root + 'Adventurers/css/presets.css', 'utf8');
   assert.equal(PRESETS.presets.length, 29);
   for (const p of PRESETS.presets) {
-    assert.ok(new RegExp(`#profile-root\\.${M.presetClass(p.id)}[ .:{,)]`).test(css), p.id);
+    assert.ok(new RegExp(`:is\\(#profile-root, \\.ps-demo\\)\\.${M.presetClass(p.id)}[ .:{,)]`).test(css), p.id);
   }
 });
 
@@ -229,4 +229,46 @@ test('formatters', () => {
   assert.equal(M.formatPlaytime(undefined), '0h');
   assert.equal(M.formatPlaytime(75), '1h 15m');
   assert.equal(M.formatPlaytime(1570), '1d 2h');
+});
+
+// === Customise editor ===
+const NOTHING = { banner: null, frame: null, theme: null, pattern: null, nameStyle: null, effect: null };
+
+test('editorDraft: the saved style as something to edit', () => {
+  const data = { donatorRank: 'RUBY', showcaseSlots: 4,
+    style: { theme: 'theme_ruby', frame: 'frame_gold', nameStyle: null, showcase: ['totalLevel', 'boss:vorkath'] } };
+  assert.deepEqual(M.editorDraft(data, PRESETS),
+    { ...NOTHING, theme: 'theme_ruby', frame: 'frame_gold', slots: ['totalLevel', 'boss:vorkath', '', ''] });
+  assert.deepEqual(M.editorDraft({}, PRESETS), { ...NOTHING, slots: ['', '', ''] });
+});
+
+test('editorDraft leaves out what the Hub would refuse', () => {
+  const style = { theme: 'theme_gone', frame: 'theme_ruby', effect: 'effect_snow', pattern: 5,
+    showcase: ['totalLevel', 'totalLevel', null, 'playtime', 'pvpRating', 'clueTotal'] };
+  assert.deepEqual(M.editorDraft({ donatorRank: null, showcaseSlots: 3, style }, PRESETS),
+    { ...NOTHING, slots: ['totalLevel', 'playtime', 'pvpRating'] });
+});
+
+test('styleBody: always all six kinds and the showcase', () => {
+  assert.deepEqual(M.styleBody({ slots: [] }), { ...NOTHING, showcase: [] });
+  const body = M.styleBody({ ...NOTHING, theme: 'theme_ruby', slots: ['totalLevel', '', 'boss:vorkath', ''] });
+  assert.deepEqual(body, { ...NOTHING, theme: 'theme_ruby', showcase: ['totalLevel', 'boss:vorkath'] });
+  assert.deepEqual(Object.keys(body), ['banner', 'frame', 'theme', 'pattern', 'nameStyle', 'effect', 'showcase']);
+  assert.equal(JSON.parse(JSON.stringify(M.styleBody({ slots: [] }))).effect, null, 'null survives as JSON');
+});
+
+test('styleBody refuses the same stat twice', () => {
+  assert.equal(M.styleBody({ ...NOTHING, slots: ['totalLevel', '', 'totalLevel'] }), null);
+});
+
+test('slotRank: which rank opens a slot', () => {
+  assert.deepEqual([0, 2, 3, 4, 5, 6, 7].map((i) => M.slotRank(i, PRESETS)),
+    ['NONE', 'NONE', 'SAPPHIRE', 'DRAGONSTONE', 'DRAGONSTONE', 'ASCENDANT', 'ASCENDANT']);
+  assert.equal(M.slotRank(8, PRESETS), null);
+  assert.equal(M.slotRank(3, null), null);
+});
+
+test('showcaseLabel', () => {
+  for (const key of PRESETS.showcaseKeys) assert.equal(M.showcaseLabel(key), M.showcase(key, DATA(), SKILLS).label);
+  for (const none of ['nope', 'constructor', null]) assert.equal(M.showcaseLabel(none), null);
 });

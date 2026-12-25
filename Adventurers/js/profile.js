@@ -550,7 +550,10 @@
         bindLikeButton(data);
         window.addEventListener('hashchange', openTabFromHash);
         openTabFromHash();
-        getCatalogue().then(presets => ProfileStyleView.apply(data.style, presets));
+        getCatalogue().then(presets => {
+            ProfileStyleView.apply(data.style, presets);
+            ProfileEditor.init(data, presets);
+        });
     }
 
     // === Tabs ===

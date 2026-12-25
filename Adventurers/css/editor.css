@@ -1,0 +1,162 @@
+/* ================================================================
+   Elderos Adventurers — Customise editor (js/editor.js)
+   A side panel; the page stays in view beside it as the preview. Below 700px it is the whole screen.
+   The looks in the swatches come from presets.css (.ps-demo); only their size and place are set here.
+   ================================================================ */
+
+.ed { --ed-text: #eeeef0; --ed-soft: rgba(255,255,255,0.68); --ed-line: rgba(255,255,255,0.12); font-family: 'Outfit', sans-serif; color: var(--ed-text); }
+.ed [hidden] { display: none; }
+.ed-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ed button, .ed select { font-family: inherit; color: inherit; cursor: pointer; }
+.ed :is(button, a, select):focus-visible, .ed-open-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ── The button in the header: under views and likes ────────── */
+.profile-social.ed-has-btn { display: grid; grid-template-columns: auto auto; justify-content: end; }
+.ed-open-btn {
+    grid-column: 1 / -1; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--rank-border); cursor: pointer;
+    font: 600 13px 'Outfit', sans-serif; color: #fff; background: linear-gradient(var(--rank-dim), var(--rank-dim)), rgba(12,12,18,0.92); transition: border-color 200ms;
+}
+.ed-open-btn:hover { border-color: var(--rank-primary); }
+.rank-none :is(.ed-open-btn, .pf-customise) { border-color: rgba(255,255,255,0.28); color: #fff; }
+@media (max-width: 800px) { .profile-social.ed-has-btn { justify-content: center; } }
+
+/* ── Panel ──────────────────────────────────────────────────── */
+/* Over the navbar and its menus (up to 110), under the login window (200) */
+.ed { position: fixed; inset: 0; z-index: 150; pointer-events: none; }
+.ed-backdrop { position: absolute; inset: 0; pointer-events: auto; }
+.ed-panel {
+    position: absolute; inset: 0 0 0 auto; width: 440px; max-width: 100%; display: flex; flex-direction: column; pointer-events: auto; outline: none;
+    background: var(--bg-panel); border-left: 1px solid var(--ed-line); box-shadow: -18px 0 50px rgba(0,0,0,0.55); animation: ed-in 220ms ease-out;
+}
+@keyframes ed-in { from { transform: translateX(40px); opacity: 0; } }
+
+.ed-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 16px 12px 22px; }
+.ed-head h2 { font: 800 20px 'Cinzel', serif; letter-spacing: 1px; }
+.ed-close { width: 38px; height: 38px; border: none; border-radius: 8px; background: none; font-size: 26px; line-height: 1; color: var(--ed-soft) !important; }
+.ed-close:hover { background: rgba(255,255,255,0.07); color: #fff !important; }
+
+.ed-jump { display: flex; gap: 4px; padding: 0 18px 12px; border-bottom: 1px solid var(--ed-line); overflow-x: auto; scrollbar-width: none; flex-shrink: 0; }
+.ed-jump::-webkit-scrollbar { display: none; }
+.ed-jump button { flex: 1 0 auto; padding: 7px 9px; border-radius: 7px; border: 1px solid transparent; background: rgba(255,255,255,0.05); font-size: 13px; font-weight: 500; color: var(--ed-soft); }
+.ed-jump button:hover { color: #fff; border-color: var(--ed-line); }
+.ed-jump button:focus-visible { outline-offset: -2px; }
+
+.ed-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 4px 22px 22px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.22) transparent; transition: opacity 150ms; }
+.ed-body[inert] { opacity: 0.55; }
+.ed-group { padding-top: 20px; }
+.ed-group h3 { font: 700 16px 'Cinzel', serif; margin-bottom: 10px; }
+.ed-note { margin: -6px 0 10px; font-size: 13px; color: var(--ed-soft); }
+.ed-help { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--ed-line); font-size: 13px; color: var(--ed-soft); }
+.ed-help a { color: var(--accent); }
+
+/* ── Swatches ───────────────────────────────────────────────── */
+.ed-swatches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.ed-swatches.ed-kind-nameStyle, .ed-swatches.ed-kind-banner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ed-swatch { display: flex; flex-direction: column; border-radius: 10px; background: var(--bg-elevated); border: 1px solid var(--ed-line); overflow: hidden; transition: border-color 150ms; }
+.ed-swatch:not(.ed-locked):hover { border-color: rgba(255,255,255,0.32); }
+.ed-swatch:has(.ed-pick[aria-pressed="true"]) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.ed-swatch:has(.ed-pick:focus-visible) { outline: 2px solid #fff; outline-offset: 2px; }
+.ed-pick { flex: 1; display: flex; flex-direction: column; width: 100%; padding: 0; border: none; background: none; text-align: left; }
+.ed-pick:focus-visible { outline: none !important; }
+.ed-pick:disabled { cursor: default; }
+.ed-name { position: relative; display: block; padding: 7px 26px 8px 10px; font-size: 13px; font-weight: 500; line-height: 1.25; }
+.ed-pick[aria-pressed="true"] .ed-name::after { /* a tick, so the choice is not told by colour alone */
+    content: ''; position: absolute; right: 11px; top: 8px; width: 5px; height: 10px; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+
+/* Locked: the look itself at full strength, and the gem that opens it */
+.ed-lock {
+    display: flex; align-items: center; gap: 7px; margin-top: auto; padding: 7px 9px; font-size: 11.5px; line-height: 1.25; text-decoration: none;
+    color: var(--ed-text); background: linear-gradient(100deg, var(--rank-dim), transparent), rgba(0,0,0,0.28); border-top: 1px solid var(--rank-border); transition: background-color 150ms;
+}
+.ed-lock strong { display: inline-block; font-weight: 600; color: var(--rank-primary); }
+.ed-lock img { width: 24px; height: 24px; /* twice their size, so the pixels stay sharp */ image-rendering: pixelated; flex-shrink: 0; }
+.ed-lock:hover { background-color: var(--rank-dim); }
+.ed-lock:focus-visible { outline-offset: -2px !important; }
+
+/* ── What is in a swatch ────────────────────────────────────── */
+.ed-sample { position: relative; display: block; flex: 1 0 58px; overflow: hidden; background: var(--bg-card); }
+.ed-kind-frame .ed-sample { flex-basis: 92px; }
+.ed-kind-pattern .ed-sample, .ed-kind-effect .ed-sample { flex-basis: 72px; }
+.ed-sample .ps-backdrop, .ed-sample .ps-particles { position: absolute; z-index: 0; display: block; }
+.ed-sample .profile-header { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; border: none; border-radius: 0; box-shadow: none; }
+.ed-sample .profile-header-glow::before { height: 3px; }
+.ed-thumb { width: 100%; height: 100%; object-fit: cover; }
+
+/* Theme: a header in small, with a picture and two lines of text */
+.ed-mini { position: absolute; left: 12px; top: calc(50% - 10px); width: 24px; height: 24px; border-radius: 6px; background: linear-gradient(135deg, var(--rank-secondary), var(--rank-primary)); box-shadow: 0 0 14px var(--rank-glow); }
+.ed-mini::before, .ed-mini::after { content: ''; position: absolute; left: 33px; height: 5px; border-radius: 3px; }
+.ed-mini::before { top: 4px; width: 52px; background: var(--rank-primary); }
+.ed-mini::after { top: 15px; width: 34px; background: rgba(255,255,255,0.4); }
+
+.ed-sample .profile-avatar-frame { zoom: 0.62; }
+.ed-sample .profile-avatar { width: 84px; height: 84px; font-size: 34px; }
+.ed-sample .profile-username { max-width: calc(100% - 16px); padding: 2px 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; letter-spacing: 1px; }
+
+/* A pattern is faint on the page; in a small sample it has to be seen */
+.ed-sample .ps-pattern { -webkit-mask-image: none; mask-image: none; zoom: 0.7; filter: brightness(1.9); }
+.ed-sample:is(.ps-pattern-runes, .ps-pattern-stars) .ps-pattern { zoom: 0.45; filter: brightness(2.6); }
+.ed-sample .ps-particles { --far: 90px !important; } /* the page's is a whole screen */
+
+/* ── Showcase slots ─────────────────────────────────────────── */
+.ed-slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ed-slot { display: flex; align-items: stretch; min-width: 0; min-height: 42px; border-radius: 8px; border: 1px solid var(--ed-line); background: var(--bg-elevated); overflow: hidden; }
+.ed-slot:not(.ed-slot-locked):hover { border-color: rgba(255,255,255,0.32); }
+.ed-slot:focus-within { border-color: var(--accent); }
+.ed-slot-n { display: flex; align-items: center; justify-content: center; flex: 0 0 28px; font: 600 12px 'JetBrains Mono', monospace; color: var(--ed-soft); background: rgba(255,255,255,0.05); }
+.ed-slot select { flex: 1; min-width: 0; padding: 0 6px; border: none; background: transparent; font-size: 14px; text-overflow: ellipsis; color-scheme: dark; }
+.ed-slot select:focus-visible { outline-offset: -2px; }
+.ed-slot option, .ed-slot optgroup { background: var(--bg-elevated); color: var(--ed-text); }
+.ed-slot option:disabled { color: rgba(255,255,255,0.35); }
+.ed-slot .ed-lock { flex: 1; margin: 0; border-top: none; border-left: 1px solid var(--rank-border); }
+
+/* ── Bottom bar ─────────────────────────────────────────────── */
+.ed-foot { padding: 14px 22px; border-top: 1px solid var(--ed-line); background: var(--bg-elevated); }
+.ed-error:not(:empty) {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; padding: 10px 12px; border-radius: 8px;
+    font-size: 14px; line-height: 1.35; color: #ffd9d9; background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.5);
+}
+.ed-actions { display: flex; justify-content: flex-end; gap: 10px; }
+.ed-btn { padding: 10px 18px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.ed-btn:hover { border-color: rgba(255,255,255,0.4); }
+.ed .ed-save { color: #190a00; background: var(--accent); border-color: var(--accent); }
+.ed-save:hover { filter: brightness(1.12); }
+.ed-actions .ed-save { min-width: 96px; }
+.ed-btn[aria-disabled="true"] { opacity: 0.6; cursor: default; }
+.ed-preview { display: none; margin-right: auto; }
+.ed-back { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); pointer-events: auto; padding: 13px 24px; box-shadow: 0 6px 26px rgba(0,0,0,0.7); }
+
+/* ── Room for the page ──────────────────────────────────────── */
+@media (min-width: 1100px) { /* beside the panel */
+    .ed-is-open #profile-root { padding-right: 440px; }
+}
+@media (max-width: 1099px) { /* the panel covers part of the page or all of it, so it can step aside */
+    .ed-preview { display: block; }
+    .ed-previewing .ed-backdrop { display: none; }
+}
+@media (max-width: 699px) {
+    .ed-panel { width: 100%; border: none; }
+    .ed-head { padding: 12px 10px 10px 16px; }
+    .ed-jump { padding: 0 14px 10px; }
+    .ed-jump button { padding: 9px 11px; }
+    .ed-body { padding: 0 16px 20px; }
+    .ed-foot { padding: 12px 16px; }
+    .ed-btn { padding: 11px 16px; }
+    .ed-slot { min-height: 46px; }
+    .ed-slot select { font-size: 16px; } /* smaller text makes phones zoom in */
+    .ed-is-open { overflow: hidden; }
+    .ed-is-open:has(.ed-previewing) { overflow: auto; }
+}
+@media (max-width: 420px) {
+    .ed-swatches:not(.ed-kind-theme, .ed-kind-frame) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ed-slots { grid-template-columns: 1fr; gap: 8px; }
+    .ed-swatches { gap: 8px; }
+    .ed-lock { padding: 7px; gap: 5px; }
+    .ed-swatch .ed-lock img { width: 12px; height: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ed-panel { animation: none; }
+    /* Effects stand still in their swatch, so there is something to choose by */
+    .ed-sample .ps-particles i { animation: none !important; opacity: 0.9 !important; top: var(--y) !important; bottom: auto !important; }
+}
