@@ -189,7 +189,7 @@
     // Unlike the two above, a Hub that doesn't send the setting yet counts as public
     function renderClan(a) {
         const shown = a.clanPublic !== false;
-        $('clan-setting').hidden = false;
+        $('clan-setting').hidden = !a.username; // no account loaded
         $('clan-public').checked = shown;
         $('clan-public-note').textContent = shown
             ? 'Your clan, tag and rank show in your profile header.'

@@ -102,9 +102,10 @@ Combat, Progress, Marketplace and Casino, picked by `#hash` (`/<name>#skills`; `
 unit-tested), `js/tab-*.js` (one per tab, registered in `Profile.tabs`), `js/style.js` (puts the chosen presets on
 the page), `js/editor.js` (Customise); `css/profile.css`, `css/presets.css`, `css/editor.css`.
 **Data:** `GET /api/v1/profile/{username}`. Boss kills, PvP rating and clan are live; the rest is the game's profile
-summary, written every 5 minutes while online and at logout, so `summaryUpdatedAt` is "last changed", not "last seen".
+summary: written once at each session's start, then checked about every 5 minutes and at logout and written only if
+changed. So `summaryUpdatedAt` is the last write, neither "last changed" nor "last seen".
 **Privacy:** everything is public except three parts with a switch each on the Account page: market
-(`marketPublic`), casino (`casinoPublic`) and clan (`clanPublic`); a player still sees their own. The Marketplace tab
+(`marketPublic`), casino (`casinoPublic`) and clan (`clanPublic`); the player (and, for the clan, staff) still sees it. The Marketplace tab
 (open offers, `GET …/{username}/market`) and the Casino tab (`…/casino`: games, bet, gains, losses and profit, in all
 and per game) load when first opened.
 **Customise:** the owner picks presets and showcase stats with a live preview, saved with
