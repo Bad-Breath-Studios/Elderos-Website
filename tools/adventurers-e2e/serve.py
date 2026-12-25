@@ -10,13 +10,24 @@ usage: python serve.py <website-repo-root> [port] [--fixture <file.json>]
   The file is one profile response; its optional "_parts" object holds the /market and /casino answers.
   fixtures/presets.json answers /presets. A name in fixtures/variants.json (/Ascendant, /Freebie, ...) gets the
   profile with that entry's top-level fields put over it.
+
+Testing as a logged-in player (only with --fixture; the server listens on 127.0.0.1 only):
+- /__login?name=Ascendant gives the browser an unsigned token for that name and opens their profile as its owner.
+  /__logout takes it away again. No real Hub accepts such a token.
+- PUT /api/v1/profile/style checks the body the way the Hub does, simplified, and keeps the style in memory until the
+  server stops.
+- /__fail?code=<code> makes the next PUT fail: any error code of the endpoint, "server_error" (500, not JSON) or "drop"
+  (the connection closes).
+- /__puts lists the bodies of all PUTs so far.
 """
 import argparse
+import base64
 import http.server
 import json
 import os
 import re
 import time
+import urllib.parse
 
 parser = argparse.ArgumentParser()
 parser.add_argument("root")
@@ -33,11 +44,78 @@ CSP = re.search(r'Content-Security-Policy "([^"]+)"', _htaccess).group(1)
 CSP = CSP.replace("connect-src 'self'", "connect-src 'self' http://localhost:8084", 1)
 FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures")
 LANDING = {"mostLiked": [], "recentlyActive": [], "newest": []}
+KINDS = ["banner", "frame", "theme", "pattern", "nameStyle", "effect"]
+ERRORS = {  # code: (status, the Hub's text)
+    "unauthorized": (401, "Authentication required"),
+    "rate_limited": (429, "Too many requests. Please try again later."),
+    "invalid_body": (400, "That profile style could not be read."),
+    "unknown_preset": (400, "That style does not exist."),
+    "wrong_kind": (400, "That style does not fit there."),
+    "rank_too_low": (403, "Your donator rank has not unlocked that style."),
+    "too_many_slots": (400, "Your donator rank does not have that many showcase slots."),
+    "bad_showcase_key": (400, "That showcase stat cannot be used."),
+}
+saved_styles = {}  # lower-case name: style
+puts = []
+fail_next = []
 
 
 def read_json(path):  # read each time, so edits show on reload
     with open(path, encoding="utf-8") as f:
         return json.load(f)
+
+
+def load_profile(name):
+    profile = read_json(args.fixture)
+    profile.update(read_json(os.path.join(FIXTURES, "variants.json")).get(name.lower(), {}))
+    if name.lower() in saved_styles:
+        profile["style"] = saved_styles[name.lower()]
+    return profile
+
+
+def make_token(name):
+    part = lambda value: base64.b64encode(json.dumps(value).encode()).decode()
+    return f"{part({'alg': 'none'})}.{part({'username': load_profile(name)['username'], 'variant': name, 'exp': int(time.time()) + 86400})}.test"
+
+
+def token_name(header):
+    try:
+        return json.loads(base64.b64decode(header.removeprefix("Bearer ").split(".")[1]))["variant"]
+    except (AttributeError, IndexError, KeyError, ValueError):
+        return None
+
+
+def check_style(raw, rank):
+    """(style, None) or (None, error code)"""
+    try:
+        body = json.loads(raw) if len(raw) <= 4096 else None
+    except ValueError:
+        body = None
+    if not isinstance(body, dict):
+        return None, "invalid_body"
+    catalogue = read_json(os.path.join(FIXTURES, "presets.json"))
+    ranks = catalogue["ranks"]
+    level = ranks.index(rank) if rank in ranks else 0
+    presets = {p["id"]: p for p in catalogue["presets"]}
+    style = {}
+    for kind in KINDS:
+        choice = body.get(kind)
+        if choice is not None:
+            if choice not in presets:
+                return None, "unknown_preset"
+            if presets[choice]["kind"] != kind:
+                return None, "wrong_kind"
+            if ranks.index(presets[choice]["rank"]) > level:
+                return None, "rank_too_low"
+        style[kind] = choice
+    keys = body.get("showcase") or []
+    slots = [n for r, n in catalogue["showcaseSlots"].items() if ranks.index(r) <= level][-1]
+    if len(keys) > slots:
+        return None, "too_many_slots"
+    if len(set(keys)) < len(keys) or not all(k in catalogue["showcaseKeys"] or re.match(r"(skill|boss):\w+$", k) for k in keys):
+        return None, "bad_showcase_key"
+    style["showcase"] = keys
+    return {"style": style, "showcaseSlots": slots}, None
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -48,11 +126,45 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         path = self.path.split("?", 1)[0].rstrip("/")
         if args.fixture and (path == API or path.startswith(API + "/")):
             return self.send_api(path[len(API) + 1:].split("/"))
+        if args.fixture and path.startswith("/__"):
+            return self.test_switch(path, dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query)))
         return super().do_GET()
 
+    def test_switch(self, path, query):
+        if path in ("/__login", "/__logout"):
+            name = query.get("name", "")
+            cookie = urllib.parse.quote(make_token(name)) if path == "/__login" else "; Max-Age=0"
+            here = f"http://127.0.0.1:{args.port}"
+            self.send_response(302)
+            self.send_header("Set-Cookie", f"elderos_token={cookie}; Path=/; SameSite=Lax")
+            self.send_header("Location", f"/{urllib.parse.quote(name)}?api={here}")
+            self.send_header("Content-Length", "0")
+            return self.end_headers()
+        if path == "/__fail":
+            fail_next[:] = [query["code"]]
+        self.send_json(200, puts)
+
+    def do_PUT(self):
+        raw = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+        if not args.fixture or self.path != API + "/style":
+            return self.send_json(404, {"success": False, "error": "not_found"})
+        puts.append(raw.decode("utf-8", "replace"))
+        forced = fail_next.pop() if fail_next else None
+        if forced == "drop":
+            self.close_connection = True
+            return
+        if forced == "server_error":
+            return self.send_error(500)
+        name = token_name(self.headers.get("Authorization"))
+        saved, code = check_style(raw, load_profile(name).get("donatorRank")) if name else (None, "unauthorized")
+        if forced or code:
+            status, message = ERRORS[forced or code]
+            return self.send_json(status, {"success": False, "error": forced or code, "message": message})
+        saved_styles[name.lower()] = saved["style"]
+        self.send_json(200, {"success": True, **saved})
+
     def send_api(self, parts):
-        profile = read_json(args.fixture)
-        profile.update(read_json(os.path.join(FIXTURES, "variants.json")).get(parts[0].lower(), {}))
+        profile = load_profile(parts[0])
         answers = profile.pop("_parts", {})
         eco = (profile.get("worlds") or {}).get("eco") or {}
         if eco.get("summaryUpdatedAt"):  # always "5 minutes ago", whatever the file says
@@ -67,6 +179,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             status, body = 200, answers[parts[1]]
         else:
             status, body = 404, {"success": False, "error": "not_found"}
+        self.send_json(status, body)
+
+    def send_json(self, status, body):
         data = json.dumps(body).encode()
         self.send_response(status)
         self.send_header("Content-Type", "application/json")

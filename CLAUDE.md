@@ -100,6 +100,10 @@ Public player profiles (`/<name>`): header, world tabs and a Marketplace tab wit
 (`GET /api/v1/profile/{username}/market`, loaded when the tab opens). Players hide it with "Show on my profile" on
 the Account page (`marketPublic`); they still see their own. The Casino tab (`/casino`, `casinoPublic`)
 works the same way: games, bet, gains, losses and profit, in all and per game.
+The owner gets a Customise button (`js/editor.js`): presets and showcase stats with a live preview, saved with
+`PUT /api/v1/profile/style`, which replaces the whole style. The looks are in `css/presets.css`, for the page and for the
+swatches (`.ps-demo`); a preset added to the Hub's catalogue needs its rule there.
+**Tests:** `node --test tools/adventurers-e2e/unit.test.mjs`, and `node tools/adventurers-e2e/e2e.mjs` (headless Chrome, no Hub).
 
 ### Store (`Store/`)
 The web store (replaces the launcher's store). Logged-out visitors see only the shared login card (`#store-gate`); the store (`#store-app`) loads after login. One page with hash tabs (`#featured`, `#limited`, one per product category, `#eldercoins`), two localStorage carts (`elderos_store_items`, `elderos_store_coins`), and `/checkout/success` + `/checkout/cancel` for Stripe Checkout (`returnTo:"web"`). Pure helpers in `js/store-model.js` and `js/carts.js` (unit tests: `node --test tools/store-e2e/unit.test.mjs`). Product images come from `https://api.elderos.io/assets/store/…` (allowed in the CSP). The header has one cart button (`#cart-btn`) that opens one panel (`#cart-panel`) with Items and Eldercoins tabs; `StoreModel.defaultCartTab` picks the tab it opens on. Bought items are collected in game with `::claim` (one claim per purchase, inventory only, on the product's world types); the purchase message says so.
