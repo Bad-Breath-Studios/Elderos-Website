@@ -48,6 +48,16 @@ include_items:
   - 5322  # Tomato seed: from seed packs
   - 5323  # Strawberry seed: from seed packs
   - 5310  # Krandorian seed: from seed packs
+  - 5098  # Nasturtium seed: from seed packs
+  - 5099  # Woad seed: from seed packs
+  - 5101  # Redberry seed: from seed packs
+  - 5102  # Cadavaberry seed: from seed packs
+  - 5103  # Dwellberry seed: from seed packs
+  - 5105  # Whiteberry seed: from seed packs
+  - 5291  # Guam seed: from seed packs
+  - 5292  # Marrentill seed: from seed packs
+  - 5293  # Tarromin seed: from seed packs
+  - 5282  # Mushroom spore: from seed packs
   # Rewards
   - 11849  # Mark of Grace: found on rooftop courses
   - 23490  # Larran's key: found while gathering in the Wilderness
