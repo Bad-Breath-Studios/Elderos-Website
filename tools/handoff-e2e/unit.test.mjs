@@ -14,18 +14,24 @@ const CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KH
 /** The user agent of the Elderos client's own browser. */
 const CLIENT = `${CHROME} ElderosClient/1 Safari/537.36`;
 
+/** As a browser does: a relative address that starts with // names another host, which replaceState refuses. */
+function sameOrigin(location, url) {
+  if (new URL(url, location.href).origin !== new URL(location.href).origin) throw new Error('SecurityError: ' + url);
+}
+
 /** Loads a fresh auth.js into a fake browser. Returns what it did. */
-function load({ hash = '', cookie = '', userAgent = CLIENT, framed = false, answer = { status: 200, body: { success: true, token: token({ sub: 'bob', origin: 'game', exp: soon() }), account: { username: 'bob' } } } } = {}) {
+function load({ pathname = '/', hash = '', cookie = '', userAgent = CLIENT, framed = false, answer = { status: 200, body: { success: true, token: token({ sub: 'bob', origin: 'game', exp: soon() }), account: { username: 'bob' } } } } = {}) {
   const calls = { fetches: [], replaced: [], reloads: 0, order: [] };
   const listeners = {};
   const store = new Map();
-  const location = { hostname: 'localhost', protocol: 'http:', pathname: '/', search: '?tab=x', hash, reload: () => { calls.reloads++; } };
+  const location = { hostname: 'localhost', protocol: 'http:', pathname, search: '?tab=x', hash, reload: () => { calls.reloads++; },
+    get href() { return `${this.protocol}//${this.hostname}${this.pathname}${this.search}${this.hash}`; } };
   globalThis.window = { location, addEventListener: (type, fn) => { listeners[type] = fn; } };
   window.self = window;
   window.top = framed ? {} : window;
   Object.defineProperty(globalThis, 'navigator', { value: { userAgent }, configurable: true });
   globalThis.location = location;
-  globalThis.history = { replaceState: (_s, _t, url) => { calls.replaced.push(url); calls.order.push('replace'); location.hash = ''; } };
+  globalThis.history = { replaceState: (_s, _t, url) => { sameOrigin(location, url); calls.replaced.push(url); calls.order.push('replace'); location.hash = ''; } };
   globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
   let jar = cookie;
   globalThis.document = {
@@ -58,7 +64,7 @@ test('only a whole fragment of 43 url-safe characters is a code', () => {
 test('a code is taken out of the address before the request, then swapped, stored and the page reloaded', async () => {
   const { calls, cookie } = load({ hash: '#handoff=' + CODE });
   await settle();
-  assert.deepEqual(calls.replaced, ['/?tab=x']);
+  assert.deepEqual(calls.replaced, ['http://localhost/?tab=x']);
   assert.deepEqual(calls.order.slice(0, 2), ['replace', 'fetch']);
   assert.equal(calls.fetches.length, 1);
   assert.match(calls.fetches[0].url, /\/api\/auth\/handoff$/);
@@ -79,7 +85,7 @@ test('someone already logged in is never replaced, but the code still leaves the
   const existing = 'elderos_token=' + encodeURIComponent(token({ sub: 'alice', exp: soon() }));
   const { calls, cookie } = load({ hash: '#handoff=' + CODE, cookie: existing });
   await settle();
-  assert.deepEqual(calls.replaced, ['/?tab=x']);
+  assert.deepEqual(calls.replaced, ['http://localhost/?tab=x']);
   assert.equal(calls.fetches.length, 0);
   assert.equal(cookie(), existing);
 });
@@ -87,7 +93,7 @@ test('someone already logged in is never replaced, but the code still leaves the
 test('a malformed handoff fragment is removed and never sent; other fragments are left alone', async () => {
   const bad = load({ hash: '#handoff=short' });
   await settle();
-  assert.deepEqual(bad.calls.replaced, ['/?tab=x']);
+  assert.deepEqual(bad.calls.replaced, ['http://localhost/?tab=x']);
   assert.equal(bad.calls.fetches.length, 0);
   const other = load({ hash: '#security' });
   await settle();
@@ -109,7 +115,7 @@ test('a code that arrives on a page already open is taken too', async () => {
   assert.deepEqual(calls.replaced, []);
   hashTo('#handoff=' + CODE);
   await settle();
-  assert.deepEqual(calls.replaced, ['/?tab=x']);
+  assert.deepEqual(calls.replaced, ['http://localhost/?tab=x']);
   assert.deepEqual(calls.fetches.map((f) => f.body), [{ code: CODE }]);
   assert.equal(calls.reloads, 1);
 });
@@ -198,7 +204,35 @@ test('when the address cannot be rewritten in place, it is replaced without a hi
   globalThis.history.replaceState = () => { throw new Error('refused'); };
   hashTo('#handoff=' + CODE);
   await settle();
-  assert.deepEqual(replaced, ['/?tab=x#']);
+  assert.deepEqual(replaced, ['http://localhost/?tab=x#']);
+});
+
+for (const pathname of ['//evil.com/x', '//']) {
+  for (const inPlace of [true, false]) {
+    test(`removing the code from ${pathname} never leaves the site (${inPlace ? 'in place' : 'by replacing'})`, async () => {
+      const { calls, location, hashTo, Auth } = load({ pathname });
+      const went = [];
+      location.replace = (url) => { went.push(new URL(url, location.href).host); location.hash = ''; };
+      if (!inPlace) globalThis.history.replaceState = () => { throw new Error('refused'); };
+      hashTo('#handoff=' + CODE);
+      await settle();
+      assert.ok(Auth);
+      assert.deepEqual(went, inPlace ? [] : ['localhost']);
+      assert.deepEqual(calls.replaced, inPlace ? [`http://localhost${pathname}?tab=x`] : []);
+      assert.equal(calls.fetches.length, 1);
+    });
+  }
+}
+
+test('when the code cannot be removed from the address, nothing is thrown and it is never sent', async () => {
+  const { calls, location, hashTo, cookie } = load();
+  location.replace = () => { throw new Error('refused'); };
+  globalThis.history.replaceState = () => { throw new Error('refused'); };
+  assert.doesNotThrow(() => hashTo('#handoff=' + CODE));
+  await settle();
+  assert.equal(calls.fetches.length, 0);
+  assert.equal(cookie(), '');
+  assert.equal(globalThis.document.documentElement.style.visibility, undefined);
 });
 
 // ---- only the Elderos client's own browser signs in ----
@@ -218,7 +252,7 @@ for (const [where, options] of [['an ordinary browser', { userAgent: `${CHROME} 
     await settle();
     hashTo('#handoff=' + CODE);
     await settle();
-    assert.deepEqual(calls.replaced, ['/?tab=x', '/?tab=x']);
+    assert.deepEqual(calls.replaced, ['http://localhost/?tab=x', 'http://localhost/?tab=x']);
     assert.equal(calls.fetches.length, 0);
     assert.equal(calls.reloads, 0);
     assert.equal(cookie(), '');
@@ -259,3 +293,14 @@ test('News cannot be framed, and its policy says nothing else', () => {
   assert.match(htaccess, /Header always set X-Frame-Options "DENY"/);
   assert.equal(/Header always set Content-Security-Policy "([^"]*)"/.exec(htaccess)?.[1], "frame-ancestors 'none';");
 });
+
+for (const pathname of ['//evil.com/x', '//']) {
+  test(`a page opened at ${pathname} with a fragment stays on the site and Auth exists`, async () => {
+    const { calls, location, Auth } = load({ pathname, hash: '#handoff=x', userAgent: CHROME });
+    await settle();
+    assert.equal(typeof Auth.isLoggedIn, 'function');
+    assert.equal(location.hash, '');
+    assert.deepEqual(calls.replaced, [`http://localhost${pathname}?tab=x`]);
+    assert.equal(calls.fetches.length, 0);
+  });
+}

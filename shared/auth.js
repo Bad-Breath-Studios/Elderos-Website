@@ -147,11 +147,17 @@ const Auth = (() => {
     function takeHandoff() {
         const hash = window.location.hash || '';
         if (hash.indexOf('#handoff=') !== 0) return null;
+        // the whole address: a path on its own that starts with // is read as another site
+        const clean = window.location.href.split('#')[0];
         try {
-            history.replaceState(null, '', window.location.pathname + window.location.search);
+            history.replaceState(null, '', clean);
         } catch {
-            // no history entry may keep the code
-            window.location.replace(window.location.pathname + window.location.search + '#');
+            try {
+                // no history entry may keep the code
+                window.location.replace(clean + '#');
+            } catch {
+                return null; // a code still in the address is never sent
+            }
         }
         return handoffCode(hash);
     }

@@ -82,8 +82,10 @@ const home = createServer((req, res) => {
       return;
     }
     if (path.includes('..')) throw new Error('outside the site');
-    const body = readFileSync(join(root, path.startsWith('/shared/') ? '' : 'Home', path));
-    res.writeHead(200, { 'Content-Type': TYPES[path.split('.').pop()] || 'application/octet-stream', 'Content-Security-Policy': homeCsp, 'Cache-Control': 'no-store' });
+    // //... stands for any address Apache answers with index.html (ErrorDocument 404, SPA rewrites)
+    const file = path.startsWith('//') && !/\.\w+$/.test(path) ? '/index.html' : path;
+    const body = readFileSync(join(root, file.startsWith('/shared/') ? '' : 'Home', file));
+    res.writeHead(200, { 'Content-Type': TYPES[file.split('.').pop()] || 'application/octet-stream', 'Content-Security-Policy': homeCsp, 'Cache-Control': 'no-store' });
     res.end(body);
   } catch {
     res.writeHead(404).end();
@@ -553,9 +555,26 @@ async function run() {
     await send('Page.navigate', { url: `${HOME}/framer.html#${CODE}` });
     await waitFor(`document.querySelector('iframe').contentDocument.getElementById('shared-nav')`, 'the framed page', 8000);
     await sleep(500);
+    ok(await evaluate(`document.querySelector('iframe').contentWindow.eval('Auth.inElderosClient()')`), 'the framed page does not carry the marker');
     same(await evaluate(`document.querySelector('iframe').contentWindow.location.hash`), '', 'hash');
     same((await sentTo('/api/auth/handoff')).length, 0, 'handoff requests');
   });
+
+  // ---- a path that starts with // is not another host ----
+  for (const [number, path] of [[27, '//evil.com/login'], [28, '//']]) {
+    await check(`${number}. a fragment on ${path}: stays on our site, clean address, the page works`, async () => {
+      for (const [fragment, signsIn] of [['x', false], [CODE, true]]) {
+        await logOutHere();
+        await resetHub();
+        await send('Page.navigate', { url: `${HOME}${path}#handoff=${fragment}` });
+        await waitFor(`location.hash === '' && typeof Auth === 'object' && ${navReady}`, 'the page on our site', 8000);
+        await sleep(500);
+        same(await evaluate('location.origin + location.pathname'), HOME + path, 'address');
+        same((await sentTo('/api/auth/handoff')).length, signsIn ? 1 : 0, 'handoff requests');
+        same(await hasCookie(), signsIn, 'signed in');
+      }
+    });
+  }
 
   // ---- over the whole run ----
   const tokens = [aliceToken, 'eyJ']; // 'eyJ': how every base64 JSON token part begins
