@@ -1,48 +1,25 @@
 # Which items and monsters get a wiki page, on top of what the game export finds by itself.
 # The wiki shows only what exists in Elderos: a monster that stands on the map, has a real drop table
 # or has loot its fight code decides; and an item that a shop sells, a fight gives in code, is custom,
-# is dropped by a monster with a page, or is in a box with a page. So an item only an unlisted monster
-# or box gives needs no line here: it gets its page when that monster or box does.
+# is dropped by a monster with a page, is in a box with a page, is gathered from something that stands on
+# the map, or is made from items that all have a page. So an item only an unlisted monster or box gives, or
+# only a recipe with a missing material, needs no line here: it gets its page when that does.
 # A clue's reward casket gets its page by itself when staff have finished the clues of its tier.
 # These four lists correct that.
 # An entry is a name (any case) or an id (an item id, or one NPC id), one per line:
 #   - Name or id   # why it is here
 # Every entry needs its "# why" comment. A name or id the game data does not know stops the build.
 
-# Items players can get that the export finds no source for (skilling, rewards given by code).
-# By id, because several names also belong to copies nobody can get. Only the most looked-up ones so far:
-# most of what skills make, and most minigame rewards, still have to be added.
+# Items players can get that the export finds no source for: things only code gives, not a table.
+# By id, because several names also belong to copies nobody can get. Not for what the recipes already give.
+# Only the most looked-up ones so far: most minigame rewards, and what is made from them, still have to be added.
 include_items:
-  # Gathering
-  - 1511  # Logs: cut from trees
-  - 1519  # Willow logs: cut from trees
-  - 19669  # Redwood logs: cut from trees
-  - 434  # Clay: mined
-  - 438  # Tin ore: mined
-  - 1436  # Rune essence: mined
-  - 21347  # Amethyst: mined
-  - 317  # Raw shrimps: caught with Fishing
-  - 335  # Raw trout: caught with Fishing
-  - 331  # Raw salmon: caught with Fishing
-  - 377  # Raw lobster: caught with Fishing
-  - 371  # Raw swordfish: caught with Fishing
-  - 7944  # Raw monkfish: caught with Fishing
+  # Gathering and potions: the game's code gives them, no recipe in the export does
   - 3142  # Raw karambwan: caught with Fishing
-  - 257  # Ranarr weed: cleaned from a grimy herb
-  # Made with a skill
-  - 2349  # Bronze bar: smelted from ore
-  - 2351  # Iron bar: smelted from ore
-  - 315  # Shrimps: cooked
-  - 13441  # Anglerfish: cooked
-  - 2436  # Super attack(4): made with Herblore
-  - 2440  # Super strength(4): made with Herblore
-  - 2442  # Super defence(4): made with Herblore
-  - 12695  # Super combat potion(4): made with Herblore
-  - 12625  # Stamina potion(4): made with Herblore
-  - 11802  # Armadyl godsword: made from a blade and the general's hilt
-  - 11804  # Bandos godsword: made from a blade and the general's hilt
-  - 11806  # Saradomin godsword: made from a blade and the general's hilt
-  - 11808  # Zamorak godsword: made from a blade and the general's hilt
+  - 2436  # Super attack(4): put together from smaller doses (decanting)
+  - 2440  # Super strength(4): put together from smaller doses (decanting)
+  - 2442  # Super defence(4): put together from smaller doses (decanting)
+  - 12625  # Stamina potion(4): from smaller doses, or from Super energy(4), which also needs decanting
   # Caught or fished up, and opened for loot
   - 11238  # Baby impling jar: made by catching the impling
   - 11240  # Young impling jar: made by catching the impling
@@ -58,23 +35,6 @@ include_items:
   - 405  # Casket: fished up with a big net
   # Rewards
   - 11849  # Mark of Grace: found on rooftop courses
-  - 6529  # Tokkul: from the Fight Caves
-  - 6570  # Fire cape: from the Fight Caves
-  - 8851  # Warrior guild token: won from the armour machines in the Warriors' Guild
-  - 8844  # Bronze defender: won from the cyclopes in the Warriors' Guild
-  - 8845  # Iron defender: won from the cyclopes in the Warriors' Guild
-  - 8846  # Steel defender: won from the cyclopes in the Warriors' Guild
-  - 8847  # Black defender: won from the cyclopes in the Warriors' Guild
-  - 8848  # Mithril defender: won from the cyclopes in the Warriors' Guild
-  - 8849  # Adamant defender: won from the cyclopes in the Warriors' Guild
-  - 8850  # Rune defender: won from the cyclopes in the Warriors' Guild
-  - 12954  # Dragon defender: won from the Animated Champion
-  - 2412  # Saradomin cape: won in Kolodion's Trial
-  - 2413  # Guthix cape: won in Kolodion's Trial
-  - 2414  # Zamorak cape: won in Kolodion's Trial
-  - 21791  # Imbued Saradomin cape: made by Kolodion from a champion's heart
-  - 21793  # Imbued Guthix cape: made by Kolodion from a champion's heart
-  - 21795  # Imbued Zamorak cape: made by Kolodion from a champion's heart
   - 23490  # Larran's key: found while gathering in the Wilderness
 
 # Items that must not have a page (unused, staff-only, unreleased).
@@ -160,6 +120,19 @@ exclude_items:
   - 50483  # Elderian sceptre: needs all 13 regions reported, which can't be done yet
   - 50484  # Ring of Bells: needs all 13 regions reported, which can't be done yet
   - 50440  # Completionist cape: needs the quests of all 13 regions, which don't exist yet
+  # Made only at the barbarian anvil or by Otto Godblessed, and neither stands on the map yet. Take these lines
+  # out when they do. What is made from these (poisoned ones, the Dragon hunter lance) then comes back by itself.
+  - 1239  # Iron spear: only from the barbarian anvil, which stands nowhere yet
+  - 1241  # Steel spear: only from the barbarian anvil, which stands nowhere yet
+  - 1243  # Mithril spear: only from the barbarian anvil, which stands nowhere yet
+  - 1245  # Adamant spear: only from the barbarian anvil, which stands nowhere yet
+  - 11367  # Bronze hasta: only from the barbarian anvil, which stands nowhere yet
+  - 11369  # Iron hasta: only from the barbarian anvil, which stands nowhere yet
+  - 11371  # Steel hasta: only from the barbarian anvil, which stands nowhere yet
+  - 11373  # Mithril hasta: only from the barbarian anvil, which stands nowhere yet
+  - 11375  # Adamant hasta: only from the barbarian anvil, which stands nowhere yet
+  - 11377  # Rune hasta: only from the barbarian anvil, which stands nowhere yet
+  - 11889  # Zamorakian hasta: only Otto Godblessed makes it, and he stands nowhere yet
   # The same item cut for the other body type
   - 13641  # Farmer's boro trousers: the other one has the page
   - 13645  # Farmer's boots: the other one has the page
