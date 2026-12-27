@@ -11,6 +11,7 @@ Articles for wiki.elderos.io. Edited through git only. Built by `Elderos-Deploy/
 - `data/sample.json`: a small stand-in for the game data, used when a build is not given the real export.
 - `data/scope.yaml`: hand corrections to which items and monsters get a page.
 - `data/versions.yaml`: optional names for the versions of a monster.
+- `data/names.yaml`: clearer names for what things are gathered from and where they are made.
 - `data/pictures.yaml`: which monster picture to show when the drawn one is wrong.
 
 ## An article
@@ -39,7 +40,7 @@ Plain Markdown. Sections start with ## and ###.
 Items, monsters, drop tables, loot boxes and recipes (what skills make and gather) come from the game server's own data, exported in `Elderos-Server`
 with `gradlew :elderos:exportWikiData -Pout=<folder>` and given to the build with `--data <folder>/wiki-data.json`.
 Without `--data` the build uses `data/sample.json`. Both must be `version` 3; the build refuses any other version. The
-sample may lack ids that `scope.yaml` and `versions.yaml` name; the real export may not.
+sample may lack what `scope.yaml`, `versions.yaml` and `names.yaml` name; the real export may not.
 
 Every listed item and monster gets a page by itself (info box, examine text, then a monster's drops, or an item's
 "How to get it", "Dropped by", "Found in", "Loot" and "Used in", each only when it has something to show),
@@ -193,6 +194,32 @@ Don't type recipes: use `:::made_by` and `:::used_in`, so they follow the game.
 - The game's notes always show, each once: under its row when only that row has it, else under the table, with a
   number such as [1] in its rows unless all have it. A way that is only a note ("Costs 6 Renown points.") has no table.
 
+#### Clearer names for sources and places
+
+What something is gathered from, or made at, has the game's own name. Some of those say little ("Space" is a spot for a
+bird house). `data/names.yaml` gives them the name the wiki shows, each with a `# why` comment. It has three lists:
+
+```yaml
+objects:  # by object id
+  30565: Bird house spot  # "Space": where a bird house is put
+npcs:     # by NPC id
+  8523: Aerial fishing spot  # "Fishing spot" like all others, but fished with a cormorant
+places:   # by the game's name, exactly as the export has it
+  Hopper: Hopper (Motherlode Mine)  # the only hopper something is made at
+```
+
+- The ids are those of `from.ids` in the export; `objects` and `npcs` are apart because an object and an NPC can share an
+  id. One id of a source is enough: it names the whole source, everywhere it is used.
+- `places` changes only a `place` that is exactly that text.
+- An NPC with a new name still links to its page. It changes nothing else: not the page of a monster, nor its title.
+- Rows are put together by the name shown and everything else they show, so two sources given one name can become one line.
+- Say what a player would call it, and name a place only when the map or the Server code shows it is there. Don't put
+  numbers of the game in a name: they go stale.
+- Don't rename NPCs that have a personal name.
+
+The build stops on an id or place no recipe uses, a name that is the game's own already, two different names for one
+source, a line listed twice, an unknown list, or a line that is not `id: name` (`place: name`).
+
 ### Chances in a table of your own
 
 A body cell of `:::table` that starts with `{rarity}` gets the drop tables' colour: `{rarity} Always`, `{rarity} 1/25`.
@@ -276,6 +303,7 @@ The build stops and says what is wrong. The old preview stays as it was. These s
 - An article titled like an item or monster that does not claim it with `entity:`.
 - A name after `:::examine`.
 - A fault in `versions.yaml` (an NPC id listed twice is one), and with `--art` the same in `pictures.yaml`.
+- A fault in `names.yaml`, such as an id no recipe gathers from.
 - An art folder that is broken, or lacks a picture the wiki needs.
 - A navigation box that does not exist.
 - An info box line without `Name: value`.

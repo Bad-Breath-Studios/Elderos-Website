@@ -1,0 +1,54 @@
+# Clearer names for what things are gathered from and where they are made. The game's own names say little ("Space"), or
+# are the same for different things ("Chest"). Only what the wiki shows changes. One id of a source names all of it.
+# The rules are in Wiki/README.md ("Clearer names for sources and places"). Every line needs its "# why" comment.
+# A line that no recipe uses, or that says what the game says already, stops the build.
+
+# By game object id
+objects:
+  # Hunter
+  30565: Bird house spot  # "Space": the four spots where a bird house is put (BirdHouseLocs.spots)
+  30532: Herbiboar tunnel  # "Tunnel": where the tracks end and the herbiboar hides (HerbiboarLocs.tunnel)
+  # Four are "Burrow" and one is "Hole": the trail of a different animal starts at each (TrackingCreature)
+  19640: Polar kebbit hole  # trail_spawn_polar
+  19438: Common kebbit burrow  # trail_spawn1 to 3
+  19479: Feldip weasel burrow  # trail_spawn_jungle
+  19526: Desert devil burrow  # trail_spawn_desert
+  19492: Razor-backed kebbit burrow  # trail_spawn4 to 6
+
+  # Mining
+  26661: Ore vein (Motherlode Mine)  # "Ore vein": it gives only pay-dirt, and stands nowhere else (MlmLocs.veins)
+  # All nine are "Crashed Star"; each size asks for another level (StarTier)
+  41229: Crashed Star (size 1)  # star_size_one_star
+  41228: Crashed Star (size 2)  # star_size_two_star
+  41227: Crashed Star (size 3)  # star_size_three_star
+  41226: Crashed Star (size 4)  # star_size_four_star
+  41225: Crashed Star (size 5)  # star_size_five_star
+  41224: Crashed Star (size 6)  # star_size_six_star
+  41223: Crashed Star (size 7)  # star_size_seven_star
+  41021: Crashed Star (size 8)  # star_size_eight_star
+  41020: Crashed Star (size 9)  # star_size_nine_star
+
+  # Thieving: all are "Chest". Named by what they hold (ChestTarget) and where they stand on the map, December 2026.
+  # After a chest is moved or added there, look at these again: nothing checks the towns.
+  11735: Coin chest (Ardougne and Rellekka)  # trapchest1: two in Ardougne, one in Rellekka
+  11736: Nature rune chest (Ardougne and Rellekka)  # trapchest2: two in Ardougne, one in Rellekka
+  11737: Coin chest (Ardougne)  # trapchest3: one, upstairs at the market
+  11739: Blood rune chest (Ardougne Castle)  # trapchest5: two, upstairs in the castle
+
+# By NPC id
+npcs:
+  # Fishing: "Fishing spot" or "Rod Fishing spot", for different fish. Named by the options players see on the spot.
+  1514: Fishing spot (net, bait)  # the saltfish spots
+  394: Fishing spot (lure, bait)  # the freshfish spots
+  1510: Fishing spot (cage, harpoon)  # the rarefish spots
+  1511: Fishing spot (big net, harpoon)  # the memberfish spots
+  4316: Fishing spot (net, harpoon)  # the monkfish spot
+  # These give one kind of catch, so they are named by it
+  1535: Dark crab fishing spot  # crabs_52_59 and crabs_49_61: a cage, and only dark crabs
+  6825: Anglerfish fishing spot  # piscariliusfish: only anglerfish
+  8523: Aerial fishing spot  # fishing_spot_aerial: fished with a cormorant, not a rod
+
+# By the place's name in the export
+places:
+  Hopper: Hopper (Motherlode Mine)  # where pay-dirt goes in (MlmLocs.hopper)
+  Cooking stove: Cooking stove (Neypotzli)  # only for the food of the Moons of Peril (NeypotzliLocs.stove)
