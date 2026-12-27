@@ -142,6 +142,29 @@ td.rarity { white-space: nowrap; }
 .drop-heading { font-size: 0.85rem; font-weight: 600; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; margin: 14px 0 6px; }
 .drop-none, .drop-code, .drop-more, .drop-clues { color: var(--text-dim); font-style: italic; }
 
+/* --- Recipes: "How to get it" and "Used in" --- */
+.recipe-table th:first-child { width: auto; }
+.wiki-content .recipe-list { list-style: none; margin: 0; }
+.recipe-list li { padding: 4px 0; } /* icons of two lines never touch */
+.recipe-amount, .recipe-xp { color: var(--text-dim); }
+.recipe-thing { display: inline-flex; vertical-align: middle; flex-wrap: wrap; align-items: center; gap: 0 5px; } /* wraps only where the table is short of room */
+.recipe-amount { white-space: nowrap; }
+.recipe-xp { display: block; font-size: 0.85rem; white-space: nowrap; }
+.wiki-content .recipe-note { margin: 0 0 6px; color: var(--text-dim); font-style: italic; font-size: 0.9rem; }
+.wiki-table + .recipe-note, .recipe-more + .recipe-note { margin-top: -8px; } /* belongs to the table above */
+.wiki-content .recipe-notes .recipe-note { margin: 0; }
+.recipe-table tr:has(+ .recipe-notes) td { border-bottom: none; } /* a note and its row are one */
+.wiki-table .recipe-notes td { border-top: none; padding-top: 4px; padding-bottom: 6px; }
+.recipe-more { margin: 0 0 18px; }
+.recipe-more .wiki-table { margin: 10px 0 0; }
+.recipe-more > summary, .recipe-rest > summary { cursor: pointer; color: var(--accent); }
+.recipe-more > summary {
+    width: fit-content; padding: 7px 14px; font-weight: 600; font-size: 0.92rem;
+    background: var(--bg-elevated); border: 1px solid var(--border-hover); border-radius: var(--radius-sm);
+}
+.recipe-more > summary:hover { background: var(--accent-soft); }
+.recipe-more > summary:focus-visible, .recipe-rest > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
 /* --- Pictures and GIFs --- */
 .wiki-figure {
     width: fit-content; max-width: 100%; margin: 4px 0 18px; padding: 6px;

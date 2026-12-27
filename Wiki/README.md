@@ -36,19 +36,20 @@ Plain Markdown. Sections start with ## and ###.
 
 ## Where the data comes from
 
-Items, monsters, drop tables and loot boxes come from the game server's own data, exported in `Elderos-Server`
+Items, monsters, drop tables, loot boxes and recipes (what skills make and gather) come from the game server's own data, exported in `Elderos-Server`
 with `gradlew :elderos:exportWikiData -Pout=<folder>` and given to the build with `--data <folder>/wiki-data.json`.
-Without `--data` the build uses `data/sample.json`. Both must be `version` 2; the build refuses any other version. The
+Without `--data` the build uses `data/sample.json`. Both must be `version` 3; the build refuses any other version. The
 sample may lack ids that `scope.yaml` and `versions.yaml` name; the real export may not.
 
-Every listed item and monster gets a page by itself (info box, examine text, drops or "Dropped by" and "Found in"),
+Every listed item and monster gets a page by itself (info box, examine text, then a monster's drops, or an item's
+"How to get it", "Dropped by", "Found in", "Loot" and "Used in", each only when it has something to show),
 and `/w/Items/` and `/w/Monsters/` list them. A hand-written article takes the generated page's place only through
 its `entity:`. An article titled like an item or monster needs `entity:` with that same name; without it, or with a
 different one, the build stops.
 
 A monster is listed when it stands on the map, has a real drop table or has loot its fight code decides. An item is
 listed when players can get to it: a shop sells it, a fight gives it in code, it is custom, a **listed** monster drops
-it, or a **listed** loot box holds it. The reward casket of a clue is listed when staff have finished the clues of its
+it, a **listed** loot box holds it, or a usable recipe gives it. The reward casket of a clue is listed when staff have finished the clues of its
 tier (the export's `heldClueTiers` names the others); until then the items only it holds have no page either.
 `data/scope.yaml` corrects that with four lists (`include_items`, `exclude_items`, `include_monsters`,
 `exclude_monsters`), one name or id per line, each with a `# why` comment:
@@ -97,6 +98,12 @@ Any label: any value, links allowed
 :::found_in Item name
 :::
 
+:::made_by Item name
+:::
+
+:::used_in Item name
+:::
+
 :::table
 Header one | Header two
 cell | cell
@@ -113,7 +120,7 @@ cell | cell
 - Inside a block only `[[links]]` work: no bold, no Markdown links. For those in a table, use a normal Markdown table.
 - A picture is alone on its line, with no title and no spaces in the file name. The caption can hold `[[links]]`.
 - Blocks and pictures work even inside a code sample, so an article can't show this syntax.
-- `:::examine`, `:::drops`, `:::loot`, `:::dropped_by` and `:::found_in` without a name are about the article's
+- `:::examine`, `:::drops`, `:::loot`, `:::dropped_by`, `:::found_in`, `:::made_by` and `:::used_in` without a name are about the article's
   `entity:`. A title on `:::infobox` is optional then: it takes the entity's name.
 
 | Block | Shows |
@@ -123,6 +130,8 @@ cell | cell
 | `:::loot Name` | What a loot box item holds, with the chance per opening (the box's number of rolls is counted in). |
 | `:::dropped_by Name` | The monsters that drop an item: one row per monster, quantity and rarity, with the versions that have it. |
 | `:::found_in Name` | The loot boxes that hold an item. |
+| `:::made_by Name` | How players make and gather an item: materials, tools, place or source, skill, XP, quantity, chance. |
+| `:::used_in Name` | What an item is used for, as a material or as a tool: the product, the skill and the amount. |
 
 ### The automatic info box
 
@@ -162,12 +171,28 @@ checked against the Server code, with `{rarity}` cells for the chances.
 - "No drops in this form.": this version drops nothing, but another version of the monster does.
 - "Clue scrolls are not listed yet.": while any clue tier is held back.
 
+### Recipes
+
+Don't type recipes: use `:::made_by` and `:::used_in`, so they follow the game.
+
+- Only usable recipes show. To make something, every material and tool must be a listed item. To gather it, the source
+  must be on the map and every material (bait, a seed) listed; the tool need not be. With no usable recipe the block
+  shows nothing, so leave out its heading too.
+- `:::made_by` has up to three tables: "Made", "Gathered" and "Also comes from" (left over from making something
+  else, such as an empty vial or burnt food). Rows go by level. `:::used_in` goes by skill, then level.
+- Rows that would look the same are one row. Ways that differ only in their source or place share a row that names each.
+- After 30 rows the rest of a table is closed behind "Show N more"; in a cell with more than 8 lines, all after the sixth.
+- An empty "Chance" (–) means the item always comes, or that a note tells of its chance. A chance above 1/2 is a
+  percentage. A way that is only a note ("Costs 6 Renown points.") has no table. The game's notes always show: under the table when they hold for every row, else under their row.
+
+### Chances in a table of your own
+
 A body cell of `:::table` that starts with `{rarity}` gets the drop tables' colour: `{rarity} Always`, `{rarity} 1/25`.
 Put only the chance in the cell; with other words after it, it stays grey.
 
 Other numbers (damage, special attacks) are typed. Take them from the Server code, never from memory.
 
-Rarity colours: `Always`, and one or more `per kill` or `per opening`, are blue; a chance up to 1/25 green, up to 1/100
+Rarity colours: `Always`, and one or more `per kill` or `per opening`, are blue; a percentage counts as its chance; a chance up to 1/25 green, up to 1/100
 yellow, up to 1/1000 orange, rarer red. Anything else (`Unknown`, other text) stays grey.
 
 ## Drawn pictures
@@ -192,7 +217,7 @@ something, do both steps again.
 
 They show by themselves:
 
-- An item's icon: in its info box, and beside its name in drop and loot tables, `:::found_in`, the Items list and search.
+- An item's icon: in its info box, and beside its name in drop, loot and recipe tables, `:::found_in`, the Items list and search.
   A `[[link]]` gets one only when it is all a body cell of a `:::table` holds. In text, lists, info box lines, navigation
   boxes and Markdown tables a link has no icon.
 - A monster's picture: in the info box, one for each version.
@@ -232,9 +257,10 @@ The build stops and says what is wrong. The old preview stays as it was. These s
 - A picture file that is missing, or a picture not alone on its line.
 - An unknown `:::name`, or a line starting with `:::` that is not a block.
 - A block that is not closed.
-- Lines inside `:::drops`, `:::loot`, `:::dropped_by`, `:::found_in`, `:::examine` or `:::navbox`.
+- Lines inside `:::drops`, `:::loot`, `:::dropped_by`, `:::found_in`, `:::made_by`, `:::used_in`, `:::examine` or `:::navbox`.
 - A monster, item, version, box or `entity` that is not in the game data, or that the wiki does not list.
 - A `scope.yaml` entry the game data does not know.
+- An item whose `make` or `gather` reason and the recipes disagree, or a recipe naming an item the data lacks. Also in the sample.
 - A reserved title.
 - An article titled like an item or monster that does not claim it with `entity:`.
 - A name after `:::examine`.

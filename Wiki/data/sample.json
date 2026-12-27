@@ -25,6 +25,63 @@
       ]
     },
     {
+      "id": 9978,
+      "name": "Raw bird meat",
+      "examine": "This certainly needs cooking!",
+      "custom": false,
+      "value": 17,
+      "highAlch": 10,
+      "lowAlch": 6,
+      "weight": 0.15,
+      "stackable": false,
+      "tradeable": true,
+      "slot": null,
+      "bonuses": null,
+      "attackSpeed": null,
+      "requirements": [],
+      "reasons": [
+        "gather"
+      ]
+    },
+    {
+      "id": 10006,
+      "name": "Bird snare",
+      "examine": "A simple bird catcher.",
+      "custom": false,
+      "value": 5,
+      "highAlch": 3,
+      "lowAlch": 2,
+      "weight": 0.0,
+      "stackable": true,
+      "tradeable": true,
+      "slot": null,
+      "bonuses": null,
+      "attackSpeed": null,
+      "requirements": [],
+      "reasons": [
+        "shop"
+      ]
+    },
+    {
+      "id": 10088,
+      "name": "Red feather",
+      "examine": "A vivid red feather.",
+      "custom": false,
+      "value": 10,
+      "highAlch": 6,
+      "lowAlch": 4,
+      "weight": 0.002,
+      "stackable": true,
+      "tradeable": true,
+      "slot": null,
+      "bonuses": null,
+      "attackSpeed": null,
+      "requirements": [],
+      "reasons": [
+        "gather"
+      ]
+    },
+    {
       "id": 12954,
       "name": "Dragon defender",
       "examine": "A defensive weapon.",
@@ -60,8 +117,66 @@
         }
       ],
       "reasons": [
-        "code",
+        "code"
+      ]
+    },
+    {
+      "id": 21905,
+      "name": "Dragon bolts",
+      "examine": "Dragon crossbow bolts.",
+      "custom": false,
+      "value": 425,
+      "highAlch": 255,
+      "lowAlch": 170,
+      "weight": 0.018,
+      "stackable": true,
+      "tradeable": true,
+      "slot": "Ammo",
+      "bonuses": {
+        "attackStab": 0,
+        "attackSlash": 0,
+        "attackCrush": 0,
+        "attackMagic": 0,
+        "attackRanged": 0,
+        "defenceStab": 0,
+        "defenceSlash": 0,
+        "defenceCrush": 0,
+        "defenceMagic": 0,
+        "defenceRanged": 0,
+        "meleeStrength": 0,
+        "rangedStrength": 122,
+        "magicDamage": 0,
+        "prayer": 0
+      },
+      "attackSpeed": null,
+      "requirements": [
+        {
+          "skill": "Ranged",
+          "level": 64
+        }
+      ],
+      "reasons": [
         "make"
+      ]
+    },
+    {
+      "id": 21930,
+      "name": "Dragon bolts (unf)",
+      "examine": "Unfeathered dragon crossbow bolts.",
+      "custom": false,
+      "value": 141,
+      "highAlch": 84,
+      "lowAlch": 56,
+      "weight": 0.018,
+      "stackable": true,
+      "tradeable": true,
+      "slot": null,
+      "bonuses": null,
+      "attackSpeed": null,
+      "requirements": [],
+      "reasons": [
+        "drop",
+        "code"
       ]
     }
   ],
@@ -413,20 +528,31 @@
     },
     {
       "kind": "make",
-      "skills": [],
+      "skills": [
+        {
+          "skill": "Fletching",
+          "level": 84,
+          "xp": 120.0
+        }
+      ],
       "inputs": [
         {
-          "itemId": 22322,
-          "item": "Avernic defender",
-          "amount": 1
+          "itemId": 21930,
+          "item": "Dragon bolts (unf)",
+          "amount": 10
+        },
+        {
+          "itemId": 10088,
+          "item": "Red feather",
+          "amount": 10
         }
       ],
       "outputs": [
         {
-          "itemId": 12954,
-          "item": "Dragon defender",
-          "min": 1,
-          "max": 1,
+          "itemId": 21905,
+          "item": "Dragon bolts",
+          "min": 10,
+          "max": 10,
           "chance": null
         }
       ],
@@ -434,7 +560,7 @@
       "place": "",
       "from": null,
       "notes": [
-        "Takes the item apart with its Dismantle option."
+        "Made 10 at a time, or fewer when you have less."
       ]
     }
   ]
