@@ -13,7 +13,8 @@ exclude_items: []
 
 # Monsters players can fight that the export does not see (spawned by code). A name keeps every
 # version of the monster; an id keeps the version that has it.
-include_monsters: []
+include_monsters:
+  - The Animated Champion  # spawned by code inside the Warriors' Guild
 
 # Monsters that must not have a page. A name removes the whole monster. An id removes the whole
 # version it belongs to, including the other NPC ids with identical stats and drops.

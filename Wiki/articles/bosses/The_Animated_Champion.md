@@ -6,11 +6,8 @@ summary: The solo boss in the cellar of the Warriors' Guild. It drops the dragon
 :::infobox The Animated Champion
 image: champion.png
 Location: [[Warriors' Guild]] cellar
-Combat level: 386
-Hitpoints: 450
-Attack speed: 5 ticks (3 seconds)
 Max hit: 30 melee, 28 magic, 42 on marked tiles
-Immune to: Poison, venom
+Venom immunity: Yes
 Players: Solo
 Notable drop: Dragon defender
 :::
@@ -41,6 +38,8 @@ Rune | 50% to 25% | Spear | Crush | Lance
 Dragon | 25% to 0% | Greatsword | Nothing | All three
 :::
 
+Each form has its own defence bonuses. The tabs on the info box are the four forms, in the order of this table.
+
 **Steel.** The fight opens with the greatsword. Every fourth attack is a sweep that hits everything next to the Champion. Use a slash weapon.
 
 **Adamant.** The warhammer comes out at 75% health. Every fourth attack is a quake on the spot where you stand. Switch to a stab weapon.
@@ -68,7 +67,10 @@ Keeping your distance does not make you safe. Out of reach, fire takes the place
 
 ## Drops
 
-:::drops The Animated Champion
+:::table
+Item | Quantity | Rarity
+Bones | 1 | Always
+Dragon defender | 1 | 1/25, rising to certain on the 30th kill
 :::
 
 The chance of a dragon defender goes up while you wait for one. It is 1 in 25 (4%) for the first 10 kills, then rises by 1 percentage point with each kill, and the 30th kill always gives one. The count starts again after a drop.

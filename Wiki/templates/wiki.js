@@ -1,3 +1,48 @@
+/* Elderos Wiki: the version tabs over a monster's info box. A page can hold several switchers. */
+(function () {
+    'use strict';
+
+    document.querySelectorAll('.versions').forEach(function (box, number) {
+        var bar = box.querySelector(':scope > .version-tabs');
+        if (!bar) return;
+        var tabs = Array.prototype.slice.call(bar.querySelectorAll('.version-tab'));
+        var panels = Array.prototype.slice.call(box.querySelectorAll(':scope > .version-panel'));
+
+        function select(tab) {
+            var version = tab.getAttribute('data-version');
+            tabs.forEach(function (other) {
+                other.setAttribute('aria-selected', String(other === tab));
+                other.tabIndex = other === tab ? 0 : -1;   // Tab reaches the chosen one; arrows move between them
+            });
+            panels.forEach(function (panel) { panel.hidden = panel.getAttribute('data-version') !== version; });
+        }
+
+        bar.setAttribute('role', 'tablist');
+        tabs.forEach(function (tab, index) {
+            var id = 'versions-' + number + '-' + index;
+            tab.setAttribute('role', 'tab');
+            tab.id = id + '-tab';
+            panels.forEach(function (panel) {
+                if (panel.getAttribute('data-version') !== tab.getAttribute('data-version')) return;
+                panel.id = id + '-panel';
+                panel.setAttribute('role', 'tabpanel');
+                panel.setAttribute('aria-labelledby', tab.id);
+                tab.setAttribute('aria-controls', panel.id);
+            });
+            tab.addEventListener('click', function () { select(tab); });
+            tab.addEventListener('keydown', function (event) {
+                var step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+                if (!step) return;
+                event.preventDefault();
+                var next = tabs[(index + step + tabs.length) % tabs.length];
+                select(next);
+                next.focus();
+            });
+        });
+        if (tabs.length) select(tabs[0]);
+    });
+}());
+
 /* Elderos Wiki: search suggestions. The list of pages is /search.json, built with the wiki. */
 (function () {
     'use strict';

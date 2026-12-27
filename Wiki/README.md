@@ -8,7 +8,8 @@ Articles for wiki.elderos.io. Edited through git only. Built by `Elderos-Deploy/
 - `articles/<category>/<Title_with_underscores>/`: that article's pictures and GIFs. Same name as the `.md` file.
 - `navboxes/<name>.yaml`: a navigation box (`title`, `pages`), shared by the pages it lists. Every page must exist; this is checked when an article shows the box.
 - `templates/`: the page layout, styles and search script. After a change to `wiki.css` or `wiki.js`, raise its `?v=` in `page.html`.
-- `data/sample.json`: stand-in game data (items, monsters, drops) until the real export exists.
+- `data/sample.json`: a small stand-in for the game data, used when a build is not given the real export.
+- `data/scope.yaml`: hand corrections to which items and monsters get a page.
 
 ## An article
 
@@ -22,6 +23,7 @@ Plain Markdown. Sections start with ## and ###.
 ```
 
 - `title`: required. It must start with a letter or digit. Letters, digits, spaces, `'`, `(`, `)` and `-`. It makes the address (`/w/The_Animated_Champion/`), so two pages can't share one.
+  `Items` and `Monsters` are reserved for the A to Z lists.
 - `entity`: optional. The monster or item this page is about; it must be in the game data.
 - `summary`: optional. Shown in search, on the home page and in link previews.
 - No other header fields. Put a value that contains `: ` in quotes.
@@ -29,6 +31,25 @@ Plain Markdown. Sections start with ## and ###.
 - Link to a page: `[[Page title]]` or `[[Page title|shown text]]`, in text, tables and blocks. The page must exist.
 - Link to another site: `[shown text](https://...)`.
 - Raw HTML is not allowed; it is shown as text.
+
+## Where the data comes from
+
+Items, monsters, drop tables and loot boxes come from the game server's own data, exported in `Elderos-Server`
+with `gradlew :elderos:exportWikiData -Pout=<folder>` and given to the build with `--data <folder>/wiki-data.json`.
+Without `--data` the build uses `data/sample.json`.
+
+Every listed item and monster gets a page by itself (info box, examine text, drops or "Dropped by" and "Found in"),
+and `/w/Items/` and `/w/Monsters/` list them. A hand-written article whose `entity:` or title is that name takes the
+generated page's place.
+
+The export lists what it can find: items with a source, and monsters that stand on the map or have a real drop table.
+`data/scope.yaml` corrects that with four lists (`include_items`, `exclude_items`, `include_monsters`,
+`exclude_monsters`), one name or id per line, each with a `# why` comment:
+
+```yaml
+include_monsters:
+  - The Animated Champion  # spawned by code inside the Warriors' Guild
+```
 
 ## Blocks
 
@@ -38,7 +59,22 @@ image: file-in-the-article-folder.png
 Any label: any value, links allowed
 :::
 
-:::drops Monster name
+:::examine
+:::
+
+:::drops
+:::
+
+:::drops Monster name | Level 5
+:::
+
+:::loot Box item name
+:::
+
+:::dropped_by Item name
+:::
+
+:::found_in Item name
 :::
 
 :::table
@@ -57,8 +93,35 @@ cell | cell
 - Inside a block only `[[links]]` work: no bold, no Markdown links. For those in a table, use a normal Markdown table.
 - A picture is alone on its line, with no title and no spaces in the file name. The caption can hold `[[links]]`.
 - Blocks and pictures work even inside a code sample, so an article can't show this syntax.
-- Drops are never typed by hand: use `:::drops`. An item links to its page when it has one.
-- Other numbers (hitpoints, levels, damage) are typed for now. Take them from the Server code, never from memory.
+- `:::examine`, `:::drops`, `:::loot`, `:::dropped_by` and `:::found_in` without a name are about the article's
+  `entity:`. A title on `:::infobox` is optional then: it takes the entity's name.
+
+| Block | Shows |
+|---|---|
+| `:::examine` | The examine text of the entity. Takes no name. |
+| `:::drops Name` | A monster's drop tables. Add `\| Level 5` (a version label) for one version only. |
+| `:::loot Name` | What a loot box item holds, with the chance per roll. |
+| `:::dropped_by Name` | The monsters that drop an item. |
+| `:::found_in Name` | The loot boxes that hold an item. |
+
+### The automatic info box
+
+With an `entity:`, the info box is filled from the game data (combat level, hitpoints, value, requirements and so on,
+plus a closed "Combat stats" or "Bonuses" part). Don't type those. Add only lines the data can't give, such as
+`Location` or `Max hit`; they follow the automatic rows.
+
+- A line with the same label as an automatic row (any case) replaces that row. Use it only when the data is wrong,
+  and say why in the commit. Rows in the closed part can't be replaced.
+- A monster with several versions gets one tab per version. A replaced or added line shows on **every** version.
+
+### Drops
+
+Don't type drop tables: use `:::drops`, so they follow the game. An item links to its page when it has one. Only a
+drop the game decides in code (so the export doesn't have it, like the Champion's dragon defender, whose chance rises)
+is written by hand with `:::table`; keep such a table in step with the Server code. `:::table` cells have no rarity
+colours.
+
+Other numbers (damage, special attacks) are typed. Take them from the Server code, never from memory.
 
 Rarity colours in a drop table: `Always` blue, up to 1/25 green, up to 1/100 yellow, up to 1/1000 orange, rarer red.
 Anything that is not `Always` or a fraction stays grey.
@@ -85,8 +148,10 @@ The build stops and says what is wrong. The old preview stays as it was. These s
 - A picture file that is missing, or a picture not alone on its line.
 - An unknown `:::name`, or a line starting with `:::` that is not a block.
 - A block that is not closed.
-- Lines inside `:::drops` or `:::navbox`.
-- A monster or an `entity` that is not in the game data.
+- Lines inside `:::drops`, `:::loot`, `:::dropped_by`, `:::found_in`, `:::examine` or `:::navbox`.
+- A monster, item, version, box or `entity` that is not in the game data, or that the wiki does not list.
+- A `scope.yaml` entry the game data does not know.
+- A reserved title.
 - A navigation box that does not exist.
 - An info box line without `Name: value`.
 - An empty table.
