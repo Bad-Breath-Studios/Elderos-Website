@@ -74,6 +74,11 @@ body { font-family: 'Outfit', sans-serif; }
 /* --- Versions of a monster: tabs over its info box. No display rule on .version-panel: [hidden] must win. --- */
 .versions { float: right; clear: right; width: 300px; margin: 0 0 18px 24px; }
 .versions .infobox { float: none; width: 100%; margin: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+.version-name {
+    padding: 6px 10px; text-align: center; font-weight: 600; color: var(--gold); background: var(--bg-elevated);
+    border: 1px solid var(--border-hover); border-bottom: 2px solid var(--accent);
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
 .version-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 3px; } /* two to a row in the box */
 .version-tab {
     padding: 6px 8px; cursor: pointer; font: inherit; font-size: 0.82rem; color: var(--text-dim);
@@ -84,9 +89,10 @@ body { font-family: 'Outfit', sans-serif; }
 .version-tab[aria-selected="true"] { color: var(--gold); background: var(--bg-elevated); border-bottom-color: var(--accent); }
 .version-tab:focus-visible, .infobox-stats summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
-/* Without the script every version shows, one under the other: the tabs only name them, in order. */
-.version-tabs:not([role="tablist"]) .version-tab { cursor: default; }
-.version-tabs:not([role="tablist"]) ~ .version-panel + .version-panel { margin-top: 12px; }
+/* The script adds .versions-on. Without it every version shows, one under the other, each under its name. */
+.versions:not(.versions-on) > .version-tabs { display: none; }
+.versions:not(.versions-on) > .version-panel + .version-panel { margin-top: 12px; }
+.versions-on .version-name { display: none; }
 
 /* --- Examine text --- */
 .examine {
@@ -123,7 +129,7 @@ td.rarity { white-space: nowrap; }
 
 .wiki-content h3.drop-version { color: var(--gold); margin-top: 24px; }
 .drop-heading { font-size: 0.85rem; font-weight: 600; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; margin: 14px 0 6px; }
-.drop-none { color: var(--text-dim); font-style: italic; }
+.drop-none, .drop-code { color: var(--text-dim); font-style: italic; }
 
 /* --- Pictures and GIFs --- */
 .wiki-figure {

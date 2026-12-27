@@ -7,7 +7,6 @@ summary: The solo boss in the cellar of the Warriors' Guild. It drops the dragon
 image: champion.png
 Location: [[Warriors' Guild]] cellar
 Max hit: 30 melee, 28 magic, 42 on marked tiles
-Venom immunity: Yes
 Players: Solo
 Notable drop: Dragon defender
 :::

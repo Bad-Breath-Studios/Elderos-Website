@@ -17,6 +17,7 @@
             panels.forEach(function (panel) { panel.hidden = panel.getAttribute('data-version') !== version; });
         }
 
+        box.classList.add('versions-on');   // the tabs work now: show them, and drop each box's own name
         bar.setAttribute('role', 'tablist');
         tabs.forEach(function (tab, index) {
             var id = 'versions-' + number + '-' + index;

@@ -5,12 +5,12 @@
     {
       "id": 526,
       "name": "Bones",
-      "examine": "",
+      "examine": "Bones are for burying!",
       "custom": false,
-      "value": 0,
+      "value": 1,
       "highAlch": 0,
       "lowAlch": 0,
-      "weight": 0.0,
+      "weight": 0.5,
       "stackable": false,
       "tradeable": true,
       "slot": null,
@@ -24,33 +24,38 @@
     {
       "id": 12954,
       "name": "Dragon defender",
-      "examine": "",
+      "examine": "A defensive weapon.",
       "custom": false,
-      "value": 0,
-      "highAlch": 0,
-      "lowAlch": 0,
-      "weight": 0.0,
+      "value": 68007,
+      "highAlch": 40804,
+      "lowAlch": 27202,
+      "weight": 0.453,
       "stackable": false,
       "tradeable": false,
       "slot": "Shield",
       "bonuses": {
-        "attackStab": 0,
-        "attackSlash": 0,
-        "attackCrush": 0,
-        "attackMagic": 0,
-        "attackRanged": 0,
-        "defenceStab": 0,
-        "defenceSlash": 0,
-        "defenceCrush": 0,
-        "defenceMagic": 0,
-        "defenceRanged": 0,
-        "meleeStrength": 0,
+        "attackStab": 25,
+        "attackSlash": 24,
+        "attackCrush": 23,
+        "attackMagic": -3,
+        "attackRanged": -2,
+        "defenceStab": 25,
+        "defenceSlash": 24,
+        "defenceCrush": 23,
+        "defenceMagic": -3,
+        "defenceRanged": -2,
+        "meleeStrength": 6,
         "rangedStrength": 0,
         "magicDamage": 0,
         "prayer": 0
       },
       "attackSpeed": null,
-      "requirements": [],
+      "requirements": [
+        {
+          "skill": "Defence",
+          "level": 60
+        }
+      ],
       "reasons": [
         "drop"
       ]
@@ -60,23 +65,23 @@
     {
       "id": 50110,
       "name": "The Animated Champion",
-      "examine": "",
+      "examine": "Four suits of armour, and nobody in any of them.",
       "custom": true,
       "combat": 386,
       "hitpoints": 450,
-      "size": 1,
+      "size": 3,
       "levels": {
-        "attack": 0,
-        "strength": 0,
-        "defence": 0,
-        "ranged": 0,
-        "magic": 0
+        "attack": 220,
+        "strength": 210,
+        "defence": 150,
+        "ranged": 1,
+        "magic": 200
       },
       "attackBonuses": {
         "stab": 0,
         "slash": 0,
         "crush": 0,
-        "magic": 0,
+        "magic": 60,
         "ranged": 0,
         "meleeStrength": 0,
         "rangedStrength": 0,
@@ -93,7 +98,7 @@
       "aggressive": false,
       "immunities": {
         "poison": true,
-        "venom": true,
+        "venom": false,
         "cannon": false,
         "thrall": false
       },
@@ -127,23 +132,23 @@
     {
       "id": 50111,
       "name": "The Animated Champion",
-      "examine": "",
+      "examine": "Four suits of armour, and nobody in any of them.",
       "custom": true,
       "combat": 386,
       "hitpoints": 450,
-      "size": 1,
+      "size": 3,
       "levels": {
-        "attack": 0,
-        "strength": 0,
-        "defence": 0,
-        "ranged": 0,
-        "magic": 0
+        "attack": 220,
+        "strength": 210,
+        "defence": 150,
+        "ranged": 1,
+        "magic": 200
       },
       "attackBonuses": {
         "stab": 0,
         "slash": 0,
         "crush": 0,
-        "magic": 0,
+        "magic": 60,
         "ranged": 0,
         "meleeStrength": 0,
         "rangedStrength": 0,
@@ -160,7 +165,7 @@
       "aggressive": false,
       "immunities": {
         "poison": true,
-        "venom": true,
+        "venom": false,
         "cannon": false,
         "thrall": false
       },
@@ -194,23 +199,23 @@
     {
       "id": 50112,
       "name": "The Animated Champion",
-      "examine": "",
+      "examine": "Four suits of armour, and nobody in any of them.",
       "custom": true,
       "combat": 386,
       "hitpoints": 450,
-      "size": 1,
+      "size": 3,
       "levels": {
-        "attack": 0,
-        "strength": 0,
-        "defence": 0,
-        "ranged": 0,
-        "magic": 0
+        "attack": 220,
+        "strength": 210,
+        "defence": 150,
+        "ranged": 1,
+        "magic": 200
       },
       "attackBonuses": {
         "stab": 0,
         "slash": 0,
         "crush": 0,
-        "magic": 0,
+        "magic": 60,
         "ranged": 0,
         "meleeStrength": 0,
         "rangedStrength": 0,
@@ -227,7 +232,7 @@
       "aggressive": false,
       "immunities": {
         "poison": true,
-        "venom": true,
+        "venom": false,
         "cannon": false,
         "thrall": false
       },
@@ -261,23 +266,23 @@
     {
       "id": 50113,
       "name": "The Animated Champion",
-      "examine": "",
+      "examine": "Four suits of armour, and nobody in any of them.",
       "custom": true,
       "combat": 386,
       "hitpoints": 450,
-      "size": 1,
+      "size": 3,
       "levels": {
-        "attack": 0,
-        "strength": 0,
-        "defence": 0,
-        "ranged": 0,
-        "magic": 0
+        "attack": 220,
+        "strength": 210,
+        "defence": 150,
+        "ranged": 1,
+        "magic": 200
       },
       "attackBonuses": {
         "stab": 0,
         "slash": 0,
         "crush": 0,
-        "magic": 0,
+        "magic": 60,
         "ranged": 0,
         "meleeStrength": 0,
         "rangedStrength": 0,
@@ -294,7 +299,7 @@
       "aggressive": false,
       "immunities": {
         "poison": true,
-        "venom": true,
+        "venom": false,
         "cannon": false,
         "thrall": false
       },

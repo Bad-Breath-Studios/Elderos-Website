@@ -44,7 +44,8 @@ and `/w/Items/` and `/w/Monsters/` list them. A hand-written article takes the g
 its `entity:`. An article titled like an item or monster needs `entity:` with that same name; without it, or with a
 different one, the build stops.
 
-The export lists what it can find: items with a source, and monsters that stand on the map or have a real drop table.
+The export lists what it can find: items with a source, and monsters that stand on the map, have a real
+drop table or have loot their fight code decides.
 `data/scope.yaml` corrects that with four lists (`include_items`, `exclude_items`, `include_monsters`,
 `exclude_monsters`), one name or id per line, each with a `# why` comment:
 
@@ -122,10 +123,17 @@ With an `entity:`, the info box is filled from the game data (combat level, hitp
 plus a closed "Combat stats" or "Bonuses" part). Don't type those. Add only lines the data can't give, such as
 `Location` or `Max hit`; they follow the automatic rows.
 
-- A line with the same label as an automatic row (any case) replaces that row, in the open or the closed part. Use it
-  only when the data is wrong, and say why in the commit.
-- Some labels are in the closed part more than once: `Stab`, `Slash` and `Crush` (attack and defence bonuses), `Magic`
-  and `Ranged` (also a level). One line replaces all of them.
+- A line whose label matches exactly one automatic row (any case) replaces that row, in the open or the closed part.
+  Use it only when the data is wrong, and say why in the commit.
+- Some labels name more than one row in the closed part, and the build stops on them. Write the longer label:
+
+| Row | Label | Too vague |
+|---|---|---|
+| A level | `Magic level`, `Ranged level` | `Magic`, `Ranged` |
+| An attack bonus | `Attack Stab`, `Attack Magic` | `Stab`, `Slash`, `Crush`, `Magic`, `Ranged` |
+| A defence bonus | `Defence Stab`, `Defence Magic` | `Stab`, `Slash`, `Crush`, `Magic`, `Ranged` |
+
+  A short label that names one row is fine (`Strength`, `Melee strength`, `Prayer`; `Attack` is the Attack level).
 - Examine text is not an info box row. Show it with `:::examine`.
 - A monster with several versions gets one tab per version. A replaced or added line shows on **every** version.
 
@@ -134,6 +142,10 @@ plus a closed "Combat stats" or "Bonuses" part). Don't type those. Add only line
 Don't type drop tables: use `:::drops`, so they follow the game. An item links to its page when it has one. A table
 is written by hand, with `:::table`, only for loot the game decides in code (so the export doesn't have it, like the
 Champion's dragon defender, whose chance rises). Keep it in step with the Server code.
+
+For some monsters the export says the fight decides the loot (Zalcano, Nex and The Nightmare, for example). They get
+no drop tables: `:::drops` shows one sentence saying so. Their article must carry a `:::table` checked against the
+Server code, with `{rarity}` cells for the chances.
 
 A body cell of `:::table` that starts with `{rarity}` gets the drop tables' colour: `{rarity} Always`, `{rarity} 1/25`.
 Put only the chance in the cell; with other words after it, it stays grey.
@@ -171,9 +183,10 @@ The build stops and says what is wrong. The old preview stays as it was. These s
 - A reserved title.
 - An article titled like an item or monster that does not claim it with `entity:`.
 - A name after `:::examine`.
-- A fault in `versions.yaml`.
+- A fault in `versions.yaml` (an NPC id listed twice is one).
 - A navigation box that does not exist.
 - An info box line without `Name: value`.
+- An info box label that matches more than one row.
 - An empty table.
 - A bad or unknown header field.
 - Two pages with the same title.
