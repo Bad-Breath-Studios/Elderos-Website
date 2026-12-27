@@ -35,6 +35,19 @@ include_items:
   - 11256  # Dragon impling jar: from catching the impling, with an empty jar that has no source yet
   - 19732  # Lucky impling jar: from catching the impling, with an empty jar that has no source yet
   - 405  # Casket: fished up with a big net
+  # Things only code gives: from crates, shelves, a cape's search, a contract or the start of the game
+  - 233  # Pestle and mortar: free from the shelves in the Sorceress's house and the supply crates of Neypotzli
+  - 1919  # Beer glass: free from the shelves in the Sorceress's house
+  - 954  # Rope: free from the crates on the ships at Tempoross and the supply crates of Neypotzli
+  - 9419  # Mith grapple: found by searching the Fletching cape
+  - 9174  # Bronze crossbow: found by searching the Fletching cape
+  - 1265  # Bronze pickaxe: every new account starts with one
+  - 1379  # Staff: ironmen of every kind start with one
+  - 22993  # Seed pack: what Guildmaster Jane pays for a Farming contract
+  - 5320  # Sweetcorn seed: from seed packs
+  - 5322  # Tomato seed: from seed packs
+  - 5323  # Strawberry seed: from seed packs
+  - 5310  # Krandorian seed: from seed packs
   # Rewards
   - 11849  # Mark of Grace: found on rooftop courses
   - 23490  # Larran's key: found while gathering in the Wilderness
