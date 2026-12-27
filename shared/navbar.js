@@ -33,6 +33,7 @@
         if (host.includes('play')) return 'play';
         if (host.includes('staff')) return 'staff';
         if (host.includes('news')) return 'news';
+        if (host.includes('wiki')) return 'wiki';
         // Home page or content pages under /pages/
         if (path === '/' || path === '/index.html' || path.startsWith('/pages/')) return 'home';
         return 'home';
@@ -50,7 +51,7 @@
     const LOCKED_PAGES_COOKIE = 'elderos_locked_pages';
     const REG_CLOSED_COOKIE = 'elderos_reg_closed';
     // Until a first check answers, these stay hidden (the Hub's default ashpire.locked_pages).
-    const DEFAULT_LOCKED_PAGES = ['store', 'creators', 'affiliate'];
+    const DEFAULT_LOCKED_PAGES = ['store', 'creators', 'affiliate', 'wiki'];
 
     /** The page key the staff panel locks by ('home' and 'staff' are never locked). */
     function pageKey() {
@@ -260,7 +261,7 @@
             <nav class="shared-nav" id="shared-nav">
                 <div class="nav-group">
                     <div class="nav-left"><div class="nav-side">
-                        <a href="https://wiki.elderos.io" class="nav-link" target="_blank" rel="noopener noreferrer">Wiki</a>
+                        <a href="https://wiki.elderos.io" data-page-link="wiki" class="nav-link${activeClass('wiki')}">Wiki</a>
                         <a href="https://hiscores.elderos.io" class="nav-link${activeClass('hiscores')}">Hiscores</a>
                         <a href="https://news.elderos.io" class="nav-link${activeClass('news')}">News</a>
                     </div></div>
@@ -290,7 +291,7 @@
             </nav>
 
             <div class="nav-mobile-menu" id="nav-mobile-menu">
-                <a href="https://wiki.elderos.io" class="nav-link" target="_blank" rel="noopener noreferrer">Wiki</a>
+                <a href="https://wiki.elderos.io" data-page-link="wiki" class="nav-link${activeClass('wiki')}">Wiki</a>
                 <a href="https://hiscores.elderos.io" class="nav-link${activeClass('hiscores')}">Hiscores</a>
                 <a href="https://adventurers.elderos.io" class="nav-link${activeClass('adventurers')}">Adventurers</a>
                 <a href="https://creators.elderos.io" data-page-link="creators" class="nav-link${activeClass('creators')}">Creators</a>

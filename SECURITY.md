@@ -105,7 +105,7 @@ Use the appropriate `escapeHtml()` function:
 
 All `target="_blank"` links MUST include `rel="noopener noreferrer"`.
 
-Applies to: nav Wiki link, nav Discord link, Home Discord links, Play Discord link, markdown-rendered links in Staff news.
+Applies to: nav Discord link, Home Discord links, Play Discord link, markdown-rendered links in Staff news.
 
 ---
 

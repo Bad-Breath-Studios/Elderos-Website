@@ -1,0 +1,146 @@
+// Unit tests of the shared page keys and page locks: shared/navbar.js, lockdown-check.js, footer.js and shared.css.
+// usage: node --test tools/nav-e2e/unit.test.mjs     (no browser: the scripts run against a small stand-in page)
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const read = (name) => readFileSync(new URL(`../../shared/${name}`, import.meta.url), 'utf8');
+const STAFF = { username: 'Mod', isStaff: true, staffRole: 'MODERATOR' };
+const PLAYER = { username: 'Bob', isStaff: false };
+
+/** A page at https://<host><path>. status: the Hub's site-status answer; user: who is logged in. */
+function page(host, { path = '/', cookies = {}, status = {}, user = null } = {}) {
+  const jar = new Map(Object.entries(cookies));
+  const classes = new Set();
+  const redirects = [];
+  const notes = [];
+  const element = () => ({ innerHTML: '', insertAdjacentElement: (_, note) => notes.push(note) });
+  const slots = { navbar: element(), footer: element() };
+  const location = { hostname: host, pathname: path, protocol: 'https:', replace: (url) => redirects.push(url) };
+  const document = {
+    readyState: 'complete',
+    documentElement: {
+      style: {},
+      classList: {
+        [Symbol.iterator]: () => classes[Symbol.iterator](),
+        add: (c) => classes.add(c),
+        remove: (c) => classes.delete(c),
+        toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)),
+      },
+    },
+    get cookie() { return [...jar].map(([k, v]) => `${k}=${v}`).join('; '); },
+    set cookie(text) { const [k, v] = text.split(';')[0].split('='); jar.set(k, v); },
+    getElementById: (id) => slots[id] ?? null,
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    addEventListener() {},
+    createElement: () => ({ set textContent(t) { this.innerHTML = String(t); } }),
+  };
+  const context = vm.createContext({
+    document, location, setTimeout: () => 0, clearTimeout() {}, addEventListener() {}, innerWidth: 1600,
+    fetch: async () => ({ json: async () => status }),
+    Auth: { isLoggedIn: () => !!user, getUser: () => user, getUsername: () => user?.username ?? null },
+  });
+  context.window = context;
+  const run = (name) => vm.runInContext(read(name), context);
+  return {
+    run, slots, classes, redirects, notes, jar,
+    hidden: () => document.documentElement.style.visibility === 'hidden',
+    settle: () => new Promise((resolve) => setTimeout(resolve, 5)),
+  };
+}
+
+async function navbarAt(host, options) {
+  const p = page(host, options);
+  p.run('navbar.js');
+  await p.settle();
+  return p;
+}
+
+const wikiLinks = (html) => html.match(/<a [^>]*https:\/\/wiki\.elderos\.io[^>]*>/g) ?? [];
+
+test('the wiki lights up its own two links, in the same tab', async () => {
+  const links = wikiLinks((await navbarAt('wiki.elderos.io', { path: "/w/Warriors'_Guild/" })).slots.navbar.innerHTML);
+  assert.equal(links.length, 2);
+  for (const link of links) {
+    assert.match(link, /class="nav-link active"/);
+    assert.match(link, /data-page-link="wiki"/);
+    assert.doesNotMatch(link, /target=/);
+  }
+});
+
+test('only the site you are on is lit', async () => {
+  for (const host of ['elderos.io', 'localhost']) {
+    assert.doesNotMatch((await navbarAt(host)).slots.navbar.innerHTML, /nav-link active/, host);
+  }
+  const vote = (await navbarAt('vote.elderos.io')).slots.navbar.innerHTML;
+  assert.equal(vote.match(/nav-link active/g).length, 2);
+  for (const link of wikiLinks(vote)) assert.doesNotMatch(link, /active/);
+});
+
+test('the footer link is tagged and opens in the same tab', () => {
+  const p = page('elderos.io');
+  p.run('footer.js');
+  const links = wikiLinks(p.slots.footer.innerHTML);
+  assert.equal(links.length, 1);
+  assert.match(links[0], /data-page-link="wiki"/);
+  assert.doesNotMatch(links[0], /target=/);
+});
+
+test('a locked wiki sends visitors and players away, and staff see a note', async () => {
+  const status = { lockdown: false, lockedPages: ['store', 'wiki'], registrationOpen: true };
+  for (const user of [null, PLAYER]) {
+    const p = await navbarAt('wiki.elderos.io', { path: '/w/Items/', status, user });
+    assert.deepEqual(p.redirects, ['https://elderos.io']);
+    assert.ok(p.classes.has('pl-lock-wiki'));
+    assert.equal(p.jar.get('elderos_locked_pages'), 'store.wiki');
+  }
+  const staff = await navbarAt('wiki.elderos.io', { path: '/w/Items/', status, user: STAFF });
+  assert.deepEqual(staff.redirects, []);
+  assert.equal(staff.notes.length, 1);
+  assert.ok(!staff.classes.has('pl-lock-wiki'));
+});
+
+test('an open wiki, and a preview on localhost, stay where they are', async () => {
+  const open = await navbarAt('wiki.elderos.io', { status: { lockedPages: ['store'] } });
+  assert.deepEqual(open.redirects, []);
+  assert.ok(!open.classes.has('pl-lock-wiki'));
+  const preview = page('localhost', { path: '/w/Items/', status: { lockedPages: ['wiki'] } });
+  preview.run('lockdown-check.js');
+  assert.ok(!preview.hidden());
+  preview.run('navbar.js');
+  await preview.settle();
+  assert.deepEqual(preview.redirects, []);
+});
+
+test('the wiki is hidden before the check while it is, or may be, locked', () => {
+  const hidden = (cookies, host = 'wiki.elderos.io') => {
+    const p = page(host, { cookies });
+    p.run('lockdown-check.js');
+    return p.hidden();
+  };
+  assert.ok(hidden({}), 'no check has answered yet: the default list');
+  assert.ok(hidden({ elderos_locked_pages: 'store.wiki' }));
+  assert.ok(!hidden({ elderos_locked_pages: 'store' }));
+  assert.ok(!hidden({ elderos_locked_pages: '-' }));
+  assert.ok(!hidden({ elderos_locked_pages: 'wiki' }, 'vote.elderos.io'));
+});
+
+test('before a first check both scripts take the same pages as locked', async () => {
+  const p = page('elderos.io', { status: new Promise(() => {}) });
+  p.run('navbar.js');
+  assert.deepEqual([...p.classes].sort(), ['pl-lock-affiliate', 'pl-lock-creators', 'pl-lock-store', 'pl-lock-wiki']);
+  for (const key of ['store', 'creators', 'wiki']) {
+    const site = page(`${key}.elderos.io`);
+    site.run('lockdown-check.js');
+    assert.ok(site.hidden(), key);
+  }
+});
+
+test('shared.css hides the links of every page that can be locked', () => {
+  const css = read('shared.css');
+  for (const key of ['store', 'creators', 'affiliate', 'vote', 'news', 'hiscores', 'adventurers', 'play', 'wiki']) {
+    assert.ok(css.includes(`html.pl-lock-${key} [data-page-link="${key}"]`), key);
+  }
+});

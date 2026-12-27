@@ -13,7 +13,8 @@ Elderos-Website/
 ├── Staff/          → staff.elderos.io    — Staff management portal (auth-gated)
 ├── Vote/           → vote.elderos.io     — Vote sites, streaks, rewards, weekly leaderboard
 ├── Account/        → account.elderos.io  — Register, login, password reset, 2FA, Discord linking
-└── Store/          → store.elderos.io    — Items (Eldercoins) and Eldercoin packages (Stripe)
+├── Store/          → store.elderos.io    — Items (Eldercoins) and Eldercoin packages (Stripe)
+└── Wiki/           → wiki.elderos.io     — The wiki's articles and page template (built, not copied: see Wiki)
 ```
 
 ## Technology
@@ -41,22 +42,24 @@ Every site renders the same navbar from `shared/`: load `shared/auth.js`, `share
 - **Breakpoints:** below 1100px the links collapse into the hamburger; 1100–1479px link padding is
   `8px 10px`; 1100–1359px the logged-in username is hidden (the button keeps `aria-label`/`title`).
 - **Cache busting:** whenever `shared/navbar.*` changes, bump its `?v=` on **every** page that loads it
-  (24 pages; currently `navbar.css?v=14`, `navbar.js?v=31`). `grep -rl "navbar.js?v=" --include=*.html .`
+  (25 pages, one of them the wiki's `Wiki/templates/page.html`; currently `navbar.css?v=14`, `navbar.js?v=32`).
+  `grep -rl "navbar.js?v=" --include=*.html .` The same 25 load `shared.css?v=4` and `footer.js?v=9`.
 - **Deploy:** `.cpanel.yml` copies `shared/` into every subdomain folder.
 - **Lockdown check:** `navbar.js` asks `api.elderos.io/api/v1/public/site-status` on every non-homepage site
   and redirects to elderos.io when locked (staff bypass aside). Pages show at once and the check runs in
   the background; only after a check has seen a lockdown (cookie `elderos_site_locked`, 5 minutes, all
-  subdomains) does `lockdown-check.js` (14 pages, `?v=5`) hide pages until the check answers. So a visitor
+  subdomains) does `lockdown-check.js` (15 pages, `?v=6`) hide pages until the check answers. So a visitor
   arriving during a lockdown can see a page for a moment before the redirect: accepted for speed.
 - **Pre-launch (owner, staff panel → Pre-launch):** the same `site-status` answer carries `lockedPages`
-  (staff-only pages: `store`, `creators`, `affiliate`, `vote`, `news`, `hiscores`, `adventurers`, `play`)
-  and `registrationOpen`. A locked page redirects everyone but logged-in staff to elderos.io (staff see a
+  (staff-only pages: `store`, `creators`, `affiliate`, `vote`, `news`, `hiscores`, `adventurers`, `play`,
+  `wiki`) and `registrationOpen`. A locked page redirects everyone but logged-in staff to elderos.io (staff see a
   "Staff only" pill); `lockdown-check.js` keeps a locked page hidden until the check answers (cookie
-  `elderos_locked_pages`; before any check, the default `store.creators.affiliate`). Links to locked pages
+  `elderos_locked_pages`; before any check, the default `store.creators.affiliate.wiki`). Links to locked pages
   and register links hide through classes on `<html>` (`pl-lock-<page>`, `pl-reg-closed`; rules in
   `shared.css`): tag a link `data-page-link="<page>"` or `data-reg-link`. Don't tag links inside a
   sentence. Page keys come from `pageKey()` in `navbar.js` and must match the Hub's `LOCKABLE_PAGES`.
   This hides pages from normal visitors only: the files are still public to anyone who fetches them.
+  **Tests** of page keys and locks: `node --test tools/nav-e2e/unit.test.mjs`.
 - **Login card:** pages that need an account show the shared card,
   `ElderosNav.renderLoginGate(element, { title, hint })` (styles in `navbar.css`); its Log in button opens
   the navbar login window (`ElderosNav.openLogin()`). Never build a page-specific login form.
@@ -121,6 +124,13 @@ fixtures, no Hub).
 The web store (replaces the launcher's store). Logged-out visitors see only the shared login card (`#store-gate`); the store (`#store-app`) loads after login. One page with hash tabs (`#featured`, `#limited`, one per product category, `#eldercoins`), two localStorage carts (`elderos_store_items`, `elderos_store_coins`), and `/checkout/success` + `/checkout/cancel` for Stripe Checkout (`returnTo:"web"`). Pure helpers in `js/store-model.js` and `js/carts.js` (unit tests: `node --test tools/store-e2e/unit.test.mjs`). Product images come from `https://api.elderos.io/assets/store/…` (allowed in the CSP). The header has one cart button (`#cart-btn`) that opens one panel (`#cart-panel`) with Items and Eldercoins tabs; `StoreModel.defaultCartTab` picks the tab it opens on. Bought items are collected in game with `::claim` (one claim per purchase, inventory only, on the product's world types); the purchase message says so.
 **API:** `https://api.elderos.io/api/store/*`, `/api/stripe/create-checkout`, `/api/stripe/checkout-status`.
 **Tests:** `tools/store-e2e/` (headless Chrome against a local Hub).
+
+### Wiki (`Wiki/`)
+The public wiki: articles (Markdown), data corrections and the page template. How to write and check pages: `Wiki/README.md`.
+It is a static site built by `Elderos-Deploy/tools/publish_wiki.py`, which takes the item and monster pages from the
+game data and copies `shared/` in. It is served by the CDN Worker, **not** by cPanel, so `.cpanel.yml` leaves it out: a
+change to the wiki or to `shared/` shows there only after the wiki is published again. An address is
+`/w/<Title_with_underscores>/`, capitals count, and the game's quest window builds the same address (`wikiUrl` in Server).
 
 ## Deployment (Git-based)
 

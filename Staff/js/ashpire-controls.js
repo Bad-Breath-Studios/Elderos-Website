@@ -418,6 +418,7 @@ const AshpireControls = {
             hiscores: 'Hiscores (hiscores.elderos.io)',
             adventurers: 'Adventurers (adventurers.elderos.io)',
             play: 'Play (play.elderos.io)',
+            wiki: 'Wiki (wiki.elderos.io)',
         };
         return labels[key] || key;
     },

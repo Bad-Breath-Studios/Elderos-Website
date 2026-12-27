@@ -243,6 +243,7 @@ html.pl-lock-news [data-page-link="news"],
 html.pl-lock-hiscores [data-page-link="hiscores"],
 html.pl-lock-adventurers [data-page-link="adventurers"],
 html.pl-lock-play [data-page-link="play"],
+html.pl-lock-wiki [data-page-link="wiki"],
 html.pl-reg-closed [data-reg-link] {
     display: none !important;
 }
