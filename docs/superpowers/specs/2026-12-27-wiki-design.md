@@ -109,3 +109,36 @@ minigames, systems). Each needs checking against the code.
 - Where the server export runs and how its files reach the builder at deploy time.
 - How item icons and monster pictures are rendered from the cache (existing tools in Packer or Blender first).
 - The list of old MediaWiki addresses to redirect.
+
+## Carried over from part 1 (2026-12-27, from its final review)
+
+Part 2 (game data) must settle:
+
+- Rarity format: only `Always` or whole-number fractions (`1/128`) get a colour. The export emits those, or
+  `rarity_class` learns decimals and percentages.
+- `quantity` and `rarity` must be strings, and the data classes reject any extra JSON field: exporter and classes
+  change together. Wrong types should give a message, not a traceback.
+- Items and monsters are looked up by lower-case name and the last one wins. Same-named monsters of different
+  levels, and same-named items, collapse into one: decide on ids or variants before generating pages.
+- Titles allow only letters, digits, spaces, `'`, `(`, `)` and `-`. Game names with `.`, `,`, `+`, `/`, `&` or `:`
+  need a mapping rule. An item and a monster with the same name collide (one `/w/` space).
+- `entity:` is only checked today; merging an article with its generated page is still to build.
+- `search.json` holds every page and is downloaded whole on first use: check its size with thousands of pages.
+- A drop whose chance changes (the dragon defender rises to certain) has no field; today the article text explains it.
+- Small builder items left for part 2: strip `[[..]]` from picture alt text; report table rows with the wrong
+  number of cells; list every header and navigation-box file error, not only the first.
+
+Part 3 (publishing) must settle:
+
+- The lockdown and pre-launch checks do not work on the wiki host yet: `getActivePage()` in `shared/navbar.js` has
+  no `wiki` case (it answers `home`, which is never redirected). Add `wiki` there and in `lockdown-check.js`, bump
+  both `?v=` on every page, and add it to the Hub's `LOCKABLE_PAGES` if the owner wants the wiki lockable.
+- The wiki carries its own copy of `shared/`: a navbar or footer change needs a wiki publish too.
+- Upload: skip the `.wiki-build` marker; send `no-cache` for HTML and `search.json` (it has no `?v=`).
+- Everything in an article's picture folder is published, used or not (the two-page build is about 8 MB).
+- The host must serve `index.html` for folder addresses (`/w/<slug>/`); slugs can contain `'`, `(` and `)`. Its CSP
+  must allow Google Fonts and `api.elderos.io`.
+- Picture file names are not URL-encoded (`a#b.png` passes the check and breaks); Markdown links to `/w/...` are
+  not checked (the writing skill should say to use `[[...]]` only).
+- Search box polish before public launch: closes on tab-out, reopens on focus, screen-reader roles.
+- Website `CLAUDE.md` page counts for the navbar and lockdown script go up by one with the wiki template.
