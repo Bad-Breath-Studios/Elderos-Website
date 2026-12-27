@@ -292,7 +292,7 @@ Warriors guild: Warriors'_Guild
 "2007": Items
 ```
 
-- Left is the old title. Spaces and underscores are the same: the build turns them all into underscores. Capitals count.
+- Left is the old title. Spaces and underscores are the same: the build turns them all into underscores. Capitals count, but not in the first letter.
   Put a title in quotes when it is only a number or contains `: ` or ` #`.
 - Right is the page as in its address, `/w/<slug>/`. Generated pages, `Items` and `Monsters` count too.
 - An old title that is not listed goes to the home page.
