@@ -9,8 +9,8 @@ const read = (name) => readFileSync(new URL(`../../shared/${name}`, import.meta.
 const STAFF = { username: 'Mod', isStaff: true, staffRole: 'MODERATOR' };
 const PLAYER = { username: 'Bob', isStaff: false };
 
-/** A page at https://<host><path>. status: the Hub's site-status answer; user: who is logged in. */
-function page(host, { path = '/', cookies = {}, status = {}, user = null } = {}) {
+/** A page at https://<host><path>. status: the Hub's site-status answer, ok: whether it is a good one (not a 500); user: who is logged in. */
+function page(host, { path = '/', cookies = {}, status = {}, ok = true, user = null } = {}) {
   const jar = new Map(Object.entries(cookies));
   const classes = new Set();
   const redirects = [];
@@ -39,7 +39,7 @@ function page(host, { path = '/', cookies = {}, status = {}, user = null } = {})
   };
   const context = vm.createContext({
     document, location, setTimeout: () => 0, clearTimeout() {}, addEventListener() {}, innerWidth: 1600,
-    fetch: async () => ({ json: async () => status }),
+    fetch: async () => ({ ok, status: ok ? 200 : 500, json: async () => status }),
     Auth: { isLoggedIn: () => !!user, getUser: () => user, getUsername: () => user?.username ?? null },
   });
   context.window = context;
@@ -112,6 +112,27 @@ test('an open wiki, and a preview on localhost, stay where they are', async () =
   preview.run('navbar.js');
   await preview.settle();
   assert.deepEqual(preview.redirects, []);
+});
+
+test('an answer that is no site status changes nothing: what was locked stays locked', async () => {
+  const cookies = { elderos_locked_pages: 'store.wiki', elderos_reg_closed: '1', elderos_site_locked: '1' };
+  const answers = [
+    { ok: false, status: { error: 'Internal server error' } },
+    { ok: false, status: { lockdown: false, lockedPages: [], registrationOpen: true } },
+    { status: { lockdown: false, registrationOpen: true } },
+    { status: { lockedPages: 'wiki' } },
+    { status: null },
+  ];
+  for (const answer of answers) {
+    for (const user of [null, STAFF]) {
+      const p = await navbarAt('vote.elderos.io', { ...answer, cookies, user });
+      assert.deepEqual(Object.fromEntries(p.jar), cookies, JSON.stringify(answer));
+      assert.deepEqual(p.redirects, []);
+      if (!user) assert.ok(p.classes.has('pl-lock-wiki') && p.classes.has('pl-reg-closed'));
+    }
+    const first = await navbarAt('vote.elderos.io', answer);
+    assert.equal(first.jar.size, 0, 'nothing is remembered');
+  }
 });
 
 test('the wiki is hidden before the check while it is, or may be, locked', () => {

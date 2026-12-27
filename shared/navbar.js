@@ -371,10 +371,13 @@
         let data;
         try {
             const resp = await fetch('https://api.elderos.io/api/v1/public/site-status');
+            if (!resp.ok) return false;
             data = await resp.json();
         } catch (e) { return false; /* API unreachable — don't block */ }
+        // An error in JSON form is no answer either: the cookies keep what the last good one said.
+        if (!data || !Array.isArray(data.lockedPages)) return false;
 
-        const lockedPages = Array.isArray(data.lockedPages) ? data.lockedPages.filter(k => /^[a-z]+$/.test(k)) : [];
+        const lockedPages = data.lockedPages.filter(k => /^[a-z]+$/.test(k));
         const regClosed = data.registrationOpen === false;
         writeCookie(LOCKED_PAGES_COOKIE, lockedPages.length ? lockedPages.join('.') : '-', 86400);
         writeCookie(REG_CLOSED_COOKIE, regClosed ? '1' : '0', 86400);
