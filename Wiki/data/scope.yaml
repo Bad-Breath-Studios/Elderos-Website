@@ -7,16 +7,308 @@
 # Every entry needs its "# why" comment. A name or id the game data does not know stops the build.
 
 # Items players can get that the export finds no source for (skilling, rewards given by code).
-include_items: []
+# By id, because several names also belong to copies nobody can get. Only the most looked-up ones so far:
+# most of what skills make, and most minigame rewards, still have to be added.
+include_items:
+  # Gathering
+  - 1511  # Logs: cut from trees
+  - 1519  # Willow logs: cut from trees
+  - 19669  # Redwood logs: cut from trees
+  - 434  # Clay: mined
+  - 438  # Tin ore: mined
+  - 1436  # Rune essence: mined
+  - 21347  # Amethyst: mined
+  - 317  # Raw shrimps: caught with Fishing
+  - 335  # Raw trout: caught with Fishing
+  - 331  # Raw salmon: caught with Fishing
+  - 377  # Raw lobster: caught with Fishing
+  - 371  # Raw swordfish: caught with Fishing
+  - 7944  # Raw monkfish: caught with Fishing
+  - 3142  # Raw karambwan: caught with Fishing
+  - 257  # Ranarr weed: cleaned from a grimy herb
+  # Made with a skill
+  - 2349  # Bronze bar: smelted from ore
+  - 2351  # Iron bar: smelted from ore
+  - 315  # Shrimps: cooked
+  - 13441  # Anglerfish: cooked
+  - 2436  # Super attack(4): made with Herblore
+  - 2440  # Super strength(4): made with Herblore
+  - 2442  # Super defence(4): made with Herblore
+  - 12695  # Super combat potion(4): made with Herblore
+  - 12625  # Stamina potion(4): made with Herblore
+  - 11802  # Armadyl godsword: made from a blade and the general's hilt
+  - 11804  # Bandos godsword: made from a blade and the general's hilt
+  - 11806  # Saradomin godsword: made from a blade and the general's hilt
+  - 11808  # Zamorak godsword: made from a blade and the general's hilt
+  # Caught or fished up, and opened for loot
+  - 11238  # Baby impling jar: made by catching the impling
+  - 11240  # Young impling jar: made by catching the impling
+  - 11242  # Gourmet impling jar: made by catching the impling
+  - 11244  # Earth impling jar: made by catching the impling
+  - 11246  # Essence impling jar: made by catching the impling
+  - 11248  # Eclectic impling jar: made by catching the impling
+  - 11250  # Nature impling jar: made by catching the impling
+  - 11252  # Magpie impling jar: made by catching the impling
+  - 11254  # Ninja impling jar: made by catching the impling
+  - 11256  # Dragon impling jar: made by catching the impling
+  - 19732  # Lucky impling jar: made by catching the impling
+  - 405  # Casket: fished up with a big net
+  # Rewards
+  - 11849  # Mark of Grace: found on rooftop courses
+  - 6529  # Tokkul: from the Fight Caves
+  - 6570  # Fire cape: from the Fight Caves
+  - 8851  # Warrior guild token: won from the armour machines in the Warriors' Guild
+  - 8844  # Bronze defender: won from the cyclopes in the Warriors' Guild
+  - 8845  # Iron defender: won from the cyclopes in the Warriors' Guild
+  - 8846  # Steel defender: won from the cyclopes in the Warriors' Guild
+  - 8847  # Black defender: won from the cyclopes in the Warriors' Guild
+  - 8848  # Mithril defender: won from the cyclopes in the Warriors' Guild
+  - 8849  # Adamant defender: won from the cyclopes in the Warriors' Guild
+  - 8850  # Rune defender: won from the cyclopes in the Warriors' Guild
+  - 12954  # Dragon defender: won from the Animated Champion
+  - 2412  # Saradomin cape: won in Kolodion's Trial
+  - 2413  # Guthix cape: won in Kolodion's Trial
+  - 2414  # Zamorak cape: won in Kolodion's Trial
+  - 21791  # Imbued Saradomin cape: made by Kolodion from a champion's heart
+  - 21793  # Imbued Guthix cape: made by Kolodion from a champion's heart
+  - 21795  # Imbued Zamorak cape: made by Kolodion from a champion's heart
+  - 23490  # Larran's key: found while gathering in the Wilderness
 
 # Items that must not have a page (unused, staff-only, unreleased).
-exclude_items: []
+exclude_items:
+  # Not items: pictures of unlocks in a reward shop
+  - 50010  # Title: the Decorated: only the picture of an unlock
+  - 50011  # Title: the Accomplished: only the picture of an unlock
+  - 50012  # Title: the Legendary: only the picture of an unlock
+  - 50013  # Claim to bank: only the picture of an unlock
+  - 50014  # Boss teleports: only the picture of an unlock
+  - 50015  # Curio preset 6: only the picture of an unlock
+  - 50016  # Kindred finish: Bronze: only the picture of an unlock
+  - 50017  # Kindred finish: Dragon: only the picture of an unlock
+  - 50018  # Kindred finish: Amethyst: only the picture of an unlock
+  - 50019  # Kindred finish: Frost: only the picture of an unlock
+  - 50046  # Auto-weed: only the picture of an unlock
+  - 50069  # Title: the Duelist: only the picture of an unlock
+  - 50070  # Title: the Gladiator: only the picture of an unlock
+  - 50071  # Title: the Champion: only the picture of an unlock
+  # Quest items: they give the story away
+  - 50300  # Clapper mould: quest item of The Silent Bell
+  - 50301  # Cracked clapper: quest item of The Silent Bell
+  - 50302  # Bell clapper: quest item of The Silent Bell
+  - 50303  # Cold stew: quest item of The Midnight Bell
+  - 50304  # Midnight stew: quest item of The Midnight Bell
+  - 50305  # Handful of pepper: quest item of The Midnight Bell
+  - 50306  # Blank rune: quest item of The Midnight Bell
+  - 50307  # Hush rune: quest item of The Midnight Bell
+  - 50400  # Clean handkerchief: quest item of Recipe for Disaster
+  - 50401  # Suspicious spice: quest item of Recipe for Disaster
+  - 50402  # Cellar meat: quest item of Recipe for Disaster
+  - 50403  # Apology stew: quest item of Recipe for Disaster
+  - 50410  # Shiny apple: quest item of The Other Survivor
+  - 50411  # Horse brush: quest item of The Other Survivor
+  - 50412  # Old saddle: quest item of The Other Survivor
+  # Never a player's to keep
+  - 50420  # Horse: the horse as it is ridden, not an item
+  - 50421  # Horse: the horse as it is ridden, not an item
+  - 50422  # Horse: the horse as it is ridden, not an item
+  - 50423  # Horse: the horse as it is ridden, not an item
+  - 50424  # Horse: the horse as it is ridden, not an item
+  - 50425  # Horse: the horse as it is ridden, not an item
+  - 50430  # Coins: a prop of a scene in Elderia, not money
+  # Nothing gives them yet. Take a line out when players can get the item.
+  - 50260  # Common mystery box: nothing gives mystery boxes yet
+  - 50261  # Royal mystery box: nothing gives mystery boxes yet
+  - 50262  # Elder mystery box: nothing gives mystery boxes yet
+  - 50450  # Warfare curio voucher (bound): nothing gives or sells vouchers yet
+  - 50451  # Warfare curio voucher: nothing gives or sells vouchers yet
+  - 50452  # Artisan curio voucher (bound): nothing gives or sells vouchers yet
+  - 50453  # Artisan curio voucher: nothing gives or sells vouchers yet
+  - 50454  # Exploration curio voucher (bound): nothing gives or sells vouchers yet
+  - 50455  # Exploration curio voucher: nothing gives or sells vouchers yet
+  - 50320  # Tidebound boots: a Battle Pass look; no season has started
+  - 50321  # Tidebound breeches: a Battle Pass look; no season has started
+  - 50322  # Tidebound coat: a Battle Pass look; no season has started
+  - 50323  # Tidebound tricorn: a Battle Pass look; no season has started
+  - 50324  # Tidebound cloak: a Battle Pass look; no season has started
+  - 50460  # Iron horseshoes: sold at the stable, which has no keeper on the map yet
+  - 50461  # Steel horseshoes: sold at the stable, which has no keeper on the map yet
+  - 50462  # Mithril horseshoes: sold at the stable, which has no keeper on the map yet
+  - 50463  # Adamant horseshoes: sold at the stable, which has no keeper on the map yet
+  - 50464  # Rune horseshoes: sold at the stable, which has no keeper on the map yet
+  - 50465  # Plain saddle: sold at the stable, which has no keeper on the map yet
+  - 50466  # Sturdy saddle: sold at the stable, which has no keeper on the map yet
+  - 50467  # Fine saddle: sold at the stable, which has no keeper on the map yet
+  - 50468  # Masterwork saddle: sold at the stable, which has no keeper on the map yet
+  - 50469  # Royal saddle: sold at the stable, which has no keeper on the map yet
+  - 50470  # Small saddlebags: sold at the stable, which has no keeper on the map yet
+  - 50471  # Sturdy saddlebags: sold at the stable, which has no keeper on the map yet
+  - 50472  # Fine saddlebags: sold at the stable, which has no keeper on the map yet
+  - 50473  # Masterwork saddlebags: sold at the stable, which has no keeper on the map yet
+  - 50474  # Royal saddlebags: sold at the stable, which has no keeper on the map yet
+  - 50080  # Elderia graceful hood: needs the quests of all 13 regions, which don't exist yet
+  - 50082  # Elderia graceful top: needs the quests of all 13 regions, which don't exist yet
+  - 50084  # Elderia graceful legs: needs the quests of all 13 regions, which don't exist yet
+  - 50086  # Elderia graceful gloves: needs the quests of all 13 regions, which don't exist yet
+  - 50088  # Elderia graceful boots: needs the quests of all 13 regions, which don't exist yet
+  - 50090  # Elderia graceful cape: needs the quests of all 13 regions, which don't exist yet
+  - 50480  # Elderian crown: needs all 13 regions reported, which can't be done yet
+  - 50481  # Elderian gown top: needs all 13 regions reported, which can't be done yet
+  - 50482  # Elderian gown bottom: needs all 13 regions reported, which can't be done yet
+  - 50483  # Elderian sceptre: needs all 13 regions reported, which can't be done yet
+  - 50484  # Ring of Bells: needs all 13 regions reported, which can't be done yet
+  - 50440  # Completionist cape: needs the quests of all 13 regions, which don't exist yet
+  # The same item cut for the other body type
+  - 13641  # Farmer's boro trousers: the other one has the page
+  - 13645  # Farmer's boots: the other one has the page
+  - 13647  # Farmer's strawhat: the other one has the page
+  # Only a monster that is not on the map yet drops it. Take the line out when it is placed.
+  - 8901  # Black mask (10): only the Cave horror drops it
+  # Remains only monsters drop that are not in the game yet. Take a line out when one of them is placed.
+  - 530  # Bat bones: no monster in the game drops it
+  - 2859  # Wolf bones: no monster in the game drops it
+  - 3123  # Shaikahan bones: no monster in the game drops it
+  - 3125  # Jogre bones: no monster in the game drops it
+  - 3179  # Small ninja monkey bones: no monster in the game drops it
+  - 3180  # Medium ninja monkey bones: no monster in the game drops it
+  - 3181  # Gorilla bones: no monster in the game drops it
+  - 3183  # Monkey bones: no monster in the game drops it
+  - 3186  # Large zombie monkey bones: no monster in the game drops it
+  - 4812  # Zogre bones: no monster in the game drops it
+  - 4834  # Ourg bones: no monster in the game drops it
+  - 6812  # Wyvern bones: no monster in the game drops it
+  - 11943  # Lava dragon bones: no monster in the game drops it
+  - 13450  # Ensouled monkey head: no monster in the game drops it
+  - 13453  # Ensouled imp head: no monster in the game drops it
+  - 13456  # Ensouled minotaur head: no monster in the game drops it
+  - 13462  # Ensouled bear head: no monster in the game drops it
+  - 13465  # Ensouled unicorn head: no monster in the game drops it
+  - 13468  # Ensouled dog head: no monster in the game drops it
+  - 13471  # Ensouled chaos druid head: no monster in the game drops it
+  - 13474  # Ensouled giant head: no monster in the game drops it
+  - 13477  # Ensouled ogre head: no monster in the game drops it
+  - 13480  # Ensouled elf head: no monster in the game drops it
+  - 13483  # Ensouled troll head: no monster in the game drops it
+  - 13495  # Ensouled bloodveld head: no monster in the game drops it
+  - 13498  # Ensouled tzhaar head: no monster in the game drops it
+  - 13501  # Ensouled demon head: no monster in the game drops it
+  - 13504  # Ensouled aviansie head: no monster in the game drops it
+  - 13510  # Ensouled dragon head: no monster in the game drops it
+  - 22780  # Wyrm bones: no monster in the game drops it
+  - 22783  # Drake bones: no monster in the game drops it
+  - 25769  # Vile ashes: no monster in the game drops it
+  - 28899  # Wyrmling bones: no monster in the game drops it
+  - 30898  # Giant bones: no monster in the game drops it
+  - 31726  # Strykewyrm bones: no monster in the game drops it
+  - 31729  # Frost dragon bones: no monster in the game drops it
+  - 13486  # Ensouled horror head: no monster in the game drops it
 
 # Monsters players can fight that the export does not see (spawned by code). A name keeps every
 # version of the monster; an id keeps the version that has it.
 include_monsters:
   - The Animated Champion  # spawned by code inside the Warriors' Guild
+  - 50114  # Superior Cyclops: breaks out on the giants' floor of the Warriors' Guild
+  - 2450  # Animated Bronze Armour: the armour machines of the Warriors' Guild bring it to life
+  - 2451  # Animated Iron Armour: the armour machines of the Warriors' Guild bring it to life
+  - 2452  # Animated Steel Armour: the armour machines of the Warriors' Guild bring it to life
+  - 2453  # Animated Black Armour: the armour machines of the Warriors' Guild bring it to life
+  - 2454  # Animated Mithril Armour: the armour machines of the Warriors' Guild bring it to life
+  - 2455  # Animated Adamant Armour: the armour machines of the Warriors' Guild bring it to life
+  - 2456  # Animated Rune Armour: the armour machines of the Warriors' Guild bring it to life
+  - 1672  # Ahrim the Blighted: rises from its coffin in the Barrows
+  - 1673  # Dharok the Wretched: rises from its coffin in the Barrows
+  - 1674  # Guthan the Infested: rises from its coffin in the Barrows
+  - 1675  # Karil the Tainted: rises from its coffin in the Barrows
+  - 1676  # Torag the Corrupted: rises from its coffin in the Barrows
+  - 1677  # Verac the Defiled: rises from its coffin in the Barrows
+  - 3116  # Tz-Kih: fought in the Fight Caves
+  - 3118  # Tz-Kek: fought in the Fight Caves
+  - 3120  # Tz-Kek: fought in the Fight Caves
+  - 3121  # Tok-Xil: fought in the Fight Caves
+  - 3123  # Yt-MejKot: fought in the Fight Caves
+  - 3125  # Ket-Zek: fought in the Fight Caves
+  - 3127  # TzTok-Jad: fought in the Fight Caves
+  - 3128  # Yt-HurKot: fought in the Fight Caves
+  - 7858  # Justiciar Zachariah: champion of a god, roams the Wilderness
+  - 7859  # Derwen: champion of a god, roams the Wilderness
+  - 7860  # Porazdir: champion of a god, roams the Wilderness
+  - 1609  # Kolodion: the last form in Kolodion's Trial
+  - 14779  # Gemstone Crab: moves between its three spots
+  - 8583  # Hespori: grown and fought in the Farming Guild's cave
+  - 50056  # Glod: world boss, comes on a timer
+  - 50057  # Mutant tarn: world boss, comes on a timer
+  - 50080  # Skotizo: world boss, comes on a timer
+  - 50100  # The Fallen Guardian: world boss, comes on a timer
+  - 1782  # Scarab Swarm: wakes up in Pyramid Plunder
+  - 7658  # Mummy: wakes up in Pyramid Plunder
+  - 7659  # Mummy: wakes up in Pyramid Plunder
+  - 7660  # Mummy: wakes up in Pyramid Plunder
+  - 7661  # Mummy: wakes up in Pyramid Plunder
+  - 7662  # Mummy: wakes up in Pyramid Plunder
+  # Fight beside a boss, or are a stage of its fight
+  - 7852  # Dawn: fights with Dusk
+  - 5535  # Enormous Tentacle: fights beside the Kraken
+  - 320  # Dark energy core: comes off the Corporeal Beast
+  - 11283  # Fumus: fights beside Nex
+  - 11284  # Umbra: fights beside Nex
+  - 11285  # Cruor: fights beside Nex
+  - 11286  # Glacies: fights beside Nex
+  - 11294  # Blood Reaver: fights beside Nex
+  - 13671  # Mirrorback Araxyte: hatches in Araxxor's lair
+  - 13673  # Ruptura Araxyte: hatches in Araxxor's lair
+  - 13675  # Acidic Araxyte: hatches in Araxxor's lair
+  - 8063  # Zombified Spawn: thrown by Vorkath
+  - 2045  # Snakeling: summoned by Zulrah
+  - 2046  # Snakeling: summoned by Zulrah
+  - 14179  # Void Flare: comes in Yama's fight
+  - 14180  # Judge of Yama: comes in Yama's fight
+  - 14014  # Hueycoatl tail: part of the Hueycoatl
+  - 14017  # Hueycoatl body: part of the Hueycoatl
+  - 5867  # Summoned Soul: summoned by Cerberus
+  - 5868  # Summoned Soul: summoned by Cerberus
+  - 5869  # Summoned Soul: summoned by Cerberus
+  - 5916  # Spawn: comes from the Abyssal Sire
+  - 5918  # Scion: comes from the Abyssal Sire
+  - 6616  # Scorpia's offspring: fights beside Scorpia
+  - 6617  # Scorpia's guardian: fights beside Scorpia
+  - 12000  # Venenatis' Spiderling: fights beside Venenatis
+  - 12001  # Spindel's Spiderling: fights beside Spindel
+  - 6613  # Skeleton Hellhound: summoned by Vet'ion
+  - 6614  # Greater Skeleton Hellhound: summoned by Vet'ion
+  - 12107  # Skeleton Hellhound: summoned by Calvar'ion
+  - 12108  # Greater Skeleton Hellhound: summoned by Calvar'ion
+  - 8714  # Spawn of Sarachnis: summoned by Sarachnis
+  - 8715  # Spawn of Sarachnis: summoned by Sarachnis
+  - 7223  # Giant rat: joins Scurrius
+  - 7287  # Reanimated demon spawn: summoned by Skotizo
+  - 7296  # Dark Ankou: summoned by Skotizo
+  - 9051  # Golem: made by Zalcano
+  - 9446  # Sleepwalker: comes in the Nightmare's fight
+  - 9452  # Parasite: comes in the Nightmare's fight
+  - 9453  # Parasite: comes in the Nightmare's fight
+  - 9454  # Husk: comes in the Nightmare's fight
+  - 9455  # Husk: comes in the Nightmare's fight
+  - 9466  # Husk: comes in Phosani's Nightmare's fight
+  - 9467  # Husk: comes in Phosani's Nightmare's fight
+  - 9468  # Parasite: comes in Phosani's Nightmare's fight
+  - 9469  # Parasite: comes in Phosani's Nightmare's fight
 
 # Monsters that must not have a page. A name removes the whole monster. An id removes the whole
 # version it belongs to, including the other NPC ids with identical stats and drops.
-exclude_monsters: []
+exclude_monsters:
+  # Not on the map yet. Take the line out when it is placed.
+  - Abyssal demon  # has a drop table, but stands nowhere yet
+  - Cave horror  # has a drop table, but stands nowhere yet
+  - Man  # has a drop table, but stands nowhere yet
+  - Woman  # has a drop table, but stands nowhere yet
+  # Not a fight
+  - Mac  # sells capes in the Warriors' Guild; nobody can attack him
+  - 9460  # The Nightmare: her sleeping body, which players only disturb
+  # Only a look a boss takes on; its numbers are not the fight's
+  - 12166  # Duke Sucellus: asleep, before the fight
+  - 14013  # The Hueycoatl: a look with placeholder numbers
+  - 13485  # Enraged Blood Moon: the moon while it can't be seen or attacked
+  - 13486  # Enraged Blue Moon: the moon while it can't be seen or attacked
+  - 13487  # Enraged Eclipse Moon: the moon while it can't be seen or attacked
+  # Quest characters: they give the story away
+  - 50204  # Goblin bodyguard: from The Silent Bell
+  - 50256  # Dark wizard: from The Midnight Bell

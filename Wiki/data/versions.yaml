@@ -1,5 +1,53 @@
 # NPC id: version name. Shown on the info box tabs, drop headings and "Dropped by", instead of "Level N".
+# One id of a version is enough. A version that is not listed keeps "Level N".
+
+# The Animated Champion: the armour he wears
 50110: Steel
 50111: Adamant
 50112: Rune
 50113: Dragon
+
+# Bosses: the stages of the fight
+963: First form
+965: Flying form
+6611: First form
+6612: Enraged
+11993: First form
+11994: Enraged
+5886: Phases 1 and 2
+5891: Phase 3
+5908: Phase 3 after the blast
+8615: Phases 1 to 3
+8621: Enraged
+
+# Zulrah: the colour, which tells how it attacks
+2042: Green
+2043: Crimson
+2044: Turquoise
+
+# Skotizo: the one you fight alone, and the world boss
+7286: Solo boss
+50080: World boss
+
+# The Nightmare's helpers: how they attack, or whether they are weakened
+9454: Magic
+9455: Ranged
+9466: Magic (Phosani's)
+9467: Ranged (Phosani's)
+9452: Full strength
+9453: Weakened
+9468: Full strength (Phosani's)
+9469: Weakened (Phosani's)
+
+# Other helpers of a boss: how they attack, or whose they are
+2045: Melee
+2046: Magic
+5867: Ranged
+5868: Magic
+5869: Melee
+8714: Melee
+8715: Magic
+6613: Vet'ion's
+12107: Calvar'ion's
+6614: Vet'ion's
+12108: Calvar'ion's
