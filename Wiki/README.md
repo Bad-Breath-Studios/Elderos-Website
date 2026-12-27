@@ -10,6 +10,7 @@ Articles for wiki.elderos.io. Edited through git only. Built by `Elderos-Deploy/
 - `templates/`: the page layout, styles and search script. After a change to `wiki.css` or `wiki.js`, raise its `?v=` in `page.html`.
 - `data/sample.json`: a small stand-in for the game data, used when a build is not given the real export.
 - `data/scope.yaml`: hand corrections to which items and monsters get a page.
+- `data/versions.yaml`: optional names for the versions of a monster.
 
 ## An article
 
@@ -39,8 +40,9 @@ with `gradlew :elderos:exportWikiData -Pout=<folder>` and given to the build wit
 Without `--data` the build uses `data/sample.json`.
 
 Every listed item and monster gets a page by itself (info box, examine text, drops or "Dropped by" and "Found in"),
-and `/w/Items/` and `/w/Monsters/` list them. A hand-written article whose `entity:` or title is that name takes the
-generated page's place.
+and `/w/Items/` and `/w/Monsters/` list them. A hand-written article takes the generated page's place only through
+its `entity:`. An article titled like an item or monster needs `entity:` with that same name; without it, or with a
+different one, the build stops.
 
 The export lists what it can find: items with a source, and monsters that stand on the map or have a real drop table.
 `data/scope.yaml` corrects that with four lists (`include_items`, `exclude_items`, `include_monsters`,
@@ -50,6 +52,16 @@ The export lists what it can find: items with a source, and monsters that stand 
 include_monsters:
   - The Animated Champion  # spawned by code inside the Warriors' Guild
 ```
+
+A monster with several versions calls them "Level N" (then "Level N (2)" and so on). `data/versions.yaml` gives them
+names instead, one `NPC id: name` per line. One id of a version is enough.
+
+```yaml
+50110: Steel
+```
+
+The build stops on an id the game data does not have, two different names for one version, two versions of a monster
+with the same name, or a line that is not `number: text`.
 
 ## Blocks
 
@@ -65,7 +77,7 @@ Any label: any value, links allowed
 :::drops
 :::
 
-:::drops Monster name | Level 5
+:::drops Monster name | version
 :::
 
 :::loot Box item name
@@ -99,9 +111,9 @@ cell | cell
 | Block | Shows |
 |---|---|
 | `:::examine` | The examine text of the entity. Takes no name. |
-| `:::drops Name` | A monster's drop tables. Add `\| Level 5` (a version label) for one version only. |
+| `:::drops Name` | A monster's drop tables. Add `\| Level 5` for one version only; use its name if `versions.yaml` gives one. |
 | `:::loot Name` | What a loot box item holds, with the chance per roll. |
-| `:::dropped_by Name` | The monsters that drop an item. |
+| `:::dropped_by Name` | The monsters that drop an item: one row per monster, quantity and rarity, with the versions that have it. |
 | `:::found_in Name` | The loot boxes that hold an item. |
 
 ### The automatic info box
@@ -110,21 +122,26 @@ With an `entity:`, the info box is filled from the game data (combat level, hitp
 plus a closed "Combat stats" or "Bonuses" part). Don't type those. Add only lines the data can't give, such as
 `Location` or `Max hit`; they follow the automatic rows.
 
-- A line with the same label as an automatic row (any case) replaces that row. Use it only when the data is wrong,
-  and say why in the commit. Rows in the closed part can't be replaced.
+- A line with the same label as an automatic row (any case) replaces that row, in the open or the closed part. Use it
+  only when the data is wrong, and say why in the commit.
+- Some labels are in the closed part more than once: `Stab`, `Slash` and `Crush` (attack and defence bonuses), `Magic`
+  and `Ranged` (also a level). One line replaces all of them.
+- Examine text is not an info box row. Show it with `:::examine`.
 - A monster with several versions gets one tab per version. A replaced or added line shows on **every** version.
 
 ### Drops
 
-Don't type drop tables: use `:::drops`, so they follow the game. An item links to its page when it has one. Only a
-drop the game decides in code (so the export doesn't have it, like the Champion's dragon defender, whose chance rises)
-is written by hand with `:::table`; keep such a table in step with the Server code. `:::table` cells have no rarity
-colours.
+Don't type drop tables: use `:::drops`, so they follow the game. An item links to its page when it has one. A table
+is written by hand, with `:::table`, only for loot the game decides in code (so the export doesn't have it, like the
+Champion's dragon defender, whose chance rises). Keep it in step with the Server code.
+
+A body cell of `:::table` that starts with `{rarity}` gets the drop tables' colour: `{rarity} Always`, `{rarity} 1/25`.
+Put only the chance in the cell; with other words after it, it stays grey.
 
 Other numbers (damage, special attacks) are typed. Take them from the Server code, never from memory.
 
-Rarity colours in a drop table: `Always` blue, up to 1/25 green, up to 1/100 yellow, up to 1/1000 orange, rarer red.
-Anything that is not `Always` or a fraction stays grey.
+Rarity colours: `Always`, and one or more `per kill` or `per roll`, are blue; a chance up to 1/25 green, up to 1/100
+yellow, up to 1/1000 orange, rarer red. Anything else (`Unknown`, other text) stays grey.
 
 ## Pictures
 
@@ -152,6 +169,9 @@ The build stops and says what is wrong. The old preview stays as it was. These s
 - A monster, item, version, box or `entity` that is not in the game data, or that the wiki does not list.
 - A `scope.yaml` entry the game data does not know.
 - A reserved title.
+- An article titled like an item or monster that does not claim it with `entity:`.
+- A name after `:::examine`.
+- A fault in `versions.yaml`.
 - A navigation box that does not exist.
 - An info box line without `Name: value`.
 - An empty table.

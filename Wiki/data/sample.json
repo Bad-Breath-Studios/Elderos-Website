@@ -83,10 +83,211 @@
         "magicDamage": 0
       },
       "defenceBonuses": {
+        "stab": 170,
+        "slash": 20,
+        "crush": 170,
+        "magic": 120,
+        "ranged": 0
+      },
+      "attackSpeed": 5,
+      "aggressive": false,
+      "immunities": {
+        "poison": true,
+        "venom": true,
+        "cannon": false,
+        "thrall": false
+      },
+      "weakness": null,
+      "slayer": null,
+      "placed": true,
+      "dropTable": "real",
+      "drops": [
+        {
+          "itemId": 526,
+          "item": "Bones",
+          "min": 1,
+          "max": 1,
+          "perKill": 1.0,
+          "kind": "always",
+          "noted": false,
+          "label": ""
+        },
+        {
+          "itemId": 12954,
+          "item": "Dragon defender",
+          "min": 1,
+          "max": 1,
+          "perKill": 0.04,
+          "kind": "main",
+          "noted": false,
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 50111,
+      "name": "The Animated Champion",
+      "examine": "",
+      "custom": true,
+      "combat": 386,
+      "hitpoints": 450,
+      "size": 1,
+      "levels": {
+        "attack": 0,
+        "strength": 0,
+        "defence": 0,
+        "ranged": 0,
+        "magic": 0
+      },
+      "attackBonuses": {
         "stab": 0,
         "slash": 0,
         "crush": 0,
         "magic": 0,
+        "ranged": 0,
+        "meleeStrength": 0,
+        "rangedStrength": 0,
+        "magicDamage": 0
+      },
+      "defenceBonuses": {
+        "stab": 20,
+        "slash": 170,
+        "crush": 170,
+        "magic": 120,
+        "ranged": 0
+      },
+      "attackSpeed": 5,
+      "aggressive": false,
+      "immunities": {
+        "poison": true,
+        "venom": true,
+        "cannon": false,
+        "thrall": false
+      },
+      "weakness": null,
+      "slayer": null,
+      "placed": true,
+      "dropTable": "real",
+      "drops": [
+        {
+          "itemId": 526,
+          "item": "Bones",
+          "min": 1,
+          "max": 1,
+          "perKill": 1.0,
+          "kind": "always",
+          "noted": false,
+          "label": ""
+        },
+        {
+          "itemId": 12954,
+          "item": "Dragon defender",
+          "min": 1,
+          "max": 1,
+          "perKill": 0.04,
+          "kind": "main",
+          "noted": false,
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 50112,
+      "name": "The Animated Champion",
+      "examine": "",
+      "custom": true,
+      "combat": 386,
+      "hitpoints": 450,
+      "size": 1,
+      "levels": {
+        "attack": 0,
+        "strength": 0,
+        "defence": 0,
+        "ranged": 0,
+        "magic": 0
+      },
+      "attackBonuses": {
+        "stab": 0,
+        "slash": 0,
+        "crush": 0,
+        "magic": 0,
+        "ranged": 0,
+        "meleeStrength": 0,
+        "rangedStrength": 0,
+        "magicDamage": 0
+      },
+      "defenceBonuses": {
+        "stab": 170,
+        "slash": 170,
+        "crush": 20,
+        "magic": 120,
+        "ranged": 0
+      },
+      "attackSpeed": 5,
+      "aggressive": false,
+      "immunities": {
+        "poison": true,
+        "venom": true,
+        "cannon": false,
+        "thrall": false
+      },
+      "weakness": null,
+      "slayer": null,
+      "placed": true,
+      "dropTable": "real",
+      "drops": [
+        {
+          "itemId": 526,
+          "item": "Bones",
+          "min": 1,
+          "max": 1,
+          "perKill": 1.0,
+          "kind": "always",
+          "noted": false,
+          "label": ""
+        },
+        {
+          "itemId": 12954,
+          "item": "Dragon defender",
+          "min": 1,
+          "max": 1,
+          "perKill": 0.04,
+          "kind": "main",
+          "noted": false,
+          "label": ""
+        }
+      ]
+    },
+    {
+      "id": 50113,
+      "name": "The Animated Champion",
+      "examine": "",
+      "custom": true,
+      "combat": 386,
+      "hitpoints": 450,
+      "size": 1,
+      "levels": {
+        "attack": 0,
+        "strength": 0,
+        "defence": 0,
+        "ranged": 0,
+        "magic": 0
+      },
+      "attackBonuses": {
+        "stab": 0,
+        "slash": 0,
+        "crush": 0,
+        "magic": 0,
+        "ranged": 0,
+        "meleeStrength": 0,
+        "rangedStrength": 0,
+        "magicDamage": 0
+      },
+      "defenceBonuses": {
+        "stab": 110,
+        "slash": 110,
+        "crush": 110,
+        "magic": 120,
         "ranged": 0
       },
       "attackSpeed": 5,

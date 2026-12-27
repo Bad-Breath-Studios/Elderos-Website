@@ -84,6 +84,10 @@ body { font-family: 'Outfit', sans-serif; }
 .version-tab[aria-selected="true"] { color: var(--gold); background: var(--bg-elevated); border-bottom-color: var(--accent); }
 .version-tab:focus-visible, .infobox-stats summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
+/* Without the script every version shows, one under the other: the tabs only name them, in order. */
+.version-tabs:not([role="tablist"]) .version-tab { cursor: default; }
+.version-tabs:not([role="tablist"]) ~ .version-panel + .version-panel { margin-top: 12px; }
+
 /* --- Examine text --- */
 .examine {
     margin: 0 0 14px; padding: 8px 14px; font-style: italic; color: var(--text);
@@ -107,7 +111,8 @@ body { font-family: 'Outfit', sans-serif; }
 .wiki-table th, .wiki-content > table th { background: var(--bg-elevated); color: var(--text); font-weight: 600; }
 .drop-table { min-width: 420px; }
 .drop-table th:first-child { width: 46%; } /* the tables of one page line up */
-.dropped-by-table td:nth-child(2), td.rarity { white-space: nowrap; } /* a wide table scrolls, it does not squeeze */
+.dropped-by-table td:nth-child(2) { min-width: 6.5em; } /* "Level 202" stays on one line; a list of versions wraps */
+td.rarity { white-space: nowrap; }
 .rarity { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; }
 .rarity-always    { background: rgba(96, 165, 250, 0.16); color: #93c5fd; }
 .rarity-common    { background: rgba(34, 197, 94, 0.14);  color: #86efac; }
@@ -155,6 +160,13 @@ body { font-family: 'Outfit', sans-serif; }
     background: var(--bg-surface); border: 1px solid var(--border-hover); border-radius: var(--radius-sm); font-weight: 600;
 }
 .home-count { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; font-weight: 400; color: var(--text-dim); }
+
+/* --- Narrow windows: a slimmer info box, and tables that fit beside it instead of dropping below it --- */
+@media (min-width: 761px) and (max-width: 900px) {
+    .infobox, .versions { width: 260px; }
+    .drop-table { min-width: 360px; } /* still fits at 761 px, so tables still line up */
+    .wiki-table th, .wiki-table td { padding: 6px 8px; }
+}
 
 /* --- Small screens: the info box takes the full width above the text --- */
 @media (max-width: 760px) {

@@ -38,7 +38,7 @@ Rune | 50% to 25% | Spear | Crush | Lance
 Dragon | 25% to 0% | Greatsword | Nothing | All three
 :::
 
-Each form has its own defence bonuses. The tabs on the info box are the four forms, in the order of this table.
+Each form has its own defence bonuses.
 
 **Steel.** The fight opens with the greatsword. Every fourth attack is a sweep that hits everything next to the Champion. Use a slash weapon.
 
@@ -69,8 +69,8 @@ Keeping your distance does not make you safe. Out of reach, fire takes the place
 
 :::table
 Item | Quantity | Rarity
-Bones | 1 | Always
-Dragon defender | 1 | 1/25, rising to certain on the 30th kill
+[[Bones]] | 1 | {rarity} Always
+Dragon defender | 1 | {rarity} 1/25
 :::
 
 The chance of a dragon defender goes up while you wait for one. It is 1 in 25 (4%) for the first 10 kills, then rises by 1 percentage point with each kill, and the 30th kill always gives one. The count starts again after a drop.
