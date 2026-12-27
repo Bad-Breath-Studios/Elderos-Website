@@ -59,6 +59,7 @@ include_items:
   - 5293  # Tarromin seed: from seed packs
   - 5282  # Mushroom spore: from seed packs
   # Rewards
+  - 12006  # Abyssal tentacle: made in code from a kraken tentacle and an abyssal whip
   - 11849  # Mark of Grace: found on rooftop courses
   - 23490  # Larran's key: found while gathering in the Wilderness
 

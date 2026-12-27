@@ -8,5 +8,7 @@ Start with copper and tin at level 1: together they make bronze. Iron opens at l
 
 ## What you can mine
 
+The page of each ore, such as [[Iron ore]], shows the XP it gives.
+
 :::used_in Bronze pickaxe
 :::

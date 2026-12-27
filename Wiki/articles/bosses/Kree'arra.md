@@ -12,7 +12,7 @@ Max hit: 69 ranged, 25 melee, 21 magic
 
 ## Getting in
 
-The door to the chamber asks for a killcount of 40. A private copy of the chamber doesn't: type `::instances` to open one for a fee.
+For now the way in is a private copy of the chamber: type `::instances` to open one for a fee, or join someone else's. The dungeon's own door asks for a killcount of 40, which can't be earned yet.
 
 ## The fight
 

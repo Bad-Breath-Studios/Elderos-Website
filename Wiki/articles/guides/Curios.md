@@ -15,7 +15,9 @@ Artisan | Gathering, making things, and other help while skilling
 Exploration | Loot and travel
 :::
 
-You earn Artisan XP by claiming Renown, which the [[Skills]] page explains.
+You earn XP by handing in assignments to the Elders at the Academy. Each Elder pays XP for one group. For now only Elder Bryndra is there, who pays Artisan XP, so Warfare and Exploration can't be trained yet. Type `::academy` to see your assignments.
+
+Claiming Renown gives Artisan XP as well; the [[Skills]] page explains it.
 
 ## Points
 

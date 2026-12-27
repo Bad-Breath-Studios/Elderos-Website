@@ -7,11 +7,15 @@ A **boss** is a monster with its own fight and its own rewards. Each page below 
 :::table
 Where | Bosses
 God Wars Dungeon | [[General Graardor]], [[Commander Zilyana]], [[K'ril Tsutsaroth]], [[Kree'arra]]
-Wilderness | [[Callisto]], [[Venenatis]], [[Vet'ion]], [[Scorpia]], [[Chaos Elemental]], [[Chaos Fanatic]], [[Crazy archaeologist]], [[King Black Dragon]]
+Wilderness | [[Callisto]], [[Venenatis]], [[Vet'ion]], [[Artio]], [[Spindel]], [[Calvar'ion]], [[Scorpia]], [[Chaos Elemental]], [[Chaos Fanatic]], [[Crazy archaeologist]], [[King Black Dragon]]
 Slayer level needed | [[Kraken]], [[Thermonuclear smoke devil]], [[Abyssal Sire]], [[Araxxor]]
 Warriors' Guild | [[The Animated Champion]]
-Other lairs | [[Giant Mole]], [[Kalphite Queen]], [[Dagannoth Rex]], [[Dagannoth Prime]], [[Dagannoth Supreme]], [[Corporeal Beast]], [[Sarachnis]], [[Scurrius]], [[Amoxliatl]], [[The Nightmare]], [[Tormented Demon]]
+Other lairs | [[Giant Mole]], [[Kalphite Queen]], [[Dagannoth Rex]], [[Dagannoth Prime]], [[Dagannoth Supreme]], [[Corporeal Beast]], [[Sarachnis]], [[Scurrius]], [[Amoxliatl]], [[The Nightmare]], [[Tormented Demon]], [[Zalcano]]
 :::
+
+The God Wars bosses can only be fought in a private copy for now.
+
+Artio, Spindel and Calvar'ion are the solo versions of Callisto, Venenatis and Vet'ion. You choose at the door of the cave.
 
 ## Getting there
 

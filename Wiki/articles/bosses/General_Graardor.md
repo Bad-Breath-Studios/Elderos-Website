@@ -11,7 +11,7 @@ Location: God Wars Dungeon
 
 ## Getting in
 
-The door to his chamber asks for a killcount of 40. A private copy of the chamber doesn't: type `::instances` to open one for a fee.
+For now the way in is a private copy of the chamber: type `::instances` to open one for a fee, or join someone else's. The dungeon's own door asks for a killcount of 40, which can't be earned yet.
 
 ## The fight
 

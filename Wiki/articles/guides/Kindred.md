@@ -28,7 +28,7 @@ Tail | Skilling pets | The same as the back, for a second pet
 
 You can fill all five sockets from different pets. A pet's colours show on your Kindred where you use its traits, and a trait is stronger when it belongs to the form your Kindred is wearing.
 
-A Kindred with combat traits helps when you hit a monster. It does not attack on PvP worlds.
+A Kindred with combat traits helps when you hit a monster.
 
 ## Pet Essence and fusing
 

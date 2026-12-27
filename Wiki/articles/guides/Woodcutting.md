@@ -25,7 +25,7 @@ When it wakes, go to the Friendly Forester by the guild's gate, who takes you de
 
 If it falls, everyone gets 10% more Woodcutting XP for an hour, and those who helped have rewards waiting with the Friendly Forester. If it gets away, you get about half.
 
-## What you can chop
+## Trees and what an axe is used for
 
 :::used_in Bronze axe
 :::

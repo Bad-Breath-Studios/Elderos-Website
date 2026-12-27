@@ -36,6 +36,7 @@ Woodcutting: Woodcutting  # rewritten
 Wc: Woodcutting  # old redirect
 Wcing: Woodcutting  # old redirect
 Woodcut: Woodcutting  # old redirect
+Mac: Skills  # sells the skill capes; the old page described prestige and Skill Scrolls, which are gone
 
 # Skills that never had a page: the list of skills
 Agil: Skills  # old redirect to a page that was never written
@@ -50,6 +51,7 @@ Pray: Skills  # the same
 Rc: Skills  # the same
 
 # Covered by a page made from the game
+Abyssal tentacle: Abyssal_tentacle  # the item page; a kraken tentacle on an abyssal whip makes it
 Abyssal whip: Abyssal_whip  # the item page has the numbers
 Commander Zilyana: Commander_Zilyana  # the old page said "TBD"
 Commander zilyana: Commander_Zilyana  # old redirect
@@ -85,17 +87,15 @@ Vardovis: Vardorvis  # the old title was misspelled; players can't reach the fig
 Yama: Yama  # the monster page; players can't reach the fight yet
 
 # To the home page (nothing to do here, see above)
-# Abyssal tentacle  # players can't get it, so it has no page
-# Dragon claws  # no page
-# Dragon halberd  # no page
-# Dragon warhammer  # no page
+# Dragon claws  # no page: players can't get it: it only comes from taking apart its (cr) version, which is made from it
+# Dragon halberd  # the same
+# Dragon warhammer  # the same
 # Donating  # unfinished, with the server's old name
 # Donator Benefit  # old numbers
 # Donator Benefits  # old redirect
 # Essential NPC  # people and places of the old map
 # Game Updates  # empty
 # Home  # old redirect to the main page
-# Mac  # described prestige and Skill Scrolls, which are gone
 # Main Page  # the home page itself
 # Minigames  # the old page said "test"
 # NPC  # said nothing about Elderos

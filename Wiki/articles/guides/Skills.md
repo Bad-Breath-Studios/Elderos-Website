@@ -34,8 +34,10 @@ Renown | XP
 10 | 1,000,000,000
 :::
 
-When you have the XP, you claim the tier with an offering of coins, relic shards and two supplies. Type `::renown` to see what the next tier asks for.
+When you have the XP, take an offering of coins, relic shards and two supplies to the skill's Elder at the Academy. `::renown` shows what the next tier asks for and, once you have the XP, which Elder takes it.
 
-Claim in time. Past a tier's XP, what you earn is held for you until you claim, but only up to half of the way between the last tier and this one. After that it is lost.
+For now only Elder Bryndra is there, for the gathering and making skills except Hunter and Runecraft. The other skills can't claim Renown yet.
+
+Past a tier's XP, what you earn is held for you until you claim, but only up to half of the way between the last tier and this one. After that it is lost. So claim before you train on. If the skill's Elder isn't there yet, stop before the held XP is full.
 
 Each tier pays as many Renown points as its number: 1 for the first, 10 for the last. All skills share the same points, and you spend them on sixteen special tools.
