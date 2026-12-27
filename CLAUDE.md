@@ -65,7 +65,9 @@ Every site renders the same navbar from `shared/`: load `shared/auth.js`, `share
 
 A link the game opens ends in `#handoff=<code>`. `shared/auth.js` removes it from the address at once and, when
 nobody is logged in, swaps it at the Hub (`POST /api/auth/handoff`) for a session, then reloads the page. The page
-stays hidden meanwhile (4 seconds at most). A session that is already there is never replaced.
+stays hidden meanwhile (4 seconds at most). A session that is already there is never replaced. A link to a page
+already open changes only the fragment, so `hashchange` is watched too. `navbar.js` waits for the swap
+(`Auth.signInSettled()`) before the site-status check, which would send a not-yet-signed-in staff member away.
 
 - Such a session (`Auth.isGameSession()`, JWT claim `origin: game`) lasts 12 hours and has no password behind it. The
   Hub answers `reauth_required` on security changes; `Account.api` then shows "Confirm it's you" and resends with

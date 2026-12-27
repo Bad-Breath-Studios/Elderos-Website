@@ -12,9 +12,10 @@ const soon = () => Math.floor(Date.now() / 1000) + 3600;
 /** Loads a fresh auth.js into a fake browser. Returns what it did. */
 function load({ hash = '', cookie = '', answer = { status: 200, body: { success: true, token: token({ sub: 'bob', origin: 'game', exp: soon() }), account: { username: 'bob' } } } } = {}) {
   const calls = { fetches: [], replaced: [], reloads: 0, order: [] };
+  const listeners = {};
   const store = new Map();
   const location = { hostname: 'localhost', protocol: 'http:', pathname: '/', search: '?tab=x', hash, reload: () => { calls.reloads++; } };
-  globalThis.window = { location };
+  globalThis.window = { location, addEventListener: (type, fn) => { listeners[type] = fn; } };
   globalThis.location = location;
   globalThis.history = { replaceState: (_s, _t, url) => { calls.replaced.push(url); calls.order.push('replace'); location.hash = ''; } };
   globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
@@ -32,7 +33,8 @@ function load({ hash = '', cookie = '', answer = { status: 200, body: { success:
   };
   delete require.cache[require.resolve('../../shared/auth.js')];
   const Auth = require('../../shared/auth.js');
-  return { Auth, calls, location, cookie: () => jar };
+  const hashTo = (next) => { location.hash = next; listeners.hashchange?.(); };
+  return { Auth, calls, location, hashTo, cookie: () => jar };
 }
 const settle = () => new Promise((r) => setTimeout(r, 20));
 
@@ -91,4 +93,32 @@ test('a session from the game is recognised', () => {
   const normal = load({ cookie: 'elderos_token=' + encodeURIComponent(token({ sub: 'bob', exp: soon() })) });
   assert.equal(normal.Auth.isGameSession(), false);
   assert.equal(load().Auth.isGameSession(), false);
+});
+
+test('a code that arrives on a page already open is taken too', async () => {
+  const { calls, hashTo } = load();
+  hashTo('#security');
+  assert.deepEqual(calls.replaced, []);
+  hashTo('#handoff=' + CODE);
+  await settle();
+  assert.deepEqual(calls.replaced, ['/?tab=x']);
+  assert.deepEqual(calls.fetches.map((f) => f.body), [{ code: CODE }]);
+  assert.equal(calls.reloads, 1);
+});
+
+test('the navbar can wait for a swap: it resolves when the code is refused, and at once without a code', async () => {
+  await load().Auth.signInSettled();
+  const { Auth, calls } = load({ hash: '#handoff=' + CODE, answer: { status: 401, body: { success: false, error: 'invalid_code' } } });
+  await Auth.signInSettled();
+  assert.equal(calls.fetches.length, 1);
+});
+
+test('a page that lockdown-check.js hid stays hidden after a refused code', async () => {
+  const hidden = load();
+  globalThis.window.__elderosPageHidden = true;
+  globalThis.document.documentElement.style.visibility = 'hidden';
+  hidden.hashTo('#handoff=' + CODE);
+  globalThis.fetch = async () => ({ json: async () => ({ success: false, error: 'invalid_code' }) });
+  await settle();
+  assert.equal(globalThis.document.documentElement.style.visibility, 'hidden');
 });

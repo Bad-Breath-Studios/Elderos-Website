@@ -307,6 +307,17 @@ async function run() {
     same(await sentTo('/api/auth/2fa/setup'), [null], 'setup bodies');
   });
 
+  // the client reuses its window: a link to the page already shown changes only the fragment, nothing reloads
+  await check('11. signs in when the link opens on the page already shown', async () => {
+    await logOutHere();
+    await resetHub();
+    await visit('/', `${shown('logged-out')} && ${navReady}`);
+    await send('Page.navigate', { url: SITE + LINK });
+    await waitFor(dashboardOf('GameBob'), 'the dashboard', 5000);
+    cleanAddress(await address());
+    same(await sentTo('/api/auth/handoff'), [{ code: CODE }], 'handoff requests');
+  });
+
   // ---- over the whole run ----
   const tokens = [aliceToken, 'eyJ']; // 'eyJ': how every base64 JSON token part begins
   const leaked = consoleLines.filter((line) => line.includes(CODE) || tokens.some((t) => line.includes(t)) || line.includes('right-password'));

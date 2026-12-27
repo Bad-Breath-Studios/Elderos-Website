@@ -168,28 +168,44 @@ const Auth = (() => {
         return true;
     }
 
-    (function signInFromGame() {
+    // Set while a code is being swapped: settles when that ends without a sign-in (a sign-in reloads the page).
+    let settled = null;
+
+    /** The navbar waits for this before it sends anyone away from a page only staff may see. */
+    function signInSettled() {
+        return settled;
+    }
+
+    function signInFromGame() {
         const code = takeHandoff();
         if (!code || isLoggedIn()) return;
         // The page would draw itself logged out first: keep it hidden until the answer, 4 seconds at most.
+        // A page lockdown-check.js hid is left for navbar.js to show.
         const root = document.documentElement;
         root.style.visibility = 'hidden';
-        const show = () => { root.style.visibility = ''; };
-        const timer = setTimeout(show, 4000);
-        swapHandoff(code)
-            .then((signedIn) => {
-                if (signedIn) {
-                    window.location.reload();
-                } else {
-                    clearTimeout(timer);
-                    show();
-                }
-            })
-            .catch(() => {
+        settled = new Promise((resolve) => {
+            const giveUp = () => {
                 clearTimeout(timer);
-                show();
-            });
-    })();
+                if (!window.__elderosPageHidden) root.style.visibility = '';
+                resolve();
+            };
+            const timer = setTimeout(giveUp, 4000);
+            swapHandoff(code)
+                .then((signedIn) => {
+                    if (signedIn) {
+                        clearTimeout(timer);
+                        window.location.reload();
+                    } else {
+                        giveUp();
+                    }
+                })
+                .catch(giveUp);
+        });
+    }
+
+    signInFromGame();
+    // A window that already shows this page gets only a new fragment: nothing reloads.
+    if (window.addEventListener) window.addEventListener('hashchange', signInFromGame);
 
     function logout() {
         deleteCookie(COOKIE_NAME);
@@ -281,6 +297,7 @@ const Auth = (() => {
         decodePayload,
         handoffCode,
         isGameSession,
+        signInSettled,
     };
 })();
 

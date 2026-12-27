@@ -427,6 +427,11 @@
             return;
         }
 
+        // A sign-in from the game may be under way: until it is over this visitor looks logged out, and a
+        // staff member would be sent away from a staff-only page. A sign-in reloads the page.
+        const signingIn = typeof Auth !== 'undefined' && Auth.signInSettled && Auth.signInSettled();
+        if (signingIn) await signingIn;
+
         // Site status — the whole-site lockdown (non-homepage sites) and staff-only pages. The
         // page shows now and the check runs in the background, unless lockdown-check.js hid it
         // (a recent lockdown, or this page was locked last time): then it waits for the check.
