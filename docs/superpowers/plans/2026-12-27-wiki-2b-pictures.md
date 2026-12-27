@@ -108,7 +108,7 @@ Picture overrides, written by hand (`WEB/Wiki/data/pictures.yaml`):
   each file exists, is a PNG of 36x32 with an alpha channel and at least 12 non-clear pixels; no files in `items/` that the manifest
   does not name; sort order. Run it against an empty folder and see it fail for the right reason.
 - [ ] **Step 3: draw icons** with the client's own `ItemSpriteFactory.createSprite(itemProvider, modelProvider, spriteProvider,
-  textureProvider, itemId, quantity 1, border 1, shadowColor 3153952, noted false)` over providers that read the cache copy. Noted
+  textureProvider, itemId, quantity 1, border 1, shadowColor 0x333333, noted false)` over providers that read the cache copy. Noted
   items (those with a note template) and placeholder items resolve through the item definition the way the client does: check with
   a noted id and say in the report what the factory needs for it. An item with no inventory model goes to `failed`.
 - [ ] **Step 4: keys and incremental runs.** Compute `key` as in the contract; skip unchanged pictures; remove unwanted ones.

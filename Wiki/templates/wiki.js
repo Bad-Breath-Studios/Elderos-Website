@@ -53,6 +53,7 @@
     if (!input || !list) return;
 
     var pages = null;   // [{t: title, u: address, c: category, s: summary, i: icon of an item, if any}]; null until the fetch resolves
+    var withIcons = false;   // whether this wiki was built with pictures
     var loading = false;
     var shown = [];
     var active = -1;
@@ -64,6 +65,7 @@
             .then(function (response) { return response.ok ? response.json() : Promise.reject(); })
             .then(function (data) {
                 pages = Array.isArray(data) ? data : [];
+                withIcons = pages.some(function (page) { return page.i; });
                 loading = false;
                 update();
             })
@@ -100,14 +102,16 @@
             var title = document.createElement('span');
             var category = document.createElement('span');
             link.href = page.u;
-            if (page.i) {
-                var icon = document.createElement('img');
+            if (withIcons) {   // a page without an icon gets an empty place, so all titles line up
+                var icon = document.createElement(page.i ? 'img' : 'span');
                 icon.className = 'result-icon';
-                icon.alt = '';   // the title follows
-                icon.width = 36;
-                icon.height = 32;
-                icon.loading = 'lazy';
-                icon.src = page.i;
+                if (page.i) {
+                    icon.alt = '';   // the title follows
+                    icon.width = 36;
+                    icon.height = 32;
+                    icon.loading = 'lazy';
+                    icon.src = page.i;
+                }
                 link.appendChild(icon);
             }
             title.textContent = page.t;

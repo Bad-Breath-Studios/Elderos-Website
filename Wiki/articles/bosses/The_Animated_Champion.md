@@ -4,7 +4,6 @@ entity: The Animated Champion
 summary: The solo boss in the cellar of the Warriors' Guild. It drops the dragon defender.
 ---
 :::infobox The Animated Champion
-image: champion.png
 Location: [[Warriors' Guild]] cellar
 Max hit: 30 melee, 28 magic, 42 on marked tiles
 Players: Solo

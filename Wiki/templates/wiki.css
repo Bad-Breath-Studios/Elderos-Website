@@ -20,6 +20,7 @@ body { font-family: 'Outfit', sans-serif; }
 }
 #wiki-results a { display: flex; align-items: center; gap: 12px; padding: 8px 12px; color: var(--text); text-decoration: none; }
 #wiki-results a:hover, #wiki-results a.active { background: var(--accent-soft); }
+/* An empty one keeps the names in line. */
 .result-icon { flex: none; width: 36px; height: 32px; margin: -4px 0; }
 #wiki-results .result-category { margin-left: auto; color: var(--text-dim); font-size: 0.8rem; }
 #wiki-results .result-none { padding: 8px 12px; color: var(--text-dim); }
@@ -54,10 +55,9 @@ body { font-family: 'Outfit', sans-serif; }
 
 /* --- Item icons: 36x32 pixel art, only ever shown at whole-number sizes --- */
 .link-icon, .item-picture, .result-icon { image-rendering: pixelated; }
-.link-icon { width: 36px; height: 32px; margin: -4px 4px -4px 0; vertical-align: middle; } /* no taller than the line of text */
-/* A link that is all its table cell or list row holds: a long name wraps beside the icon, not under it. */
+/* A link that is all its table cell or list row holds: a long name wraps beside the icon, not under it. Links in text have no icon. */
 .item-link { display: inline-flex; align-items: center; vertical-align: middle; }
-.item-link .link-icon { flex: none; margin-right: 8px; }
+.link-icon { flex: none; width: 36px; height: 32px; margin: -4px 8px -4px 0; } /* no taller than the line of text */
 
 /* --- Info box (right of the intro) --- */
 .infobox {
@@ -127,7 +127,7 @@ body { font-family: 'Outfit', sans-serif; }
 .wiki-table th, .wiki-content > table th { background: var(--bg-elevated); color: var(--text); font-weight: 600; }
 .drop-table { min-width: 420px; }
 .drop-table th:first-child { width: 46%; } /* the tables of one page line up */
-@media (min-width: 960px) { .drop-table:has(.item-link) { min-width: 520px; } } /* and still do with icons */
+@media (min-width: 980px) { .drop-table:has(.item-link) { min-width: 520px; } } /* and still do with icons */
 .dropped-by-table td:nth-child(2) { min-width: 6.5em; } /* "Level 202" stays on one line; a list of versions wraps */
 td.rarity { white-space: nowrap; }
 .rarity { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; }

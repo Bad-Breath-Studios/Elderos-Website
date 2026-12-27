@@ -192,12 +192,14 @@ something, do both steps again.
 
 They show by themselves:
 
-- An item's icon: in its info box, and beside its name in drop and loot tables, `:::found_in`, `[[links]]`, the Items
-  list and search.
+- An item's icon: in its info box, and beside its name in drop and loot tables, `:::found_in`, the Items list and search.
+  A `[[link]]` gets one only when it is all a body cell of a `:::table` holds. In text, lists, info box lines, navigation
+  boxes and Markdown tables a link has no icon.
 - A monster's picture: in the info box, one for each version.
 - Something that could not be drawn has no picture, and its page leaves no gap. The build counts these in a note.
 
-An `image:` line in an article's info box always wins, for every version of a monster.
+An `image:` line in an article's info box always wins, for every version of a monster. Leave it out when the versions
+look different.
 
 When a monster's picture is wrong because its look is set by code, name another NPC to show in `data/pictures.yaml`,
 one `NPC id: NPC id` per line, each with a `# why` comment. Then do both steps again.
