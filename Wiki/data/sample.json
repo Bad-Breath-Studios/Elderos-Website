@@ -1,17 +1,129 @@
 {
+  "version": 1,
+  "generated": "2026-12-27",
   "items": [
-    {"name": "Bones"},
-    {"name": "Dragon defender"}
+    {
+      "id": 526,
+      "name": "Bones",
+      "examine": "",
+      "custom": false,
+      "value": 0,
+      "highAlch": 0,
+      "lowAlch": 0,
+      "weight": 0.0,
+      "stackable": false,
+      "tradeable": true,
+      "slot": null,
+      "bonuses": null,
+      "attackSpeed": null,
+      "requirements": [],
+      "reasons": [
+        "drop"
+      ]
+    },
+    {
+      "id": 12954,
+      "name": "Dragon defender",
+      "examine": "",
+      "custom": false,
+      "value": 0,
+      "highAlch": 0,
+      "lowAlch": 0,
+      "weight": 0.0,
+      "stackable": false,
+      "tradeable": false,
+      "slot": "Shield",
+      "bonuses": {
+        "attackStab": 0,
+        "attackSlash": 0,
+        "attackCrush": 0,
+        "attackMagic": 0,
+        "attackRanged": 0,
+        "defenceStab": 0,
+        "defenceSlash": 0,
+        "defenceCrush": 0,
+        "defenceMagic": 0,
+        "defenceRanged": 0,
+        "meleeStrength": 0,
+        "rangedStrength": 0,
+        "magicDamage": 0,
+        "prayer": 0
+      },
+      "attackSpeed": null,
+      "requirements": [],
+      "reasons": [
+        "drop"
+      ]
+    }
   ],
   "monsters": [
     {
+      "id": 50110,
       "name": "The Animated Champion",
+      "examine": "",
+      "custom": true,
       "combat": 386,
       "hitpoints": 450,
+      "size": 1,
+      "levels": {
+        "attack": 0,
+        "strength": 0,
+        "defence": 0,
+        "ranged": 0,
+        "magic": 0
+      },
+      "attackBonuses": {
+        "stab": 0,
+        "slash": 0,
+        "crush": 0,
+        "magic": 0,
+        "ranged": 0,
+        "meleeStrength": 0,
+        "rangedStrength": 0,
+        "magicDamage": 0
+      },
+      "defenceBonuses": {
+        "stab": 0,
+        "slash": 0,
+        "crush": 0,
+        "magic": 0,
+        "ranged": 0
+      },
+      "attackSpeed": 5,
+      "aggressive": false,
+      "immunities": {
+        "poison": true,
+        "venom": true,
+        "cannon": false,
+        "thrall": false
+      },
+      "weakness": null,
+      "slayer": null,
+      "placed": true,
+      "dropTable": "real",
       "drops": [
-        {"item": "Bones", "quantity": "1", "rarity": "Always"},
-        {"item": "Dragon defender", "quantity": "1", "rarity": "1/25"}
+        {
+          "itemId": 526,
+          "item": "Bones",
+          "min": 1,
+          "max": 1,
+          "perKill": 1.0,
+          "kind": "always",
+          "noted": false,
+          "label": ""
+        },
+        {
+          "itemId": 12954,
+          "item": "Dragon defender",
+          "min": 1,
+          "max": 1,
+          "perKill": 0.04,
+          "kind": "main",
+          "noted": false,
+          "label": ""
+        }
       ]
     }
-  ]
+  ],
+  "boxes": []
 }
