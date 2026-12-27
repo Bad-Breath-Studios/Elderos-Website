@@ -1,6 +1,6 @@
 /**
  * Elderos — Shared Authentication
- * Unified JWT auth used across all public pages (Home, Play, Hiscores, Vote).
+ * Unified JWT auth used across all public pages (every site).
  * Token stored in a cookie (domain=.elderos.io) so login/logout is shared
  * across all subdomains. Account object cached in localStorage per-subdomain.
  */
@@ -118,10 +118,78 @@ const Auth = (() => {
         return getToken() !== null;
     }
 
+    /** True when this session was started from the game: the Hub then asks again before security changes. */
+    function isGameSession() {
+        const token = getToken();
+        const payload = token ? decodePayload(token) : null;
+        return !!payload && payload.origin === 'game';
+    }
+
     function storeLogin(token, account) {
         setCookie(COOKIE_NAME, token, 7);
         if (account) localStorage.setItem(USER_KEY, JSON.stringify(account));
     }
+
+    // === Sign-in from the game ===
+    // A link opened by the game ends in #handoff=<one-time code>. The Hub swaps the code once, within
+    // 60 seconds, for a session (POST /api/auth/handoff). The code leaves the address bar before anything
+    // is sent, is used only when nobody is logged in here, and is never logged or stored.
+
+    const HANDOFF_RE = /^#handoff=([A-Za-z0-9_-]{43})$/;
+
+    /** The code in a fragment, or null. */
+    function handoffCode(hash) {
+        const m = HANDOFF_RE.exec(hash || '');
+        return m ? m[1] : null;
+    }
+
+    /** Removes a handoff fragment from the address, well-formed or not, and returns its code if it has one. */
+    function takeHandoff() {
+        const hash = window.location.hash || '';
+        if (hash.indexOf('#handoff=') !== 0) return null;
+        try {
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+        } catch {
+            window.location.hash = '';
+        }
+        return handoffCode(hash);
+    }
+
+    async function swapHandoff(code) {
+        const res = await fetch(`${API_BASE}/api/auth/handoff`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code }),
+            referrerPolicy: 'no-referrer',
+        });
+        const data = await res.json();
+        if (!data.success || !data.token) return false;
+        storeLogin(data.token, data.account);
+        return true;
+    }
+
+    (function signInFromGame() {
+        const code = takeHandoff();
+        if (!code || isLoggedIn()) return;
+        // The page would draw itself logged out first: keep it hidden until the answer, 4 seconds at most.
+        const root = document.documentElement;
+        root.style.visibility = 'hidden';
+        const show = () => { root.style.visibility = ''; };
+        const timer = setTimeout(show, 4000);
+        swapHandoff(code)
+            .then((signedIn) => {
+                if (signedIn) {
+                    window.location.reload();
+                } else {
+                    clearTimeout(timer);
+                    show();
+                }
+            })
+            .catch(() => {
+                clearTimeout(timer);
+                show();
+            });
+    })();
 
     function logout() {
         deleteCookie(COOKIE_NAME);
@@ -211,5 +279,9 @@ const Auth = (() => {
         verify2FA,
         reset2FA,
         decodePayload,
+        handoffCode,
+        isGameSession,
     };
 })();
+
+if (typeof module !== 'undefined' && module.exports) module.exports = Auth;
