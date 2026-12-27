@@ -15,5 +15,6 @@ exclude_items: []
 # version of the monster; an id keeps the version that has it.
 include_monsters: []
 
-# Monsters that must not have a page. A name removes the monster; an id removes only its version.
+# Monsters that must not have a page. A name removes the whole monster. An id removes the whole
+# version it belongs to, including the other NPC ids with identical stats and drops.
 exclude_monsters: []
