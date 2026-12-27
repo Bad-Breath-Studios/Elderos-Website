@@ -52,7 +52,7 @@
     var list = document.getElementById('wiki-results');
     if (!input || !list) return;
 
-    var pages = null;   // [{t: title, u: address, c: category, s: summary}]; null until the fetch resolves
+    var pages = null;   // [{t: title, u: address, c: category, s: summary, i: icon of an item, if any}]; null until the fetch resolves
     var loading = false;
     var shown = [];
     var active = -1;
@@ -100,6 +100,16 @@
             var title = document.createElement('span');
             var category = document.createElement('span');
             link.href = page.u;
+            if (page.i) {
+                var icon = document.createElement('img');
+                icon.className = 'result-icon';
+                icon.alt = '';   // the title follows
+                icon.width = 36;
+                icon.height = 32;
+                icon.loading = 'lazy';
+                icon.src = page.i;
+                link.appendChild(icon);
+            }
             title.textContent = page.t;
             category.className = 'result-category';
             category.textContent = page.c;

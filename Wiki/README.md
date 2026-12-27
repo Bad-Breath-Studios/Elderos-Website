@@ -11,6 +11,7 @@ Articles for wiki.elderos.io. Edited through git only. Built by `Elderos-Deploy/
 - `data/sample.json`: a small stand-in for the game data, used when a build is not given the real export.
 - `data/scope.yaml`: hand corrections to which items and monsters get a page.
 - `data/versions.yaml`: optional names for the versions of a monster.
+- `data/pictures.yaml`: which monster picture to show when the drawn one is wrong.
 
 ## An article
 
@@ -169,7 +170,45 @@ Other numbers (damage, special attacks) are typed. Take them from the Server cod
 Rarity colours: `Always`, and one or more `per kill` or `per opening`, are blue; a chance up to 1/25 green, up to 1/100
 yellow, up to 1/1000 orange, rarer red. Anything else (`Unknown`, other text) stays grey.
 
-## Pictures
+## Drawn pictures
+
+Item icons and monster pictures are drawn from the game cache, not taken by hand, and are never committed. They are on
+the pages of a build that is given an art folder with `--art`; without it, only the pictures in `articles/` show.
+
+1. Write the list of wanted pictures (from `Elderos-Deploy`):
+
+   ```bash
+   py tools/publish_wiki.py --art-list C:/temp/art-wanted.json --website <your Website worktree> --data <folder>/wiki-data.json
+   ```
+
+2. Draw them (from `Elderos-Blender`; its `scripts/wiki/README.md` says more). Pictures that did not change are kept:
+
+   ```bash
+   scripts/wiki/wiki_art.sh C:/temp/art-wanted.json C:/temp/wiki-art
+   ```
+
+Then build with `--data <folder>/wiki-data.json --art C:/temp/wiki-art`. When the build says the art folder lacks
+something, do both steps again.
+
+They show by themselves:
+
+- An item's icon: in its info box, and beside its name in drop and loot tables, `:::found_in`, `[[links]]`, the Items
+  list and search.
+- A monster's picture: in the info box, one for each version.
+- Something that could not be drawn has no picture, and its page leaves no gap. The build counts these in a note.
+
+An `image:` line in an article's info box always wins, for every version of a monster.
+
+When a monster's picture is wrong because its look is set by code, name another NPC to show in `data/pictures.yaml`,
+one `NPC id: NPC id` per line, each with a `# why` comment. Then do both steps again.
+
+```yaml
+50100: 7286  # the fight gives it this look
+```
+
+A version shows the picture of its lowest NPC id that has one.
+
+## Pictures you take
 
 Take them in game. Info box picture: at most 600 px wide, no interface over it. GIF: at most 480 px wide, 3 to 5 seconds,
 under 3 MB.
@@ -197,7 +236,8 @@ The build stops and says what is wrong. The old preview stays as it was. These s
 - A reserved title.
 - An article titled like an item or monster that does not claim it with `entity:`.
 - A name after `:::examine`.
-- A fault in `versions.yaml` (an NPC id listed twice is one).
+- A fault in `versions.yaml` (an NPC id listed twice is one), and with `--art` the same in `pictures.yaml`.
+- An art folder that is broken, or lacks a picture the wiki needs.
 - A navigation box that does not exist.
 - An info box line without `Name: value`.
 - An info box label that matches more than one row.

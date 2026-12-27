@@ -18,9 +18,10 @@ body { font-family: 'Outfit', sans-serif; }
     background: var(--bg-elevated); border: 1px solid var(--border-hover); border-radius: var(--radius-sm);
     max-height: 340px; overflow-y: auto;
 }
-#wiki-results a { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; color: var(--text); text-decoration: none; }
+#wiki-results a { display: flex; align-items: center; gap: 12px; padding: 8px 12px; color: var(--text); text-decoration: none; }
 #wiki-results a:hover, #wiki-results a.active { background: var(--accent-soft); }
-#wiki-results .result-category { color: var(--text-dim); font-size: 0.8rem; }
+.result-icon { flex: none; width: 36px; height: 32px; margin: -4px 0; }
+#wiki-results .result-category { margin-left: auto; color: var(--text-dim); font-size: 0.8rem; }
 #wiki-results .result-none { padding: 8px 12px; color: var(--text-dim); }
 
 /* --- Article panel --- */
@@ -50,7 +51,13 @@ body { font-family: 'Outfit', sans-serif; }
 .wiki-content a:hover { text-decoration: underline; }
 .wiki-content pre { overflow-x: auto; margin: 0 0 14px; }
 .wiki-content code { font-family: 'JetBrains Mono', monospace; font-size: 0.88em; background: var(--bg-elevated); padding: 1px 5px; border-radius: 4px; }
-.link-icon { width: 20px; height: 20px; object-fit: contain; vertical-align: -4px; margin-right: 4px; image-rendering: pixelated; }
+
+/* --- Item icons: 36x32 pixel art, only ever shown at whole-number sizes --- */
+.link-icon, .item-picture, .result-icon { image-rendering: pixelated; }
+.link-icon { width: 36px; height: 32px; margin: -4px 4px -4px 0; vertical-align: middle; } /* no taller than the line of text */
+/* A link that is all its table cell or list row holds: a long name wraps beside the icon, not under it. */
+.item-link { display: inline-flex; align-items: center; vertical-align: middle; }
+.item-link .link-icon { flex: none; margin-right: 8px; }
 
 /* --- Info box (right of the intro) --- */
 .infobox {
@@ -60,7 +67,8 @@ body { font-family: 'Outfit', sans-serif; }
 }
 .infobox-title { font-family: 'Cinzel', serif; font-weight: 600; text-align: center; color: var(--gold); background: var(--bg-elevated); padding: 9px 10px; }
 .infobox-image { padding: 14px; text-align: center; border-bottom: 1px solid var(--border-hover); }
-.infobox-image img { display: block; margin: 0 auto; max-width: 100%; max-height: 320px; }
+/* The width and height in the page keep the place free while a picture loads; a tall one is fitted into it. */
+.infobox-image img { display: block; margin: 0 auto; max-width: 100%; height: auto; max-height: 320px; object-fit: contain; }
 .infobox table { width: 100%; border-collapse: collapse; }
 .infobox th, .infobox td { padding: 6px 10px; border-top: 1px solid var(--border); text-align: left; vertical-align: top; }
 .infobox tr:first-child th, .infobox tr:first-child td { border-top: none; }
@@ -119,6 +127,7 @@ body { font-family: 'Outfit', sans-serif; }
 .wiki-table th, .wiki-content > table th { background: var(--bg-elevated); color: var(--text); font-weight: 600; }
 .drop-table { min-width: 420px; }
 .drop-table th:first-child { width: 46%; } /* the tables of one page line up */
+@media (min-width: 960px) { .drop-table:has(.item-link) { min-width: 520px; } } /* and still do with icons */
 .dropped-by-table td:nth-child(2) { min-width: 6.5em; } /* "Level 202" stays on one line; a list of versions wraps */
 td.rarity { white-space: nowrap; }
 .rarity { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; }
@@ -160,6 +169,7 @@ td.rarity { white-space: nowrap; }
 .wiki-content .index-letters a:hover { background: var(--accent-soft); border-color: var(--accent); text-decoration: none; }
 .wiki-content .index-list { list-style: none; margin-left: 0; columns: 4 150px; column-gap: 24px; font-size: 0.92rem; }
 .index-list li { break-inside: avoid; padding: 2px 0; overflow-wrap: anywhere; }
+.index-list .item-link { min-height: 32px; } /* icons of two rows never touch */
 
 /* --- Home page: links to the indexes --- */
 .wiki-content .home-index { list-style: none; margin-left: 0; display: flex; flex-wrap: wrap; gap: 12px; }
