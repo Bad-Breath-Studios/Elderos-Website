@@ -212,11 +212,35 @@ async function asAlice() {
   await visit('/', `${shown('logged-out')} && ${navReady}`);
   await evaluate(`Auth.storeLogin(${js(aliceToken)}, ${js({ username: 'Alice', twoFactorEnabled: false, isStaff: false })})`);
 }
+const SIGNIN = `document.querySelector('.signin-box')`;
+/** Opens a game link and waits for the question. */
+async function openLink(path = LINK, site = SITE) {
+  await send('Page.navigate', { url: 'about:blank' });
+  await send('Page.navigate', { url: site + path });
+  await waitFor(SIGNIN, 'the "Sign in as ...?" box', 8000);
+}
+const answerSignIn = (id) => click(`#signin-${id}`);
+/** The box can be seen and clicked, and nothing of the page behind it can. */
+async function onlyTheBoxShows() {
+  same(await evaluate(`(() => {
+    const box = document.querySelector('.signin-box');
+    const r = document.getElementById('signin-cancel').getBoundingClientRect();
+    const others = [...document.body.children].filter((n) => !n.classList.contains('signin-overlay') && n.tagName !== 'SCRIPT');
+    return {
+      boxVisible: getComputedStyle(box).visibility === 'visible' && getComputedStyle(box).opacity === '1',
+      boxOnTop: box.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)),
+      behindSeen: others.filter((n) => getComputedStyle(n).opacity !== '0').map((n) => n.id || n.tagName),
+      behindUsable: others.filter((n) => !n.inert).map((n) => n.id || n.tagName),
+    };
+  })()`), { boxVisible: true, boxOnTop: true, behindSeen: [], behindUsable: [] }, 'what shows with the box open');
+}
 const dashboardOf = (name) => `${shown('logged-in')} && ${$('acc-username')}.textContent === ${js(name)} && ${navReady}`;
 async function fromTheGame() {
   await logOutHere();
   await resetHub();
-  await visit(LINK, dashboardOf('GameBob'));
+  await openLink();
+  await answerSignIn('continue');
+  await waitFor(`location.hash === '' && ${dashboardOf('GameBob')}`, 'the dashboard');
 }
 const BOX = `document.querySelector('.confirm-box')`;
 async function startSetup() {
@@ -247,8 +271,17 @@ async function run() {
   await send('Fetch.enable', { patterns: [{ urlPattern: 'https://api.elderos.io/*' }, { urlPattern: 'https://elderos.io/*' }] });
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
 
-  await check('1. signs in from the link', async () => {
-    await fromTheGame();
+  await check('1. asks first, then signs in from the link', async () => {
+    await logOutHere();
+    await resetHub();
+    await openLink();
+    same(await evaluate(`document.getElementById('signin-title').textContent`), 'Sign in as GameBob?', 'title');
+    ok(!(await hasCookie()), 'a cookie before Continue');
+    cleanAddress(await address());
+    same(await evaluate('document.documentElement.style.visibility'), 'hidden', 'the page under the box (hidden by auth.js)');
+    await onlyTheBoxShows();
+    await answerSignIn('continue');
+    await waitFor(dashboardOf('GameBob'), 'the dashboard');
     cleanAddress(await address());
     same(await sentTo('/api/auth/handoff'), [{ code: CODE }], 'handoff requests');
     ok(handoffRequests.length === 1 && !handoffRequests[0].includes('handoff'), 'the code was still in the address when it was sent');
@@ -272,6 +305,7 @@ async function run() {
     await sleep(500);
     same((await sentTo('/api/auth/handoff')).length, 0, 'handoff requests');
     same(await evaluate('Auth.getUsername()'), 'Alice', 'who is logged in');
+    ok(!(await evaluate(`!!${SIGNIN}`)), 'the question was asked');
     cleanAddress(await address());
   });
 
@@ -353,7 +387,10 @@ async function run() {
     await resetHub();
     await visit('/', `${shown('logged-out')} && ${navReady}`);
     await send('Page.navigate', { url: SITE + LINK });
-    await waitFor(dashboardOf('GameBob'), 'the dashboard', 5000);
+    await waitFor(SIGNIN, 'the box', 5000);
+    await onlyTheBoxShows();
+    await answerSignIn('continue');
+    await waitFor(`location.hash === '' && ${dashboardOf('GameBob')}`, 'the dashboard', 5000);
     cleanAddress(await address());
     same(await sentTo('/api/auth/handoff'), [{ code: CODE }], 'handoff requests');
   });
@@ -362,7 +399,14 @@ async function run() {
   await check('12. a staff link to a locked page signs in, and the page stays and shows', async () => {
     await logOutHere();
     await resetHub({ lockedPages: ['affiliate'], handoffDelay: 1500 });
-    await visit(`${LOCKED_PAGE}#handoff=${STAFF_CODE}`, `${navReady} && document.getElementById('nav-staff-only-note')`, 8000, HOME);
+    await openLink(`${LOCKED_PAGE}#handoff=${STAFF_CODE}`, HOME); // hidden by lockdown-check.js
+    await sleep(4500); // longer than the Hub's 4 seconds and lockdown-check.js's own
+    ok(await evaluate(`!!${SIGNIN}`), 'the box is gone');
+    same(await evaluate('location.pathname'), LOCKED_PAGE, 'where the browser is while asked');
+    await onlyTheBoxShows();
+    same(await evaluate('document.documentElement.style.visibility'), 'hidden', 'the page under the box');
+    await answerSignIn('continue');
+    await waitFor(`${navReady} && document.getElementById('nav-staff-only-note') && document.documentElement.style.visibility === ''`, 'the staff page', 8000);
     same(await evaluate('location.pathname'), LOCKED_PAGE, 'where the browser is');
     ok(await hasCookie(), 'not signed in');
     cleanAddress(await address());
@@ -385,6 +429,69 @@ async function run() {
     await send('Page.navigate', { url: `${HOME}${LOCKED_PAGE}#handoff=${BAD_CODE}` });
     await waitFor(`document.documentElement.style.visibility === 'hidden'`, 'the page to hide while asking', 3000);
     await waitFor(`document.documentElement.style.visibility === ''`, 'the page to show again', 3000);
+  });
+
+  // ---- saying no ----
+  const loggedOut = async () => {
+    await waitFor(`!${SIGNIN} && ${shown('logged-out')} && document.documentElement.style.visibility === '' && ${navReady}`, 'the logged-out card', 5000);
+    ok(!(await hasCookie()), 'a cookie was set');
+    ok(await evaluate(`[...document.body.children].every((n) => !n.inert) && !document.documentElement.classList.contains('signin-asking')`), 'the page is still blocked');
+    same((await sentTo('/api/auth/handoff')).length, 1, 'handoff requests');
+  };
+  const ask = async () => {
+    await logOutHere();
+    await resetHub();
+    await openLink();
+  };
+  const key = async (name, code, text) => {
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: name, code: name, windowsVirtualKeyCode: code, ...(text ? { text } : {}) });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: name, code: name, windowsVirtualKeyCode: code });
+  };
+
+  await check('20. Not me: logged out, nothing stored', async () => {
+    await ask();
+    await answerSignIn('cancel');
+    await loggedOut();
+  });
+
+  await check('21. Escape is Not me; a click beside the box does nothing', async () => {
+    await ask();
+    for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: 5, y: 5, button: 'left', clickCount: 1 });
+    await sleep(300);
+    ok(await evaluate(`!!${SIGNIN}`), 'a click on the background closed the box');
+    await key('Escape', 27);
+    await loggedOut();
+  });
+
+  await check('22. focus starts on Not me, so Enter does not sign in', async () => {
+    await ask();
+    same(await evaluate('document.activeElement.id'), 'signin-cancel', 'focus');
+    await key('Enter', 13, '\r');
+    await loggedOut();
+  });
+
+  await check('23. locked page, not staff: the page is never seen, and Continue is sent away', async () => {
+    await logOutHere();
+    await resetHub({ lockedPages: ['affiliate'] });
+    // report every frame in which something of the locked page could be seen
+    const { result } = await send('Page.addScriptToEvaluateOnNewDocument', { source: `(function watch() {
+      if (location.pathname === ${js(LOCKED_PAGE)} && document.body && getComputedStyle(document.documentElement).visibility === 'visible'
+        && [...document.body.children].some((n) => !n.classList.contains('signin-overlay') && n.tagName !== 'SCRIPT' && getComputedStyle(n).opacity !== '0' && n.getBoundingClientRect().height > 0)) {
+        console.log('locked page was seen');
+      }
+      requestAnimationFrame(watch);
+    })();` });
+    const from = consoleLines.length;
+    try {
+      await openLink(`${LOCKED_PAGE}#handoff=${CODE}`, HOME);
+      await sleep(4500);
+      await onlyTheBoxShows();
+      await answerSignIn('continue');
+      await waitFor(`location.href === 'https://elderos.io/'`, 'the redirect to elderos.io', 8000);
+      same(consoleLines.slice(from).filter((l) => l.startsWith('locked page was seen')).length, 0, 'frames that showed the page');
+    } finally {
+      await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: result.identifier });
+    }
   });
 
   // ---- the confirm box ----

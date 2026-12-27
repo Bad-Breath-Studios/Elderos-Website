@@ -156,6 +156,7 @@ const Auth = (() => {
         return handoffCode(hash);
     }
 
+    /** The session the Hub gives for a code, with the name to ask about. Nothing is stored here. */
     async function swapHandoff(code, signal) {
         const res = await fetch(`${API_BASE}/api/auth/handoff`, {
             method: 'POST',
@@ -165,15 +166,80 @@ const Auth = (() => {
             signal,
         });
         const data = await res.json();
-        if (!data.success || !data.token) return false;
-        // Someone may have logged in while the answer was on its way (every subdomain shares the cookie).
-        if (isLoggedIn()) return false;
-        storeLogin(data.token, data.account);
-        return true;
+        if (!data.success || !data.token) return null;
+        const claims = decodePayload(data.token);
+        const name = [data.account && data.account.username, claims && claims.username]
+            .find((n) => typeof n === 'string' && n.trim() !== '');
+        return name ? { token: data.token, account: data.account, name } : null;
     }
 
-    // Set while a code is being swapped: settles when that ends without a sign-in (a sign-in reloads the page).
+    // Anyone can make a link for their own account and send it to someone else, who would then buy things for
+    // it without noticing. So the visitor is asked first, and nothing is stored until they say yes.
+    const DECIDE_MS = 2 * 60 * 1000;
+
+    /**
+     * Shows "Sign in as <name>?" (styles in navbar.css). Resolves with { yes, close }: the box stays, and
+     * the page behind it unseen and unusable, until close() is called.
+     */
+    function askSignIn(name) {
+        return new Promise((resolve) => {
+            const open = () => {
+                const make = (tag, props) => Object.assign(document.createElement(tag), props);
+                const overlay = make('div', { className: 'signin-overlay' });
+                const box = make('div', { className: 'signin-box' });
+                box.setAttribute('role', 'dialog');
+                box.setAttribute('aria-modal', 'true');
+                box.setAttribute('aria-labelledby', 'signin-title');
+                const title = make('h2', { id: 'signin-title', textContent: `Sign in as ${name}?` });
+                const text = make('p', { textContent: 'This link was opened from the Elderos game. Continue only if this is your account.' });
+                const row = make('div', { className: 'signin-actions' });
+                const no = make('button', { type: 'button', id: 'signin-cancel', className: 'signin-no', textContent: 'Not me' });
+                const yes = make('button', { type: 'button', id: 'signin-continue', className: 'signin-yes', textContent: 'Continue' });
+                row.append(no, yes);
+                box.append(title, text, row);
+                overlay.append(box);
+
+                const root = document.documentElement;
+                const behind = Array.from(document.body.children).filter((node) => !node.inert);
+                const close = () => {
+                    overlay.remove();
+                    root.classList.remove('signin-asking');
+                    behind.forEach((node) => { node.inert = false; });
+                };
+                let decided = false;
+                const decide = (answer) => {
+                    if (decided) return;
+                    decided = true;
+                    clearTimeout(timer);
+                    document.removeEventListener('keydown', onKey, true);
+                    no.disabled = true;
+                    yes.disabled = true;
+                    resolve({ yes: answer, close });
+                };
+                const onKey = (e) => {
+                    if (e.key !== 'Escape') return;
+                    e.preventDefault();
+                    decide(false);
+                };
+                const timer = setTimeout(() => decide(false), DECIDE_MS);
+                no.addEventListener('click', () => decide(false));
+                yes.addEventListener('click', () => decide(true));
+                document.addEventListener('keydown', onKey, true);
+
+                behind.forEach((node) => { node.inert = true; });
+                root.classList.add('signin-asking'); // hides everything but the box, whoever shows the page
+                document.body.append(overlay);
+                no.focus(); // Enter or Space pressed out of habit must not sign in
+            };
+            // not before the whole page is there: what is parsed later would not be inert
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', open, { once: true });
+            else open();
+        });
+    }
+
+    // Set once a code is being swapped: settles when that ends without a sign-in (a sign-in reloads the page).
     let settled = null;
+    let signingIn = false;
 
     /** The navbar waits for this before it sends anyone away from a page only staff may see. */
     function signInSettled() {
@@ -182,28 +248,53 @@ const Auth = (() => {
 
     function signInFromGame() {
         const code = takeHandoff();
-        if (!code || isLoggedIn()) return;
-        // The page would draw itself logged out first: keep it hidden until the answer, 4 seconds at most.
-        // A page lockdown-check.js hid is left for navbar.js to show.
+        if (!code || signingIn || isLoggedIn()) return;
+        signingIn = true;
+        // The page would draw itself logged out first: keep it hidden until the answer, 4 seconds at most for
+        // the Hub. A page lockdown-check.js hid is left for navbar.js to show, and that script's own 4-second
+        // timer is held: it would show the page while the visitor is still being asked.
         const root = document.documentElement;
         root.style.visibility = 'hidden';
+        const held = !!window.__elderosPageHidden;
+        if (held) clearTimeout(window.__lockdownRevealTimer);
         settled = new Promise((resolve) => {
             const request = new AbortController();
+            let timer;
+            let over = false;
             const giveUp = () => {
+                if (over) return;
+                over = true;
+                signingIn = false;
                 clearTimeout(timer);
                 request.abort(); // a late answer must not arrive
-                if (!window.__elderosPageHidden) root.style.visibility = '';
+                if (!window.__elderosPageHidden) {
+                    root.style.visibility = '';
+                } else if (held) {
+                    window.__lockdownRevealTimer = setTimeout(() => {
+                        window.__elderosPageHidden = false;
+                        root.style.visibility = '';
+                    }, 4000);
+                }
                 resolve();
             };
-            const timer = setTimeout(giveUp, 4000);
+            timer = setTimeout(giveUp, 4000);
             swapHandoff(code, request.signal)
-                .then((signedIn) => {
-                    if (signedIn) {
-                        // the timer stays: if the reload is blocked, the page must still show
-                        window.location.reload();
-                    } else {
-                        giveUp();
+                .then(async (session) => {
+                    // someone may have logged in while the answer was on its way (every subdomain shares the cookie)
+                    if (!session || isLoggedIn()) return giveUp();
+                    clearTimeout(timer); // the limit was for the Hub, not for the visitor
+                    const { yes, close } = await askSignIn(session.name);
+                    if (!yes || isLoggedIn()) {
+                        close();
+                        return giveUp();
                     }
+                    storeLogin(session.token, session.account);
+                    // the box stays until the new page; if the reload is blocked, the page must still show
+                    timer = setTimeout(() => {
+                        close();
+                        giveUp();
+                    }, 4000);
+                    window.location.reload();
                 })
                 .catch(giveUp);
         });
