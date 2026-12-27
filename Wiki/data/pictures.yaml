@@ -1,0 +1,3 @@
+# NPC id: the NPC id whose picture to show instead. For fights whose look is set by code.
+# Both must be ids in the game data. After a change, write the art list and run the art tool again
+# (Elderos-Deploy/tools/publish_wiki.py --help).
