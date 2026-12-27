@@ -13,6 +13,7 @@ Articles for wiki.elderos.io. Edited through git only. Built by `Elderos-Deploy/
 - `data/versions.yaml`: optional names for the versions of a monster.
 - `data/names.yaml`: clearer names for what things are gathered from and where they are made.
 - `data/pictures.yaml`: which monster picture to show when the drawn one is wrong.
+- `data/redirects.yaml`: where the pages of the old wiki went.
 
 ## An article
 
@@ -32,7 +33,9 @@ Plain Markdown. Sections start with ## and ###.
 - No other header fields. Put a value that contains `: ` in quotes.
 - The contents box appears by itself before the first `##`, when the page has two or more headings.
 - Link to a page: `[[Page title]]` or `[[Page title|shown text]]`, in text, tables and blocks. The page must exist.
-- Link to another site: `[shown text](https://...)`.
+- Link to another site: `[shown text](https://...)`. A link of this kind to a page of the wiki (`/w/...`) stops the build:
+  nothing would check it. `[text](#heading)` and `[text](/)`, the home page, are fine.
+- A row of a table needs as many cells as the header, in a `:::table` and in a Markdown table.
 - Raw HTML is not allowed; it is shown as text.
 
 ## Where the data comes from
@@ -120,6 +123,8 @@ cell | cell
 - Each block starts with `:::name` and ends with `:::`, both alone on their line. A block can't hold another block.
 - Inside a block only `[[links]]` work: no bold, no Markdown links. For those in a table, use a normal Markdown table.
 - A picture is alone on its line, with no title and no spaces in the file name. The caption can hold `[[links]]`.
+- A picture is a `.png`, `.jpg`, `.jpeg`, `.gif` or `.webp` file. Only those the article shows are published; the build
+  names the other files of its folder in a note.
 - Blocks and pictures work even inside a code sample, so an article can't show this syntax.
 - `:::examine`, `:::drops`, `:::loot`, `:::dropped_by`, `:::found_in`, `:::made_by` and `:::used_in` without a name are about the article's
   `entity:`. A title on `:::infobox` is optional then: it takes the entity's name.
@@ -277,6 +282,36 @@ A version shows the picture of its lowest NPC id that has one.
 Take them in game. Info box picture: at most 600 px wide, no interface over it. GIF: at most 480 px wide, 3 to 5 seconds,
 under 3 MB.
 
+## Old addresses
+
+`data/redirects.yaml` sends the addresses of the old MediaWiki (`index.php?title=Old_title`) to a page of this wiki, one
+`Old title: Page_slug` per line:
+
+```yaml
+Warriors guild: Warriors'_Guild
+"2007": Items
+```
+
+- Left is the old title. Spaces and underscores are the same: the build turns them all into underscores. Capitals count.
+  Put a title in quotes when it is only a number or contains `: ` or ` #`.
+- Right is the page as in its address, `/w/<slug>/`. Generated pages, `Items` and `Monsters` count too.
+- An old title that is not listed goes to the home page.
+
+The build stops on a page that does not exist, an old title listed twice, or a line that is not `Old title: Page_slug`.
+A build of the sample leaves out the lines whose page it lacks. An empty file is fine.
+
+## What a build holds besides the pages
+
+| File | For |
+|---|---|
+| `404.html` | The page shown for an address that does not exist. |
+| `search.json` | The search box. |
+| `redirects.json` | `{"Old_title": "Page_slug"}`, from `redirects.yaml`. |
+| `publish-info.json` | `pages`: the SHA-256 of each page's `index.html`, by slug. `written`: the slugs of the hand-written articles. It tells which pages a publish changes. |
+
+Everything in the build is published, except files and folders whose name starts with a dot. Those in `shared/` and
+`templates/` are not even copied.
+
 ## Check your work
 
 From `Elderos-Deploy`:
@@ -288,10 +323,12 @@ py -m http.server 8930 -d C:/temp/wiki
 
 Then open http://localhost:8930/. The preview folder must be new, empty or an earlier preview; it is replaced each time.
 
-The build stops and says what is wrong. The old preview stays as it was. These stop it:
+The build stops and says what is wrong. The old preview stays as it was. Faults in article headers, navigation box files
+and `redirects.yaml` are listed first, all of them; the rest is checked once those are right. These stop it:
 
 - A link to a page that does not exist.
-- A picture file that is missing, or a picture not alone on its line.
+- A Markdown link to a page of this wiki.
+- A picture file that is missing or is not a picture, or a picture not alone on its line.
 - An unknown `:::name`, or a line starting with `:::` that is not a block.
 - A block that is not closed.
 - Lines inside `:::drops`, `:::loot`, `:::dropped_by`, `:::found_in`, `:::made_by`, `:::used_in`, `:::examine` or `:::navbox`.
@@ -308,7 +345,8 @@ The build stops and says what is wrong. The old preview stays as it was. These s
 - A navigation box that does not exist.
 - An info box line without `Name: value`.
 - An info box label that matches more than one row.
-- An empty table.
+- An empty table, or a row with more or fewer cells than the header.
+- A fault in `redirects.yaml`, or a redirect to a page that does not exist.
 - A bad or unknown header field.
 - Two pages with the same title.
 - An article file not at `articles/<category>/<Title>.md`.

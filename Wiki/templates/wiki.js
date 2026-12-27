@@ -72,6 +72,12 @@
             .catch(function () { loading = false; });   // pages stays null, so a later focus retries
     }
 
+    function close() {
+        list.hidden = true;
+        input.setAttribute('aria-expanded', 'false');
+        mark(-1);
+    }
+
     function matches(query) {
         var starts = [], contains = [], inSummary = [];
         pages.forEach(function (page) {
@@ -83,25 +89,32 @@
         return starts.concat(contains, inSummary).slice(0, 8);
     }
 
+    /* Show what fits the text typed so far, or close when there is none. Only while the box has the focus: the list of
+       pages can arrive after the reader has left it. */
     function update() {
         var query = input.value.trim().toLowerCase();
+        close();
         list.textContent = '';
-        active = -1;
-        if (pages === null) { list.hidden = true; return; }
-        shown = query ? matches(query) : [];
-        if (!query) { list.hidden = true; return; }
+        shown = pages !== null && query ? matches(query) : [];
+        if (pages === null || !query || document.activeElement !== input) return;
         if (!shown.length) {
             var none = document.createElement('li');
             none.className = 'result-none';
+            none.setAttribute('role', 'option');
+            none.setAttribute('aria-disabled', 'true');
             none.textContent = 'No pages found';
             list.appendChild(none);
         }
-        shown.forEach(function (page) {
+        shown.forEach(function (page, index) {
             var item = document.createElement('li');
             var link = document.createElement('a');
             var title = document.createElement('span');
             var category = document.createElement('span');
+            item.id = 'wiki-result-' + index;
+            item.setAttribute('role', 'option');
+            item.setAttribute('aria-selected', 'false');
             link.href = page.u;
+            link.tabIndex = -1;   // the arrows choose; Tab leaves the search
             if (withIcons) {   // a page without an icon gets an empty place, so all titles line up
                 var icon = document.createElement(page.i ? 'img' : 'span');
                 icon.className = 'result-icon';
@@ -123,26 +136,38 @@
             list.appendChild(item);
         });
         list.hidden = false;
+        input.setAttribute('aria-expanded', 'true');
     }
 
+    /* Choose a result; -1 for none. The focus stays in the box, so a screen reader is told which one it is. */
     function mark(index) {
-        var links = list.querySelectorAll('a');
-        if (!links.length) return;
-        active = (index + links.length) % links.length;
-        links.forEach(function (link, i) { link.classList.toggle('active', i === active); });
+        active = index;
+        list.querySelectorAll('a').forEach(function (link, i) {
+            link.classList.toggle('active', i === index);
+            link.parentNode.setAttribute('aria-selected', String(i === index));
+            if (i === index) link.parentNode.scrollIntoView({ block: 'nearest' });
+        });
+        if (index < 0) input.removeAttribute('aria-activedescendant');
+        else input.setAttribute('aria-activedescendant', 'wiki-result-' + index);
     }
 
-    input.addEventListener('focus', load);
+    function step(by) {
+        if (list.hidden) update();   // closed with Escape: an arrow opens it again
+        if (list.hidden || !shown.length) return;
+        mark(active < 0 ? (by > 0 ? 0 : shown.length - 1) : (active + by + shown.length) % shown.length);
+    }
+
+    input.addEventListener('focus', function () { load(); update(); });
+    input.addEventListener('blur', close);
     input.addEventListener('input', function () { load(); update(); });
     input.addEventListener('keydown', function (event) {
-        if (event.key === 'ArrowDown') { event.preventDefault(); mark(active + 1); }
-        else if (event.key === 'ArrowUp') { event.preventDefault(); mark(active < 0 ? -1 : active - 1); }
-        else if (event.key === 'Escape') { list.hidden = true; }
+        if (event.key === 'ArrowDown') { event.preventDefault(); step(1); }
+        else if (event.key === 'ArrowUp') { event.preventDefault(); step(-1); }
+        else if (event.key === 'Escape' && !list.hidden) { event.preventDefault(); close(); }   // the text stays; a second Escape clears it
         else if (event.key === 'Enter' && shown.length && !list.hidden) {
             window.location.href = shown[active >= 0 ? active : 0].u;
         }
     });
-    document.addEventListener('click', function (event) {
-        if (!event.target.closest('.wiki-search')) list.hidden = true;
-    });
+    // Pressing on the list must not take the focus from the box: that would close it before the click arrives.
+    list.addEventListener('mousedown', function (event) { event.preventDefault(); });
 }());

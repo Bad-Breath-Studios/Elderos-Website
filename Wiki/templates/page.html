@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{page_title}}</title>
-    <meta name="description" content="{{description}}">
+    <meta name="description" content="{{description}}">{{robots}}
     <meta property="og:title" content="{{page_title}}">
     <meta property="og:description" content="{{description}}">
     <meta property="og:type" content="article">
@@ -26,8 +26,9 @@
         <div class="wiki-bar">
             <a class="wiki-home" href="/">Elderos Wiki</a>
             <div class="wiki-search">
-                <input id="wiki-search" type="search" placeholder="Search the wiki" autocomplete="off" aria-label="Search the wiki">
-                <ul id="wiki-results" hidden></ul>
+                <input id="wiki-search" type="search" placeholder="Search the wiki" autocomplete="off" aria-label="Search the wiki"
+                       role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="wiki-results">
+                <ul id="wiki-results" role="listbox" aria-label="Pages found" tabindex="-1" hidden></ul>
             </div>
         </div>
         <main class="wiki-page">
@@ -42,6 +43,6 @@
     <script src="/shared/auth.js?v=2"></script>
     <script src="/shared/navbar.js?v=31"></script>
     <script src="/shared/footer.js?v=8"></script>
-    <script src="/assets/wiki.js?v=5"></script>
+    <script src="/assets/wiki.js?v=6"></script>
 </body>
 </html>
