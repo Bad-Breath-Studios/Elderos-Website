@@ -8,7 +8,7 @@
     </FilesMatch>
 </IfModule>
 
-# No framing: a page around this one could cover the "Sign in from the game?" box. Frame rules only:
+# No framing: auth.js signs the client's browser in, never inside a frame. Frame rules only:
 # this page has inline script and CDN scripts that a fuller policy would block.
 <IfModule mod_headers.c>
     Header always set X-Frame-Options "DENY"

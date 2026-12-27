@@ -3,6 +3,7 @@
 // Starts fake-hub.mjs (8084), account-e2e/serve.py (8712) and its own Chrome, and stops all three. It serves the Home
 // site itself (8713): the Account site cannot be a locked page, Home/pages/affiliate.html can.
 // Prints PASS or FAIL per check; exits 1 on a failure. Chrome can reach nothing but this machine.
+// Chrome carries the Elderos client's user agent marker, except in the checks of an ordinary browser.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -74,15 +75,10 @@ const newsOrder = () => {
 const home = createServer((req, res) => {
   const path = req.url.split('?')[0];
   try {
-    if (path === NEWS_ORDER || path === '/framer.html') { // no CSP: what a site without frame-ancestors would send
+    if (path === NEWS_ORDER || path === '/framer.html' || path === '/frameable.html') { // no CSP, so framing is possible
       res.writeHead(200, { 'Content-Type': TYPES.html });
-      res.end(path === NEWS_ORDER ? newsOrder()
+      res.end(path === NEWS_ORDER ? newsOrder() : path === '/frameable.html' ? readFileSync(join(root, 'Home', LOCKED_PAGE))
         : '<!DOCTYPE html><iframe width="800" height="600"></iframe><script>document.querySelector("iframe").src = "/frameable.html#handoff=" + location.hash.slice(1);</script>');
-      return;
-    }
-    if (path === '/frameable.html') {
-      res.writeHead(200, { 'Content-Type': TYPES.html });
-      res.end(readFileSync(join(root, 'Home', LOCKED_PAGE)));
       return;
     }
     if (path.includes('..')) throw new Error('outside the site');
@@ -230,64 +226,11 @@ async function asAlice() {
   await visit('/', `${shown('logged-out')} && ${navReady}`);
   await evaluate(`Auth.storeLogin(${js(aliceToken)}, ${js({ username: 'Alice', twoFactorEnabled: false, isStaff: false })})`);
 }
-const SIGNIN = `document.querySelector('.signin-box')`;
-/** Opens a game link and waits for the question. */
-async function openLink(path = LINK, site = SITE) {
-  await send('Page.navigate', { url: 'about:blank' });
-  await send('Page.navigate', { url: site + path });
-  await waitFor(SIGNIN, 'the "Sign in as ...?" box', 8000);
-}
-const YES = `document.querySelector('.signin-yes')`;
-const ACCOUNT = `document.querySelector('.signin-account')?.textContent`;
-const armed = () => waitFor(`${YES} && !${YES}.disabled`, 'Continue to come alive', 4000);
-async function answerSignIn(which) {
-  if (which === 'continue') await armed();
-  await click(which === 'continue' ? '.signin-yes' : '.signin-no');
-}
-async function mouseClick(selector) {
-  const { x, y } = await evaluate(`(() => { const r = document.querySelector(${js(selector)}).getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
-  for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
-}
-async function key(name, code, { text, repeat = false } = {}) {
-  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: name, code: name === ' ' ? 'Space' : name, windowsVirtualKeyCode: code, autoRepeat: repeat, ...(text ? { text } : {}) });
-  await send('Input.dispatchKeyEvent', { type: 'keyUp', key: name, code: name === ' ' ? 'Space' : name, windowsVirtualKeyCode: code });
-}
-/** Reports every frame in which something of a locked page (path starting with LOCKED) could be seen. */
-async function watchLockedPage() {
-  const { result } = await send('Page.addScriptToEvaluateOnNewDocument', { source: `(function watch() {
-    if (location.pathname.startsWith('/pages/affiliate') && document.body && getComputedStyle(document.documentElement).visibility === 'visible'
-      && [...document.body.children].some((n) => !n.classList.contains('signin-overlay') && n.tagName !== 'SCRIPT' && getComputedStyle(n).opacity !== '0' && n.getBoundingClientRect().height > 0)) {
-      console.log('locked page was seen');
-    }
-    requestAnimationFrame(watch);
-  })();` });
-  const from = consoleLines.length;
-  return {
-    frames: () => consoleLines.slice(from).filter((l) => l.startsWith('locked page was seen')).length,
-    stop: () => send('Page.removeScriptToEvaluateOnNewDocument', { identifier: result.identifier }),
-  };
-}
-/** The box can be seen and clicked, and nothing of the page behind it can. */
-async function onlyTheBoxShows() {
-  same(await evaluate(`(() => {
-    const box = document.querySelector('.signin-box');
-    const r = document.querySelector('.signin-no').getBoundingClientRect();
-    const others = [...document.body.children].filter((n) => !n.classList.contains('signin-overlay') && n.tagName !== 'SCRIPT');
-    return {
-      boxVisible: getComputedStyle(box).visibility === 'visible' && getComputedStyle(box).opacity === '1',
-      boxOnTop: box.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)),
-      behindSeen: others.filter((n) => getComputedStyle(n).opacity !== '0').map((n) => n.id || n.tagName),
-      behindUsable: others.filter((n) => !n.inert).map((n) => n.id || n.tagName),
-    };
-  })()`), { boxVisible: true, boxOnTop: true, behindSeen: [], behindUsable: [] }, 'what shows with the box open');
-}
 const dashboardOf = (name) => `${shown('logged-in')} && ${$('acc-username')}.textContent === ${js(name)} && ${navReady}`;
 async function fromTheGame() {
   await logOutHere();
   await resetHub();
-  await openLink();
-  await answerSignIn('continue');
-  await waitFor(`location.hash === '' && ${dashboardOf('GameBob')}`, 'the dashboard');
+  await visit(LINK, dashboardOf('GameBob'));
 }
 const BOX = `document.querySelector('.confirm-box')`;
 async function startSetup() {
@@ -297,6 +240,26 @@ async function startSetup() {
 async function confirmWith(proof) {
   await waitFor(BOX, 'the confirm box');
   await evaluate(`document.getElementById('confirm-proof').value = ${js(proof)}; document.getElementById('confirm-ok').click()`);
+}
+
+let ordinaryAgent; // Chrome's own user agent
+const asBrowser = (marker) => send('Network.setUserAgentOverride', { userAgent: marker ? `${ordinaryAgent} ${marker}` : ordinaryAgent });
+const asClient = () => asBrowser('ElderosClient/1');
+
+/** Reports every frame in which something of a locked page could be seen. */
+async function watchLockedPage() {
+  const { result } = await send('Page.addScriptToEvaluateOnNewDocument', { source: `(function watch() {
+    if (location.pathname.startsWith('/pages/affiliate') && document.body && getComputedStyle(document.documentElement).visibility === 'visible'
+      && [...document.body.children].some((n) => n.tagName !== 'SCRIPT' && n.getBoundingClientRect().height > 0)) {
+      console.log('locked page was seen');
+    }
+    requestAnimationFrame(watch);
+  })();` });
+  const from = consoleLines.length;
+  return {
+    frames: () => consoleLines.slice(from).filter((l) => l.startsWith('locked page was seen')).length,
+    stop: () => send('Page.removeScriptToEvaluateOnNewDocument', { identifier: result.identifier }),
+  };
 }
 
 let failed = 0;
@@ -316,24 +279,16 @@ async function run() {
   await connect();
   for (const domain of ['Log', 'Runtime', 'Page', 'Network']) await send(`${domain}.enable`);
   await send('Fetch.enable', { patterns: [{ urlPattern: 'https://api.elderos.io/*' }, { urlPattern: 'https://elderos.io/*' }] });
-  // headless Chrome says it has no focus; a window in front of the player has it, and Continue waits for it
-  await send('Emulation.setFocusEmulationEnabled', { enabled: true });
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+  ordinaryAgent = await evaluate('navigator.userAgent');
+  await asClient();
 
-  await check('1. asks first, then signs in from the link', async () => {
-    await logOutHere();
-    await resetHub();
-    await openLink();
-    same(await evaluate(`document.querySelector('.signin-box h2').textContent`), 'Sign in from the game?', 'title');
-    same(await evaluate(ACCOUNT), 'Account: "GameBob"', 'account line');
-    ok(!(await hasCookie()), 'a cookie before Continue');
-    cleanAddress(await address());
-    same(await evaluate('document.documentElement.style.visibility'), 'hidden', 'the page under the box (hidden by auth.js)');
-    await onlyTheBoxShows();
-    await answerSignIn('continue');
-    await waitFor(dashboardOf('GameBob'), 'the dashboard');
+  await check('1. signs in from the link', async () => {
+    await fromTheGame();
     cleanAddress(await address());
     same(await sentTo('/api/auth/handoff'), [{ code: CODE }], 'handoff requests');
+    ok(/ ElderosClient\/1$/.test(await evaluate('navigator.userAgent')), 'the page does not carry the marker');
+    ok((await hubLog()).find((r) => r.path === '/api/auth/handoff').userAgent.endsWith(' ElderosClient/1'), 'the request did not carry the marker');
     ok(handoffRequests.length === 1 && !handoffRequests[0].includes('handoff'), 'the code was still in the address when it was sent');
     ok(await hasCookie(), 'no elderos_token cookie');
     same(await evaluate(`document.querySelector('#nav-dropdown .nav-game-session')?.textContent`), 'Signed in from the game', 'account menu line');
@@ -355,7 +310,6 @@ async function run() {
     await sleep(500);
     same((await sentTo('/api/auth/handoff')).length, 0, 'handoff requests');
     same(await evaluate('Auth.getUsername()'), 'Alice', 'who is logged in');
-    ok(!(await evaluate(`!!${SIGNIN}`)), 'the question was asked');
     cleanAddress(await address());
   });
 
@@ -437,10 +391,7 @@ async function run() {
     await resetHub();
     await visit('/', `${shown('logged-out')} && ${navReady}`);
     await send('Page.navigate', { url: SITE + LINK });
-    await waitFor(SIGNIN, 'the box', 5000);
-    await onlyTheBoxShows();
-    await answerSignIn('continue');
-    await waitFor(`location.hash === '' && ${dashboardOf('GameBob')}`, 'the dashboard', 5000);
+    await waitFor(dashboardOf('GameBob'), 'the dashboard', 5000);
     cleanAddress(await address());
     same(await sentTo('/api/auth/handoff'), [{ code: CODE }], 'handoff requests');
   });
@@ -449,14 +400,7 @@ async function run() {
   await check('12. a staff link to a locked page signs in, and the page stays and shows', async () => {
     await logOutHere();
     await resetHub({ lockedPages: ['affiliate'], handoffDelay: 1500 });
-    await openLink(`${LOCKED_PAGE}#handoff=${STAFF_CODE}`, HOME); // hidden by lockdown-check.js
-    await sleep(4500); // longer than the Hub's 4 seconds and lockdown-check.js's own
-    ok(await evaluate(`!!${SIGNIN}`), 'the box is gone');
-    same(await evaluate('location.pathname'), LOCKED_PAGE, 'where the browser is while asked');
-    await onlyTheBoxShows();
-    same(await evaluate('document.documentElement.style.visibility'), 'hidden', 'the page under the box');
-    await answerSignIn('continue');
-    await waitFor(`${navReady} && document.getElementById('nav-staff-only-note') && document.documentElement.style.visibility === ''`, 'the staff page', 8000);
+    await visit(`${LOCKED_PAGE}#handoff=${STAFF_CODE}`, `${navReady} && document.getElementById('nav-staff-only-note')`, 8000, HOME);
     same(await evaluate('location.pathname'), LOCKED_PAGE, 'where the browser is');
     ok(await hasCookie(), 'not signed in');
     cleanAddress(await address());
@@ -479,163 +423,6 @@ async function run() {
     await send('Page.navigate', { url: `${HOME}${LOCKED_PAGE}#handoff=${BAD_CODE}` });
     await waitFor(`document.documentElement.style.visibility === 'hidden'`, 'the page to hide while asking', 3000);
     await waitFor(`document.documentElement.style.visibility === ''`, 'the page to show again', 3000);
-  });
-
-  // ---- saying no ----
-  const loggedOut = async () => {
-    await waitFor(`!${SIGNIN} && ${shown('logged-out')} && document.documentElement.style.visibility === '' && ${navReady}`, 'the logged-out card', 5000);
-    ok(!(await hasCookie()), 'a cookie was set');
-    ok(await evaluate(`[...document.body.children].every((n) => !n.inert) && !document.documentElement.classList.contains('signin-asking')`), 'the page is still blocked');
-    same((await sentTo('/api/auth/handoff')).length, 1, 'handoff requests');
-  };
-  const ask = async () => {
-    await logOutHere();
-    await resetHub();
-    await openLink();
-  };
-  await check('20. Not me: logged out, nothing stored', async () => {
-    await ask();
-    await answerSignIn('cancel');
-    await loggedOut();
-  });
-
-  await check('21. Escape is Not me; a click beside the box does nothing', async () => {
-    await ask();
-    for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: 5, y: 5, button: 'left', clickCount: 1 });
-    await sleep(300);
-    ok(await evaluate(`!!${SIGNIN}`), 'a click on the background closed the box');
-    await key('Escape', 27);
-    await loggedOut();
-  });
-
-  await check('22. focus starts on Not me, so Enter does not sign in', async () => {
-    await ask();
-    same(await evaluate('document.activeElement.className'), 'signin-no', 'focus');
-    await key('Enter', 13, { text: '\r' });
-    await loggedOut();
-  });
-
-  await check('23. locked page, not staff: the page is never seen, and Continue is sent away', async () => {
-    await logOutHere();
-    await resetHub({ lockedPages: ['affiliate'] });
-    const watch = await watchLockedPage();
-    try {
-      await openLink(`${LOCKED_PAGE}#handoff=${CODE}`, HOME);
-      await sleep(4500);
-      await onlyTheBoxShows();
-      await answerSignIn('continue');
-      await waitFor(`location.href === 'https://elderos.io/'`, 'the redirect to elderos.io', 8000);
-      same(watch.frames(), 0, 'frames that showed the page');
-    } finally {
-      await watch.stop();
-    }
-  });
-
-  // ---- Continue needs a deliberate choice ----
-  await check('24. no fragment moves the focus to Continue; nodes added later are dead too', async () => {
-    await ask();
-    await armed();
-    const ids = await evaluate(`[...document.querySelectorAll('.signin-overlay [id]')].map((n) => n.id)`);
-    same(await evaluate(`[...document.querySelectorAll('.signin-overlay button[id]')].length`), 0, 'buttons with an id');
-    for (const fragment of ['signin-continue', 'signin-yes', ...ids]) {
-      await send('Page.navigate', { url: `${SITE}/#${fragment}` });
-      await sleep(150);
-      ok(await evaluate(`document.activeElement !== ${YES}`), `#${fragment.replace(/-[a-z0-9]{6,}$/, '-…')} focused Continue`);
-    }
-    same(await evaluate(`(() => { const d = document.createElement('div'); d.innerHTML = '<button>late</button>'; document.body.append(d);
-      return [getComputedStyle(d.firstChild).pointerEvents, getComputedStyle(d).opacity]; })()`), ['none', '0'], 'a late node');
-    await answerSignIn('cancel');
-  });
-
-  await check('25. a click in the first second does nothing', async () => {
-    await ask();
-    await mouseClick('.signin-yes');
-    await sleep(100);
-    ok(await evaluate(`${YES}.disabled`), 'Continue was live at once');
-    ok(!(await hasCookie()), 'signed in');
-    await armed();
-    await mouseClick('.signin-yes');
-    await waitFor(dashboardOf('GameBob'), 'a later click to sign in');
-  });
-
-  await check('26. losing the focus restarts the wait and puts the focus on Not me', async () => {
-    await ask();
-    await armed();
-    await evaluate(`${YES}.focus(); window.dispatchEvent(new Event('blur')); window.dispatchEvent(new Event('focus'))`);
-    same(await evaluate(`[${YES}.disabled, document.activeElement.className]`), [true, 'signin-no'], 'after blur and focus');
-    await armed();
-    await evaluate(`document.hasFocus = () => false; window.dispatchEvent(new Event('blur'))`);
-    await sleep(1500);
-    ok(await evaluate(`${YES}.disabled`), 'Continue came alive without the focus');
-    await answerSignIn('cancel');
-  });
-
-  await check('27. a held Enter or Space never signs in', async () => {
-    await ask();
-    await armed();
-    for (const [name, code, text] of [['Enter', 13, '\r'], [' ', 32, ' ']]) {
-      await evaluate(`${YES}.focus()`);
-      await key(name, code, { text, repeat: true });
-      await sleep(300);
-      ok(!(await hasCookie()), `a repeated ${name === ' ' ? 'Space' : name} signed in`);
-    }
-    await evaluate(`${YES}.focus()`);
-    await key('Enter', 13, { text: '\r' });
-    await waitFor(dashboardOf('GameBob'), 'a fresh Enter to sign in');
-  });
-
-  await check('28. a second link replaces the box; the first token is gone', async () => {
-    await ask();
-    await armed();
-    await evaluate(`window.__first = ${YES}`);
-    await send('Page.navigate', { url: `${SITE}/#handoff=${STAFF_CODE}` });
-    await waitFor(`${ACCOUNT} === 'Account: "StaffSam"'`, 'the second box', 5000);
-    same(await evaluate(`[document.querySelectorAll('.signin-box').length, ${YES}.disabled]`), [1, true], 'boxes, Continue disabled');
-    await evaluate(`window.__first.disabled = false; window.__first.click()`);
-    await sleep(500);
-    ok(!(await hasCookie()), 'the first token was accepted');
-    cleanAddress(await address());
-    await answerSignIn('continue');
-    await waitFor(dashboardOf('StaffSam'), 'the second account');
-  });
-
-  await check('29. News order (auth.js before lockdown-check.js), locked: never seen after Not me', async () => {
-    await logOutHere();
-    await resetHub({ lockedPages: ['affiliate'] });
-    const watch = await watchLockedPage();
-    try {
-      await openLink(`${NEWS_ORDER}#handoff=${CODE}`, HOME);
-      await sleep(5000);
-      await onlyTheBoxShows();
-      await answerSignIn('cancel');
-      await waitFor(`location.href === 'https://elderos.io/'`, 'the redirect to elderos.io', 8000);
-      same(watch.frames(), 0, 'frames that showed the page');
-    } finally {
-      await watch.stop();
-    }
-  });
-
-  await check('30. framed: no box, no swap, the code is removed', async () => {
-    await logOutHere();
-    await resetHub();
-    await send('Page.navigate', { url: `${HOME}/framer.html#${CODE}` });
-    await waitFor(`document.querySelector('iframe').contentDocument.getElementById('shared-nav')`, 'the framed page', 8000);
-    await sleep(500);
-    same(await evaluate(`(() => { const w = document.querySelector('iframe').contentWindow; return [!!w.document.querySelector('.signin-box'), w.location.hash]; })()`), [false, ''], 'box, hash');
-    same((await sentTo('/api/auth/handoff')).length, 0, 'handoff requests');
-  });
-
-  await check('31. the box can be seen when navbar.css does not load', async () => {
-    await send('Network.setBlockedURLs', { urls: ['*navbar.css*'] });
-    try {
-      await ask();
-      same(await evaluate(`(() => { const o = document.querySelector('.signin-overlay'); const r = document.querySelector('.signin-no').getBoundingClientRect();
-        return [getComputedStyle(o).visibility, getComputedStyle(o).position, o.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)),
-          getComputedStyle(document.querySelector('.signin-box')).backgroundColor !== 'rgba(0, 0, 0, 0)']; })()`), ['visible', 'fixed', true, true], 'overlay');
-      await answerSignIn('cancel');
-    } finally {
-      await send('Network.setBlockedURLs', { urls: [] });
-    }
   });
 
   // ---- the confirm box ----
@@ -696,6 +483,78 @@ async function run() {
     await startSetup();
     await waitFor(BOX, 'the box again');
     await click('#confirm-cancel');
+  });
+
+  // ---- an ordinary browser never signs in ----
+  for (const [number, what, marker] of [[20, 'an ordinary browser', ''], [21, 'a look-alike marker', 'NotElderosClient/1']]) {
+    await check(`${number}. ${what}: logged out at once, clean address, nothing sent`, async () => {
+      await logOutHere();
+      await resetHub({ handoffDelay: 3000 });
+      await asBrowser(marker);
+      try {
+        const start = Date.now();
+        await visit(LINK, `${shown('logged-out')} && ${navReady}`, 3000);
+        ok(Date.now() - start < 2500, 'the page was held back');
+        cleanAddress(await address());
+        await sleep(300);
+        same((await sentTo('/api/auth/handoff')).length, 0, 'handoff requests');
+        ok(!(await hasCookie()), 'a cookie was set');
+      } finally {
+        await asClient();
+      }
+    });
+  }
+
+  await check('22. an ordinary browser, on a page already shown: removed, nothing sent', async () => {
+    await logOutHere();
+    await resetHub();
+    await asBrowser('');
+    try {
+      await visit('/', `${shown('logged-out')} && ${navReady}`);
+      await send('Page.navigate', { url: SITE + LINK });
+      await waitFor(`location.hash === ''`, 'the address to be cleaned', 3000);
+      await sleep(500);
+      same(await evaluate('document.documentElement.style.visibility'), '', 'visibility');
+      same((await sentTo('/api/auth/handoff')).length, 0, 'handoff requests');
+      ok(!(await hasCookie()), 'a cookie was set');
+    } finally {
+      await asClient();
+    }
+  });
+
+  // ---- a locked page, News's script order, a slow Hub ----
+  for (const [number, script, path] of [[23, 'usual script order', LOCKED_PAGE], [24, 'News script order', NEWS_ORDER]]) {
+    await check(`${number}. locked page, ${script}, slow answer, not staff: never seen, sent away`, async () => {
+      await logOutHere();
+      await resetHub({ lockedPages: ['affiliate'], handoffDelay: 3500 });
+      const watch = await watchLockedPage();
+      try {
+        await send('Page.navigate', { url: `${HOME}${path}#handoff=${CODE}` });
+        await waitFor(`location.href === 'https://elderos.io/'`, 'the redirect to elderos.io', 10000);
+        same((await sentTo('/api/auth/handoff')).length, 1, 'handoff requests');
+        same(watch.frames(), 0, 'frames that showed the page');
+      } finally {
+        await watch.stop();
+      }
+    });
+  }
+
+  await check('25. locked page, News script order, slow answer, staff: the page shows', async () => {
+    await logOutHere();
+    await resetHub({ lockedPages: ['affiliate'], handoffDelay: 3500 });
+    await visit(`${NEWS_ORDER}#handoff=${STAFF_CODE}`, `${navReady} && document.getElementById('nav-staff-only-note')`, 10000, HOME);
+    ok(await hasCookie(), 'not signed in');
+    cleanAddress(await address());
+  });
+
+  await check('26. framed, in the client: no swap, the code is removed', async () => {
+    await logOutHere();
+    await resetHub();
+    await send('Page.navigate', { url: `${HOME}/framer.html#${CODE}` });
+    await waitFor(`document.querySelector('iframe').contentDocument.getElementById('shared-nav')`, 'the framed page', 8000);
+    await sleep(500);
+    same(await evaluate(`document.querySelector('iframe').contentWindow.location.hash`), '', 'hash');
+    same((await sentTo('/api/auth/handoff')).length, 0, 'handoff requests');
   });
 
   // ---- over the whole run ----

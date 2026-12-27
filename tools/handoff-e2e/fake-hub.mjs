@@ -11,7 +11,7 @@ const AUTHENTICATOR_CODE = '654321';
 let used;
 let options; // set by /__reset and /__set
 let wrong;
-let log; // every request: { method, path, body }
+let log; // every request: { method, path, body, userAgent }
 function reset(wanted) {
   used = new Set();
   options = { password: 'right-password', lockedPages: [], handoffDelay: 0, failNext: false, ...wanted };
@@ -102,7 +102,7 @@ const server = createServer((req, res) => {
     } else if (path === '/__log') {
       data = log;
     } else {
-      log.push({ method: req.method, path, body });
+      log.push({ method: req.method, path, body, userAgent: req.headers['user-agent'] });
       [status, data] = answer(req, path, body);
     }
     const reply = () => {
