@@ -306,8 +306,22 @@ A build of the sample leaves out the lines whose page it lacks. An empty file is
 |---|---|
 | `404.html` | The page shown for an address that does not exist. |
 | `search.json` | The search box. |
+| `lookup.json` | The Wiki buttons and search of the game client: the page of an item id, an NPC id or a name. See below. |
 | `redirects.json` | `{"Old_title": "Page_slug"}`, from `redirects.yaml`. |
 | `publish-info.json` | `pages`: the SHA-256 of each page's `index.html`, by slug. `written`: the slugs of the hand-written articles. It tells which pages a publish changes. |
+
+`lookup.json` looks like this:
+
+```json
+{"version": 1, "items": {"4151": "/w/Abyssal_whip/"}, "npcs": {"415": "/w/Abyssal_demon/"}, "names": {"abyssal whip": "/w/Abyssal_whip/"}}
+```
+
+- `items` and `npcs`: every id with a page, for a monster those of all its listed versions. Notes and bank placeholders have
+  no line: the client asks for the plain item.
+- `names`: in lower case, the title of every page but the A to Z lists, and the game's own names. A game name that two pages share
+  (an item and a monster called the same) is left out; their titles still work.
+- The client opens the OSRS wiki for what is not in it. It takes only addresses that start with `/w/` and end with `/`, and
+  ignores a file of another `version`, or one over 2 MB. It keeps the file for 30 minutes.
 
 Everything in the build is published, except files and folders whose name starts with a dot. Those in `shared/` and
 `templates/` are not even copied.
