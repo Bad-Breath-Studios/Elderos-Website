@@ -81,6 +81,7 @@ body { font-family: 'Outfit', sans-serif; }
 .rarity-uncommon  { background: rgba(251, 191, 36, 0.14); color: #fcd34d; }
 .rarity-rare      { background: rgba(249, 115, 22, 0.16); color: #fdba74; }
 .rarity-very-rare { background: rgba(239, 68, 68, 0.16);  color: #fca5a5; }
+.rarity-unknown { color: var(--text-dim); }
 
 /* --- Pictures and GIFs --- */
 .wiki-figure {
