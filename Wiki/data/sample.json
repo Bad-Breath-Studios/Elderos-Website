@@ -1,0 +1,17 @@
+{
+  "items": [
+    {"name": "Bones"},
+    {"name": "Dragon defender"}
+  ],
+  "monsters": [
+    {
+      "name": "The Animated Champion",
+      "combat": 386,
+      "hitpoints": 450,
+      "drops": [
+        {"item": "Bones", "quantity": "1", "rarity": "Always"},
+        {"item": "Dragon defender", "quantity": "1", "rarity": "1/25"}
+      ]
+    }
+  ]
+}

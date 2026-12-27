@@ -39,7 +39,10 @@ body { font-family: 'Outfit', sans-serif; }
 .wiki-content h2 {
     font-family: 'Cinzel', serif; font-size: 1.4rem; font-weight: 600; color: var(--text);
     margin: 28px 0 12px; padding-bottom: 5px; border-bottom: 1px solid var(--border-hover);
+    display: flow-root; /* its line stops at the info box */
 }
+/* A jump from the contents box stops below the fixed navbar and its hanging logo. */
+.wiki-content h2, .wiki-content h3 { scroll-margin-top: 104px; }
 .wiki-content h3 { font-size: 1.1rem; font-weight: 600; color: var(--text); margin: 20px 0 8px; }
 .wiki-content ul, .wiki-content ol { margin: 0 0 14px 24px; }
 .wiki-content a, .wiki-link { color: var(--accent); text-decoration: none; }
@@ -55,7 +58,7 @@ body { font-family: 'Outfit', sans-serif; }
 }
 .infobox-title { font-family: 'Cinzel', serif; font-weight: 600; text-align: center; color: var(--gold); background: var(--bg-elevated); padding: 9px 10px; }
 .infobox-image { padding: 14px; text-align: center; border-bottom: 1px solid var(--border-hover); }
-.infobox-image img { max-width: 100%; max-height: 320px; }
+.infobox-image img { display: block; margin: 0 auto; max-width: 100%; max-height: 320px; }
 .infobox table { width: 100%; border-collapse: collapse; }
 .infobox th, .infobox td { padding: 6px 10px; border-top: 1px solid var(--border); text-align: left; vertical-align: top; }
 .infobox tr:first-child th, .infobox tr:first-child td { border-top: none; }
@@ -85,11 +88,11 @@ body { font-family: 'Outfit', sans-serif; }
 
 /* --- Pictures and GIFs --- */
 .wiki-figure {
-    display: table; margin: 4px 0 18px; padding: 6px; max-width: 100%;
+    width: fit-content; max-width: 100%; margin: 4px 0 18px; padding: 6px;
     background: var(--bg-surface); border: 1px solid var(--border-hover); border-radius: var(--radius-sm);
 }
 .wiki-figure img { display: block; max-width: 100%; height: auto; }
-.wiki-figure figcaption { display: table-caption; caption-side: bottom; padding: 6px 4px 0; font-size: 0.85rem; color: var(--text-dim); }
+.wiki-figure figcaption { contain: inline-size; /* wraps at the picture's width */ padding: 6px 4px 0; font-size: 0.85rem; color: var(--text-dim); }
 
 /* --- Navigation box (bottom of the page) --- */
 .navbox { clear: both; margin-top: 30px; border: 1px solid var(--border-hover); border-radius: var(--radius-sm); overflow: hidden; font-size: 0.9rem; }
@@ -109,6 +112,8 @@ body { font-family: 'Outfit', sans-serif; }
     .wiki-search { width: 100%; }
     .infobox { float: none; width: 100%; margin: 0 0 16px; }
     .wiki-table, .wiki-content > table { display: block; overflow-x: auto; }
+    .wiki-table th, .wiki-table td, .wiki-content > table th, .wiki-content > table td { padding: 6px 7px; }
+    .wiki-table, .wiki-content > table { font-size: 0.84rem; }
     .drop-table { min-width: 0; }
     .home-list { columns: 1; }
 }
