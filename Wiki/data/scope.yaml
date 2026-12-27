@@ -1,0 +1,19 @@
+# Which items and monsters get a wiki page, on top of what the game export finds by itself.
+# The wiki shows only what exists in Elderos: an item with a source (drop, loot box, shop, custom),
+# a monster that stands on the map or has a real drop table. These four lists correct that.
+# An entry is a name (any case) or an id (an item id, or one NPC id), one per line:
+#   - Name or id   # why it is here
+# Every entry needs its "# why" comment. A name or id the game data does not know stops the build.
+
+# Items players can get that the export finds no source for (skilling, rewards given by code).
+include_items: []
+
+# Items that must not have a page (unused, staff-only, unreleased).
+exclude_items: []
+
+# Monsters players can fight that the export does not see (spawned by code). A name keeps every
+# version of the monster; an id keeps the version that has it.
+include_monsters: []
+
+# Monsters that must not have a page. A name removes the monster; an id removes only its version.
+exclude_monsters: []
