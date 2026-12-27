@@ -30,7 +30,7 @@ If either has changed, stop and ask: the wiki would show things that are not liv
 cd "$ROOT/Elderos-Server"
 git status -sb && git log -1 --oneline                  # main, no changed files (?? lines are fine), the commit you wrote down
 JAVA_HOME="C:/Users/omarn/.jdks/openjdk-25.0.1" ./gradlew :elderos:exportWikiData      # writes build/wiki/wiki-data.json
-py tools/check_wiki_data.py build/wiki/wiki-data.json   # prints counts; any PROBLEM line: stop
+py tools/check_wiki_data.py build/wiki/wiki-data.json   # prints counts and ends with OK; anything else: stop
 ```
 
 **Never `-PallowBehind` for a publish.** When the export refuses:
@@ -55,7 +55,7 @@ py tools/publish_wiki.py --art-list dist/art-wanted.json --data "$ROOT/Elderos-S
 py "$ROOT/Elderos-Blender/scripts/wiki/check_art.py" dist/art-wanted.json dist/wiki-art      # must say OK
 ```
 
-- A full first run (2,211 icons and 290 monsters, with the copy of the game cache) took 27 seconds on 2026-12-27; a run with nothing new 6 seconds.
+- A full first run (2,211 icons and 290 monsters, with the copy of the game cache) took 27 seconds on 2026-12-27; a run with nothing new 6 to 22 seconds.
 - One monster cannot be drawn (it has no visible model), so "1 failed" and "no picture for 0 items, 1 monsters" are normal.
 - It draws from the map editor's cache (`Elderos-Server/.data/cache/mgen`). MGEN rewrites that when it starts after a pack rebuild. **New items without a
   picture** (the build prints "no picture for N items") usually mean MGEN was not started since: ask the owner to start it once, then run this step again.
@@ -70,14 +70,18 @@ DATA="$ROOT/Elderos-Server/build/wiki/wiki-data.json"
 py tools/publish_wiki.py --data "$DATA" --art dist/wiki-art --dry-run
 ```
 
-It runs the checker, builds, and lists the pages that would be added, changed or removed. Read the notes: every "Note:" line should have a reason you know.
+It runs the checker, builds, looks at the real storage (it reads the R2 settings in `.env`, but writes nothing) and lists the pages that would be added, changed or removed.
+Read the notes: every "Note:" line should have a reason you know.
 Changes to pictures, the home page and assets are not in the counts. A new navbar or page layout changes every page, so then all pages count as changed.
 A build that stops names the article: fix it in a Website worktree, merge, and start again at step 2. To look at the pages first:
 
 ```bash
 py tools/publish_wiki.py --preview C:/temp/wiki --data "$DATA" --art dist/wiki-art
+netstat -ano | grep ':8930 .*LISTEN'                    # must print nothing; else use another free port in the next line
 py -m http.server 8930 -d C:/temp/wiki                  # http://localhost:8930/ ; stop it afterwards
 ```
+
+On Windows a second server on a used port starts without an error, and the browser goes on showing the other session's folder.
 
 ### 4. Publish (after the owner's yes, rule 4)
 
@@ -87,7 +91,7 @@ cp "$DATA" dist/wiki-data-live.json                     # only after "Published"
 ```
 
 About 4,900 files go up. The live version changes only after all of them are uploaded and checked, so a failed publish changes nothing for visitors.
-**The real storage is not tried yet**: on the first publish, watch the check after the upload. The time is not known; into a local folder it took about 10 seconds.
+**The real storage is not tried yet**: on the first publish, watch the check after the upload. The time is not known; into a local folder it took 9 to 15 seconds, build included.
 
 - "Not published: ..." : nothing changed for visitors. Read the reason, then run `--list`.
 - "may or may not be live": run `--list` before anything else.
@@ -123,7 +127,8 @@ py tools/publish_wiki.py --rollback <ID>   # back to exactly this one
 
 **Every page says "not found"?** The live version may have lost files, which can happen when two publishes or rollbacks overlap. Run `--list`. If the line with `<- live` says
 `NOT COMPLETE`, or the last line is "The live version ... is not in the storage: the wiki is down.", then after the owner's yes run `--rollback <ID>` with a version that is not marked
-`NOT COMPLETE`. If there is none, publish again.
+`NOT COMPLETE`. If there is none, publish again. While the live version is `NOT COMPLETE`, the mark "never live, or rolled back from" can also stand at the good version before it: its record is
+in the damaged one. Afterwards `--delete-version` removes the damaged one.
 
 ### Clue rewards
 
