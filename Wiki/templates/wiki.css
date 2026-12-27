@@ -143,27 +143,46 @@ td.rarity { white-space: nowrap; }
 .drop-none, .drop-code, .drop-more, .drop-clues { color: var(--text-dim); font-style: italic; }
 
 /* --- Recipes: "How to get it" and "Used in" --- */
+/* The box scrolls when the table is wider than the page. Its width is what notes in the table wrap at. */
+.recipe-scroll { container-type: inline-size; overflow-x: auto; margin: 0 0 18px; }
+.recipe-scroll > .recipe-table { display: table; margin: 0; }
+/* A wide table goes under the info box, and its heading with it. */
+.recipe-wide, .drop-heading:has(+ .recipe-wide), .wiki-content h2:has(+ .drop-heading + .recipe-wide) { clear: right; }
 .recipe-table th:first-child { width: auto; }
 .wiki-content .recipe-list { list-style: none; margin: 0; }
 .recipe-list li { padding: 4px 0; } /* icons of two lines never touch */
+.wiki-content .recipe-flow { display: flex; flex-wrap: wrap; column-gap: 20px; }
 .recipe-amount, .recipe-xp { color: var(--text-dim); }
-.recipe-thing { display: inline-flex; vertical-align: middle; flex-wrap: wrap; align-items: center; gap: 0 5px; } /* wraps only where the table is short of room */
-.recipe-amount { white-space: nowrap; }
+/* Icon, name and amount stay together: only the name itself wraps. */
+.recipe-thing { display: inline-flex; vertical-align: middle; align-items: center; gap: 5px; }
+.recipe-thing .recipe-amount { white-space: nowrap; }
 .recipe-xp { display: block; font-size: 0.85rem; white-space: nowrap; }
+.recipe-mark { margin-left: 4px; color: var(--text-dim); font-size: 0.72rem; font-style: normal; }
+.recipe-thing .recipe-mark { align-self: flex-start; margin-left: -1px; }
+.recipe-note .recipe-mark { margin: 0 6px 0 0; }
 .wiki-content .recipe-note { margin: 0 0 6px; color: var(--text-dim); font-style: italic; font-size: 0.9rem; }
-.wiki-table + .recipe-note, .recipe-more + .recipe-note { margin-top: -8px; } /* belongs to the table above */
-.wiki-content .recipe-notes .recipe-note { margin: 0; }
+.recipe-scroll + .recipe-note, .recipe-more + .recipe-note { margin-top: -8px; } /* belongs to the table above */
+.wiki-content .recipe-notes .recipe-note { position: sticky; left: 13px; width: fit-content; max-width: calc(100cqi - 26px); margin: 0; }
 .recipe-table tr:has(+ .recipe-notes) td { border-bottom: none; } /* a note and its row are one */
 .wiki-table .recipe-notes td { border-top: none; padding-top: 4px; padding-bottom: 6px; }
+/* A long table is in two parts, the second closed: fixed columns, so that they line up. */
+.recipe-table.recipe-fixed { table-layout: fixed; width: 100%; min-width: 440px; max-width: 760px; }
+.recipe-wide > .recipe-table.recipe-fixed { min-width: 760px; max-width: none; }
+.recipe-table.recipe-fixed th { width: auto; }
+.recipe-fixed col { width: 7em; }
+.recipe-fixed .recipe-col-product, .recipe-fixed .recipe-col-materials { width: 15em; }
+.recipe-fixed .recipe-col-also-gives, .recipe-fixed .recipe-col-left-over { width: 14em; }
+.recipe-fixed .recipe-col-tools { width: 10em; }
 .recipe-more { margin: 0 0 18px; }
-.recipe-more .wiki-table { margin: 10px 0 0; }
-.recipe-more > summary, .recipe-rest > summary { cursor: pointer; color: var(--accent); }
+.recipe-more .recipe-scroll { margin: 10px 0 0; }
+.recipe-more > summary, .recipe-rest > summary, .recipe-kinds > summary { cursor: pointer; color: var(--accent); }
+.recipe-kinds > summary { width: fit-content; font-size: 0.85rem; }
 .recipe-more > summary {
     width: fit-content; padding: 7px 14px; font-weight: 600; font-size: 0.92rem;
     background: var(--bg-elevated); border: 1px solid var(--border-hover); border-radius: var(--radius-sm);
 }
 .recipe-more > summary:hover { background: var(--accent-soft); }
-.recipe-more > summary:focus-visible, .recipe-rest > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.recipe-more > summary:focus-visible, .recipe-rest > summary:focus-visible, .recipe-kinds > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 /* --- Pictures and GIFs --- */
 .wiki-figure {

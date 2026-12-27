@@ -131,7 +131,7 @@ cell | cell
 | `:::dropped_by Name` | The monsters that drop an item: one row per monster, quantity and rarity, with the versions that have it. |
 | `:::found_in Name` | The loot boxes that hold an item. |
 | `:::made_by Name` | How players make and gather an item: materials, tools, place or source, skill, XP, quantity, chance. |
-| `:::used_in Name` | What an item is used for, as a material or as a tool: the product, the skill and the amount. |
+| `:::used_in Name` | What an item is used for, as a material or as a tool: the product, the skill, the place and the amount used. |
 
 ### The automatic info box
 
@@ -178,12 +178,17 @@ Don't type recipes: use `:::made_by` and `:::used_in`, so they follow the game.
 - Only usable recipes show. To make something, every material and tool must be a listed item. To gather it, the source
   must be on the map and every material (bait, a seed) listed; the tool need not be. With no usable recipe the block
   shows nothing, so leave out its heading too.
-- `:::made_by` has up to three tables: "Made", "Gathered" and "Also comes from" (left over from making something
-  else, such as an empty vial or burnt food). Rows go by level. `:::used_in` goes by skill, then level.
+- `:::made_by` has up to three tables: "Made", "Gathered" and "Also comes from". The last is for what is left over from
+  getting something else: a container or tool handed back, or a failure (burnt food). The export says which outputs
+  are leftovers (`leftover`); their order means nothing. In a row, "Also gives" are the other products and "Left over"
+  the leftovers. Rows go by level.
+- `:::used_in` goes by skill, then level. Leftovers are not listed as products.
 - Rows that would look the same are one row. Ways that differ only in their source or place share a row that names each.
+  Different items of one name (the bird nests) are one line; "5 kinds" opens a link to each, with its examine text.
 - After 30 rows the rest of a table is closed behind "Show N more"; in a cell with more than 8 lines, all after the sixth.
-- An empty "Chance" (–) means the item always comes, or that a note tells of its chance. A chance above 1/2 is a
-  percentage. A way that is only a note ("Costs 6 Renown points.") has no table. The game's notes always show: under the table when they hold for every row, else under their row.
+- In a table with chances, "Always" means just that; a "–" means a note may say more about the chance.
+- The game's notes always show, each once: under its row when only that row has it, else under the table, with a
+  number such as [1] in its rows unless all have it. A way that is only a note ("Costs 6 Renown points.") has no table.
 
 ### Chances in a table of your own
 
@@ -191,6 +196,8 @@ A body cell of `:::table` that starts with `{rarity}` gets the drop tables' colo
 Put only the chance in the cell; with other words after it, it stays grey.
 
 Other numbers (damage, special attacks) are typed. Take them from the Server code, never from memory.
+
+A chance up to 1/2 is written 1/N, above that as a percentage, in every table of the wiki.
 
 Rarity colours: `Always`, and one or more `per kill` or `per opening`, are blue; a percentage counts as its chance; a chance up to 1/25 green, up to 1/100
 yellow, up to 1/1000 orange, rarer red. Anything else (`Unknown`, other text) stays grey.
@@ -260,6 +267,7 @@ The build stops and says what is wrong. The old preview stays as it was. These s
 - Lines inside `:::drops`, `:::loot`, `:::dropped_by`, `:::found_in`, `:::made_by`, `:::used_in`, `:::examine` or `:::navbox`.
 - A monster, item, version, box or `entity` that is not in the game data, or that the wiki does not list.
 - A `scope.yaml` entry the game data does not know.
+- A recipe output without `leftover`, or a recipe with nothing but leftovers.
 - An item whose `make` or `gather` reason and the recipes disagree, or a recipe naming an item the data lacks. Also in the sample.
 - A reserved title.
 - An article titled like an item or monster that does not claim it with `entity:`.

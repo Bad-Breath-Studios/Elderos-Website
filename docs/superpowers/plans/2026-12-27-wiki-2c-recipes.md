@@ -45,7 +45,7 @@ for `items[].reasons`: `make`, `gather`.
 {"kind": "make",
  "skills": [{"skill": "Smithing", "level": 15, "xp": 12.5}],
  "inputs": [{"itemId": 2349, "item": "Bronze bar", "amount": 1}],
- "outputs": [{"itemId": 1205, "item": "Bronze dagger", "min": 1, "max": 1, "chance": null}],
+ "outputs": [{"itemId": 1205, "item": "Bronze dagger", "min": 1, "max": 1, "chance": null, "leftover": false}],
  "tools": [{"itemId": 2347, "item": "Hammer"}],
  "place": "Anvil",
  "from": null,
@@ -54,7 +54,7 @@ for `items[].reasons`: `make`, `gather`.
 {"kind": "gather",
  "skills": [{"skill": "Woodcutting", "level": 15, "xp": 37.5}],
  "inputs": [],
- "outputs": [{"itemId": 1521, "item": "Oak logs", "min": 1, "max": 1, "chance": null}],
+ "outputs": [{"itemId": 1521, "item": "Oak logs", "min": 1, "max": 1, "chance": null, "leftover": false}],
  "tools": [],
  "place": "",
  "from": {"kind": "object", "name": "Oak tree", "ids": [10820], "placed": true},
@@ -66,6 +66,9 @@ for `items[].reasons`: `make`, `gather`.
 - `inputs[].amount` ≥ 1. A cost in coins is an input (Coins). Bait is an input; a tool is not used up and goes in `tools`.
 - `outputs[]`: `min`/`max` per action; `chance` is `null` when the output always comes, else the chance per action as a float in
   (0, 1) — only where the game's table states it (weights); a chance the game computes from level is `null` with a note.
+  `leftover` (required) is true for a container or tool handed back and for failure results (burnt food, crushed gem),
+  false for everything the action is done to get. Every recipe has at least one output that is not a leftover. The order
+  of outputs means nothing.
 - `place`: where it is done, as the game names it ("Anvil", "Furnace", "Range or fire", ""); from the game's own text or type name.
 - `from` (only for `gather`): `kind` `object` or `npc`, `name` its game name, `ids` sorted, `placed` true when at least one id is
   on the map.

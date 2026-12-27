@@ -492,21 +492,24 @@
           "item": "Red feather",
           "min": 5,
           "max": 10,
-          "chance": null
+          "chance": null,
+          "leftover": false
         },
         {
           "itemId": 9978,
           "item": "Raw bird meat",
           "min": 1,
           "max": 1,
-          "chance": null
+          "chance": null,
+          "leftover": false
         },
         {
           "itemId": 526,
           "item": "Bones",
           "min": 1,
           "max": 1,
-          "chance": null
+          "chance": null,
+          "leftover": false
         }
       ],
       "tools": [
@@ -553,7 +556,8 @@
           "item": "Dragon bolts",
           "min": 10,
           "max": 10,
-          "chance": null
+          "chance": null,
+          "leftover": false
         }
       ],
       "tools": [],
