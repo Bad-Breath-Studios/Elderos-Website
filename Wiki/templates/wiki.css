@@ -66,7 +66,7 @@ body { font-family: 'Outfit', sans-serif; }
 .infobox tr:first-child th, .infobox tr:first-child td { border-top: none; }
 .infobox th { width: 42%; color: var(--text-dim); font-weight: 500; }
 /* What no single number can say, such as hitpoints that grow with the number of players. */
-.infobox-note { margin: 0; padding: 6px 10px; border-top: 1px solid var(--border); color: var(--text); }
+.infobox .infobox-note { margin: 0; padding: 6px 10px; border-top: 1px solid var(--border); color: var(--text); }
 
 .infobox-stats { border-top: 1px solid var(--border-hover); }
 .infobox-stats summary { cursor: pointer; padding: 8px 10px; font-weight: 600; text-align: center; color: var(--accent); background: var(--bg-elevated); }

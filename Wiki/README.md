@@ -37,7 +37,8 @@ Plain Markdown. Sections start with ## and ###.
 
 Items, monsters, drop tables and loot boxes come from the game server's own data, exported in `Elderos-Server`
 with `gradlew :elderos:exportWikiData -Pout=<folder>` and given to the build with `--data <folder>/wiki-data.json`.
-Without `--data` the build uses `data/sample.json`.
+Without `--data` the build uses `data/sample.json`. Both must be `version` 2; the build refuses any other version. The
+sample may lack ids that `scope.yaml` and `versions.yaml` name; the real export may not.
 
 Every listed item and monster gets a page by itself (info box, examine text, drops or "Dropped by" and "Found in"),
 and `/w/Items/` and `/w/Monsters/` list them. A hand-written article takes the generated page's place only through
@@ -56,8 +57,11 @@ include_monsters:
   - The Animated Champion  # spawned by code inside the Warriors' Guild
 ```
 
-A monster with several versions calls them "Level N" (then "Level N (2)" and so on, counting only listed ones). `data/versions.yaml` gives them
-names instead, one `NPC id: name` per line. One id of a version is enough.
+A page's heading is the game's own name ("Rune knife(p++)"). Characters an address cannot hold are replaced only in the
+address and in lists.
+
+A monster with several versions calls them "Level N" (then "Level N (2)" and so on, counting only listed ones).
+`data/versions.yaml` gives them names instead, one `NPC id: name` per line. One id of a version is enough.
 
 ```yaml
 50110: Steel
