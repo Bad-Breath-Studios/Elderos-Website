@@ -6,7 +6,7 @@ Articles for wiki.elderos.io. Edited through git only. Built by `Elderos-Deploy/
 
 - `articles/<category>/<Title_with_underscores>.md`: one article. The folder name is the category (`-` shows as a space).
 - `articles/<category>/<Title_with_underscores>/`: that article's pictures and GIFs. Same name as the `.md` file.
-- `navboxes/<name>.yaml`: a navigation box (`title`, `pages`), shared by the pages it lists. Every page must exist.
+- `navboxes/<name>.yaml`: a navigation box (`title`, `pages`), shared by the pages it lists. Every page must exist; this is checked when an article shows the box.
 - `templates/`: the page layout, styles and search script. After a change to `wiki.css` or `wiki.js`, raise its `?v=` in `page.html`.
 - `data/sample.json`: stand-in game data (items, monsters, drops) until the real export exists.
 
@@ -21,7 +21,7 @@ summary: One sentence.
 Plain Markdown. Sections start with ## and ###.
 ```
 
-- `title`: required. Letters, digits, spaces, `'`, `(`, `)` and `-`. It makes the address (`/w/The_Animated_Champion/`), so two pages can't share one.
+- `title`: required. It must start with a letter or digit. Letters, digits, spaces, `'`, `(`, `)` and `-`. It makes the address (`/w/The_Animated_Champion/`), so two pages can't share one.
 - `entity`: optional. The monster or item this page is about; it must be in the game data.
 - `summary`: optional. Shown in search, on the home page and in link previews.
 - No other header fields. Put a value that contains `: ` in quotes.
@@ -79,5 +79,18 @@ py -m http.server 8930 -d C:/temp/wiki
 
 Then open http://localhost:8930/. The preview folder must be new, empty or an earlier preview; it is replaced each time.
 
-The build stops and lists what is wrong: broken links, missing pictures, unknown monsters, unclosed blocks. The old preview
-stays as it was.
+The build stops and says what is wrong. The old preview stays as it was. These stop it:
+
+- A link to a page that does not exist.
+- A picture file that is missing, or a picture not alone on its line.
+- An unknown `:::name`, or a line starting with `:::` that is not a block.
+- A block that is not closed.
+- Lines inside `:::drops` or `:::navbox`.
+- A monster or an `entity` that is not in the game data.
+- A navigation box that does not exist.
+- An info box line without `Name: value`.
+- An empty table.
+- A bad or unknown header field.
+- Two pages with the same title.
+- An article file not at `articles/<category>/<Title>.md`.
+- A file not saved as UTF-8.

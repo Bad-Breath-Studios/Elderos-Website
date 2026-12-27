@@ -17,7 +17,7 @@ Notable drop: Dragon defender
 
 **The Animated Champion** is the boss at the end of the [[Warriors' Guild]]: four suits of armour, and nobody in any of them. You fight it alone, in your own copy of the guild's cellar. It is the guild's source of the dragon defender, the next step up from the rune defender the giants upstairs give.
 
-It fights in four forms, one after the other. Each has its own weapon, its own weakness and its own special attack, so bring more than one attack style.
+It fights in four forms, one after the other. The first three each have their own weapon, weakness and special attack; the last uses all three specials and has no weakness. Bring more than one attack style.
 
 ## Requirements
 
@@ -38,7 +38,7 @@ Form | Health | Weapon | Weak to | Special attack
 Steel | 100% to 75% | Greatsword | Slash | Sweep
 Adamant | 75% to 50% | Warhammer | Stab | Quake
 Rune | 50% to 25% | Spear | Crush | Lance
-Dragon | 25% to 0% | All of them | Nothing | All three
+Dragon | 25% to 0% | Greatsword | Nothing | All three
 :::
 
 **Steel.** The fight opens with the greatsword. Every fourth attack is a sweep that hits everything next to the Champion. Use a slash weapon.

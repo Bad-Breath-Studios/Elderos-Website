@@ -2,7 +2,7 @@
 title: Warriors' Guild
 summary: Animate armour for tokens, fight the giants upstairs for defenders, then face the Animated Champion.
 ---
-The **Warriors' Guild** is one loop on three floors. The armour machines in the hall give you warrior guild tokens, the tokens let you fight the giants upstairs for defenders, and a rune defender opens the way to [[The Animated Champion]] in the cellar.
+The **Warriors' Guild** is one loop on three floors. The armour machines in the hall give you warrior guild tokens, the tokens let you fight the giants upstairs for defenders, and a rune defender or better opens the way to [[The Animated Champion]] in the cellar.
 
 ## Armour machines
 
@@ -17,7 +17,7 @@ Every win in a row makes the next suit 5% stronger, up to 50%, and worth 10% mor
 
 ## The giants
 
-The giants' floor costs 20 tokens a minute while you are inside. When you run out, you are moved back to the stairs. If you wear an Attack cape, you get in free.
+The giants' floor costs 20 tokens a minute while you are inside. When you run out, you are moved back to the stairs. If you wear an Attack cape, or a max or completionist cape, you get in free.
 
 The giants drop defenders in order, from bronze to rune: you always get the one above the best you own. The chance is 1 in 50 for the first 20 kills, then rises by 1 percentage point with each kill, and the 60th kill always gives one.
 
@@ -25,7 +25,7 @@ Every 100 giants killed by the whole room call the Superior Cyclops. Everyone wh
 
 ## The cellar
 
-The ladder in the hall leads down to [[The Animated Champion]], a solo boss that drops the dragon defender. You need a rune defender and 200 tokens for each fight.
+The ladder in the hall leads down to [[The Animated Champion]], a solo boss that drops the dragon defender. You need a rune defender or better and 200 tokens for each fight.
 
 :::navbox warriors-guild
 :::
