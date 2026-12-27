@@ -12,8 +12,21 @@ From the old MediaWiki to our own wiki on `wiki.elderos.io`. Written 2026-12-27.
 1. **Where do the drawn pictures live?** Proposal: `Elderos-Deploy/dist/wiki-art`. Git ignores it already, and the picture tool refuses any folder inside
    `Elderos-Server`. It is about 300 MB, and like the whole project it lies in your OneDrive folder. If you don't want that synced, name a folder outside it.
 2. **Does every wiki publish need your yes?** Proposal: yes at first. Later you can give a standing yes, as for the staff progress page.
-3. **Are these articles right?** Staff Ranks (are the duties still correct?) and Server Rules (some old rules are not in the Terms: at most three accounts online, one account at World
-   Bosses, no price manipulation, and others). And: should bosses that players can't reach yet, such as Vardorvis, have a page?
+3. **Should Staff Ranks also list duties? If so, which?** The article now lists only the ranks, in order.
+4. **Which old server rules still count?** These were in the old wiki but not in the Terms, so they are not in the new article: at most three accounts online, one account at World
+   Bosses, voting every 12 hours, no price manipulation, no politics or religion in yell, rules for gambling between players.
+5. **Should bosses that players can't start yet have a page?** See "Found in the game" below.
+
+## Found in the game: know this before you open the wiki
+
+Found while the articles were checked against the code (2026-12-27). Nothing was changed in the game. The articles tell players about the first two.
+
+- **God Wars doors:** nothing raises the killcount of 40 they ask for, so players only get to those bosses through a private copy.
+- **Elders:** only Elder Bryndra stands on the map. The Renown and Academy parts of the other two Elders can't be used.
+- **Bosses only staff can start** (Vardorvis and The Whisperer, probably Yama and The Leviathan too) still have an automatic page, and it doesn't say so.
+- **Zalcano's exit** sends players to the old Prifddinas, not the new one.
+- **"Report" on a player** does nothing.
+- **World map:** the label "Woodcutting Guild" looks like it is in an old place, west of the guild.
 
 ## A. Merge
 
@@ -36,6 +49,7 @@ The Client waits for step 18. In this order:
 ## B. Lock the wiki, about a day before it opens
 
 The wiki starts "staff only", so you can look at it before players do. The lock hides pages from normal visitors; it is not a password.
+**From step 5 until you unlock in step 17, players see no Wiki link in the menu**, although the old wiki still runs until step 14.
 
 **2. Deploy the Hub. Deploy session. YES.** Logins pause for about 30 seconds.
 - *Good:* the tool says `updated`. *Undo:* deploy the Hub jar from before; the session keeps a copy of it first.
@@ -54,7 +68,8 @@ list, and then the wiki starts **not** ticked.
 
 ## C. Ship the game side
 
-**7. Deploy World 1. Deploy session. YES.** World 1 restarts. The wiki is built from what is live, so the live server and `main` must be the same.
+**7. Deploy World 1. Deploy session. YES.** Worlds 1 and 2 restart. The wiki is built from what is live, and its articles were checked against the new code, so nothing is
+published before that code is live. Before this deploy the session checks that main's packs are not behind the code. If they are, a rebuild needs its own **YES** first.
 - *Good:* players can log in again. Until step 14 the Wiki button in the quest window opens a missing page on the old wiki. *Undo:* as for any server deploy.
 
 ## D. Publish, still hidden
@@ -63,30 +78,32 @@ list, and then the wiki starts **not** ticked.
 - *Good:* it is on. *Undo:* switch it back. It counts for all our sites, so if it was off, talk to the deploy session before you switch it on.
 
 **9. Deploy the CDN Worker. Deploy session. YES.** From Deploy's `main` after step 1, never from the branch. `LAUNCHER_DOWNLOADS_OPEN` must be `"false"`.
-- *Good:* the launcher and the game still start and update, the in-app browser's download still answers, the installer download still gives 404. `wiki.elderos.io` still shows the old wiki.
+- *Good:* the launcher and the game still start and update, the installer download still gives 404, and, if the Chromium bundle was uploaded before, its download still answers. `wiki.elderos.io` still shows the old wiki.
 - *Undo:* `npx wrangler rollback` in `Elderos-Deploy/worker`.
 
 **10. Export the game's data and draw the pictures. Deploy session.** Runbook steps 1 and 2.
 - *Good:* the export finishes without `-PallowBehind`, the checker shows no PROBLEM, the picture check says OK. If the export says the packs are behind, a rebuild of the main cache needs a **YES** of its
-  own. *Undo:* nothing to undo; these are local files.
+  own; after it, World 1 is deployed again and checked (step 7, **YES**), and this step starts over. *Undo:* nothing to undo; these are local files.
 
 **11. Dry run and a look. Deploy session, then owner.** The session gives you a local preview.
 - *Good:* the build ends without an error (about 2,400 pages) and you like what you see. *Undo:* nothing is published.
 
 **12. First publish. Deploy session. YES.** Nobody else may publish at the same time. The real storage is **not tried yet**, so the session watches the check after the upload.
 - *Good:* "Published", and `--list` shows one version marked live. Players see nothing yet. *Undo:* leave out step 14. There is no older version to roll back to.
+- If every page later says "not found", the live version may have lost files: the runbook, "Roll back", says how to repair it.
 
-**13. Write down the old address. Owner.** In Cloudflare, in the DNS records of `elderos.io`, find the record named `wiki`. Take a screenshot: type, name, target, and whether the cloud is orange or grey.
+**13. Write down the old address. Owner.** In Cloudflare, in the DNS records of `elderos.io`, find the record named `wiki`. Take a screenshot: type, name, target, and whether the cloud is orange or grey. If there is more than one `wiki` record, screenshot them all.
 - *Good:* you have the screenshot. You need it to undo step 14.
 
 **14. Attach `wiki.elderos.io` to the Worker. Owner. YES, by doing it.** The names on the buttons may differ a little; this was written without looking at your dashboard.
-1. In the DNS records, delete the `wiki` record. From now on the address does not work for a moment.
-2. Go to Workers (roughly: Workers & Pages, or Compute) and open `elderos-cdn`.
-3. Open its settings and find the part about domains (roughly: Settings → Domains & Routes → Add → Custom domain).
-4. Enter `wiki.elderos.io` and confirm. Cloudflare makes the new DNS record and the certificate by itself. If it says a record for this name already exists, the old one is still there: go back to 1.
+1. Go to Workers (roughly: Workers & Pages, or Compute) and open `elderos-cdn`.
+2. Open its settings, find the part about domains (roughly: Settings → Domains & Routes → Add → Custom domain), and type `wiki.elderos.io`. Don't confirm yet.
+3. In a second tab, open the DNS records and delete the `wiki` record (all of them, if there are more). The address now works nowhere, so go on at once: some networks remember a missing name for
+   some minutes. That is why the form is open first.
+4. Back in the first tab, confirm. Cloudflare makes the new DNS record and the certificate by itself. If it says a record for this name already exists, one is still there: go back to 3.
 - Don't touch `cdn.elderos.io` in that list: the launcher needs it.
 - *Good:* after some minutes, `https://wiki.elderos.io/` shows the new wiki to you as staff, and a private window is sent to elderos.io.
-- *Undo:* remove the custom domain from the Worker, then make the DNS record from your screenshot again. The old wiki is back.
+- *Undo:* remove the custom domain from the Worker, then make the DNS record (or records) from your screenshot again, and untick Wiki in the staff panel, or the menu link stays hidden. The old wiki is back. See "The way back".
 
 **15. Check everything while it is locked. Deploy session and owner.** The list "After switch-over" below, all but the unlocked part of point 3.
 - *Good:* all points pass. *Undo:* if something is badly wrong, undo step 14.
@@ -106,15 +123,26 @@ list, and then the wiki starts **not** ticked.
 
 **18. Merge the Client branch and release the client. Wiki session, then deploy session. YES, one for each.** This makes the Wiki buttons in the game client open our pages. It is **not tried in a running client yet**, so
 try it with a test client first.
+- **First check that the Chromium bundle is on the CDN** (runbook, "Browser bundle", point 3). If not, do that section first; it needs its own **YES**.
+- This release ships everything on the Client's `master`, so look at the list first.
 - *Good:* after a launcher restart, the Wiki button on an Abyssal whip opens our page. *Undo:* release the client from before.
 - Until a player has the new client, their Wiki buttons open the OSRS wiki. That does no harm.
 - After you lock or unlock the wiki, a running client can need 30 minutes to notice.
 
-**19. Give the Hub's AI its list of pages. VPS session. YES.** Optional, and only when the wiki is open. Copy `wiki-links.json` to the Hub on the VPS and reload the AI's knowledge (runbook, "The Hub AI's list of pages").
+**19. Give the Hub's AI its list of pages. VPS session. YES.** Optional, and only when the wiki is open. Make the list again from the live data (runbook), commit it, then copy it to the Hub on the VPS and reload the AI's knowledge (runbook, "The Hub AI's list of pages").
 - *Good:* the Hub's log shows about 2,500 `wiki_links` after the reload. *Undo:* put the old file back and reload.
 
 **20. Tell the staff. Wiki session.** One line on the staff progress page and the roadmap.
 - *Good:* the page shows it. *Undo:* take the line out and publish that page again.
+
+## The way back
+
+If the new wiki has to go away again, this works at any time **until step 22**:
+
+1. Undo step 14: remove the custom domain from the Worker and make the old DNS record again.
+2. Untick Wiki in the staff panel, or the menu link stays hidden.
+
+Then the old wiki is back. The quest buttons open missing pages on it, because they use the new addresses. Clients released in step 18 open the OSRS wiki. Neither does harm.
 
 ## G. Last: remove the old wiki
 
@@ -123,7 +151,7 @@ try it with a test client first.
 
 **22. Remove MediaWiki and its database. Owner, or a session with your YES at that moment.** Check twice that it is the wiki's folder and the wiki's database: the other sites are on the same cPanel account.
 - *Good:* the new wiki and all other sites still work.
-- *Undo:* only from the backup of step 21. After this, the undo of step 14 no longer works by itself.
+- *Undo:* only from the backup of step 21. After this, the undo of step 14 and "The way back" no longer work by themselves.
 
 ## Known and fine for now
 
@@ -132,6 +160,8 @@ try it with a test client first.
 - **Clue rewards** are not on the wiki until World 1's `clue-steps.json` can be fetched from the VPS.
 - **A new navbar or footer** shows on the wiki only after the next wiki publish.
 - **Staff** get the OSRS wiki from the client's buttons while ours is locked.
+- **The Hub AI's link names** in `manual/action-links.json` (`vorkath`, `god-wars-dungeon` and twelve more) are still in the old form. An address made from one, such as `wiki.elderos.io/vorkath`, shows our "page not found"
+  page with a search box.
 
 ## After switch-over
 
@@ -150,3 +180,5 @@ try it with a test client first.
 5. **The CDN.** The launcher still updates the game.
 6. **Rollback rehearsal.** After the second publish (the first has nothing to go back to): `--list`, `--rollback`, look at the wiki, then go forward again with `--rollback <newest id>`. Nobody publishes meanwhile. **YES** first.
 7. **Phone.** Open one item and one monster page on a phone.
+8. **Follow-up when the wiki is open for good. Working session, then deploy session. YES for the website deploy and for the wiki publish.** Take `wiki` out of the default lists in `shared/navbar.js` and `shared/lockdown-check.js`,
+   with new `?v=` numbers on every page that loads them. Until then a new visitor sees no Wiki link until the first status check has answered.

@@ -109,10 +109,11 @@ In Git Bash. The preview only writes its own folder and publishes nothing.
 ROOT="C:/Users/omarn/OneDrive/Desktop/Development/RSPS/Elderos"
 WT="$ROOT/.worktrees/website/<your worktree>"
 cd "$ROOT/Elderos-Deploy"
-py tools/publish_wiki.py --preview C:/temp/wiki --website "$WT" --data dist/wiki-data-live.json
-py -m http.server 8930 -d C:/temp/wiki      # then open http://localhost:8930/ ; stop it when you are done
+py tools/publish_wiki.py --preview C:/temp/wiki-<your worktree> --website "$WT" --data dist/wiki-data-live.json
+py -m http.server 8930 -d C:/temp/wiki-<your worktree>   # then open http://localhost:8930/ ; stop it when you are done
 ```
 
+- Other sessions preview too: keep your own folder name, and pick another port if 8930 is taken.
 - `dist/wiki-data-live.json` is the game data of the last publish; the deploy session keeps it there. It does not know items or monsters that are newer. For those,
   export from **your own Server worktree** and give that file (`docs/mechanics/wiki-export.md` in Elderos-Server says what the worktree needs):
 
