@@ -22,7 +22,7 @@ From the old MediaWiki to our own wiki on `wiki.elderos.io`. Written 2026-12-27.
 Found while the articles were checked against the code (2026-12-27). Nothing was changed in the game. The articles tell players about the first two.
 
 - **God Wars doors:** nothing raises the killcount of 40 they ask for, so players only get to those bosses through a private copy.
-- **Elders:** only Elder Bryndra stands on the map. The Renown and Academy parts of the other two Elders can't be used.
+- **Elders:** only Elder Bryndra stands on the map, so Renown can't be claimed for the skills of the other two (combat, Hunter, Runecraft and others). Academy assignments of all three do work through her.
 - **Bosses only staff can start** (Vardorvis and The Whisperer, probably Yama and The Leviathan too) still have an automatic page, and it doesn't say so.
 - **Zalcano's exit** sends players to the old Prifddinas, not the new one.
 - **"Report" on a player** does nothing.
