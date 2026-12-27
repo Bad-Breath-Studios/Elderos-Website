@@ -3,3 +3,105 @@
 # Right: the page as in its address here, /w/<slug>/. It must exist. See the README, "Old addresses".
 #
 # Warriors guild: Warriors'_Guild
+
+# Every title of the old wiki (read 2026-12-27) is below. A line that starts with "#" goes to the home page: a title that is
+# not listed does that by itself, and "home" can't be written as a value.
+
+# Rewritten
+Bosses: Bosses  # rewritten: a list with links
+Curio: Curios  # rewritten
+Curious: Curios  # old redirect to "Curios"
+Elderos AI: Elderos_AI  # rewritten
+Firemaking: Firemaking  # rewritten
+Fm: Firemaking  # old redirect
+Fming: Firemaking  # old redirect
+General Graardor: General_Graardor  # rewritten: same name as the game's monster
+General graardor: General_Graardor  # old redirect
+Bandos: General_Graardor  # old redirect
+Kindreds: Kindred  # rewritten: a player has one Kindred
+Kree'arra: Kree'arra  # rewritten: same name as the game's monster
+Kree: Kree'arra  # old redirect
+Kree Arra: Kree'arra  # old redirect
+Kree arra: Kree'arra  # old redirect
+Arma: Kree'arra  # old redirect
+Armadyl: Kree'arra  # old redirect
+Mining: Mining  # rewritten: the old page stopped at level 45
+Server Rules: Server_Rules  # rewritten from the Terms of Service
+Skills: Skills  # rewritten: Renown took the place of prestige
+Slayer: Slayer  # rewritten
+Slay: Slayer  # old redirect
+Staff Ranks: Staff_Ranks  # rewritten
+Staff Rank: Staff_Ranks  # old redirect
+Woodcutting: Woodcutting  # rewritten
+Wc: Woodcutting  # old redirect
+Wcing: Woodcutting  # old redirect
+Woodcut: Woodcutting  # old redirect
+
+# Skills that never had a page: the list of skills
+Agil: Skills  # old redirect to a page that was never written
+Att: Skills  # the same
+Craft: Skills  # the same
+Def: Skills  # the same
+Farm: Skills  # the same
+Fish: Skills  # the same
+Fletch: Skills  # the same
+Herb: Skills  # the same
+Pray: Skills  # the same
+Rc: Skills  # the same
+
+# Covered by a page made from the game
+Abyssal whip: Abyssal_whip  # the item page has the numbers
+Commander Zilyana: Commander_Zilyana  # the old page said "TBD"
+Commander zilyana: Commander_Zilyana  # old redirect
+Sara: Commander_Zilyana  # old redirect
+Saradomin: Commander_Zilyana  # old redirect
+Zil: Commander_Zilyana  # old redirect
+Zilly: Commander_Zilyana  # old redirect
+Zilyana: Commander_Zilyana  # old redirect
+Doom of Mokhaiotl: Doom_of_Mokhaiotl  # the old page said "TBD"
+Doom Of Mokhaiotl: Doom_of_Mokhaiotl  # old redirect
+Doom Of mokhaiotl: Doom_of_Mokhaiotl  # old redirect
+Doom of mokhaiotl: Doom_of_Mokhaiotl  # old redirect
+Doom: Doom_of_Mokhaiotl  # old redirect
+Dragon 2h sword: Dragon_2h_sword  # the item page has the numbers
+Dragon battleaxe: Dragon_battleaxe  # the same
+Dragon dagger: Dragon_dagger  # the same
+Dragon longsword: Dragon_longsword  # the same
+Dragon mace: Dragon_mace  # the same
+Dragon scimitar: Dragon_scimitar  # the same
+Dragon spear: Dragon_spear  # the same
+Kraken tentacle: Kraken_tentacle  # the same
+Duke: Duke_Sucellus  # old redirect to a page that was never written
+Duke sucellus: Duke_Sucellus  # the same
+Kril: K'ril_Tsutsaroth  # the same
+Kril tsutsaroth: K'ril_Tsutsaroth  # the same
+Zam: K'ril_Tsutsaroth  # the same
+Zammy: K'ril_Tsutsaroth  # the same
+Levi: The_Leviathan  # the same
+The leviathan: The_Leviathan  # the same
+The Whisperer: The_Whisperer  # the monster page; players can't reach the fight yet
+The whisperer: The_Whisperer  # old redirect
+Vardovis: Vardorvis  # the old title was misspelled; players can't reach the fight yet
+Yama: Yama  # the monster page; players can't reach the fight yet
+
+# To the home page (nothing to do here, see above)
+# Abyssal tentacle  # players can't get it, so it has no page
+# Dragon claws  # no page
+# Dragon halberd  # no page
+# Dragon warhammer  # no page
+# Donating  # unfinished, with the server's old name
+# Donator Benefit  # old numbers
+# Donator Benefits  # old redirect
+# Essential NPC  # people and places of the old map
+# Game Updates  # empty
+# Home  # old redirect to the main page
+# Mac  # described prestige and Skill Scrolls, which are gone
+# Main Page  # the home page itself
+# Minigames  # the old page said "test"
+# NPC  # said nothing about Elderos
+# Quest  # old redirect to a page that was never written
+# Skilling Area  # a joke page
+# Elderos:About  # a page about the old wiki
+# Elderos:Bounty board  # players no longer edit the wiki
+# Elderos:Contact us  # the site has its own contact page
+# File:, Template: and MediaWiki: pages  # pictures and building blocks of the old wiki, not articles
