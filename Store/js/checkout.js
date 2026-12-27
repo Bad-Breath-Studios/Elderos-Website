@@ -17,6 +17,26 @@ const Checkout = (() => {
         node.hidden = false;
     }
 
+    // Named where the player pays: the session may not be the account they think (a link from the game, a shared
+    // computer). A session from the game also gets a way out right there.
+    function renderBuyer() {
+        const token = Auth.getToken();
+        const claims = token ? Auth.decodePayload(token) : null;
+        const name = token ? StoreModel.buyerName(Auth.getUsername(), claims && claims.username) : null;
+        const fromGame = !!(Auth.isGameSession && Auth.isGameSession());
+        document.querySelectorAll('[data-buying-as]').forEach((node) => {
+            node.replaceChildren();
+            node.hidden = !name;
+            if (!name) return;
+            node.append('Buying as ', Store.el('strong', null, name));
+            if (!fromGame) return;
+            const out = Store.el('button', 'text-link', 'Not you? Log out');
+            out.type = 'button';
+            out.addEventListener('click', () => Auth.logout());
+            node.append(out);
+        });
+    }
+
     function takeSnapshot() {
         snapshot = Carts.items.lines().filter((l) => Store.productById(l.productId));
     }
@@ -47,6 +67,7 @@ const Checkout = (() => {
         $('checkout-form').hidden = false;
         $('checkout-done').hidden = true;
         $('checkout-error').hidden = true;
+        renderBuyer();
         takeSnapshot();
         const lines = renderItems();
         if (lines.length === 0) return;
@@ -129,6 +150,8 @@ const Checkout = (() => {
         $('checkout-modal').addEventListener('click', (e) => { if (e.target === $('checkout-modal')) close(); });
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('checkout-modal').hidden && !busy) close(); });
         Carts.onChange(onCartChanged);
+        // another tab may have logged in as someone else meanwhile
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') renderBuyer(); });
         // Back from Stripe restores this page from the back/forward cache with the button still disabled
         window.addEventListener('pageshow', (e) => {
             if (!e.persisted) return;
@@ -137,5 +160,5 @@ const Checkout = (() => {
         });
     }
 
-    return { init, openItems, payWithCard };
+    return { init, openItems, payWithCard, renderBuyer };
 })();
