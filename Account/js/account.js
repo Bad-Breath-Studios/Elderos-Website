@@ -19,7 +19,7 @@ const Account = (() => {
         }
     }
 
-    async function api(path, options) {
+    async function send(path, options) {
         const opts = options || {};
         const method = opts.method || 'POST';
         const headers = {};
@@ -54,6 +54,112 @@ const Account = (() => {
             throw new ApiError(res.status, data.error || 'error', data.message || GENERIC_MESSAGE);
         }
         return data;
+    }
+
+    // === "Confirm it's you" ===
+    // A session started from the game has no password behind it, so the Hub answers reauth_required on
+    // security changes. Ask for the password (or an authenticator code) and send the call again with it.
+    // The last accepted answer is kept in memory for 5 minutes, so the two steps of 2FA setup ask once.
+
+    const REMEMBER_MS = 5 * 60 * 1000;
+    let remembered = null; // { proof, at }
+
+    async function api(path, options) {
+        try {
+            return await send(path, options);
+        } catch (ex) {
+            if (!(ex instanceof ApiError) || ex.code !== 'reauth_required') throw ex;
+            return confirmAndSend(path, options || {});
+        }
+    }
+
+    async function confirmAndSend(path, opts) {
+        let proof = remembered && Date.now() - remembered.at < REMEMBER_MS ? remembered.proof : null;
+        let problem = '';
+        for (;;) {
+            if (proof === null) {
+                proof = await askProof(problem);
+                if (proof === null) throw new ApiError(0, 'cancelled', 'Cancelled.');
+            }
+            try {
+                const body = Object.assign({}, opts.body, { reauth: proof });
+                const data = await send(path, Object.assign({}, opts, { body }));
+                remembered = { proof, at: Date.now() };
+                return data;
+            } catch (ex) {
+                const code = ex instanceof ApiError ? ex.code : '';
+                if (code === 'reauth_failed') {
+                    remembered = null;
+                    proof = null;
+                    problem = ex.message || 'That is not right. Try again.';
+                    continue;
+                }
+                // Locked: stop asking. Anything else: the proof was accepted, the call failed for its own reason.
+                remembered = code === 'reauth_locked' ? null : { proof, at: Date.now() };
+                throw ex;
+            }
+        }
+    }
+
+    /** Shows the box. Resolves with what was typed, or null when cancelled. */
+    function askProof(problem) {
+        return new Promise((resolve) => {
+            const overlay = document.createElement('div');
+            overlay.className = 'confirm-overlay';
+            const box = document.createElement('form');
+            box.className = 'confirm-box card form';
+            box.setAttribute('role', 'dialog');
+            box.setAttribute('aria-modal', 'true');
+            box.setAttribute('aria-labelledby', 'confirm-title');
+
+            const title = document.createElement('h2');
+            title.id = 'confirm-title';
+            title.textContent = "Confirm it's you";
+            const hint = document.createElement('p');
+            hint.className = 'confirm-hint';
+            hint.textContent = 'You were signed in from the game. Enter your password, or a code from your authenticator app, to make this change.';
+            const input = document.createElement('input');
+            input.type = 'password';
+            input.id = 'confirm-proof';
+            input.autocomplete = 'current-password';
+            input.required = true;
+            input.setAttribute('aria-label', 'Password or authenticator code');
+            const error = document.createElement('p');
+            error.className = 'form-error';
+            error.id = 'confirm-error';
+            error.hidden = !problem;
+            error.textContent = problem || '';
+            const row = document.createElement('div');
+            row.className = 'confirm-actions';
+            const cancel = document.createElement('button');
+            cancel.type = 'button';
+            cancel.id = 'confirm-cancel';
+            cancel.className = 'btn btn-secondary';
+            cancel.textContent = 'Cancel';
+            const ok = document.createElement('button');
+            ok.type = 'submit';
+            ok.id = 'confirm-ok';
+            ok.className = 'btn';
+            ok.textContent = 'Confirm';
+            row.append(cancel, ok);
+            box.append(title, hint, input, error, row);
+            overlay.append(box);
+
+            const close = (value) => {
+                document.removeEventListener('keydown', onKey);
+                overlay.remove();
+                resolve(value);
+            };
+            const onKey = (e) => { if (e.key === 'Escape') close(null); };
+            document.addEventListener('keydown', onKey);
+            cancel.addEventListener('click', () => close(null));
+            box.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (input.value) close(input.value);
+            });
+            document.body.append(overlay);
+            input.focus();
+        });
     }
 
     function expireSession() {
