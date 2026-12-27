@@ -46,8 +46,11 @@ wiki/<id>/redirects.json       {"<old MediaWiki title, as in index.php?title=>":
   - `/` → `index.html`; a path ending in `/` → that folder's `index.html`; a path whose last part has no dot →
     301 to the same path with `/` added (query kept).
   - `/index.php?title=T` (and `/wiki/T`, `/index.php/T`) → 301 to `/w/<slug>/` when `redirects.json` has `T`
-    (spaces and underscores equal), else 301 to `/`.
-  - Object key `wiki/<live id>/<path>`. Missing → the version's `404.html` with status 404.
+    (spaces and underscores equal, a run counts as one, none at the ends, first letter upper-cased), else to
+    `/w/T/` when that page exists, else 301 to `/`.
+  - `/T` and `/T/` (one segment without a dot, not `w`, `media`, `assets`, `shared`) → the same lookup; when it
+    finds nothing, the rules above and below apply, so it ends on the 404 page. (Added in the final review.)
+  - Object key `wiki/<live id>/<path>`. Missing, or a key over 1,024 bytes → the version's `404.html` with status 404.
   - `live.json` and `redirects.json` are read from R2 and kept in memory for at most 30 seconds.
   - Headers: HTML and `search.json` `Cache-Control: no-cache`; everything else `public, max-age=86400`.
     `ETag` + `If-None-Match` → 304. `X-Content-Type-Options: nosniff`, `Referrer-Policy:

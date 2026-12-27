@@ -5,7 +5,8 @@
 # Warriors guild: Warriors'_Guild
 
 # Every title of the old wiki (read 2026-12-27) is below. A line that starts with "#" goes to the home page: a title that is
-# not listed does that by itself, and "home" can't be written as a value.
+# not listed and has no page here does that by itself, and "home" can't be written as a value. (Its short address, /Title,
+# shows "page not found" instead.)
 
 # Rewritten
 Bosses: Bosses  # rewritten: a list with links
@@ -86,7 +87,7 @@ The whisperer: The_Whisperer  # old redirect
 Vardovis: Vardorvis  # the old title was misspelled; players can't reach the fight yet
 Yama: Yama  # the monster page; players can't reach the fight yet
 
-# To the home page (nothing to do here, see above)
+# To the home page (nothing to do here, see the top)
 # Dragon claws  # no page: players can't get it: it only comes from taking apart its (cr) version, which is made from it
 # Dragon halberd  # the same
 # Dragon warhammer  # the same

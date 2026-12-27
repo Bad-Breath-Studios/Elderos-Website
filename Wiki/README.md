@@ -284,8 +284,8 @@ under 3 MB.
 
 ## Old addresses
 
-`data/redirects.yaml` sends the addresses of the old MediaWiki (`index.php?title=Old_title`) to a page of this wiki, one
-`Old title: Page_slug` per line:
+`data/redirects.yaml` sends the addresses of the old MediaWiki (`index.php?title=Old_title`, `/wiki/Old_title`, `/Old_title`)
+to a page of this wiki, one `Old title: Page_slug` per line:
 
 ```yaml
 Warriors guild: Warriors'_Guild
@@ -295,7 +295,8 @@ Warriors guild: Warriors'_Guild
 - Left is the old title. Spaces and underscores are the same: the build turns them all into underscores. Capitals count, but not in the first letter.
   Put a title in quotes when it is only a number or contains `: ` or ` #`.
 - Right is the page as in its address, `/w/<slug>/`. Generated pages, `Items` and `Monsters` count too.
-- An old title that is not listed goes to the home page.
+- An old title that is not listed goes to the page of that very name. Without one it goes to the home page, or for the short
+  form `/Old_title` to the "page not found" page.
 
 The build stops on a page that does not exist, an old title listed twice, or a line that is not `Old title: Page_slug`.
 A build of the sample leaves out the lines whose page it lacks. An empty file is fine.
@@ -341,7 +342,8 @@ The build stops and says what is wrong. The old preview stays as it was. Faults 
 and `redirects.yaml` are listed first, all of them; the rest is checked once those are right. These stop it:
 
 - A link to a page that does not exist.
-- A Markdown link to a page of this wiki.
+- A Markdown link to a page of this wiki, or one that does not start with `https://`, `http://` or `mailto:`.
+- A Markdown picture from another site.
 - A picture file that is missing or is not a picture, or a picture not alone on its line.
 - An unknown `:::name`, or a line starting with `:::` that is not a block.
 - A block that is not closed.

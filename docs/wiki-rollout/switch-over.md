@@ -35,11 +35,41 @@ The Client waits for step 18. In this order:
 
 | | Project | What to watch |
 |---|---|---|
-| a | Deploy | First merge `main` into the branch: `main` has the CDN route for the in-app browser and its test, the branch does not. One conflict, `src/r2_client.py`: keep both sides. Run the Python tests, and `npm test` in `worker/`. |
+| a | Deploy | First merge `main` into the branch: `main` has the CDN route for the in-app browser and its test, the branch does not. One conflict, `src/r2_client.py`: keep both sides (the branch's `list_keys` and `main`'s three new methods). Run the Python tests, and `npm test` in `worker/`. |
 | b | Blender | Nothing special. |
-| c | Server | One conflict, `PlayerQuests.kt`: keep `main`'s `WebLinks` way of opening the page, with the new `/w/...` address. No pack rebuild because of the wiki. |
-| d | Website | `main` was 11 commits ahead. About 25 files conflict, nearly all on `?v=` numbers. Every file changed on either side needs a number **higher than both**: `lockdown-check.js` is `v=6` on both sides with different content, so it becomes 7; `navbar.js` was 32 and 33, so 34. The wiki's own `page.html` must get the same numbers, `auth.js` and `navbar.css` too. |
+| c | Server | One conflict, `PlayerQuests.kt`: take the text under this table. Run the Server build and tests after the merge. No pack rebuild because of the wiki. |
+| d | Website | `main` was 11 commits ahead. About 25 files conflict, nearly all on `?v=` numbers. Take the numbers under this table, on all 25 pages. |
 | e | Hub | Nothing special. |
+
+**1c, the Server conflict.** In `PlayerQuests.kt` keep the branch's `wikiUrl` with its two constants, and make `openWiki` this:
+
+```kotlin
+fun Player.openWiki(webLinks: WebLinks, title: String) {
+    val url = wikiUrl(title)
+    webLinks.open(this, url)
+    mes("Opened url: $url")
+}
+```
+
+- Drop the branch's `client.write(UrlOpen(url))` and the `UrlOpen` import: `main`'s `NoDirectUrlOpenTest` allows that only in `WebLinks.kt`. Keep `main`'s `WebLinks` import, and its call in `QuestBook.kt`.
+- In `main`'s `WebSignInTest.kt`, line 39 names an old wiki address among those that take no login code. Add `"https://wiki.elderos.io/w/The_Silent_Bell/"` beside it.
+
+**1d, the Website numbers after the merge:**
+
+| File | Branch | `main` | After the merge |
+|---|---|---|---|
+| `navbar.js` | 33 | 33 | **34** |
+| `lockdown-check.js` | 6 | 6 | **7** |
+| `navbar.css` | 14 | 18 | **18** |
+| `auth.js` | 2 | 31 | **31** |
+| `shared.css` | 4 | 3 | **4** |
+| `footer.js` | 9 | 8 | **9** |
+
+- The rule: a file changed on both sides gets one above the higher side, also when both have the same number (their content differs). A file changed on one side keeps that side's number. If `main` has moved on since
+  2026-12-27, work the numbers out again.
+- They go on all 25 pages that load the navbar (`lockdown-check.js` is on 15 of them) and into `CLAUDE.md`. One of the 25 is `Wiki/templates/page.html`: `main` does not have it, so git shows no conflict there
+  and it must be changed by hand. The staff pages have an `auth.js` of their own (`v=26`, `v=3`): leave those.
+- Check: `git grep -hoE "(navbar|auth|footer|lockdown-check)\.js\?v=[0-9]+|(navbar|shared)\.css\?v=[0-9]+" -- "*.html" | sort | uniq -c` shows one number per file, besides those two of the staff pages.
 
 - *Good:* all tests pass, five pushes or merges are done (Deploy has no remote), and the session says the main cache needs no rebuild for this.
 - *Before a worktree is removed:* the Website worktree holds work notes in `.superpowers/` and the Server worktree a copy of the map files. Git does not know either. The session keeps
@@ -129,8 +159,8 @@ try it with a test client first.
 - Until a player has the new client, their Wiki buttons open the OSRS wiki. That does no harm.
 - After you lock or unlock the wiki, a running client can need 30 minutes to notice.
 
-**19. Give the Hub's AI its list of pages. VPS session. YES.** Optional, and only when the wiki is open. Make the list again from the live data (runbook), commit it, then copy it to the Hub on the VPS and reload the AI's knowledge (runbook, "The Hub AI's list of pages").
-- *Good:* the Hub's log shows about 2,500 `wiki_links` after the reload. *Undo:* put the old file back and reload.
+**19. Give the Hub's AI its list of pages. Deploy session, then VPS session. YES.** Optional, and only when the wiki is open. The deploy session makes the list again from the live data and commits it. The VPS session keeps a copy of the old `wiki-links.json` and `action-links.json` (same folder), copies the new ones to the Hub on the VPS and reloads the AI's knowledge (runbook, "The Hub AI's list of pages").
+- *Good:* the Hub's log shows about 2,500 `wiki_links` after the reload. *Undo:* put the old files back and reload.
 
 **20. Tell the staff. Wiki session.** One line on the staff progress page and the roadmap.
 - *Good:* the page shows it. *Undo:* take the line out and publish that page again.
@@ -141,8 +171,9 @@ If the new wiki has to go away again, this works at any time **until step 22**:
 
 1. Undo step 14: remove the custom domain from the Worker and make the old DNS record again.
 2. Untick Wiki in the staff panel, or the menu link stays hidden.
+3. If step 19 was done: the VPS session puts the old `wiki-links.json` and `action-links.json` back on the Hub and reloads the AI's knowledge. Otherwise the AI sends players to addresses the old wiki does not have.
 
-Then the old wiki is back. The quest buttons open missing pages on it, because they use the new addresses. Clients released in step 18 open the OSRS wiki. Neither does harm.
+Then the old wiki is back. The quest buttons open missing pages on it, because they use the new addresses. Clients released in step 18 open the OSRS wiki after a restart; until then they may still open our new addresses. Neither does harm.
 
 ## G. Last: remove the old wiki
 
@@ -160,8 +191,8 @@ Then the old wiki is back. The quest buttons open missing pages on it, because t
 - **Clue rewards** are not on the wiki until World 1's `clue-steps.json` can be fetched from the VPS.
 - **A new navbar or footer** shows on the wiki only after the next wiki publish.
 - **Staff** get the OSRS wiki from the client's buttons while ours is locked.
-- **The Hub AI's link names** in `manual/action-links.json` (`vorkath`, `god-wars-dungeon` and twelve more) are still in the old form. An address made from one, such as `wiki.elderos.io/vorkath`, shows our "page not found"
-  page with a search box.
+- **The Hub AI's link names** in `manual/action-links.json` are corrected in the repo to pages that exist, but a Hub deploy does not send that file: the VPS keeps the old one until step 19. Until then a
+  one-word name such as `wiki.elderos.io/vorkath` opens the right page, and one with dashes such as `/god-wars-dungeon` shows our "page not found" page with a search box.
 
 ## After switch-over
 
@@ -172,13 +203,15 @@ Then the old wiki is back. The quest buttons open missing pages on it, because t
    | `https://wiki.elderos.io/index.php?title=Curio` | `/w/Curios/` |
    | `https://wiki.elderos.io/index.php?title=Kree` | `/w/Kree'arra/` |
    | `https://wiki.elderos.io/index.php/Server_Rules` | `/w/Server_Rules/` |
+   | `https://wiki.elderos.io/Curio` | `/w/Curios/` |
+   | `https://wiki.elderos.io/Server_Rules` | `/w/Server_Rules/` |
 
-   An old address that is not in our list opens the home page.
+   An old address that is not in our list opens the page of that name. Without one, the long forms open the home page, and the short form (`/Donating`) our "page not found" page.
 2. **Search.** Type "whip" in the search box: Abyssal whip appears and opens. A page that does not exist, such as `/w/Nothing/`, shows our "page not found" page with a search box.
 3. **Lock.** Locked: a private window is sent to elderos.io, staff see the page with a "Staff only" note. Unlocked: a private window can read it. Test both once.
 4. **Plain `http://`.** `http://wiki.elderos.io/` jumps to `https://`.
 5. **The CDN.** The launcher still updates the game.
 6. **Rollback rehearsal.** After the second publish (the first has nothing to go back to): `--list`, `--rollback`, look at the wiki, then go forward again with `--rollback <newest id>`. Nobody publishes meanwhile. **YES** first.
 7. **Phone.** Open one item and one monster page on a phone.
-8. **Follow-up when the wiki is open for good. Working session, then deploy session. YES for the website deploy and for the wiki publish.** Take `wiki` out of the default lists in `shared/navbar.js` and `shared/lockdown-check.js`,
+8. **Follow-up when the wiki is open for good. Working session, then deploy session. YES for the merge and push of this `shared/` change, for the website deploy and for the wiki publish.** Take `wiki` out of the default lists in `shared/navbar.js` and `shared/lockdown-check.js`,
    with new `?v=` numbers on every page that loads them. Until then a new visitor sees no Wiki link until the first status check has answered.

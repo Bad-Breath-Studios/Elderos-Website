@@ -127,7 +127,7 @@ py tools/publish_wiki.py --rollback <ID>   # back to exactly this one
 
 **Every page says "not found"?** The live version may have lost files, which can happen when two publishes or rollbacks overlap. Run `--list`. If the line with `<- live` says
 `NOT COMPLETE`, or the last line is "The live version ... is not in the storage: the wiki is down.", then after the owner's yes run `--rollback <ID>` with a version that is not marked
-`NOT COMPLETE`. If there is none, publish again. While the live version is `NOT COMPLETE`, the mark "never live, or rolled back from" can also stand at the good version before it: its record is
+`NOT COMPLETE`. If there is none, publish again (after a new yes). While the live version is `NOT COMPLETE`, the mark "never live, or rolled back from" can also stand at the good version before it: its record is
 in the damaged one. Afterwards `--delete-version` removes the damaged one.
 
 ### Clue rewards

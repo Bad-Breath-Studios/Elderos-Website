@@ -18,7 +18,7 @@ Konar | 75 combat | 0.15
 Nieve | 85 combat | 0.15
 Duradel | 100 combat and 50 Slayer | 0.18
 Toreath | 95 Slayer and 200 finished tasks | 1.50
-Krystilia | Nothing | 0.25
+Krystilia | Nothing | See her card
 :::
 
 Toreath only gives bosses. Kills for Krystilia only count in the Wilderness.
