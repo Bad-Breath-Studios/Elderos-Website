@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "generated": "2026-12-27",
   "heldClueTiers": [],
   "items": [
@@ -20,7 +20,8 @@
       "requirements": [],
       "reasons": [
         "drop",
-        "code"
+        "code",
+        "gather"
       ]
     },
     {
@@ -59,7 +60,8 @@
         }
       ],
       "reasons": [
-        "code"
+        "code",
+        "make"
       ]
     }
   ],
@@ -357,5 +359,83 @@
       ]
     }
   ],
-  "boxes": []
+  "boxes": [],
+  "recipes": [
+    {
+      "kind": "gather",
+      "skills": [
+        {
+          "skill": "Hunter",
+          "level": 1,
+          "xp": 34.0
+        }
+      ],
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": 10088,
+          "item": "Red feather",
+          "min": 5,
+          "max": 10,
+          "chance": null
+        },
+        {
+          "itemId": 9978,
+          "item": "Raw bird meat",
+          "min": 1,
+          "max": 1,
+          "chance": null
+        },
+        {
+          "itemId": 526,
+          "item": "Bones",
+          "min": 1,
+          "max": 1,
+          "chance": null
+        }
+      ],
+      "tools": [
+        {
+          "itemId": 10006,
+          "item": "Bird snare"
+        }
+      ],
+      "place": "",
+      "from": {
+        "kind": "npc",
+        "name": "Crimson swift",
+        "ids": [
+          5549
+        ],
+        "placed": true
+      },
+      "notes": []
+    },
+    {
+      "kind": "make",
+      "skills": [],
+      "inputs": [
+        {
+          "itemId": 22322,
+          "item": "Avernic defender",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": 12954,
+          "item": "Dragon defender",
+          "min": 1,
+          "max": 1,
+          "chance": null
+        }
+      ],
+      "tools": [],
+      "place": "",
+      "from": null,
+      "notes": [
+        "Takes the item apart with its Dismantle option."
+      ]
+    }
+  ]
 }
