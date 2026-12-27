@@ -1,9 +1,10 @@
 # Which items and monsters get a wiki page, on top of what the game export finds by itself.
 # The wiki shows only what exists in Elderos: a monster that stands on the map, has a real drop table
-# or has loot its fight code decides; and an item that a shop sells, a fight gives in code, is custom,
-# is dropped by a monster with a page, is in a box with a page, is gathered from something that stands on
-# the map, or is made from items that all have a page. So an item only an unlisted monster or box gives, or
-# only a recipe with a missing material, needs no line here: it gets its page when that does.
+# or has loot its fight code decides; and an item that a shop sells (only shops whose keeper stands on
+# the map count), a fight gives in code, is custom, is dropped by a monster with a page, is in a box with
+# a page, is gathered from something that stands on the map, or is made with materials and tools that all
+# have a page. So an item only an unlisted monster or box gives, or only a recipe with a missing material
+# or tool, needs no line here: it gets its page when that does.
 # A clue's reward casket gets its page by itself when staff have finished the clues of its tier.
 # These four lists correct that.
 # An entry is a name (any case) or an id (an item id, or one NPC id), one per line:
@@ -20,18 +21,19 @@ include_items:
   - 2440  # Super strength(4): put together from smaller doses (decanting)
   - 2442  # Super defence(4): put together from smaller doses (decanting)
   - 12625  # Stamina potion(4): from smaller doses, or from Super energy(4), which also needs decanting
-  # Caught or fished up, and opened for loot
-  - 11238  # Baby impling jar: made by catching the impling
-  - 11240  # Young impling jar: made by catching the impling
-  - 11242  # Gourmet impling jar: made by catching the impling
-  - 11244  # Earth impling jar: made by catching the impling
-  - 11246  # Essence impling jar: made by catching the impling
-  - 11248  # Eclectic impling jar: made by catching the impling
-  - 11250  # Nature impling jar: made by catching the impling
-  - 11252  # Magpie impling jar: made by catching the impling
-  - 11254  # Ninja impling jar: made by catching the impling
-  - 11256  # Dragon impling jar: made by catching the impling
-  - 19732  # Lucky impling jar: made by catching the impling
+  # Caught or fished up, and opened for loot. Catching an impling needs an empty impling jar, and the export finds
+  # no way to get a first one: the owner decides whether these stay listed.
+  - 11238  # Baby impling jar: from catching the impling, with an empty jar that has no source yet
+  - 11240  # Young impling jar: from catching the impling, with an empty jar that has no source yet
+  - 11242  # Gourmet impling jar: from catching the impling, with an empty jar that has no source yet
+  - 11244  # Earth impling jar: from catching the impling, with an empty jar that has no source yet
+  - 11246  # Essence impling jar: from catching the impling, with an empty jar that has no source yet
+  - 11248  # Eclectic impling jar: from catching the impling, with an empty jar that has no source yet
+  - 11250  # Nature impling jar: from catching the impling, with an empty jar that has no source yet
+  - 11252  # Magpie impling jar: from catching the impling, with an empty jar that has no source yet
+  - 11254  # Ninja impling jar: from catching the impling, with an empty jar that has no source yet
+  - 11256  # Dragon impling jar: from catching the impling, with an empty jar that has no source yet
+  - 19732  # Lucky impling jar: from catching the impling, with an empty jar that has no source yet
   - 405  # Casket: fished up with a big net
   # Rewards
   - 11849  # Mark of Grace: found on rooftop courses
@@ -120,19 +122,6 @@ exclude_items:
   - 50483  # Elderian sceptre: needs all 13 regions reported, which can't be done yet
   - 50484  # Ring of Bells: needs all 13 regions reported, which can't be done yet
   - 50440  # Completionist cape: needs the quests of all 13 regions, which don't exist yet
-  # Made only at the barbarian anvil or by Otto Godblessed, and neither stands on the map yet. Take these lines
-  # out when they do. What is made from these (poisoned ones, the Dragon hunter lance) then comes back by itself.
-  - 1239  # Iron spear: only from the barbarian anvil, which stands nowhere yet
-  - 1241  # Steel spear: only from the barbarian anvil, which stands nowhere yet
-  - 1243  # Mithril spear: only from the barbarian anvil, which stands nowhere yet
-  - 1245  # Adamant spear: only from the barbarian anvil, which stands nowhere yet
-  - 11367  # Bronze hasta: only from the barbarian anvil, which stands nowhere yet
-  - 11369  # Iron hasta: only from the barbarian anvil, which stands nowhere yet
-  - 11371  # Steel hasta: only from the barbarian anvil, which stands nowhere yet
-  - 11373  # Mithril hasta: only from the barbarian anvil, which stands nowhere yet
-  - 11375  # Adamant hasta: only from the barbarian anvil, which stands nowhere yet
-  - 11377  # Rune hasta: only from the barbarian anvil, which stands nowhere yet
-  - 11889  # Zamorakian hasta: only Otto Godblessed makes it, and he stands nowhere yet
   # The same item cut for the other body type
   - 13641  # Farmer's boro trousers: the other one has the page
   - 13645  # Farmer's boots: the other one has the page

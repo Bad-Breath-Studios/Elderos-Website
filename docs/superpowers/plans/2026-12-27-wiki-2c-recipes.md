@@ -39,7 +39,9 @@ themselves in the game. Item pages gain "How to get it" and "Used in" sections.
 ## Contract: `wiki-data.json` version 3
 
 Everything of version 2 stays. `version` becomes 3 (the loader accepts only 3). New top-level list `recipes`, and two new values
-for `items[].reasons`: `make`, `gather`.
+for `items[].reasons`: `make`, `gather`. New in each item, after `reasons`: `"shops": ["Lumbridge General Store"]`, the names of the
+shops that sell it, as the game shows them: sorted, each once, `[]` when none. Only shops whose keeper (or the object that opens them)
+stands in Elderos count. The reason `shop` is there exactly when the list is not empty. No prices.
 
 ```json
 {"kind": "make",
@@ -69,11 +71,13 @@ for `items[].reasons`: `make`, `gather`.
   `leftover` (required) is true for a container or tool handed back and for failure results (burnt food, crushed gem),
   false for everything the action is done to get. Every recipe has at least one output that is not a leftover. The order
   of outputs means nothing.
-- `place`: where it is done, as the game names it ("Anvil", "Furnace", "Range or fire", ""); from the game's own text or type name.
-- `from` (only for `gather`): `kind` `object` or `npc`, `name` its game name, `ids` sorted, `placed` true when at least one id is
+- `place`: where it is done, as the game names it ("Anvil", "Furnace", "Range or fire", ""); from the game's own text or type name. A
+  recipe whose place stands nowhere in Elderos is not in the file.
+- `from` (only for `gather`): `kind` `object` or `npc`, `name` its game name, `ids` sorted, each once, `placed` true when at least one id is
   on the map.
 - `notes`: short plain sentences built in Kotlin from the game's data (for example "Needs the Malevolent Masquerade unlock.").
-- Order: recipes sorted by kind, first skill name, level, first output id, then inputs, so two exports are byte-identical.
+- Order: recipes sorted by kind, first skill name, level, first output id, then inputs, then the usual way before a donator's
+  extra one, so two exports are byte-identical.
 - An item gets reason `make` when a `make` recipe outputs it, `gather` when a `gather` recipe with `from.placed` true outputs it.
 
 ## File Structure

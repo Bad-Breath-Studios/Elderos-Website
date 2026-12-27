@@ -171,7 +171,7 @@ td.rarity { white-space: nowrap; }
 .recipe-table.recipe-fixed th { width: auto; }
 .recipe-fixed col { width: 7em; }
 .recipe-fixed .recipe-col-product, .recipe-fixed .recipe-col-materials { width: 15em; }
-.recipe-fixed .recipe-col-also-gives, .recipe-fixed .recipe-col-left-over { width: 14em; }
+.recipe-fixed .recipe-col-also-gives, .recipe-fixed .recipe-col-made-with-it, .recipe-fixed .recipe-col-left-over { width: 14em; }
 .recipe-fixed .recipe-col-tools { width: 10em; }
 .recipe-more { margin: 0 0 18px; }
 .recipe-more .recipe-scroll { margin: 10px 0 0; }

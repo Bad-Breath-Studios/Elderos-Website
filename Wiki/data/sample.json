@@ -22,7 +22,8 @@
         "drop",
         "code",
         "gather"
-      ]
+      ],
+      "shops": []
     },
     {
       "id": 9978,
@@ -41,7 +42,8 @@
       "requirements": [],
       "reasons": [
         "gather"
-      ]
+      ],
+      "shops": []
     },
     {
       "id": 10006,
@@ -60,6 +62,9 @@
       "requirements": [],
       "reasons": [
         "shop"
+      ],
+      "shops": [
+        "Imia's Supplies"
       ]
     },
     {
@@ -79,7 +84,8 @@
       "requirements": [],
       "reasons": [
         "gather"
-      ]
+      ],
+      "shops": []
     },
     {
       "id": 12954,
@@ -118,7 +124,8 @@
       ],
       "reasons": [
         "code"
-      ]
+      ],
+      "shops": []
     },
     {
       "id": 21905,
@@ -157,7 +164,8 @@
       ],
       "reasons": [
         "make"
-      ]
+      ],
+      "shops": []
     },
     {
       "id": 21930,
@@ -177,7 +185,8 @@
       "reasons": [
         "drop",
         "code"
-      ]
+      ],
+      "shops": []
     }
   ],
   "monsters": [

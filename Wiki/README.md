@@ -130,7 +130,7 @@ cell | cell
 | `:::loot Name` | What a loot box item holds, with the chance per opening (the box's number of rolls is counted in). |
 | `:::dropped_by Name` | The monsters that drop an item: one row per monster, quantity and rarity, with the versions that have it. |
 | `:::found_in Name` | The loot boxes that hold an item. |
-| `:::made_by Name` | How players make and gather an item: materials, tools, place or source, skill, XP, quantity, chance. |
+| `:::made_by Name` | How players get an item: the shops that sell it, and how it is made and gathered: materials, tools, place or source, skill, XP, quantity, chance. |
 | `:::used_in Name` | What an item is used for, as a material or as a tool: the product, the skill, the place and the amount used. |
 
 ### The automatic info box
@@ -178,10 +178,13 @@ Don't type recipes: use `:::made_by` and `:::used_in`, so they follow the game.
 - Only usable recipes show. To make something, every material and tool must be a listed item. To gather it, the source
   must be on the map and every material (bait, a seed) listed; the tool need not be. With no usable recipe the block
   shows nothing, so leave out its heading too.
+- `:::made_by` starts with "Sold at:" and the names of the shops, as the game shows them, when a shop sells the item. Only
+  shops whose keeper stands on the map count (`shops` in the export). Prices are not told.
 - `:::made_by` has up to three tables: "Made", "Gathered" and "Also comes from". The last is for what is left over from
   getting something else: a container or tool handed back, or a failure (burnt food). The export says which outputs
   are leftovers (`leftover`); their order means nothing. In a row, "Also gives" are the other products and "Left over"
-  the leftovers. Rows go by level.
+  the leftovers; under "Also comes from" the products are headed "Made with it". Rows go by level. Gathered rows of one
+  level keep the export's order, which has the donators' Everlasting sources last.
 - `:::used_in` goes by skill, then level. Leftovers are not listed as products.
 - Rows that would look the same are one row. Ways that differ only in their source or place share a row that names each.
   Different items of one name (the bird nests) are one line; "5 kinds" opens a link to each, with its examine text.
