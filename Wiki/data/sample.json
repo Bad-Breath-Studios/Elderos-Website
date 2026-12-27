@@ -1,6 +1,7 @@
 {
-  "version": 1,
+  "version": 2,
   "generated": "2026-12-27",
+  "heldClueTiers": [],
   "items": [
     {
       "id": 526,
@@ -18,7 +19,8 @@
       "attackSpeed": null,
       "requirements": [],
       "reasons": [
-        "drop"
+        "drop",
+        "code"
       ]
     },
     {
@@ -57,7 +59,7 @@
         }
       ],
       "reasons": [
-        "drop"
+        "code"
       ]
     }
   ],
@@ -78,6 +80,7 @@
         "magic": 200
       },
       "attackBonuses": {
+        "melee": 80,
         "stab": 0,
         "slash": 0,
         "crush": 0,
@@ -92,13 +95,17 @@
         "slash": 20,
         "crush": 170,
         "magic": 120,
-        "ranged": 0
+        "light": 170,
+        "standard": 170,
+        "heavy": 170
       },
       "attackSpeed": 5,
+      "statNotes": [],
       "aggressive": false,
       "immunities": {
         "poison": true,
         "venom": false,
+        "venomPoisonOnly": true,
         "cannon": false,
         "thrall": false
       },
@@ -106,6 +113,7 @@
       "slayer": null,
       "placed": true,
       "dropTable": "real",
+      "moreLoot": true,
       "drops": [
         {
           "itemId": 526,
@@ -145,6 +153,7 @@
         "magic": 200
       },
       "attackBonuses": {
+        "melee": 80,
         "stab": 0,
         "slash": 0,
         "crush": 0,
@@ -159,13 +168,17 @@
         "slash": 170,
         "crush": 170,
         "magic": 120,
-        "ranged": 0
+        "light": 170,
+        "standard": 170,
+        "heavy": 170
       },
       "attackSpeed": 5,
+      "statNotes": [],
       "aggressive": false,
       "immunities": {
         "poison": true,
         "venom": false,
+        "venomPoisonOnly": true,
         "cannon": false,
         "thrall": false
       },
@@ -173,6 +186,7 @@
       "slayer": null,
       "placed": true,
       "dropTable": "real",
+      "moreLoot": true,
       "drops": [
         {
           "itemId": 526,
@@ -212,6 +226,7 @@
         "magic": 200
       },
       "attackBonuses": {
+        "melee": 80,
         "stab": 0,
         "slash": 0,
         "crush": 0,
@@ -226,13 +241,17 @@
         "slash": 170,
         "crush": 20,
         "magic": 120,
-        "ranged": 0
+        "light": 170,
+        "standard": 170,
+        "heavy": 170
       },
       "attackSpeed": 5,
+      "statNotes": [],
       "aggressive": false,
       "immunities": {
         "poison": true,
         "venom": false,
+        "venomPoisonOnly": true,
         "cannon": false,
         "thrall": false
       },
@@ -240,6 +259,7 @@
       "slayer": null,
       "placed": true,
       "dropTable": "real",
+      "moreLoot": true,
       "drops": [
         {
           "itemId": 526,
@@ -279,6 +299,7 @@
         "magic": 200
       },
       "attackBonuses": {
+        "melee": 80,
         "stab": 0,
         "slash": 0,
         "crush": 0,
@@ -293,13 +314,17 @@
         "slash": 110,
         "crush": 110,
         "magic": 120,
-        "ranged": 0
+        "light": 170,
+        "standard": 170,
+        "heavy": 170
       },
       "attackSpeed": 5,
+      "statNotes": [],
       "aggressive": false,
       "immunities": {
         "poison": true,
         "venom": false,
+        "venomPoisonOnly": true,
         "cannon": false,
         "thrall": false
       },
@@ -307,6 +332,7 @@
       "slayer": null,
       "placed": true,
       "dropTable": "real",
+      "moreLoot": true,
       "drops": [
         {
           "itemId": 526,

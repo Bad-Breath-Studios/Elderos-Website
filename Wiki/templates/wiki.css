@@ -65,6 +65,8 @@ body { font-family: 'Outfit', sans-serif; }
 .infobox th, .infobox td { padding: 6px 10px; border-top: 1px solid var(--border); text-align: left; vertical-align: top; }
 .infobox tr:first-child th, .infobox tr:first-child td { border-top: none; }
 .infobox th { width: 42%; color: var(--text-dim); font-weight: 500; }
+/* What no single number can say, such as hitpoints that grow with the number of players. */
+.infobox-note { margin: 0; padding: 6px 10px; border-top: 1px solid var(--border); color: var(--text); }
 
 .infobox-stats { border-top: 1px solid var(--border-hover); }
 .infobox-stats summary { cursor: pointer; padding: 8px 10px; font-weight: 600; text-align: center; color: var(--accent); background: var(--bg-elevated); }
@@ -129,7 +131,7 @@ td.rarity { white-space: nowrap; }
 
 .wiki-content h3.drop-version { color: var(--gold); margin-top: 24px; }
 .drop-heading { font-size: 0.85rem; font-weight: 600; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; margin: 14px 0 6px; }
-.drop-none, .drop-code { color: var(--text-dim); font-style: italic; }
+.drop-none, .drop-code, .drop-more, .drop-clues { color: var(--text-dim); font-style: italic; }
 
 /* --- Pictures and GIFs --- */
 .wiki-figure {

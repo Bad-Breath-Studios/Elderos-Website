@@ -1,7 +1,10 @@
 # Which items and monsters get a wiki page, on top of what the game export finds by itself.
-# The wiki shows only what exists in Elderos: an item with a source (drop, loot box, shop, custom),
-# a monster that stands on the map or has a real drop table
-# (or loot its fight code decides). These four lists correct that.
+# The wiki shows only what exists in Elderos: a monster that stands on the map, has a real drop table
+# or has loot its fight code decides; and an item that a shop sells, a fight gives in code, is custom,
+# is dropped by a monster with a page, or is in a box with a page. So an item only an unlisted monster
+# or box gives needs no line here: it gets its page when that monster or box does.
+# A clue's reward casket gets its page by itself when staff have finished the clues of its tier.
+# These four lists correct that.
 # An entry is a name (any case) or an id (an item id, or one NPC id), one per line:
 #   - Name or id   # why it is here
 # Every entry needs its "# why" comment. A name or id the game data does not know stops the build.
@@ -161,46 +164,6 @@ exclude_items:
   - 13641  # Farmer's boro trousers: the other one has the page
   - 13645  # Farmer's boots: the other one has the page
   - 13647  # Farmer's strawhat: the other one has the page
-  # Only a monster that is not on the map yet drops it. Take the line out when it is placed.
-  - 8901  # Black mask (10): only the Cave horror drops it
-  # Remains only monsters drop that are not in the game yet. Take a line out when one of them is placed.
-  - 530  # Bat bones: no monster in the game drops it
-  - 2859  # Wolf bones: no monster in the game drops it
-  - 3123  # Shaikahan bones: no monster in the game drops it
-  - 3125  # Jogre bones: no monster in the game drops it
-  - 3179  # Small ninja monkey bones: no monster in the game drops it
-  - 3180  # Medium ninja monkey bones: no monster in the game drops it
-  - 3181  # Gorilla bones: no monster in the game drops it
-  - 3183  # Monkey bones: no monster in the game drops it
-  - 3186  # Large zombie monkey bones: no monster in the game drops it
-  - 4812  # Zogre bones: no monster in the game drops it
-  - 4834  # Ourg bones: no monster in the game drops it
-  - 6812  # Wyvern bones: no monster in the game drops it
-  - 11943  # Lava dragon bones: no monster in the game drops it
-  - 13450  # Ensouled monkey head: no monster in the game drops it
-  - 13453  # Ensouled imp head: no monster in the game drops it
-  - 13456  # Ensouled minotaur head: no monster in the game drops it
-  - 13462  # Ensouled bear head: no monster in the game drops it
-  - 13465  # Ensouled unicorn head: no monster in the game drops it
-  - 13468  # Ensouled dog head: no monster in the game drops it
-  - 13471  # Ensouled chaos druid head: no monster in the game drops it
-  - 13474  # Ensouled giant head: no monster in the game drops it
-  - 13477  # Ensouled ogre head: no monster in the game drops it
-  - 13480  # Ensouled elf head: no monster in the game drops it
-  - 13483  # Ensouled troll head: no monster in the game drops it
-  - 13495  # Ensouled bloodveld head: no monster in the game drops it
-  - 13498  # Ensouled tzhaar head: no monster in the game drops it
-  - 13501  # Ensouled demon head: no monster in the game drops it
-  - 13504  # Ensouled aviansie head: no monster in the game drops it
-  - 13510  # Ensouled dragon head: no monster in the game drops it
-  - 22780  # Wyrm bones: no monster in the game drops it
-  - 22783  # Drake bones: no monster in the game drops it
-  - 25769  # Vile ashes: no monster in the game drops it
-  - 28899  # Wyrmling bones: no monster in the game drops it
-  - 30898  # Giant bones: no monster in the game drops it
-  - 31726  # Strykewyrm bones: no monster in the game drops it
-  - 31729  # Frost dragon bones: no monster in the game drops it
-  - 13486  # Ensouled horror head: no monster in the game drops it
 
 # Monsters players can fight that the export does not see (spawned by code). A name keeps every
 # version of the monster; an id keeps the version that has it.
@@ -304,6 +267,7 @@ exclude_monsters:
   - Mac  # sells capes in the Warriors' Guild; nobody can attack him
   - 9460  # The Nightmare: her sleeping body, which players only disturb
   # Only a look a boss takes on; its numbers are not the fight's
+  - 9423  # Phosani's Nightmare: before she wakes up, when the fight has not started
   - 12166  # Duke Sucellus: asleep, before the fight
   - 14013  # The Hueycoatl: a look with placeholder numbers
   - 13485  # Enraged Blood Moon: the moon while it can't be seen or attacked

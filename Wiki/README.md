@@ -44,8 +44,10 @@ and `/w/Items/` and `/w/Monsters/` list them. A hand-written article takes the g
 its `entity:`. An article titled like an item or monster needs `entity:` with that same name; without it, or with a
 different one, the build stops.
 
-The export lists what it can find: items with a source, and monsters that stand on the map, have a real
-drop table or have loot their fight code decides.
+A monster is listed when it stands on the map, has a real drop table or has loot its fight code decides. An item is
+listed when players can get to it: a shop sells it, a fight gives it in code, it is custom, a **listed** monster drops
+it, or a **listed** loot box holds it. The reward casket of a clue is listed when staff have finished the clues of its
+tier (the export's `heldClueTiers` names the others); until then the items only it holds have no page either.
 `data/scope.yaml` corrects that with four lists (`include_items`, `exclude_items`, `include_monsters`,
 `exclude_monsters`), one name or id per line, each with a `# why` comment:
 
@@ -54,7 +56,7 @@ include_monsters:
   - The Animated Champion  # spawned by code inside the Warriors' Guild
 ```
 
-A monster with several versions calls them "Level N" (then "Level N (2)" and so on). `data/versions.yaml` gives them
+A monster with several versions calls them "Level N" (then "Level N (2)" and so on, counting only listed ones). `data/versions.yaml` gives them
 names instead, one `NPC id: name` per line. One id of a version is enough.
 
 ```yaml
@@ -113,7 +115,7 @@ cell | cell
 |---|---|
 | `:::examine` | The examine text of the entity. Takes no name. |
 | `:::drops Name` | A monster's drop tables. Add `\| Level 5` for one version only; use its name if `versions.yaml` gives one. |
-| `:::loot Name` | What a loot box item holds, with the chance per roll. |
+| `:::loot Name` | What a loot box item holds, with the chance per opening (the box's number of rolls is counted in). |
 | `:::dropped_by Name` | The monsters that drop an item: one row per monster, quantity and rarity, with the versions that have it. |
 | `:::found_in Name` | The loot boxes that hold an item. |
 
@@ -131,9 +133,11 @@ plus a closed "Combat stats" or "Bonuses" part). Don't type those. Add only line
 |---|---|---|
 | A level | `Magic level`, `Ranged level` | `Magic`, `Ranged` |
 | An attack bonus | `Attack Stab`, `Attack Magic` | `Stab`, `Slash`, `Crush`, `Magic`, `Ranged` |
-| A defence bonus | `Defence Stab`, `Defence Magic` | `Stab`, `Slash`, `Crush`, `Magic`, `Ranged` |
+| A defence bonus | `Defence Stab`, `Defence Magic` | `Stab`, `Slash`, `Crush`, `Magic` |
 
   A short label that names one row is fine (`Strength`, `Melee strength`, `Prayer`; `Attack` is the Attack level).
+- Some bosses have no `Hitpoints` or `Attack speed` row: their fight has no single number (it grows with the players, or
+  changes per phase). A sentence from the game data under the rows says it instead.
 - Examine text is not an info box row. Show it with `:::examine`.
 - A monster with several versions gets one tab per version. A replaced or added line shows on **every** version.
 
@@ -143,16 +147,22 @@ Don't type drop tables: use `:::drops`, so they follow the game. An item links t
 is written by hand, with `:::table`, only for loot the game decides in code (so the export doesn't have it, like the
 Champion's dragon defender, whose chance rises). Keep it in step with the Server code.
 
-For some monsters the export says the fight decides the loot (Zalcano, Nex and The Nightmare, for example). They get
-no drop tables: `:::drops` shows one sentence saying so. Their article must carry a `:::table` checked against the
-Server code, with `{rarity}` cells for the chances.
+For some monsters the export says the fight decides the loot (Zalcano, the Barrows brothers and the world bosses, for
+example). They get no drop tables: `:::drops` shows one sentence saying so. Their article must carry a `:::table`
+checked against the Server code, with `{rarity}` cells for the chances.
+
+`:::drops` adds these sentences by itself; don't write them in an article:
+
+- "The fight also gives loot that is not in this table.": code adds to the table (Vorkath's head, for example).
+- "No drops in this form.": this version drops nothing, but another version of the monster does.
+- "Clue scrolls are not listed yet.": while any clue tier is held back.
 
 A body cell of `:::table` that starts with `{rarity}` gets the drop tables' colour: `{rarity} Always`, `{rarity} 1/25`.
 Put only the chance in the cell; with other words after it, it stays grey.
 
 Other numbers (damage, special attacks) are typed. Take them from the Server code, never from memory.
 
-Rarity colours: `Always`, and one or more `per kill` or `per roll`, are blue; a chance up to 1/25 green, up to 1/100
+Rarity colours: `Always`, and one or more `per kill` or `per opening`, are blue; a chance up to 1/25 green, up to 1/100
 yellow, up to 1/1000 orange, rarer red. Anything else (`Unknown`, other text) stays grey.
 
 ## Pictures

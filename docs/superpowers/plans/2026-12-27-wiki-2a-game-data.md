@@ -31,12 +31,13 @@ This plan gives each task an exact contract and concrete test cases, not finishe
 
 ## The export contract (`wiki-data.json`)
 
-One UTF-8 JSON file. Field names exactly as below. The exporter stays simple: raw numbers, no formatting, no scope decisions beyond the flags.
+One UTF-8 JSON file, `version` 2 (raised after the final review; the builder refuses any other version and asks for a new export). Field names exactly as below. The exporter stays simple: raw numbers, no formatting, no scope decisions beyond the flags.
 
 ```json
 {
-  "version": 1,
+  "version": 2,
   "generated": "2026-12-27",
+  "heldClueTiers": ["elite", "master"],
   "items": [
     {
       "id": 4151, "name": "Abyssal whip", "examine": "A weapon from the abyss.",
@@ -58,14 +59,14 @@ One UTF-8 JSON file. Field names exactly as below. The exporter stays simple: ra
       "custom": false,
       "combat": 124, "hitpoints": 150, "size": 1,
       "levels": {"attack": 97, "strength": 67, "defence": 135, "ranged": 1, "magic": 1},
-      "attackBonuses": {"stab": 0, "slash": 0, "crush": 0, "magic": 0, "ranged": 0, "meleeStrength": 0, "rangedStrength": 0, "magicDamage": 0},
-      "defenceBonuses": {"stab": 20, "slash": 20, "crush": 20, "magic": 0, "ranged": 20},
-      "attackSpeed": 4, "aggressive": false,
-      "immunities": {"poison": false, "venom": false, "cannon": false, "thrall": false},
+      "attackBonuses": {"melee": 0, "stab": 0, "slash": 0, "crush": 0, "magic": 0, "ranged": 0, "meleeStrength": 0, "rangedStrength": 0, "magicDamage": 0},
+      "defenceBonuses": {"stab": 20, "slash": 20, "crush": 20, "magic": 0, "light": 20, "standard": 20, "heavy": 20},
+      "attackSpeed": 4, "statNotes": [], "aggressive": false,
+      "immunities": {"poison": false, "venom": false, "venomPoisonOnly": false, "cannon": false, "thrall": false},
       "weakness": {"element": "Fire", "percent": 40},
       "slayer": {"level": 85, "xp": 150.0, "categories": ["Abyssal demons"]},
       "placed": true,
-      "dropTable": "real",
+      "dropTable": "real", "moreLoot": false,
       "drops": [
         {"itemId": 25775, "item": "Abyssal ashes", "min": 1, "max": 1, "perKill": 1.0, "kind": "always", "noted": false, "label": "ALWAYS"},
         {"itemId": 4151, "item": "Abyssal whip", "min": 1, "max": 1, "perKill": 0.001953125, "kind": "main", "noted": false, "label": "RARE"},
@@ -74,7 +75,7 @@ One UTF-8 JSON file. Field names exactly as below. The exporter stays simple: ra
     }
   ],
   "boxes": [
-    {"itemId": 50450, "item": "Mystery box", "table": "mystery_box",
+    {"itemId": 50450, "item": "Mystery box", "table": "mystery_box", "clueTier": null,
      "loot": [{"itemId": 995, "item": "Coins", "min": 1000, "max": 5000, "perRoll": 0.25, "noted": false}]}
   ]
 }
@@ -82,9 +83,11 @@ One UTF-8 JSON file. Field names exactly as below. The exporter stays simple: ra
 
 Rules:
 
-- **items**: every item `ItemListExport.isListed` would list, minus noted items (`isCert`) and minus ids that are templates or test fixtures. `slot`, `bonuses`, `attackSpeed` are `null` for items that cannot be worn; `bonuses` is `null` when every bonus is 0 and the item is not wearable. `weight` in kilograms. `tradeable` from the real rule (`TradeRules.canTrade`), not the raw flag. `custom` = id 50000-59999. `reasons` lists why a player can get it, any of: `"drop"` (in any monster's drops), `"loot"` (in any box's loot), `"shop"` (sold by a shop), `"custom"`. An empty list means the exporter found no source.
-- **monsters**: one entry per NPC id that has a combat level above 0 and a real name. `placed` = the NPC stands on the map (the editor's spawn data as the server loads it). `dropTable` is `"real"`, `"remains"` (remains-only table) or `"none"` (falls back to bones, or leaves nothing: `drops` then holds what really drops, possibly empty). Drops are looked up by the **exact id**, never by name. `perKill` comes from `DropEngine.rates(table, 0.0)` (`perRoll`, which already includes the roll count); rows held by `DropGate` at startup are left out the same way the live game leaves them out. `kind` is `"always"`, `"main"` or `"tertiary"`. `label` is the table's rarity label, `""` when none. `slayer.xp` is the real value (the param is stored x10). `slayer` is `null` when the monster is on no task and has no level requirement. `weakness` is `null` when none.
-- **boxes**: every loot table that belongs to an item (boxes, chests, caskets), from `LootEngine.rates(table, 0.0)`.
+- **items**: every item `ItemListExport.isListed` would list, minus noted items (`isCert`) and minus ids that are templates or test fixtures. `slot`, `bonuses`, `attackSpeed` are `null` for items that cannot be worn; `bonuses` is `null` when every bonus is 0 and the item is not wearable. `weight` in kilograms. `tradeable` from the real rule (`TradeRules.canTrade`), not the raw flag. `custom` = id 50000-59999. `reasons` lists why a player can get it, any of: `"drop"` (in any monster's drops), `"loot"` (in any box's loot), `"shop"` (sold by a shop), `"custom"`, `"code"` (a fight gives it in code). An empty list means the exporter found no source. `"drop"` and `"loot"` count every monster and box in the file; whether players can get to that monster or box is the builder's scope rule, computed to a fixed point: monsters, then boxes, then items. `"shop"`, `"custom"` and `"code"` are enough by themselves.
+- **monsters**: one entry per NPC id that has a combat level above 0 and a real name. `placed` = the NPC stands on the map (the editor's spawn data as the server loads it). `dropTable` is `"real"`, `"remains"` (remains-only table), `"code"` (code decides the loot: a table that is shared out by what each player did, or no table at all; `drops` is empty) or `"none"` (falls back to bones, or leaves nothing: `drops` then holds what really drops, possibly empty). Drops are looked up by the **exact id**, never by name. `perKill` comes from `DropEngine.rates(table, 0.0)` (`perRoll`, which already includes the roll count); rows held by `DropGate` at startup are left out the same way the live game leaves them out. `kind` is `"always"`, `"main"` or `"tertiary"`. `label` is the table's rarity label, `""` when none. `slayer.xp` is the real value (the param is stored x10). `slayer` is `null` when the monster is on no task and has no level requirement. `weakness` is `null` when none.
+- **monsters, stats**: `hitpoints` and `attackSpeed` can be `null`. Where a fight sets them in code, the export takes them from the fight's own constants; when no single number is true (health that grows with the players, two speeds) the field is `null` and `statNotes` holds plain sentences built from those constants. A `null` `hitpoints` always has a note; `attackSpeed` is also `null`, without a note, for what never attacks by itself. `attackBonuses.melee` is what melee attacks use. `defenceBonuses.light`, `standard` and `heavy` replace the single `ranged`. `immunities.venomPoisonOnly` is what the Monster Viewer calls "Poison only"; it is never true together with `venom`. `moreLoot`: the fight gives more in code than `drops` has.
+- **heldClueTiers**: the clue tiers staff have not finished (`beginner` to `master`); the live game and the export leave out what they drop.
+- **boxes**: every loot table that belongs to an item (boxes, chests, caskets), from `LootEngine.rates(table, 0.0)`. `perRoll` is per box opened: the number of rolls is counted in. `clueTier` is the tier whose reward casket the box is, else `null`; a casket is on the wiki exactly when its tier is not in `heldClueTiers`.
 - Item names inside `drops` and `loot` are the un-noted item's name; `noted` says whether it comes as a note.
 - Sorted by id (items, monsters) and by item id (boxes), so two exports of the same build are byte-identical except `generated`.
 
