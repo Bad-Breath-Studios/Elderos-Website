@@ -5,13 +5,16 @@ import { connect } from 'node:net';
 
 const PORT = 8084;
 const CODE = 'G'.repeat(43);
-const PROOF = 'right-password';
+const STAFF_CODE = 'S'.repeat(43);
+const AUTHENTICATOR_CODE = '654321';
 
 let used;
+let options; // set by /__reset and /__set
 let wrong;
 let log; // every request: { method, path, body }
-function reset() {
-  used = false;
+function reset(wanted) {
+  used = new Set();
+  options = { password: 'right-password', lockedPages: [], handoffDelay: 0, failNext: false, ...wanted };
   wrong = 0;
   log = [];
 }
@@ -19,7 +22,7 @@ reset();
 
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64');
 const token = (claims) => `x.${b64({ exp: Math.floor(Date.now() / 1000) + 3600, ...claims })}.y`;
-const account = (username) => ({ username, twoFactorEnabled: false, isStaff: false });
+const account = (username) => ({ username, twoFactorEnabled: false, isStaff: username === 'StaffSam' });
 
 function claimsOf(req) {
   const m = /^Bearer x\.([^.]+)\.y$/.exec(req.headers.authorization || '');
@@ -43,12 +46,13 @@ const SECURITY = {
 
 function answer(req, path, body) {
   if (req.method === 'POST' && path === '/api/auth/handoff') {
-    if (body?.code !== CODE || used) return fail(401, 'invalid_code', 'This sign-in link has expired. Please log in.');
-    used = true;
-    return [200, { success: true, token: token({ sub: 'GameBob', username: 'GameBob', origin: 'game' }), account: account('GameBob') }];
+    const name = { [CODE]: 'GameBob', [STAFF_CODE]: 'StaffSam' }[body?.code];
+    if (!name || used.has(name)) return fail(401, 'invalid_code', 'This sign-in link has expired. Please log in.');
+    used.add(name);
+    return [200, { success: true, token: token({ sub: name, username: name, origin: 'game' }), account: account(name) }];
   }
   if (req.method === 'GET' && path === '/api/v1/public/site-status') {
-    return [200, { lockdown: false, lockedPages: [], registrationOpen: true }];
+    return [200, { lockdown: false, lockedPages: options.lockedPages, registrationOpen: true }];
   }
   const me = path === '/api/auth/me' && req.method === 'GET';
   const security = req.method === 'POST' && Object.hasOwn(SECURITY, path);
@@ -61,9 +65,13 @@ function answer(req, path, body) {
     const proof = body?.reauth;
     if (!proof) return fail(403, 'reauth_required', 'Confirm your password or 2FA code to change this.');
     if (wrong >= 5) return fail(429, 'reauth_locked', 'Too many wrong attempts. Try again later.');
-    if (proof !== PROOF) {
+    if (proof !== options.password && proof !== AUTHENTICATOR_CODE) {
       wrong++;
       return fail(401, 'reauth_failed', 'That password or code is not right.');
+    }
+    if (options.failNext) {
+      options.failNext = false;
+      return fail(500, 'error', 'Something broke.');
     }
   }
   return [200, SECURITY[path](claims.sub)];
@@ -86,7 +94,10 @@ const server = createServer((req, res) => {
     let status = 200;
     let data;
     if (path === '/__reset' && req.method === 'POST') {
-      reset();
+      reset(body);
+      data = { success: true };
+    } else if (path === '/__set' && req.method === 'POST') {
+      Object.assign(options, body);
       data = { success: true };
     } else if (path === '/__log') {
       data = log;
@@ -94,8 +105,11 @@ const server = createServer((req, res) => {
       log.push({ method: req.method, path, body });
       [status, data] = answer(req, path, body);
     }
-    res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-    res.end(JSON.stringify(data));
+    const reply = () => {
+      res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(data));
+    };
+    setTimeout(reply, path === '/api/auth/handoff' ? options.handoffDelay : 0);
   });
 });
 

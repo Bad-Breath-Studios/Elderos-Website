@@ -59,43 +59,64 @@ const Account = (() => {
     // === "Confirm it's you" ===
     // A session started from the game has no password behind it, so the Hub answers reauth_required on
     // security changes. Ask for the password (or an authenticator code) and send the call again with it.
-    // The last accepted answer is kept in memory for 5 minutes, so the two steps of 2FA setup ask once.
+    // A password that was accepted is kept in memory for 5 minutes, so the two steps of 2FA setup ask once. An
+    // authenticator code is not: it expires, and resending it would cost one of the five tries.
 
     const REMEMBER_MS = 5 * 60 * 1000;
+    const AUTHENTICATOR_CODE = /^\d{6}$/;
     let remembered = null; // { proof, at }
+    let turn = Promise.resolve(); // calls take turns, so there is only ever one box
 
     async function api(path, options) {
+        const focused = document.activeElement; // read now: the button that was clicked loses it once disabled
         try {
             return await send(path, options);
         } catch (ex) {
             if (!(ex instanceof ApiError) || ex.code !== 'reauth_required') throw ex;
-            return confirmAndSend(path, options || {});
+            const run = turn.then(() => confirmAndSend(path, options || {}));
+            turn = run.catch(() => undefined);
+            try {
+                return await run;
+            } finally {
+                giveFocusBack(focused);
+            }
         }
+    }
+
+    // After the caller has enabled its button again, and only if nothing else has taken the focus.
+    function giveFocusBack(node) {
+        if (!node || node === document.body) return;
+        setTimeout(() => {
+            if (node.isConnected && document.activeElement === document.body) node.focus();
+        }, 0);
     }
 
     async function confirmAndSend(path, opts) {
         let proof = remembered && Date.now() - remembered.at < REMEMBER_MS ? remembered.proof : null;
+        let fromMemory = proof !== null;
         let problem = '';
         for (;;) {
             if (proof === null) {
                 proof = await askProof(problem);
+                fromMemory = false;
                 if (proof === null) throw new ApiError(0, 'cancelled', 'Cancelled.');
             }
             try {
                 const body = Object.assign({}, opts.body, { reauth: proof });
                 const data = await send(path, Object.assign({}, opts, { body }));
-                remembered = { proof, at: Date.now() };
+                if (!AUTHENTICATOR_CODE.test(proof.trim())) remembered = { proof, at: Date.now() };
                 return data;
             } catch (ex) {
                 const code = ex instanceof ApiError ? ex.code : '';
                 if (code === 'reauth_failed') {
                     remembered = null;
                     proof = null;
-                    problem = ex.message || 'That is not right. Try again.';
+                    // a remembered one was not typed just now: ask without calling anything wrong
+                    problem = fromMemory ? '' : ex.message || 'That is not right. Try again.';
                     continue;
                 }
-                // Locked: stop asking. Anything else: the proof was accepted, the call failed for its own reason.
-                remembered = code === 'reauth_locked' ? null : { proof, at: Date.now() };
+                // Locked: forget. Anything else (network, 500 ...) says nothing about the proof.
+                if (code === 'reauth_locked') remembered = null;
                 throw ex;
             }
         }
@@ -145,8 +166,10 @@ const Account = (() => {
             box.append(title, hint, input, error, row);
             overlay.append(box);
 
+            const behind = [...document.body.children].filter((node) => !node.inert);
             const close = (value) => {
                 document.removeEventListener('keydown', onKey);
+                behind.forEach((node) => { node.inert = false; });
                 overlay.remove();
                 resolve(value);
             };
@@ -157,6 +180,7 @@ const Account = (() => {
                 e.preventDefault();
                 if (input.value) close(input.value);
             });
+            behind.forEach((node) => { node.inert = true; });
             document.body.append(overlay);
             input.focus();
         });

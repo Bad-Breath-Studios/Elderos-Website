@@ -1,9 +1,11 @@
 // Page tests for sign-in from the game: the Account site in headless Chrome against fake-hub.mjs.
 // usage: node tools/handoff-e2e/e2e.mjs [chrome.exe]     (PYTHON=<python> when "py" / "python3" is not the one to use)
-// Starts fake-hub.mjs (8084), account-e2e/serve.py (8712) and its own Chrome, and stops all three.
+// Starts fake-hub.mjs (8084), account-e2e/serve.py (8712) and its own Chrome, and stops all three. It serves the Home
+// site itself (8713): the Account site cannot be a locked page, Home/pages/affiliate.html can.
 // Prints PASS or FAIL per check; exits 1 on a failure. Chrome can reach nothing but this machine.
 import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { connect as tcp } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -13,6 +15,11 @@ const chromePath = process.argv[2] || 'C:/Program Files/Google/Chrome/Applicatio
 const PORT = 8712;
 const HUB_PORT = 8084;
 const DEBUG_PORT = 9355;
+const HOME_PORT = 8713;
+const HOME = `http://127.0.0.1:${HOME_PORT}`;
+const LOCKED_PAGE = '/pages/affiliate.html'; // staff-only until the first site status answers, on any host
+const STAFF_CODE = 'S'.repeat(43);
+const BAD_CODE = 'T'.repeat(43);
 const SITE = `http://127.0.0.1:${PORT}`;
 const HUB = `http://127.0.0.1:${HUB_PORT}`;
 const CODE = 'G'.repeat(43);
@@ -28,7 +35,7 @@ const listening = (port, host) => new Promise((resolve) => {
   socket.once('connect', () => done(true));
   socket.once('error', () => done(false));
 });
-for (const port of [HUB_PORT, PORT, DEBUG_PORT]) {
+for (const port of [HUB_PORT, PORT, HOME_PORT, DEBUG_PORT]) {
   if ((await listening(port, '127.0.0.1')) || (await listening(port, '::1'))) {
     console.error(`port ${port} is already in use; not starting`);
     process.exit(2);
@@ -43,7 +50,31 @@ const server = spawn(python, ['-u', join(here, '../account-e2e/serve.py'), join(
 const chrome = spawn(chromePath, ['--headless=new', `--remote-debugging-port=${DEBUG_PORT}`, `--user-data-dir=${profile}`,
   '--no-first-run', '--no-default-browser-check',
   '--host-resolver-rules=MAP localhost 127.0.0.1, MAP * ~NOTFOUND, EXCLUDE 127.0.0.1', 'about:blank'], { stdio: 'ignore' });
-const started = Promise.all([hub, server].map((child) => new Promise((r) => child.stdout.once('data', r))));
+const within = (ms, what, promise) => {
+  let timer;
+  return Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`${what} did not start`)), ms); })])
+    .finally(() => clearTimeout(timer));
+};
+const started = Promise.all([['fake-hub.mjs', hub], ['serve.py', server]].map(([name, child]) =>
+  within(15000, name, new Promise((r) => child.stdout.once('data', r)))));
+started.catch(() => {}); // reported where it is awaited
+
+// The Home site, as Apache serves it, plus the local Hub in connect-src.
+const root = join(here, '../..');
+const homeCsp = /Content-Security-Policy "([^"]+)"/.exec(readFileSync(join(root, 'Home/.htaccess'), 'utf8'))[1]
+  .replace("connect-src 'self'", `connect-src 'self' http://localhost:${HUB_PORT}`);
+const TYPES = { html: 'text/html; charset=utf-8', js: 'application/javascript', css: 'text/css', json: 'application/json', png: 'image/png' };
+const home = createServer((req, res) => {
+  const path = req.url.split('?')[0];
+  try {
+    if (path.includes('..')) throw new Error('outside the site');
+    const body = readFileSync(join(root, path.startsWith('/shared/') ? '' : 'Home', path));
+    res.writeHead(200, { 'Content-Type': TYPES[path.split('.').pop()] || 'application/octet-stream', 'Content-Security-Policy': homeCsp, 'Cache-Control': 'no-store' });
+    res.end(body);
+  } catch {
+    res.writeHead(404).end();
+  }
+}).listen(HOME_PORT, '127.0.0.1');
 
 let ws;
 async function stop(child) {
@@ -57,11 +88,15 @@ async function finish(code) { // always the last step, whatever happened: all th
   if (finishing) return;
   finishing = true;
   try { ws?.close(); } catch { /* already closed */ }
+  home.close();
+  home.closeAllConnections();
   await Promise.all([stop(chrome), stop(server), stop(hub)]);
   try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* Windows still holds a file */ }
   process.exit(code);
 }
 process.on('SIGINT', () => finish(130));
+process.on('unhandledRejection', (e) => { console.error(`unhandled: ${e?.message || e}`); finish(2); });
+setTimeout(() => { console.error('the run took more than 4 minutes'); finish(2); }, 240000).unref();
 for (const [name, child] of [['fake-hub.mjs', hub], ['serve.py', server], ['Chrome', chrome]]) {
   child.on('error', (e) => { console.error(`${name} did not start: ${e.message}`); finish(2); });
 }
@@ -106,7 +141,7 @@ async function connect() {
     if (m.method === 'Network.requestWillBeSent' && p.request.method === 'POST' && p.request.url.endsWith('/api/auth/handoff')) {
       handoffRequests.push(p.documentURL);
     }
-    if (m.method === 'Fetch.requestPaused') answerProduction(p);
+    if (m.method === 'Fetch.requestPaused') answerProduction(p).catch((e) => problems.push(`could not answer for production: ${e.message}`));
   });
   ws.addEventListener('close', () => { if (!finishing) { console.error('Chrome closed the connection'); finish(2); } });
 }
@@ -115,6 +150,10 @@ const send = (method, params = {}) => new Promise((r) => { pending.set(++nextId,
 // navbar.js asks the real Hub for the site status whatever the hostname: the fake one answers instead.
 async function answerProduction({ requestId, request }) {
   const url = new URL(request.url);
+  if (url.host === 'elderos.io') { // where a locked page sends a visitor: an empty stand-in
+    await send('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'text/html' }] });
+    return;
+  }
   if (url.pathname !== '/api/v1/public/site-status') {
     problems.push(`request to production: ${url.pathname}`);
     await send('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' });
@@ -150,17 +189,18 @@ const shown = (id) => `(${$(id)} && !${$(id)}.closest('[hidden]'))`;
 const click = (selector) => evaluate(`document.querySelector(${js(selector)}).click()`);
 const navReady = `!!document.getElementById('shared-nav')`;
 
-async function visit(path, ready, timeout) {
+async function visit(path, ready, timeout, site = SITE) {
   await send('Page.navigate', { url: 'about:blank' });
-  await send('Page.navigate', { url: SITE + path });
-  await waitFor(`location.origin === ${js(SITE)} && document.readyState === 'complete' && document.documentElement.style.visibility !== 'hidden' && ${ready}`, path, timeout);
+  await send('Page.navigate', { url: site + path });
+  await waitFor(`location.origin === ${js(site)} && document.readyState === 'complete' && document.documentElement.style.visibility !== 'hidden' && ${ready}`, path.replace(/handoff=.*/, 'handoff=<code>'), timeout);
 }
 async function logOutHere() { // a clean browser: no session, no cached account
   await send('Network.clearBrowserCookies');
-  await send('Storage.clearDataForOrigin', { origin: SITE, storageTypes: 'local_storage' });
+  for (const origin of [SITE, HOME]) await send('Storage.clearDataForOrigin', { origin, storageTypes: 'local_storage' });
   await send('Page.navigate', { url: 'about:blank' });
 }
-const resetHub = () => fetch(`${HUB}/__reset`, { method: 'POST' });
+const resetHub = (options) => fetch(`${HUB}/__reset`, { method: 'POST', body: js(options || {}) });
+const setHub = (options) => fetch(`${HUB}/__set`, { method: 'POST', body: js(options) });
 const hubLog = async () => (await (await fetch(`${HUB}/__log`)).json());
 const sentTo = async (path) => (await hubLog()).filter((r) => r.path === path).map((r) => r.body);
 const hasCookie = () => evaluate(`document.cookie.includes('elderos_token=')`);
@@ -204,7 +244,7 @@ function cleanAddress({ hash, href }) {
 async function run() {
   await connect();
   for (const domain of ['Log', 'Runtime', 'Page', 'Network']) await send(`${domain}.enable`);
-  await send('Fetch.enable', { patterns: [{ urlPattern: 'https://api.elderos.io/*' }] });
+  await send('Fetch.enable', { patterns: [{ urlPattern: 'https://api.elderos.io/*' }, { urlPattern: 'https://elderos.io/*' }] });
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
 
   await check('1. signs in from the link', async () => {
@@ -318,9 +358,98 @@ async function run() {
     same(await sentTo('/api/auth/handoff'), [{ code: CODE }], 'handoff requests');
   });
 
+  // ---- a page only staff may see (navbar.js waits for the swap before it sends anyone away) ----
+  await check('12. a staff link to a locked page signs in, and the page stays and shows', async () => {
+    await logOutHere();
+    await resetHub({ lockedPages: ['affiliate'], handoffDelay: 1500 });
+    await visit(`${LOCKED_PAGE}#handoff=${STAFF_CODE}`, `${navReady} && document.getElementById('nav-staff-only-note')`, 8000, HOME);
+    same(await evaluate('location.pathname'), LOCKED_PAGE, 'where the browser is');
+    ok(await hasCookie(), 'not signed in');
+    cleanAddress(await address());
+  });
+
+  await check('13. a bad code on a locked page is still sent away', async () => {
+    await logOutHere();
+    await resetHub({ lockedPages: ['affiliate'], handoffDelay: 1500 });
+    await send('Page.navigate', { url: `${HOME}${LOCKED_PAGE}#handoff=${BAD_CODE}` });
+    await waitFor(`location.href === 'https://elderos.io/'`, 'the redirect to elderos.io', 8000);
+    same((await sentTo('/api/auth/handoff')).length, 1, 'handoff requests');
+    ok(!(await hasCookie()), 'a cookie was set');
+  });
+
+  await check('14. a refused code on an open page that was hidden at first does not blank it', async () => {
+    await logOutHere();
+    await resetHub();
+    await visit(LOCKED_PAGE, navReady, 8000, HOME); // hidden by lockdown-check.js, shown by navbar.js
+    await resetHub({ handoffDelay: 500 });
+    await send('Page.navigate', { url: `${HOME}${LOCKED_PAGE}#handoff=${BAD_CODE}` });
+    await waitFor(`document.documentElement.style.visibility === 'hidden'`, 'the page to hide while asking', 3000);
+    await waitFor(`document.documentElement.style.visibility === ''`, 'the page to show again', 3000);
+  });
+
+  // ---- the confirm box ----
+  const boxError = () => evaluate(`(() => { const e = document.getElementById('confirm-error'); return e.hidden ? '' : e.textContent; })()`);
+  const verify = () => evaluate(`${$('tfa-code')}.value = '123456'; ${$('tfa-verify-form')}.requestSubmit()`);
+
+  await check('15. two calls, one box, and the page behind it is inert', async () => {
+    await fromTheGame();
+    await evaluate(`window.__both = Promise.allSettled(['/api/auth/2fa/setup', '/api/auth/discord/unlink'].map((p) => Account.api(p, { auth: true }))); 0`);
+    await waitFor(BOX, 'the confirm box');
+    await sleep(300);
+    same(await evaluate(`document.querySelectorAll('.confirm-box').length`), 1, 'boxes');
+    ok(await evaluate(`${$('navbar')}.inert && document.querySelector('main').inert`), 'the page behind is not inert');
+    await confirmWith('right-password');
+    same(await evaluate(`window.__both.then((r) => r.map((x) => x.status))`), ['fulfilled', 'fulfilled'], 'results');
+    ok(!(await evaluate(`!!${BOX} || ${$('navbar')}.inert || document.querySelector('main').inert`)), 'box or inert left behind');
+  });
+
+  await check('16. focus returns to the button', async () => {
+    await fromTheGame();
+    await waitFor(shown('tfa-setup-btn'), 'the Set up button');
+    await evaluate(`${$('tfa-setup-btn')}.focus(); ${$('tfa-setup-btn')}.click()`);
+    await waitFor(BOX, 'the confirm box');
+    await click('#confirm-cancel');
+    await waitFor(`document.activeElement === ${$('tfa-setup-btn')}`, 'focus on the Set up button', 3000);
+  });
+
+  await check('17. an authenticator code is not remembered', async () => {
+    await fromTheGame();
+    await startSetup();
+    await confirmWith('654321');
+    await waitFor(`!${BOX} && ${shown('tfa-setup')}`, 'the setup view');
+    await verify();
+    await waitFor(BOX, 'the box again');
+    same(await boxError(), '', 'box error');
+    same((await sentTo('/api/auth/2fa/verify-setup')).map((b) => b?.reauth ?? null), [null], 'sends before anything was typed');
+    await click('#confirm-cancel');
+  });
+
+  await check('18. a remembered password that is refused asks again without an error', async () => {
+    await fromTheGame();
+    await startSetup();
+    await confirmWith('right-password');
+    await waitFor(`!${BOX} && ${shown('tfa-setup')}`, 'the setup view');
+    await setHub({ password: 'changed-password' });
+    await verify();
+    await waitFor(BOX, 'the box again');
+    same(await boxError(), '', 'box error');
+    await click('#confirm-cancel');
+  });
+
+  await check('19. a proof is not remembered when the call failed', async () => {
+    await fromTheGame();
+    await setHub({ failNext: true });
+    await startSetup();
+    await confirmWith('right-password');
+    await waitFor(shown('tfa-off-error'), 'the error line');
+    await startSetup();
+    await waitFor(BOX, 'the box again');
+    await click('#confirm-cancel');
+  });
+
   // ---- over the whole run ----
   const tokens = [aliceToken, 'eyJ']; // 'eyJ': how every base64 JSON token part begins
-  const leaked = consoleLines.filter((line) => line.includes(CODE) || tokens.some((t) => line.includes(t)) || line.includes('right-password'));
+  const leaked = consoleLines.filter((line) => [CODE, STAFF_CODE, BAD_CODE].some((c) => line.includes(c)) || tokens.some((t) => line.includes(t)) || line.includes('right-password') || line.includes('654321'));
   await check('the console never showed a code, a token or a password', async () => { same(leaked.length, 0, 'console lines with a secret'); });
   await check('no page errors, CSP violations or calls to production', async () => { same(problems, [], 'problems'); });
 }

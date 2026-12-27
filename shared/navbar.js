@@ -354,6 +354,7 @@
             clearTimeout(window.__lockdownRevealTimer);
             window.__lockdownRevealTimer = null;
         }
+        window.__elderosPageHidden = false; // shown: whoever hides it next shows it again (auth.js)
         document.documentElement.style.visibility = '';
     }
 

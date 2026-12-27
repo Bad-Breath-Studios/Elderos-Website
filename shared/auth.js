@@ -150,20 +150,24 @@ const Auth = (() => {
         try {
             history.replaceState(null, '', window.location.pathname + window.location.search);
         } catch {
-            window.location.hash = '';
+            // no history entry may keep the code
+            window.location.replace(window.location.pathname + window.location.search + '#');
         }
         return handoffCode(hash);
     }
 
-    async function swapHandoff(code) {
+    async function swapHandoff(code, signal) {
         const res = await fetch(`${API_BASE}/api/auth/handoff`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ code }),
             referrerPolicy: 'no-referrer',
+            signal,
         });
         const data = await res.json();
         if (!data.success || !data.token) return false;
+        // Someone may have logged in while the answer was on its way (every subdomain shares the cookie).
+        if (isLoggedIn()) return false;
         storeLogin(data.token, data.account);
         return true;
     }
@@ -184,16 +188,18 @@ const Auth = (() => {
         const root = document.documentElement;
         root.style.visibility = 'hidden';
         settled = new Promise((resolve) => {
+            const request = new AbortController();
             const giveUp = () => {
                 clearTimeout(timer);
+                request.abort(); // a late answer must not arrive
                 if (!window.__elderosPageHidden) root.style.visibility = '';
                 resolve();
             };
             const timer = setTimeout(giveUp, 4000);
-            swapHandoff(code)
+            swapHandoff(code, request.signal)
                 .then((signedIn) => {
                     if (signedIn) {
-                        clearTimeout(timer);
+                        // the timer stays: if the reload is blocked, the page must still show
                         window.location.reload();
                     } else {
                         giveUp();

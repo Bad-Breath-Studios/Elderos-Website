@@ -41,12 +41,12 @@ Every site renders the same navbar from `shared/`: load `shared/auth.js`, `share
 - **Breakpoints:** below 1100px the links collapse into the hamburger; 1100–1479px link padding is
   `8px 10px`; 1100–1359px the logged-in username is hidden (the button keeps `aria-label`/`title`).
 - **Cache busting:** whenever `shared/navbar.*` changes, bump its `?v=` on **every** page that loads it
-  (24 pages; currently `navbar.css?v=15`, `navbar.js?v=32`). `grep -rl "navbar.js?v=" --include=*.html .`
+  (24 pages; currently `navbar.css?v=15`, `navbar.js?v=33`). `grep -rl "navbar.js?v=" --include=*.html .`
 - **Deploy:** `.cpanel.yml` copies `shared/` into every subdomain folder.
 - **Lockdown check:** `navbar.js` asks `api.elderos.io/api/v1/public/site-status` on every non-homepage site
   and redirects to elderos.io when locked (staff bypass aside). Pages show at once and the check runs in
   the background; only after a check has seen a lockdown (cookie `elderos_site_locked`, 5 minutes, all
-  subdomains) does `lockdown-check.js` (14 pages, `?v=5`) hide pages until the check answers. So a visitor
+  subdomains) does `lockdown-check.js` (14 pages, `?v=6`) hide pages until the check answers. So a visitor
   arriving during a lockdown can see a page for a moment before the redirect: accepted for speed.
 - **Pre-launch (owner, staff panel → Pre-launch):** the same `site-status` answer carries `lockedPages`
   (staff-only pages: `store`, `creators`, `affiliate`, `vote`, `news`, `hiscores`, `adventurers`, `play`)
@@ -65,7 +65,8 @@ Every site renders the same navbar from `shared/`: load `shared/auth.js`, `share
 
 A link the game opens ends in `#handoff=<code>`. `shared/auth.js` removes it from the address at once and, when
 nobody is logged in, swaps it at the Hub (`POST /api/auth/handoff`) for a session, then reloads the page. The page
-stays hidden meanwhile (4 seconds at most). A session that is already there is never replaced. A link to a page
+stays hidden meanwhile (4 seconds at most). A session that is already there is never replaced, also one that starts while the answer is on its way (the request is
+aborted after the 4 seconds). `auth.js` loads before any third-party script. A link to a page
 already open changes only the fragment, so `hashchange` is watched too. `navbar.js` waits for the swap
 (`Auth.signInSettled()`) before the site-status check, which would send a not-yet-signed-in staff member away.
 

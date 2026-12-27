@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
 const CODE = 'A'.repeat(43);
@@ -113,12 +114,82 @@ test('the navbar can wait for a swap: it resolves when the code is refused, and 
   assert.equal(calls.fetches.length, 1);
 });
 
-test('a page that lockdown-check.js hid stays hidden after a refused code', async () => {
-  const hidden = load();
-  globalThis.window.__elderosPageHidden = true;
-  globalThis.document.documentElement.style.visibility = 'hidden';
-  hidden.hashTo('#handoff=' + CODE);
-  globalThis.fetch = async () => ({ json: async () => ({ success: false, error: 'invalid_code' }) });
+/** Runs lockdown-check.js on the current fake browser as the store (hidden by default) and returns its safety timer. */
+function lockdownHides() {
+  const timers = [];
+  globalThis.window.location.hostname = 'store.elderos.io';
+  new Function('location', 'document', 'window', 'setTimeout', readFileSync(new URL('../../shared/lockdown-check.js', import.meta.url), 'utf8'))(
+    globalThis.window.location, globalThis.document, globalThis.window, (fn) => timers.push(fn));
+  assert.equal(globalThis.document.documentElement.style.visibility, 'hidden');
+  return timers[0];
+}
+const refused = { status: 401, body: { success: false, error: 'invalid_code' } };
+
+test('a refused code leaves a page that is still hidden for navbar.js to show', async () => {
+  const page = load({ answer: refused });
+  lockdownHides();
+  page.hashTo('#handoff=' + CODE);
   await settle();
   assert.equal(globalThis.document.documentElement.style.visibility, 'hidden');
+});
+
+test('a refused code shows a page again that lockdown-check.js had hidden and already shown', async () => {
+  const page = load({ answer: refused });
+  lockdownHides()(); // its 4-second safety timer
+  assert.equal(globalThis.document.documentElement.style.visibility, '');
+  page.hashTo('#handoff=' + CODE);
+  await settle();
+  assert.equal(globalThis.document.documentElement.style.visibility, '');
+});
+
+test('someone who logs in while the swap is in flight keeps their session, and nothing reloads', async () => {
+  const theirs = 'elderos_token=' + encodeURIComponent(token({ sub: 'alice', exp: soon() }));
+  const { calls, cookie, Auth, hashTo } = load();
+  const answer = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    globalThis.document.cookie = theirs; // another tab, or the login window
+    return answer(url, init);
+  };
+  hashTo('#handoff=' + CODE);
+  await Auth.signInSettled();
+  assert.equal(cookie(), theirs);
+  assert.equal(calls.reloads, 0);
+  assert.equal(globalThis.document.documentElement.style.visibility, '');
+});
+
+test('the request is aborted when the page is given back after 4 seconds', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { Auth, hashTo } = load();
+  let signal;
+  globalThis.fetch = (url, init) => new Promise((resolve, reject) => {
+    signal = init.signal;
+    signal?.addEventListener('abort', () => reject(new Error('aborted')));
+  });
+  hashTo('#handoff=' + CODE);
+  t.mock.timers.tick(3999);
+  assert.equal(signal.aborted, false);
+  t.mock.timers.tick(1);
+  assert.equal(signal.aborted, true);
+  await Auth.signInSettled();
+  assert.equal(globalThis.document.documentElement.style.visibility, '');
+});
+
+test('a reload that does not happen still shows the page', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { calls, hashTo } = load(); // the fake reload() only counts
+  hashTo('#handoff=' + CODE);
+  for (let i = 0; i < 20; i++) await Promise.resolve();
+  assert.equal(calls.reloads, 1);
+  t.mock.timers.tick(4000);
+  assert.equal(globalThis.document.documentElement.style.visibility, '');
+});
+
+test('when the address cannot be rewritten in place, it is replaced without a history entry', async () => {
+  const { location, hashTo } = load();
+  const replaced = [];
+  location.replace = (url) => { replaced.push(url); location.hash = ''; };
+  globalThis.history.replaceState = () => { throw new Error('refused'); };
+  hashTo('#handoff=' + CODE);
+  await settle();
+  assert.deepEqual(replaced, ['/?tab=x#']);
 });
