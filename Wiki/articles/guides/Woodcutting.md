@@ -15,7 +15,7 @@ The Woodcutting Guild is on the coast east of Edgeville, and you need level 60 t
 
 ## Forestry
 
-Carry a forestry kit and an event may start near you while you chop any tree but a plain one, outside the guild. Anyone close by can join in. Events pay anima-infused bark, which the Friendly Forester takes in the Forestry Shop.
+Carry a forestry kit and an event may start near you while you chop. It has to be outside the guild, and plain trees never start one. Anyone close by can join in. Events pay anima-infused bark, which the Friendly Forester takes in the Forestry Shop.
 
 ## The Wicked Tree
 
