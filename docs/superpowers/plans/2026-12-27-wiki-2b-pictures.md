@@ -43,7 +43,7 @@ target in `Wiki/data/pictures.yaml`).
 Art folder, written by the art tool:
 
 ```
-<art>/items/<id>.png        the inventory icon, 36x32, clear background, exactly as the client draws it (outline 1, shadow 3153952)
+<art>/items/<id>.png        the inventory icon, 36x32, clear background, exactly as the client draws it (brightness 0.8, outline 1, shadow 0x333333)
 <art>/monsters/<id>.png     the monster standing, clear background, trimmed to its bounds plus 8 px, longest side at most 480 px
 <art>/art.json              the manifest
 <art>/.cache/               the tool's private cache copy (never read by the builder)
