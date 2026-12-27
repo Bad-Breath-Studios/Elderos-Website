@@ -810,6 +810,12 @@ html.signin-asking body > :not(.signin-overlay) {
     transition: none !important;
 }
 
+/* nodes added while the box is open are not inert: no clicks either */
+html.signin-asking body > :not(.signin-overlay),
+html.signin-asking body > :not(.signin-overlay) * {
+    pointer-events: none !important;
+}
+
 .signin-overlay {
     position: fixed;
     inset: 0;
@@ -845,6 +851,15 @@ html.signin-asking body > :not(.signin-overlay) {
     line-height: 1.55;
     color: var(--text-dim);
     margin: 0 0 22px;
+}
+
+.signin-box p.signin-account {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin-bottom: 12px;
 }
 
 .signin-actions {

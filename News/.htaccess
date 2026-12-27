@@ -7,3 +7,10 @@
         Header set Cache-Control "no-cache"
     </FilesMatch>
 </IfModule>
+
+# No framing: a page around this one could cover the "Sign in from the game?" box. Frame rules only:
+# this page has inline script and CDN scripts that a fuller policy would block.
+<IfModule mod_headers.c>
+    Header always set X-Frame-Options "DENY"
+    Header always set Content-Security-Policy "frame-ancestors 'none';"
+</IfModule>

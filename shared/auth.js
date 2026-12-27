@@ -176,70 +176,146 @@ const Auth = (() => {
     // Anyone can make a link for their own account and send it to someone else, who would then buy things for
     // it without noticing. So the visitor is asked first, and nothing is stored until they say yes.
     const DECIDE_MS = 2 * 60 * 1000;
+    // A page that opened this one must not get the yes for them: by moving the focus with a fragment (hence no
+    // ids on the buttons), by a key already held down, or by closing its own window on the first click of a
+    // double-click. So Continue only comes alive after this long in view and focused, without a break.
+    const ARM_MS = 1000;
 
     /**
-     * Shows "Sign in as <name>?" (styles in navbar.css). Resolves with { yes, close }: the box stays, and
-     * the page behind it unseen and unusable, until close() is called.
+     * The "Sign in from the game?" box. `answer` resolves with true (Continue) or false. The box stays, and the
+     * page behind it unseen and unusable, until close(), which also counts as "Not me" when nothing was chosen.
+     * onOpen runs when the box appears. Styles in navbar.css; what it needs to be seen is set here too.
      */
-    function askSignIn(name) {
-        return new Promise((resolve) => {
-            const open = () => {
-                const make = (tag, props) => Object.assign(document.createElement(tag), props);
-                const overlay = make('div', { className: 'signin-overlay' });
-                const box = make('div', { className: 'signin-box' });
-                box.setAttribute('role', 'dialog');
-                box.setAttribute('aria-modal', 'true');
-                box.setAttribute('aria-labelledby', 'signin-title');
-                const title = make('h2', { id: 'signin-title', textContent: `Sign in as ${name}?` });
-                const text = make('p', { textContent: 'This link was opened from the Elderos game. Continue only if this is your account.' });
-                const row = make('div', { className: 'signin-actions' });
-                const no = make('button', { type: 'button', id: 'signin-cancel', className: 'signin-no', textContent: 'Not me' });
-                const yes = make('button', { type: 'button', id: 'signin-continue', className: 'signin-yes', textContent: 'Continue' });
-                row.append(no, yes);
-                box.append(title, text, row);
-                overlay.append(box);
+    function askSignIn(name, onOpen) {
+        let resolveAnswer;
+        const answer = new Promise((resolve) => { resolveAnswer = resolve; });
+        let decided = false;
+        let stopListening = () => {};
+        let remove = () => {};
+        const decide = (yes) => {
+            if (decided) return;
+            decided = true;
+            stopListening();
+            resolveAnswer(yes);
+        };
+        const close = () => {
+            decide(false);
+            remove();
+            remove = () => {};
+        };
 
-                const root = document.documentElement;
-                const behind = Array.from(document.body.children).filter((node) => !node.inert);
-                const close = () => {
-                    overlay.remove();
-                    root.classList.remove('signin-asking');
-                    behind.forEach((node) => { node.inert = false; });
-                };
-                let decided = false;
-                const decide = (answer) => {
-                    if (decided) return;
-                    decided = true;
-                    clearTimeout(timer);
-                    document.removeEventListener('keydown', onKey, true);
-                    no.disabled = true;
-                    yes.disabled = true;
-                    resolve({ yes: answer, close });
-                };
-                const onKey = (e) => {
-                    if (e.key !== 'Escape') return;
+        const build = () => {
+            const make = (tag, props, style) => {
+                const node = Object.assign(document.createElement(tag), props);
+                Object.assign(node.style, style);
+                return node;
+            };
+            // random, so a fragment in the address cannot name anything in the box
+            const id = 'signin-' + Math.random().toString(36).slice(2, 10);
+            const overlay = make('div', { className: 'signin-overlay' }, {
+                position: 'fixed', top: '0', right: '0', bottom: '0', left: '0', zIndex: '2147483647',
+                display: 'flex', overflow: 'auto', visibility: 'visible', background: 'rgba(0, 0, 0, 0.7)',
+            });
+            const box = make('div', { className: 'signin-box' }, {
+                margin: 'auto', maxWidth: '380px', background: 'var(--bg-card, #0e0e14)', color: 'var(--text, #e8e8ed)',
+            });
+            box.setAttribute('role', 'dialog');
+            box.setAttribute('aria-modal', 'true');
+            box.setAttribute('aria-labelledby', id + '-title');
+            box.setAttribute('aria-describedby', id + '-account ' + id + '-warning');
+            const title = make('h2', { id: id + '-title', textContent: 'Sign in from the game?' });
+            // the name on its own line, quoted and with its spaces, so it cannot read as part of a sentence
+            const account = make('p', { id: id + '-account', className: 'signin-account', textContent: `Account: "${name}"` }, { whiteSpace: 'pre-wrap' });
+            const warning = make('p', {
+                id: id + '-warning', className: 'signin-warning',
+                textContent: 'Continue only if you just clicked this in the game and this is your account. If not, choose Not me.',
+            });
+            const row = make('div', { className: 'signin-actions' });
+            const no = make('button', { type: 'button', className: 'signin-no', textContent: 'Not me' });
+            const yes = make('button', { type: 'button', className: 'signin-yes', textContent: 'Continue', disabled: true });
+            row.append(no, yes);
+            box.append(title, account, warning, row);
+            overlay.append(box);
+
+            const root = document.documentElement;
+            const behind = Array.from(document.body.children).filter((node) => !node.inert);
+            remove = () => {
+                overlay.remove();
+                root.classList.remove('signin-asking');
+                behind.forEach((node) => { node.inert = false; });
+            };
+
+            let wait;
+            const inView = () => document.visibilityState === 'visible' && document.hasFocus();
+            const restart = () => {
+                clearTimeout(wait);
+                yes.disabled = true;
+                no.focus(); // Enter or Space pressed out of habit must not sign in
+                if (inView()) {
+                    wait = setTimeout(() => {
+                        if (inView()) yes.disabled = false;
+                        else restart();
+                    }, ARM_MS);
+                }
+            };
+            let repeating = false; // the last key press came from a key held down
+            const onKey = (e) => {
+                repeating = e.repeat;
+                if (e.key === 'Escape') {
                     e.preventDefault();
                     decide(false);
-                };
-                const timer = setTimeout(() => decide(false), DECIDE_MS);
-                no.addEventListener('click', () => decide(false));
-                yes.addEventListener('click', () => decide(true));
-                document.addEventListener('keydown', onKey, true);
-
-                behind.forEach((node) => { node.inert = true; });
-                root.classList.add('signin-asking'); // hides everything but the box, whoever shows the page
-                document.body.append(overlay);
-                no.focus(); // Enter or Space pressed out of habit must not sign in
+                } else if (e.repeat && (e.key === 'Enter' || e.key === ' ')) {
+                    e.preventDefault();
+                }
             };
-            // not before the whole page is there: what is parsed later would not be inert
-            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', open, { once: true });
-            else open();
-        });
+            const onMouse = () => { repeating = false; };
+            const limit = setTimeout(() => decide(false), DECIDE_MS);
+            stopListening = () => {
+                clearTimeout(wait);
+                clearTimeout(limit);
+                document.removeEventListener('keydown', onKey, true);
+                document.removeEventListener('mousedown', onMouse, true);
+                document.removeEventListener('visibilitychange', restart);
+                window.removeEventListener('focus', restart);
+                window.removeEventListener('blur', restart);
+                no.disabled = true;
+                yes.disabled = true;
+            };
+            no.addEventListener('click', () => decide(false));
+            yes.addEventListener('click', (e) => {
+                if (e.detail === 0 && repeating) return; // a click made by a held key
+                decide(true);
+            });
+            document.addEventListener('keydown', onKey, true);
+            document.addEventListener('mousedown', onMouse, true);
+            document.addEventListener('visibilitychange', restart);
+            window.addEventListener('focus', restart);
+            window.addEventListener('blur', restart);
+
+            behind.forEach((node) => { node.inert = true; });
+            root.classList.add('signin-asking'); // hides everything but the box, whoever shows the page
+            document.body.append(overlay);
+            onOpen();
+            restart();
+        };
+        const open = () => {
+            if (decided) return; // closed before the page was ready for it
+            try {
+                build();
+            } catch {
+                close(); // no question, no sign-in
+            }
+        };
+        // not before the whole page is there: what is parsed later would not be inert
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', open, { once: true });
+        else open();
+        return { answer, close };
     }
 
-    // Set once a code is being swapped: settles when that ends without a sign-in (a sign-in reloads the page).
+    // Set while a sign-in is under way: settles when it ends without one (a sign-in reloads the page).
     let settled = null;
-    let signingIn = false;
+    let settle = null;
+    let attempt = null; // the link being handled
 
     /** The navbar waits for this before it sends anyone away from a page only staff may see. */
     function signInSettled() {
@@ -248,56 +324,76 @@ const Auth = (() => {
 
     function signInFromGame() {
         const code = takeHandoff();
-        if (!code || signingIn || isLoggedIn()) return;
-        signingIn = true;
+        // never inside a frame: the page around it could cover the box
+        if (!code || window.top !== window.self || isLoggedIn()) return;
+        if (attempt) {
+            if (!attempt.box) return; // the Hub has not answered for the earlier link yet
+            attempt.abandon(); // a new link while asked: "Not me" to the old one, and the navbar keeps waiting
+        } else {
+            settled = new Promise((resolve) => { settle = resolve; });
+        }
+        attempt = startAttempt(code);
+    }
+
+    function startAttempt(code) {
         // The page would draw itself logged out first: keep it hidden until the answer, 4 seconds at most for
-        // the Hub. A page lockdown-check.js hid is left for navbar.js to show, and that script's own 4-second
-        // timer is held: it would show the page while the visitor is still being asked.
+        // the Hub. A page lockdown-check.js hid is left for navbar.js to show.
         const root = document.documentElement;
-        root.style.visibility = 'hidden';
-        const held = !!window.__elderosPageHidden;
-        if (held) clearTimeout(window.__lockdownRevealTimer);
-        settled = new Promise((resolve) => {
-            const request = new AbortController();
-            let timer;
-            let over = false;
-            const giveUp = () => {
-                if (over) return;
-                over = true;
-                signingIn = false;
-                clearTimeout(timer);
-                request.abort(); // a late answer must not arrive
-                if (!window.__elderosPageHidden) {
+        const request = new AbortController();
+        const current = { box: null };
+        let timer;
+        let held = false;
+        let over = false;
+        // lockdown-check.js shows a page it hid after 4 seconds, which must not happen while the visitor is
+        // asked. It may run before or after this script, so look each time.
+        const hold = () => {
+            if (!window.__elderosPageHidden) return;
+            clearTimeout(window.__lockdownRevealTimer);
+            held = true;
+        };
+        const stop = () => {
+            over = true;
+            clearTimeout(timer);
+            request.abort(); // a late answer must not arrive
+            if (current.box) current.box.close();
+        };
+        const giveUp = () => {
+            if (over) return;
+            hold();
+            stop();
+            attempt = null;
+            if (!window.__elderosPageHidden) {
+                root.style.visibility = '';
+            } else if (held) {
+                window.__lockdownRevealTimer = setTimeout(() => {
+                    window.__elderosPageHidden = false;
                     root.style.visibility = '';
-                } else if (held) {
-                    window.__lockdownRevealTimer = setTimeout(() => {
-                        window.__elderosPageHidden = false;
-                        root.style.visibility = '';
-                    }, 4000);
-                }
-                resolve();
-            };
-            timer = setTimeout(giveUp, 4000);
-            swapHandoff(code, request.signal)
-                .then(async (session) => {
-                    // someone may have logged in while the answer was on its way (every subdomain shares the cookie)
-                    if (!session || isLoggedIn()) return giveUp();
-                    clearTimeout(timer); // the limit was for the Hub, not for the visitor
-                    const { yes, close } = await askSignIn(session.name);
-                    if (!yes || isLoggedIn()) {
-                        close();
-                        return giveUp();
-                    }
-                    storeLogin(session.token, session.account);
-                    // the box stays until the new page; if the reload is blocked, the page must still show
-                    timer = setTimeout(() => {
-                        close();
-                        giveUp();
-                    }, 4000);
-                    window.location.reload();
-                })
-                .catch(giveUp);
-        });
+                }, 4000);
+            }
+            settle();
+        };
+        current.abandon = stop;
+
+        root.style.visibility = 'hidden';
+        hold();
+        timer = setTimeout(giveUp, 4000);
+        swapHandoff(code, request.signal)
+            .then(async (session) => {
+                if (over) return;
+                // someone may have logged in while the answer was on its way (every subdomain shares the cookie)
+                if (!session || isLoggedIn()) return giveUp();
+                clearTimeout(timer); // the limit was for the Hub, not for the visitor
+                current.box = askSignIn(session.name, hold);
+                const yes = await current.box.answer;
+                if (over) return;
+                if (!yes || isLoggedIn()) return giveUp();
+                storeLogin(session.token, session.account);
+                // the box stays until the new page; if the reload is blocked, the page must still show
+                timer = setTimeout(giveUp, 4000);
+                window.location.reload();
+            })
+            .catch(giveUp);
+        return current;
     }
 
     signInFromGame();
