@@ -1,3 +1,8 @@
 # NPC id: the NPC id whose picture to show instead. For fights whose look is set by code.
 # Both must be ids in the game data. After a change, write the art list and run the art tool again
 # (Elderos-Deploy/tools/publish_wiki.py --help).
+
+# Alchemical Hydra, "Enraged". The lowest id of that version is 8616, a form of a few ticks between two phases: no standing
+# animation, and its model holds the lightning and torn necks of the change. The enraged phase itself is fought as 8621
+# (hydraboss_2: AlchemicalHydraConfig.kt:37, Enraged in AlchemicalHydraFight.kt).
+8616: 8621
