@@ -1,0 +1,5 @@
+{
+  "_how": "Sites the Elderos client opens inside its own browser window. full = our own sites and what they need to load (a host also covers its subdomains). Everything else opens in the player's normal browser. Never add a site we do not run to full: such a page could load anything. limited is for vote sites and is switched off in the client for now; leave it empty. An empty full list sends every link to the normal browser. The client reads this file every 30 minutes.",
+  "full": ["elderos.io", "checkout.stripe.com", "js.stripe.com", "hooks.stripe.com"],
+  "limited": []
+}

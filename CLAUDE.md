@@ -41,7 +41,7 @@ Every site renders the same navbar from `shared/`: load `shared/auth.js`, `share
 - **Breakpoints:** below 1100px the links collapse into the hamburger; 1100–1479px link padding is
   `8px 10px`; 1100–1359px the logged-in username is hidden (the button keeps `aria-label`/`title`).
 - **Cache busting:** whenever `shared/navbar.*` changes, bump its `?v=` on **every** page that loads it
-  (24 pages; currently `navbar.css?v=14`, `navbar.js?v=31`). `grep -rl "navbar.js?v=" --include=*.html .`
+  (24 pages; currently `navbar.css?v=15`, `navbar.js?v=32`). `grep -rl "navbar.js?v=" --include=*.html .`
 - **Deploy:** `.cpanel.yml` copies `shared/` into every subdomain folder.
 - **Lockdown check:** `navbar.js` asks `api.elderos.io/api/v1/public/site-status` on every non-homepage site
   and redirects to elderos.io when locked (staff bypass aside). Pages show at once and the check runs in
@@ -60,6 +60,20 @@ Every site renders the same navbar from `shared/`: load `shared/auth.js`, `share
 - **Login card:** pages that need an account show the shared card,
   `ElderosNav.renderLoginGate(element, { title, hint })` (styles in `navbar.css`); its Log in button opens
   the navbar login window (`ElderosNav.openLogin()`). Never build a page-specific login form.
+
+## Sign-in from the game
+
+A link the game opens ends in `#handoff=<code>`. `shared/auth.js` removes it from the address at once and, when
+nobody is logged in, swaps it at the Hub (`POST /api/auth/handoff`) for a session, then reloads the page. The page
+stays hidden meanwhile (4 seconds at most). A session that is already there is never replaced.
+
+- Such a session (`Auth.isGameSession()`, JWT claim `origin: game`) lasts 12 hours and has no password behind it. The
+  Hub answers `reauth_required` on security changes; `Account.api` then shows "Confirm it's you" and resends with
+  `reauth`. Staff, admin and creator tools answer `game_session`: the player logs out and in again for those.
+- `reauth_failed` is a 401 that is **not** a logout. Act on the `error` code.
+- Never log or store a code. Never put a `handoff` value in a query string.
+- Tests: `node --test tools/handoff-e2e/unit.test.mjs`, `node tools/handoff-e2e/e2e.mjs` (fake Hub, headless Chrome).
+- `Home/client/trusted-sites.json` is the list of sites the client opens inside its own window.
 
 ## Page Background
 
