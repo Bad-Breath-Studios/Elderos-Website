@@ -14,7 +14,7 @@ Wield a bow and put arrows in the ammunition slot, then attack. With a thrown we
 Style | Ranged XP for each damage | What it does
 Accurate | 4 | You hit more often
 Rapid | 4 | You shoot 0.6 seconds sooner each time
-Longrange | 2, and 2 in [[Defence]] | You can shoot 2 tiles further
+Longrange | 2, and 2 in [[Defence]] | You can shoot 2 tiles further, up to 10
 :::
 
 Rapid is the best choice for most training. All three train [[Hitpoints]] too. The XP is before your XP rate: see [[Game Modes]].
@@ -57,12 +57,11 @@ Darts and knives are the fastest, and have a short reach.
 
 :::table
 Ranged level | Weapon
-1 | {item:Bronze dart}, {item:Bronze knife} and the other metals up to mithril
+1 | {item:Bronze dart}, {item:Bronze knife} and the other metals up to mithril, and {item:Adamant knife}
 30 | {item:Adamant dart}
 40 | {item:Rune dart}, {item:Rune knife} and {item:Rune thrownaxe}
 55 | {item:Red chinchompa}, caught with [[Hunter]]
 60 | {item:Dragon dart}
-75 | {item:Toxic blowpipe (empty)}, made from a fang of [[Zulrah]] and loaded with darts and scales
 :::
 
 ## Your ammunition

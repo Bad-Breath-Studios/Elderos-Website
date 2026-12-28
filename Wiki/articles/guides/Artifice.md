@@ -106,25 +106,20 @@ You lose nothing if you don't solve it. You only miss the bonus.
 
 ## Upgrading gear
 
-From level 70 you can turn some gear into a stronger kind with a power of its own. It takes relic shards and coins, and some upgrades take a material from a boss as well.
+From level 70 you can turn some gear into a stronger kind with a power of its own. It takes relic shards and coins.
 
 :::table
-Upgrade | Level | Made from | Boss material | Its power
-[[Elite void top]] | 70 | [[Void knight top]] | None | Your void set hits harder with ranged and magic
-[[Elite void robe]] | 70 | [[Void knight robe]] | None | The same
-[[Fighter torso of frost]] | 70 | [[Fighter torso]] | [[Ice quartz]] | 1 in 10 hits makes you take 15% less from the next blow
-[[Zamorak godsword of frost]] | 80 | [[Zamorak godsword]] | 2 [[Ice quartz]] | The same as the torso
+Upgrade | Level | Made from | Its power
+[[Elite void top]] | 70 | [[Void knight top]] | Your void set hits harder with ranged and magic
+[[Elite void robe]] | 70 | [[Void knight robe]] | The same
 :::
 
 :::table
 Artifice level | Chance | Relic shards | Coins | XP
 70 | {rarity} 50% | 25 | 5,000,000 | 2,500
-80 | {rarity} 35% | 60 | 15,000,000 | 4,000
 :::
 
-For level 80 you also need the Journeyman rank in Artifice mastery. If an upgrade fails you keep your item, but the shards, the material and the coins are gone. Your next try on that item has a 10% better chance.
-
-The frost power only works against monsters, outside the Wilderness. The bench's own list shows every upgrade there is.
+If an upgrade fails you keep your item, but the shards and the coins are gone. Your next try on that item has a 10% better chance.
 
 ## Better tools
 
@@ -147,12 +142,7 @@ The bench also makes your [[Elderpack]] bigger, at levels 20, 50, 70 and 90. Thi
 
 When you gather in the Wilderness you sometimes find corrupted shards. Use them on the bench to make a warding crystal. Put it down in the Wilderness and it keeps the Wilderness hunters away from the ground around it for a while.
 
-:::table
-Crystal | Level | Corrupted shards | XP
-Lesser warding crystal | 30 | 8 | 60
-Warding crystal | 55 | 18 | 160
-Greater warding crystal | 80 | 35 | 350
-:::
+There are three kinds. The better ones need a higher Artifice level and more shards, but they last longer and guard more ground.
 
 ## Mastery ranks
 

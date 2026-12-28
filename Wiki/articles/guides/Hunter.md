@@ -37,7 +37,7 @@ Lay a bird snare near the birds. You get feathers, bones and raw bird meat.
 Bird | Level | XP | Where
 Crimson swift | 1 | 34 | Feldip Hills
 Golden warbler | 5 | 47 | The desert east of Al Kharid
-Copper longtail | 9 | 61.2 | South of Ardougne
+Copper longtail | 9 | 61.2 | South-east of Ardougne
 Cerulean twitch | 11 | 64.5 | Near Rellekka
 Tropical wagtail | 19 | 95.2 | Feldip Hills
 :::
@@ -46,7 +46,7 @@ The XP is before your XP rate. See [[Game Modes]].
 
 ## Tracking
 
-Carry a [[Noose wand]]. Look at a burrow, follow the tracks from plant to plant, and catch the animal where they end. It never gets away.
+Hold a [[Noose wand]]. Look at a burrow, follow the tracks from plant to plant, and catch the animal where they end. It never gets away.
 
 :::table
 Animal | Level | XP | Where
@@ -63,9 +63,9 @@ Use logs on a boulder, with a [[Knife]] in your inventory. You can have two of t
 
 :::table
 Animal | Level | XP | Where
-Wild kebbit | 23 | 102.4 | Feldip Hills
+Wild kebbit | 23 | 102.4 | The woods north-east of the Feldip Hills
 Barb-tailed kebbit | 33 | 134.4 | Feldip Hills
-Prickly kebbit | 37 | 147.2 | Feldip Hills
+Prickly kebbit | 37 | 147.2 | The woods north-east of the Feldip Hills
 Sabre-toothed kebbit | 51 | 160 | By Rellekka
 Pyre fox | 57 | 177.6 | By the Hunter Guild
 :::
@@ -76,9 +76,9 @@ Pyre fox | 57 | 177.6 | By the Hunter Guild
 Animal | Level | XP | Where
 Ferret | 27 | 115.2 | South-east of Ardougne
 Embertailed jerboa | 39 | 137 | By the Hunter Guild
-Chinchompa | 53 | 198.4 | Between Ardougne and Taverley
+Chinchompa | 53 | 198.4 | Between Ardougne and Falador
 [[Red chinchompa|Carnivorous chinchompa]] | 63 | 265 | Feldip Hills
-Black chinchompa | 73 | 315 | The Wilderness. Other players can attack you there
+Black chinchompa | 73 | 315 | The Wilderness
 :::
 
 Chinchompas explode when you throw them. They are [[Ranged]] weapons that hit several monsters at once.
@@ -90,7 +90,7 @@ Use a [[Rope]] and a [[Small fishing net]] on a young tree.
 :::table
 Animal | Level | XP | Where
 [[Swamp lizard]] | 29 | 152 | The swamp west of Port Sarim
-[[Orange salamander]] | 47 | 224 | The desert by Al Kharid
+[[Orange salamander]] | 47 | 224 | The desert east of Al Kharid
 [[Red salamander]] | 59 | 272 | West of Ardougne
 [[Black salamander]] | 67 | 319.2 | The Wilderness
 :::
@@ -126,7 +126,7 @@ Moonlight moths live in the caves under the Hunter Guild.
 
 ## Falconry
 
-Matthias, south-east of Ardougne, lends you a falcon for 500 coins. Keep both hands free. Click a kebbit to send the bird, then fetch what it caught.
+Matthias, just east of Ardougne, lends you a falcon for 500 coins. Keep both hands free. Click a kebbit to send the bird, then fetch what it caught.
 
 :::table
 Kebbit | Level | XP
@@ -137,7 +137,7 @@ Dashing kebbit | 69 | 156
 
 ## Implings
 
-Implings fly around all over the world and never stay long in one place. To catch one with your bare hands, you need ten levels more than the level shown. You get what it carries straight away. With a net you also need an empty impling jar.
+Implings fly around all over the world and never stay long in one place. To catch one with your bare hands, you need ten levels more than the level shown. You get what it carries straight away. With a net the level shown is enough, but you also need an empty impling jar, and no shop sells those.
 
 :::table
 Impling | Level | XP

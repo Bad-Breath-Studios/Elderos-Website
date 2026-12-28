@@ -138,7 +138,7 @@ Clothes pouch blueprint | 10,000 | 300 willow and 300 maple
 
 Everyone's chopping wakes the Wicked Tree. One log in five feeds it, better trees feed it more, and so does finishing a Forestry event.
 
-When it is full, you have two minutes to get there. Go to the Friendly Forester by the guild's gate, who takes you deep under the guild. All you need is an axe you can use.
+When it is full, you have two minutes to get there. Go to the Friendly Forester by the guild's gate or at Mirror Lake, who takes you deep under the guild. All you need is an axe you can use.
 
 1. Cut the roots until the trunk is bare.
 2. Chop the trunk before new roots grow. It stays bare for about 45 seconds.

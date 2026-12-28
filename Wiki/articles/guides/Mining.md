@@ -57,12 +57,12 @@ The XP is before your XP rate. See [[Game Modes]].
 :::table
 Place | What is there
 South of Lumbridge | Copper, tin, coal, mithril
-South of Rellekka | Clay, silver, coal
+The north end of Rellekka | Clay, silver, coal
 Under Falador | The Mining Guild and the Motherlode Mine
 Resource Area in the Wilderness | Iron, coal, gold, mithril, adamantite
 :::
 
-Other players can attack you in the Wilderness.
+Other players can't attack you in the Wilderness, but the longer you stay, the harder its monsters hit. In the end you can't teleport away.
 
 ## The mines under Falador
 

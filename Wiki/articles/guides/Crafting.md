@@ -34,7 +34,6 @@ A tanner turns a hide into leather for a few coins. Then use a needle on the lea
 Hide | Coins for each
 Leather | 1
 Hard leather | 3
-Snakeskin | 15 or 20, by the kind of hide
 Dragon leather | 20
 :::
 
@@ -48,11 +47,6 @@ Item | Level | XP | Leather
 [[Leather chaps]] | 18 | 27 | 1
 [[Hardleather body]] | 28 | 35 | 1 hard leather
 [[Coif]] | 38 | 37 | 1
-[[Snakeskin boots]] | 45 | 30 | 6 snakeskin
-[[Snakeskin vambraces]] | 47 | 35 | 8 snakeskin
-[[Snakeskin bandana]] | 48 | 45 | 5 snakeskin
-[[Snakeskin chaps]] | 51 | 50 | 12 snakeskin
-[[Snakeskin body]] | 53 | 55 | 15 snakeskin
 :::
 
 The XP is before your XP rate. See [[Game Modes]].
@@ -76,7 +70,6 @@ Use a hammer to cover a wooden shield, made with [[Fletching]], with two pieces 
 :::table
 Shield | Level | XP | Wooden shield | Nails
 [[Hard leather shield]] | 41 | 70 | Oak | Bronze
-[[Snakeskin shield]] | 56 | 100 | Willow | Iron
 [[Green d'hide shield]] | 62 | 124 | Maple | Steel
 [[Blue d'hide shield]] | 69 | 140 | Yew | Mithril
 [[Red d'hide shield]] | 76 | 156 | Magic | Adamantite
@@ -89,9 +82,6 @@ Use a chisel on an uncut gem. Gems turn up while you mine, and many monsters dro
 
 :::table
 Gem | Level | XP
-[[Opal]] | 1 | 15
-[[Jade]] | 13 | 20
-[[Red topaz]] | 16 | 25
 [[Sapphire]] | 20 | 50
 [[Emerald]] | 27 | 67.5
 [[Ruby]] | 34 | 85
@@ -100,7 +90,7 @@ Gem | Level | XP
 [[Onyx]] | 67 | 167.5
 :::
 
-Opal, jade and red topaz can break while you cut them. The better your level, the less often that happens. With [[Fletching]] you can turn cut gems into bolt tips.
+With [[Fletching]] you can turn cut gems into bolt tips.
 
 [[Amethyst]] is cut with a chisel too. It gives 60 XP a piece.
 
@@ -132,22 +122,18 @@ Item | Level | XP | Made at | From
 [[Bow string]] | 10 | 15 | Spinning wheel | [[Flax]]
 [[Linen yarn]] | 12 | 16 | Spinning wheel | [[Flax]]
 [[Bolt of linen]] | 12 | 20 | Loom | [[Linen yarn]]
-[[Empty sack]] | 21 | 38 | Loom | [[Jute fibre]]
-[[Drift net]] | 26 | 55 | Loom | [[Jute fibre]]
 :::
 
-Bow strings are always wanted by players who train [[Fletching]].
+[[Flax]] is hard to find: now and then a baby impling carries one. Finished bow strings also come from young implings and from the Siege of Elderia, the [[Fletching]] event.
 
 ## Battlestaves
 
-Use a charged orb on a [[Battlestaff]].
+Use a charged orb on a [[Battlestaff]]. The [[Abyssal Sire]] drops earth orbs. Fire orbs come from the [[Tormented Demon]] and from the pockets of elves in Prifddinas.
 
 :::table
 Staff | Level | XP
-[[Water battlestaff]] | 54 | 100
 [[Earth battlestaff]] | 58 | 112.5
 [[Fire battlestaff]] | 62 | 125
-[[Air battlestaff]] | 66 | 137.5
 :::
 
 ## The clockmaker's bench

@@ -27,7 +27,7 @@ Vorkath always gives you a fight of your own. The Nightmare can be fought by a g
 
 ## In the Wilderness
 
-Other players can attack you in the Wilderness. There is no fee to enter any of these caves.
+Other players can't attack you in the Wilderness, but the longer you stay, the harder its monsters hit. In the end you can't teleport away. There is no fee to enter any of these caves.
 
 :::table
 Boss | Where | Private copy

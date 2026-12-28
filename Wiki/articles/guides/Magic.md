@@ -85,9 +85,9 @@ Cast these on jewellery to give it a power. The page of a piece shows what it be
 
 :::table
 Level | Spell | Other runes | XP | For
-7 | Lvl-1 Enchant | 1 water | 17.5 | Sapphire and opal
-27 | Lvl-2 Enchant | 3 air | 37 | Emerald and jade
-49 | Lvl-3 Enchant | 5 fire | 59 | Ruby and topaz
+7 | Lvl-1 Enchant | 1 water | 17.5 | Sapphire
+27 | Lvl-2 Enchant | 3 air | 37 | Emerald, and the jade amulet
+49 | Lvl-3 Enchant | 5 fire | 59 | Ruby
 57 | Lvl-4 Enchant | 10 earth | 67 | Diamond
 68 | Lvl-5 Enchant | 15 water, 15 earth | 78 | Dragonstone
 87 | Lvl-6 Enchant | 20 earth, 20 fire | 97 | Onyx
@@ -127,7 +127,7 @@ A {item:Magic potion(3)} lifts your Magic level for a while. Some prayers help t
 
 ## Kolodion's Trial
 
-Kolodion waits at the Mage Arena in the north of the Wilderness, where other players can attack you. With 60 Magic you can take the trial, alone, in an arena of your own. Only magic hurts Kolodion.
+Kolodion waits at the Mage Arena in the north of the Wilderness. With 60 Magic you can take the trial, alone, in an arena of your own. Only magic hurts Kolodion.
 
 Kolodion fights you in five shapes, one after the other:
 

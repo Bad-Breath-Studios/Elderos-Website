@@ -38,7 +38,7 @@ At level 22, for example, one essence makes three air runes. More runes don't gi
 
 This is the main way to train. A group of players keeps a rift shut by making runes and feeding the Great Guardian. You need 27 Runecraft and a pickaxe. The essence is free.
 
-**To get there**, go through the portal on the grass in front of the Wizards' Tower, south of Draynor Village. It takes you to the Temple of the Eye.
+**To get there**, go through the portal on the grass in front of the Wizards' Tower, west of Draynor Village. It takes you to the Temple of the Eye.
 
 ### How a round goes
 
@@ -110,11 +110,11 @@ All but the small one wear out with use, and then hold less. The Dark Mage in th
 
 The Abyss leads to every altar in the list above except the blood altar. You need your own [[Pure essence]]. [[Chaos Fanatic]], [[Scorpia]] and [[Dagannoth Prime]] drop it.
 
-- **Find the Mage of Zamorak** in the Wilderness, east of the Dark Warriors' Fortress. This is level 8 Wilderness, so other players can attack you. Choose Teleport.
+- **Find the Mage of Zamorak** in the Wilderness, east of the Dark Warriors' Fortress. This is level 8 Wilderness. Choose Teleport.
 - **You arrive with a skull and no Prayer points.** With a skull you lose more if you die, so don't bring anything valuable. The monsters there attack you.
 - **Get past the outer ring.** Mine the rocks, chop the tendrils, burn the boils, distract the eyes or squeeze through the gap. Each uses its own skill, works more often at a higher level, and gives 25 XP. There is also a passage that always works. Bring a pickaxe, an axe or a tinderbox if you plan to use them.
 - **Choose a rift** in the middle. It takes you to that altar.
-- **Teleport home** when you are done.
+- **Teleport home** when you are done. Don't use the portal at the altar: if you came through the Abyss, it leaves you in an empty place outside the kingdom.
 
 ## Combination runes
 

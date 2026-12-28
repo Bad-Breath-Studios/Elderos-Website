@@ -53,6 +53,7 @@ Greater demons | 70 combat | [[Tormented Demon]], [[K'ril Tsutsaroth]]
 Hill giants | 25 combat | [[Cyclops]]
 Kalphites | 15 combat | [[Kalphite Queen]]
 Lesser nagua | 48 Slayer | [[Amoxliatl]]
+Lesser demons | 60 combat | [[Zakl'n Gritch]]
 Monkeys | Nothing | [[Demonic gorilla]]
 Revenants | Nothing | [[Revenant imp]] and all other revenants
 Scorpions | 7 combat | [[Scorpia]]
@@ -63,7 +64,7 @@ Tzhaar | Nothing | [[TzHaar-Hur]], [[TzTok-Jad]] and the Fight Caves
 Zombies | 10 combat | [[Vorkath]]
 :::
 
-No master gives all of these. Many of them are bosses: [[Bosses]] says how to reach them. Revenants, Callisto, Artio, Venenatis, Spindel, Vet'ion, Calvar'ion, Scorpia and the King Black Dragon are in the Wilderness, where other players can attack you.
+No master gives all of these. Many of them are bosses: [[Bosses]] says how to reach them. Revenants, Callisto, Artio, Venenatis, Spindel, Vet'ion, Calvar'ion, Scorpia and the King Black Dragon are in the Wilderness. Other players can't attack you there, but the longer you stay, the harder its monsters hit.
 
 ## Length
 
@@ -124,7 +125,7 @@ Against the Clock | 50 | Beat the time limit | 20%
 Unlock | Points | What it lets you do
 Malevolent masquerade | 800 | Put together a Slayer helmet, with 55 Crafting
 Ring bling | 600 | Craft Slayer rings, with 75 Crafting
-Broader fletching | 600 | Fletch broad arrows and bolts, with 52 Fletching
+Broader fletching | 600 | Fletch broad arrows, with 52 Fletching, and broad bolts, with 55
 :::
 
 A Slayer helmet is made from a black mask, earmuffs, a facemask, a nose peg, a spiny helmet and an enchanted gem. No monster in the world drops a black mask, so the helmet can't be made today: spend your points on something else first.

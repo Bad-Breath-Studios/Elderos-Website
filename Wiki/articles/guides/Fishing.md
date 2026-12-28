@@ -39,7 +39,7 @@ Raw karambwan | 65 | 50 | [[Karambwan vessel]] filled with karambwanji
 Leaping sturgeon | 70 | 80 | [[Barbarian rod]] and bait
 [[Raw shark]] | 76 | 110 | [[Harpoon]]
 [[Raw anglerfish]] | 82 | 120 | [[Fishing rod]] and [[Sandworms]]
-Minnow | 82 | 26.1 each | [[Small fishing net]] and the full angler outfit
+Minnow | 82 | 26.1 a catch | [[Small fishing net]] and the full angler outfit
 [[Raw dark crab]] | 85 | 130 | [[Lobster pot]] and [[Dark fishing bait]]
 :::
 
@@ -60,8 +60,8 @@ Mackerel, cod, bass, shark, minnow | The Fishing Guild's dock
 Monkfish | The main pier at Port Sarim
 Karambwanji, karambwan | Karamja
 Leaping fish | By the Wizards' Tower
-Anglerfish | West of Rellekka
-Dark crab | The Wilderness: by the Resource Area, and near the Chaos Temple. Other players can attack you there
+Anglerfish | South-west of Rellekka
+Dark crab | The Wilderness: by the Resource Area, and west of the Chaos Temple
 :::
 
 ## The Fishing Guild
@@ -99,14 +99,6 @@ A piece of the angler outfit | 50
 
 A [[Golden tench]] is very rare: {rarity} 1/20,000 for each catch. Alry gives 100 pearls for one, if you would rather not keep it.
 
-## Drift nets
-
-Ferryman Sathwood, on Port Sarim's main pier, takes you down to the drift nets. You need Fishing 47 and Hunter 44. It costs 200 coins a day, or 20,000 coins once for good.
-
-Set a [[Drift net]] in each of the two frames, then chase the shoals into them. Each net holds 10 shoals. When you empty a net, it is used up. You get XP in both Fishing and Hunter, and more of it up to level 70.
-
-Weave drift nets from two [[Jute fibre|jute fibres]] on a loom, which needs [[Crafting]] 26. Annette can store them for you.
-
 ## Better gear
 
 - **The angler outfit** gives more Fishing XP: 4% for the [[Angler hat|hat]], 8% for the [[Angler top|top]], 6% for the [[Angler waders|waders]] and 2% for the [[Angler boots|boots]]. That makes 20% for all four.
@@ -125,7 +117,7 @@ Go to Captain Dudi on the pier in Port Sarim and board the ship. There is no lev
 4. When the energy is gone, Tempoross dives. Strike the spirit pools for 30 seconds.
 5. Do it all again. It takes at least three dives to win.
 
-When a wave comes, tie yourself to a mast or a totem. Put out fires with your bucket, and step away from water spouts and lightning. The storm can't kill you: it only costs you fish.
+When a wave comes, tie yourself to a mast or a totem. Put out fires with a bucket of water, and step away from water spouts and lightning. The storm can't kill you: it only costs you fish.
 
 Every 25 points are worth one reward, up to five. You collect them from Captain Dudi. If Tempoross is beaten, everyone gets 10% more Fishing XP for an hour. If it gets away, you still get about half of your rewards.
 

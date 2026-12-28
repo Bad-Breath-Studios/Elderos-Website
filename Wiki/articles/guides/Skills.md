@@ -36,7 +36,7 @@ Skill | How to train it
 :::table
 Skill | How to train it
 {icon:smithing.png} [[Smithing]] | Smelt ore into bars and hammer them into gear at an anvil. The Blast Furnace and the Giants' Foundry (level 15) are under Falador.
-{icon:crafting.png} [[Crafting]] | Make leather, jewellery, pottery and more. The Crafting Guild by Al Kharid needs level 40.
+{icon:crafting.png} [[Crafting]] | Make leather armour, cut gems, shape pottery and more. Al Kharid is the town for it.
 {icon:fletching.png} [[Fletching]] | Carve logs into bows, and make arrows and bolts.
 {icon:cooking.png} [[Cooking]] | Cook food on a fire or a range. The Chef's Guild at Varrock needs level 32.
 {icon:firemaking.png} [[Firemaking]] | Burn logs, or fight the Wintertodt from level 50.

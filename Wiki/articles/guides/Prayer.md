@@ -52,7 +52,7 @@ To light a burner you need 30 [[Firemaking]], a tinderbox and a clean [[Marrenti
 
 ## The Chaos Altar
 
-This altar stands in the Wilderness, west of the Lava Maze. Other players can attack you there, so only bring what you can afford to lose.
+This altar stands in the Wilderness, west of the Lava Maze.
 
 An offering gives 3.5 times the XP of burying, and half of the time the bone isn't used up. Next to it, a druid turns noted bones back into bones for 50 coins each.
 
@@ -89,8 +89,8 @@ Level | Prayer | What it does | One point lasts
 43 | Protect from Melee | Protects you from melee attacks | 3 seconds
 44 | Eagle Eye | 15% Ranged | 3 seconds
 45 | Mystic Might | 15% magic attack and defence, 2% magic damage | 3 seconds
-46 | Retribution | Hurts those near you if you die | 12 seconds
-49 | Redemption | Heals you when you fall below 10% of your hitpoints | 6 seconds
+46 | Retribution | If you die, it hurts the one that killed you, if they stand next to you | 12 seconds
+49 | Redemption | Heals you when you fall below 10% of your hitpoints, but uses up all your Prayer points | 6 seconds
 52 | Smite | A quarter of your damage also comes off the other player's Prayer | 2 seconds
 55 | Preserve | Boosts last 50% longer | 18 seconds
 60 | Chivalry | 20% Defence, 18% Strength, 15% Attack | 1.5 seconds

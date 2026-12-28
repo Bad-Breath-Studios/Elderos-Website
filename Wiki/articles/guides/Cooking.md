@@ -71,7 +71,6 @@ Food | Level | XP | Stops burning
 [[Fish pie]] | 47 | 164 | 74
 [[Admiral pie]] | 70 | 210 | 94
 [[Dragonfruit pie]] | 73 | 220 | Never
-[[Wild pie]] | 85 | 240 | Never
 [[Summer pie]] | 95 | 260 | Never
 :::
 
@@ -139,20 +138,16 @@ Next to the Chef's Guild, Blandebir looks after a big vat. He sells ale yeast fo
 2. Add two [[Barley malt|barley malt]].
 3. Add the flavour for the ale you want.
 4. Add one ale yeast. Now it brews for six hours.
-5. Turn the valve, and fill 8 beer glasses or 2 calquat kegs from the barrel.
-
-For cider, use four buckets of apple mush instead of the water, malt and flavour.
+5. Turn the valve, and fill 8 beer glasses from the barrel.
 
 :::table
 Drink | Level | XP for a full vat
-Cider | 14 | 182
 Dwarven stout | 19 | 215
 Asgarnian ale | 24 | 248
 Greenman's ale | 29 | 281
 Wizard's mind bomb | 34 | 314
 Dragon bitter | 39 | 347
 Moonlight mead | 44 | 380
-Axeman's folly | 49 | 413
 [[Chef's delight]] | 54 | 446
 [[Slayer's respite]] | 59 | 479
 :::

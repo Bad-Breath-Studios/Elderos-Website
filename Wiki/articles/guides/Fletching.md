@@ -35,7 +35,7 @@ The XP is before your XP rate. See [[Game Modes]].
 
 ## Bows
 
-Cut the bow from one log, then add a [[Bow string]]. You spin bow strings from flax with [[Crafting]].
+Cut the bow from one log, then add a [[Bow string]]. Bow strings come from young implings and from the Siege of Elderia below. You can also spin them from flax with [[Crafting]], but flax is hard to find.
 
 :::table
 Bow | Level | XP for cutting | XP for stringing
@@ -95,7 +95,6 @@ You can put gem tips on finished bolts to make them stronger. Cut the tips from 
 :::table
 Bolts | Level | XP for each | Made from
 [[Opal bolts]] | 11 | 1.6 | Bronze bolts
-[[Topaz bolts]] | 48 | 3.9 | Steel bolts
 [[Sapphire bolts]] | 56 | 4.7 | Mithril bolts
 [[Emerald bolts]] | 58 | 5.5 | Mithril bolts
 [[Ruby bolts]] | 63 | 6.3 | Adamant bolts
@@ -122,7 +121,7 @@ Shield | Level | XP
 
 Zorvo's dead gather outside the city, and the archers on the wall need arrows. The whole world fills their armoury, and then everyone defends the wall together.
 
-**Filling the armoury.** Just fletch, anywhere. About 1 in 25 things you make counts for the armoury, and a harder item counts for more. You don't lose anything. The armoury is full at 20,000.
+**Filling the armoury.** Just fletch, anywhere. About 1 in 25 times that you make something, it counts for the armoury, and a harder item counts for more. You don't lose anything. The armoury is full at 20,000.
 
 **Going to the wall.** When it is full, everyone gets a message, and the dead arrive two minutes later. Go to the **Captain of the archers**, just inside the north gate of [[Elderia]], and ask to be taken to the wall. Any Fletching level will do, and you don't need to bring anything. It lasts ten minutes at most. To leave, teleport away.
 
@@ -143,17 +142,17 @@ Things go wrong on the way. Put out fires, free jammed bows and shove climbers o
 
 At the end Zorvo's siege beast comes. Load the great ballista three times to bring it down. Each giant bolt needs a shaft from the javelin crate, a head from the bolt crate and flights from the arrow crate.
 
-The enemy hits the gate all the while. If it falls, the siege is lost.
+The enemy hits the gate all the while. If it falls, or time runs out, the siege is lost.
 
 :::table
 What you do | Points
 Load an archer or the ballista | 3
-Beat a band of enemies together | 3 more for each load
+Beat a band of enemies together | 3 more for everyone who loaded
 Put out a fire or free a bow | 5
 Shove a climber | 2
 :::
 
-**What you get.** Every 12 points are worth one reward, up to five. If the gate falls you get half, and the armoury starts again at half full. Talk to the captain to collect. Most rewards are logs, feathers, tips and bow strings that suit your level. These three are special:
+**What you get.** Every 12 points are worth one reward, up to five. If the siege is lost you get half, and the armoury starts again at half full. Talk to the captain to collect. Most rewards are logs, feathers, tips and bow strings that suit your level. These three are special:
 
 :::table
 Reward | Chance | What it does

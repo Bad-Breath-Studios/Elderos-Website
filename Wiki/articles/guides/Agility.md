@@ -22,7 +22,7 @@ Ardougne | 90 | 889 | 7
 
 The XP is before your XP rate: see [[Game Modes]].
 
-- **Do every obstacle in order.** Most of the XP comes from the last one, and only a whole lap counts.
+- **Do every obstacle in order.** On most courses the last one gives by far the most XP, and only a whole lap can earn you a mark of grace.
 - **You can fall** on every course but Draynor's. You take a little damage, land on the ground, and start the lap again. A higher level makes you fall less.
 - **Each obstacle** gives back 1 to 2% of your run energy.
 
@@ -62,7 +62,7 @@ When you have bought all six pieces, Grace sells you spare ones for coins.
 
 ### Colours
 
-Grace dyes a piece for 15 marks. Each region has its own colour, which you unlock by finishing that region's quest: see [[Quests]]. She can turn a coloured piece plain again for free, but you don't get the marks back.
+Grace dyes a piece for 15 marks. The colour of Lumbridge unlocks when you finish The Silent Bell: see [[Quests]]. She can turn a coloured piece plain again for free, but you don't get the marks back.
 
 ## Stamina potions
 

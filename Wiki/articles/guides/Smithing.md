@@ -101,7 +101,7 @@ Take the ladder in the courtyard in Falador and choose the Blast Furnace. It sme
 - Take your bars from the dispenser. They come out hot: pour a [[Bucket of water]] over them, or wait twelve seconds.
 - It holds up to 28 ores and 254 coal of yours at a time.
 
-The pedals, the pump and the stove each need somebody. If no player is there, dwarves do it, and you pay them from your coffer: 72,000 coins an hour for all three. Each one a player works makes it cheaper and faster for everyone. If you helped yourself, you pay nothing.
+The pedals, the pump and the stove each need somebody. If no player is there, dwarves do it, and you pay them from your coffer: 72,000 coins an hour for all three. Each one a player works makes it cheaper and faster for everyone. While you are helping yourself, you pay nothing.
 
 :::table
 Station | Level | You need

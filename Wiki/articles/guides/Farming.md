@@ -1,6 +1,6 @@
 ---
 title: Farming
-summary: Every crop with its level and XP, where the patches are, the Farming Guild, and Hespori.
+summary: What you can grow, with levels and XP, where the patches are, the Farming Guild, and Hespori.
 ---
 :::infobox Farming
 image: farming.png
@@ -18,8 +18,8 @@ Start with [[Potato seed|potato seeds]] at level 1. Allanna in the Farming Guild
 
 1. **Rake** the weeds out of the patch.
 2. **Add compost** if you have any. You harvest more, and the crop gets sick less often.
-3. **Plant** the seeds with a seed dibber. Allotments and jute take three seeds; other hops take four. The rest take one.
-4. **Come back** when it has grown, and harvest it. You need a spade for vegetables and hops.
+3. **Plant** the seeds with a seed dibber. Allotments take three seeds. The rest take one.
+4. **Come back** when it has grown, and harvest it. You need a spade for vegetables.
 
 Trees start in a plant pot. Put the seed in a pot of earth and water it. When it is a sapling, plant it with a spade.
 
@@ -35,7 +35,7 @@ Compost | Less disease | Farming XP
 :::
 
 - **[[Plant cure]]** heals a sick crop. For trees and bushes, cut the sick part off with secateurs.
-- **Watering** halves the chance of disease for vegetables, flowers and hops.
+- **Watering** halves the chance of disease for vegetables and flowers.
 - **Flowers** guard the vegetables next to them. Marigolds guard potatoes, onions and tomatoes, rosemary guards cabbages, and a white lily guards them all.
 - **A gardener** next to the patch can watch over it for a payment in crops. Then it can't get sick.
 
@@ -73,29 +73,21 @@ Irit | 44 | 43 | 48.5
 Avantoe | 50 | 54.5 | 61.5
 Kwuarm | 56 | 69 | 78
 Snapdragon | 62 | 87.5 | 98.5
-Huasca | 65 | 86.5 | 110
 Cadantine | 67 | 106.5 | 120
 Lantadyme | 73 | 134.5 | 151.5
 Dwarf weed | 79 | 170.5 | 192
 Torstol | 85 | 199.5 | 224.5
 :::
 
-## Flowers and hops
+## Flowers
 
 :::table
-Crop | Level | XP to plant | XP for each harvest
+Flower | Level | XP to plant | XP for each harvest
 Marigold | 2 | 8.5 | 47
-Barley | 3 | 8.5 | 9.5
-Hammerstone hops | 4 | 9 | 10
-Asgarnian hops | 8 | 10.9 | 12
 Rosemary | 11 | 12 | 66.5
-Jute | 13 | 13 | 14.5
-Yanillian hops | 16 | 14.5 | 16
-Krandorian hops | 21 | 17.5 | 19.5
 Nasturtium | 24 | 19.5 | 111
 Woad | 25 | 20.5 | 115.5
 Limpwurt | 26 | 21.5 | 120
-Wildblood hops | 28 | 23 | 26
 White lily | 58 | 42 | 250
 :::
 
@@ -156,13 +148,11 @@ Dragonfruit | 81 | 140 | 17,335 | 70
 Place | Patches
 Ardougne | Two allotments, a flower, a herb
 South-east of Falador | Two allotments, a flower, a herb
-The farm by Elderia | Two allotments, a flower, a herb
 Port Sarim | Two allotments, a flower, a herb
 Prifddinas | Two allotments, a flower, the crystal tree
 Falador park, Taverley and Lumbridge Castle | One tree each
 The Monastery at Edgeville | A bush
 Al Kharid | A cactus
-North-west of the Hunter Guild | Hops
 The Farming Guild | Nearly every kind: see below
 :::
 

@@ -20,7 +20,7 @@ Taverley is the town for this skill. Kaqemeex, in the Stone Circle, explains how
 2. **Add it to a [[Vial of water]].** Now you have an unfinished potion.
 3. **Add the second ingredient.** Now it is done.
 
-Make vials from molten glass with [[Crafting]], and fill them at a tap, a well or a fountain.
+You keep the empty vial when you finish a potion. Fill it again at a tap, a well or a fountain. The [[Hespori]] chest can hold full ones.
 
 Some ingredients must be ground first, with a pestle and mortar. You find one on the shelves in the sorceress's house in Al Kharid.
 
@@ -83,11 +83,9 @@ Antifire potion | 69 | 157.5 | Lantadyme | Dragon scale dust
 [[Magic potion(3)|Magic potion]] | 76 | 172.5 | Lantadyme | [[Potato cactus]]
 [[Zamorak brew(3)|Zamorak brew]] | 78 | 175 | Torstol | [[Jangerberries]]
 Saradomin brew | 81 | 180 | Toadflax | [[Crushed nest]]
-[[Surge potion(3)|Surge potion]] | 81 | 185 | Torstol | [[Demonic tallow]]
-[[Ancient brew(3)|Ancient brew]] | 85 | 190 | Dwarf weed | [[Nihil dust]]
 :::
 
-Eye of newt and dragon scale dust are hard to come by: you get them from [the Great Unicorn](#the-great-unicorn).
+Eye of newt and dragon scale dust are hard to come by: you get them from [the Great Unicorn](#the-great-unicorn). It gives ingredients that suit your level, so eye of newt comes to beginners and dragon scale dust from level 60.
 
 ### Better potions
 
@@ -183,7 +181,7 @@ Night terrors | Rosemary and nasturtium
 
 A wrong brew does no harm. Watch for two things that get in the way: clean the flower beds when they go bad, and drive off the shades that drain the unicorn. At the end, everybody puts any flower in the cauldrons for one last cure.
 
-Each brew you give is worth Herblore XP that suits your level. Every 15 points are worth one reward, up to five, and the keeper has them for you. If the unicorn isn't healed in time, you get about half.
+Each brew you mix gives Herblore XP that suits your level. Every 15 points are worth one reward, up to five, and the keeper has them for you. If time runs out, or the unicorn loses all its life, you get about half.
 
 The rewards are herbs, herb seeds and potion ingredients for your level. Now and then there is a reagent pouch or a pair of prescription goggles.
 
