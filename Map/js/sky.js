@@ -55,7 +55,10 @@ function ring(width, depth, margin) {
     for (const [x, z, quarter] of corners) {
         for (let s = 0; s <= CORNER_STEPS; s++) {
             const angle = (quarter + s / CORNER_STEPS) * Math.PI / 2;
-            points.push([x + Math.cos(angle) * margin, z + Math.sin(angle) * margin]);
+            // inside the world (a negative margin) the corner is square: every step sits on the inset corner
+            const reach = margin < 0 ? Math.SQRT2 * margin : margin;
+            const at = margin < 0 ? (quarter + 0.5) * Math.PI / 2 : angle;
+            points.push([x + Math.cos(at) * reach, z + Math.sin(at) * reach]);
         }
     }
     return points;
@@ -76,9 +79,11 @@ function mistGeometry(width, depth, seaLevel) {
             }
         }
     }
-    const floor = seaLevel + 0.6;
+    const floor = seaLevel + 2;
     // many thin rings, so the haze thickens evenly with no visible steps
-    const FROM = 120, TO = 640, RINGS = 14;
+    // It starts inside the world, over the sea near the border, and is solid just outside it, so the border of
+    // the map squares is never seen. Land stands higher than the mist and shows through.
+    const FROM = -130, TO = 70, RINGS = 16;
     const floors = [];
     for (let i = 0; i <= RINGS; i++) {
         const t = i / RINGS;
