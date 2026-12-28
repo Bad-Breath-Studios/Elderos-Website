@@ -92,6 +92,43 @@ export function createScene(canvas, world, heights, start = null) {
         camera.position.set(x, y + Math.cos(START_POLAR) * d, z + Math.sin(START_POLAR) * d);
     }
 
+    // gliding: the camera eases to a new place, keeping the direction it looks from
+    const GLIDE_MS = 1500;
+    const LONG_JUMP = 260;          // tiles; further than this the camera rises on the way
+    let glide = null;
+    const offset = new THREE.Vector3();
+    const ball = new THREE.Spherical();
+
+    /** Eases the camera to look at a world tile from `distance` tiles away. A drag or scroll stops it. */
+    function glideTo(tileX, tileY, distance, nowMs = performance.now()) {
+        const to = new THREE.Vector3(tileX - world.originTile[0], heightAt(heights, world, tileX, tileY),
+            world.originTile[1] - tileY);
+        offset.copy(camera.position).sub(controls.target);
+        ball.setFromVector3(offset);
+        const travel = to.distanceTo(controls.target);
+        const toRadius = THREE.MathUtils.clamp(distance, MIN_DISTANCE, span * 1.15);
+        glide = {
+            start: nowMs, from: controls.target.clone(), to,
+            fromRadius: ball.radius, toRadius, phi: ball.phi, theta: ball.theta,
+            rise: travel > LONG_JUMP ? Math.min(travel * 0.55, span * 0.5) : 0,
+        };
+    }
+
+    function stepGlide(nowMs) {
+        if (!glide) return;
+        const t = Math.min(1, (nowMs - glide.start) / GLIDE_MS);
+        const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        controls.target.lerpVectors(glide.from, glide.to, eased);
+        const radius = THREE.MathUtils.lerp(glide.fromRadius, glide.toRadius, eased) + Math.sin(Math.PI * t) * glide.rise;
+        ball.set(radius, glide.phi, glide.theta);
+        camera.position.setFromSpherical(ball).add(controls.target);
+        if (t >= 1) {
+            glide = null;
+            controls.dispatchEvent({ type: 'end' });
+        }
+    }
+    controls.addEventListener('start', () => { glide = null; });
+
     function resize() {
         const box = canvas.parentElement.getBoundingClientRect();
         const w = Math.max(1, Math.round(box.width));
@@ -103,13 +140,14 @@ export function createScene(canvas, world, heights, start = null) {
 
     const frameListeners = [];
     function frame(nowMs) {
+        stepGlide(nowMs);
         controls.update();
         for (const listener of frameListeners) listener(nowMs);
         renderer.render(scene, camera);
     }
 
     return {
-        scene, camera, renderer, controls, world, heights, resize, lookAt,
+        scene, camera, renderer, controls, world, heights, resize, lookAt, glideTo,
         farBySquare: new Map(),
         onFrame(listener) { frameListeners.push(listener); },
         start() { resize(); renderer.setAnimationLoop(frame); },

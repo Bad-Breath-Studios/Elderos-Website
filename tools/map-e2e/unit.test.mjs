@@ -91,3 +91,40 @@ test('held squares are dropped when out of range, over the cap, or when the came
     assert.deepEqual(toDrop(grid, middle, 350, held), []);                       // inside the leave margin
     assert.deepEqual(toDrop(grid, middle, 500, held).sort(), ['15_32', '17_34', '18_34']);
 });
+
+// ── search and addresses ──
+import { search } from '../../Map/js/search.js';
+import { formatAddress, placeFromAddress } from '../../Map/js/address.js';
+
+const places = [
+    { id: 'elderia', type: 'kingdom', name: 'Elderia', tile: [1622, 2364] },
+    { id: 'edgeville', type: 'town', name: 'Edgeville', tile: [1856, 2453] },
+    { id: 'bank-bank-1620-2330', type: 'bank', name: 'Bank', tile: [1620, 2330] },
+    { id: 'shop-ellis-1500-2300', type: 'shop', name: 'Ellis', tile: [1500, 2300] },
+    { id: 'warriors-guild', type: 'place', name: "Warriors' Guild", tile: [1686, 2400] },
+];
+
+test('search ranks a name that starts with the text first, and kingdoms before towns', () => {
+    // names that start with the text, then a name that only contains it
+    assert.deepEqual(search(places, 'e').map((m) => m.id),
+        ['elderia', 'edgeville', 'shop-ellis-1500-2300', 'warriors-guild']);
+    assert.deepEqual(search(places, 'guild').map((m) => m.id), ['warriors-guild']);
+    assert.deepEqual(search(places, '  '), []);
+    assert.deepEqual(search(places, 'zzz'), []);
+});
+
+test('search finds a kind by its word, after names', () => {
+    assert.deepEqual(search(places, 'shop', { shop: 'Shop' }).map((m) => m.id), ['shop-ellis-1500-2300']);
+    assert.equal(search(places, 'e', {}, 2).length, 2);
+});
+
+test('an address is a tile or a marker id', () => {
+    assert.equal(formatAddress(1622.4, 2335.6, 39.7), '#1622,2336,40');
+    assert.deepEqual(placeFromAddress('#1622,2336,40', places), { tileX: 1622, tileY: 2336, distance: 40 });
+    const byId = placeFromAddress('#edgeville', places);
+    assert.equal(byId.tileX, 1856);
+    assert.equal(byId.distance, 200);
+    assert.equal(byId.marker.id, 'edgeville');
+    assert.equal(placeFromAddress('#nowhere', places), null);
+    assert.equal(placeFromAddress('', places), null);
+});

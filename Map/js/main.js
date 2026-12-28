@@ -1,7 +1,10 @@
 // World map page: loads the world, shows progress, starts the 3D view, or says plainly why it cannot.
-import { dataBase, loadWorld, parseStart } from './world-data.js';
+import { dataBase, loadWorld } from './world-data.js';
 import { canDraw3d, createScene, addFarPieces } from './scene.js';
 import { createNear } from './near.js';
+import { createMarkers } from './markers.js';
+import { createUi } from './ui.js';
+import { formatAddress, placeFromAddress, viewDistance } from './address.js';
 
 const NOT_PUBLISHED = 'The world map is not open yet. Check back soon.';
 const NO_3D = 'Your browser cannot show 3D graphics, so the map cannot be drawn here. Try another browser or device.';
@@ -20,6 +23,32 @@ function showFailure(message) {
     fail.hidden = false;
 }
 
+/** Marker icons, search, filters, the info box, and an address that follows the camera. */
+function startAtlas(ctx) {
+    let ui = null;
+    const goTo = (marker) => {
+        ctx.glideTo(marker.tile[0], marker.tile[1], viewDistance(marker));
+        ui.showInfo(marker);
+    };
+    const layer = createMarkers(ctx, document.getElementById('map-markers'), ctx.markers, goTo);
+    ui = createUi(ctx.markers, layer, goTo);
+    ctx.onFrame(() => layer.update());
+    if (ctx.startMarker) ui.showInfo(ctx.startMarker);
+
+    ctx.controls.addEventListener('end', () => {
+        const target = ctx.controls.target;
+        const address = formatAddress(target.x + ctx.world.originTile[0], ctx.world.originTile[1] - target.z,
+            ctx.camera.position.distanceTo(target));
+        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${address}`);
+    });
+    window.addEventListener('hashchange', () => {
+        const place = placeFromAddress(window.location.hash, ctx.markers);
+        if (!place) return;
+        ctx.glideTo(place.tileX, place.tileY, place.distance);
+        if (place.marker) ui.showInfo(place.marker);
+    });
+}
+
 async function run() {
     const base = dataBase(window.location);
     if (!base) return showFailure(NOT_PUBLISHED);
@@ -28,7 +57,14 @@ async function run() {
     let ctx;
     try {
         const { world, heights } = await loadWorld(base);
-        ctx = createScene(canvas, world, heights, parseStart(window.location.hash));
+        const version = encodeURIComponent(world.version);
+        const markers = await fetch(`${base}markers.json?v=${version}`)
+            .then((response) => (response.ok ? response.json() : []))
+            .catch(() => []);         // without them the map still shows, with no icons or search
+        const start = placeFromAddress(window.location.hash, markers);
+        ctx = createScene(canvas, world, heights, start);
+        ctx.markers = markers;
+        ctx.startMarker = start?.marker ?? null;
         const result = await addFarPieces(ctx, base, (done, total) => {
             bar.style.width = `${Math.round((done / total) * 100)}%`;
         });
@@ -45,6 +81,7 @@ async function run() {
 
     progress.hidden = true;
     hint.hidden = false;
+    startAtlas(ctx);
     window.addEventListener('resize', ctx.resize);
     ctx.start();
     window.elderosWorldMap = ctx;   // for tests and for looking around in the console

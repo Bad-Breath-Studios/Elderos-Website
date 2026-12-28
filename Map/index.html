@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/shared/shared.css?v=4">
     <link rel="stylesheet" href="/shared/navbar.css?v=18">
-    <link rel="stylesheet" href="css/map.css?v=1">
+    <link rel="stylesheet" href="css/map.css?v=2">
     <script src="/shared/lockdown-check.js?v=7"></script>
 </head>
 <body class="map-page">
@@ -24,6 +24,22 @@
 
     <main id="map-stage" class="map-stage">
         <canvas id="map-canvas" class="map-canvas" aria-label="3D map of the world of Elderos"></canvas>
+        <div id="map-markers" class="map-markers"></div>
+        <div id="map-panel" class="map-panel" hidden>
+            <div class="map-search-row">
+                <input id="map-search" class="map-search" type="search" placeholder="Search the world" autocomplete="off"
+                       spellcheck="false" aria-label="Search the world">
+                <button id="map-filter-toggle" class="map-filter-toggle" type="button" aria-expanded="false"
+                        aria-controls="map-filters">Filters</button>
+            </div>
+            <ul id="map-results" class="map-results" hidden></ul>
+            <div id="map-filters" class="map-filters" hidden></div>
+        </div>
+        <aside id="map-info" class="map-info" hidden>
+            <button id="map-info-close" class="map-info-close" type="button" aria-label="Close">&times;</button>
+            <div id="map-info-name" class="map-info-name"></div>
+            <div id="map-info-kind" class="map-info-kind"></div>
+        </aside>
         <div id="map-progress" class="map-progress" role="status">
             <div class="map-progress-box">
                 <div class="map-progress-title">Loading the world</div>
@@ -41,6 +57,6 @@
 
     <script src="/shared/auth.js?v=31"></script>
     <script src="/shared/navbar.js?v=34"></script>
-    <script type="module" src="js/main.js?v=4"></script>
+    <script type="module" src="js/main.js?v=5"></script>
 </body>
 </html>
