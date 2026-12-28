@@ -132,11 +132,142 @@
         return div.innerHTML;
     }
 
+    // === Game modes ===
+
+    const MODES = [
+        { key: 'normal', name: 'Normal', icon: 'ADVENTURER', line: 'Trade, team up, no limits', points: [
+            'Trade with anyone and use the Marketplace',
+            'Team up for bosses and share the loot',
+            'The full game, with nothing held back',
+        ] },
+        { key: 'ironman', name: 'Ironman', icon: 'IRONMAN', line: 'Earn every item yourself', points: [
+            'No trading and no Marketplace: everything is your own work',
+            'Its own hiscores table',
+            'Its own armour and title to show for it',
+        ] },
+        { key: 'hardcore', name: 'Hardcore', icon: 'HARDCORE_IRONMAN', line: 'Ironman with one life', points: [
+            'Every Ironman rule applies',
+            'You get one life: die, and your Hardcore status is gone',
+            'The hiscores show who has fallen',
+        ] },
+        { key: 'ultimate', name: 'Ultimate', icon: 'ULTIMATE_IRONMAN', line: 'Ironman with no bank', points: [
+            'Every Ironman rule applies',
+            'No bank: what you own is what you carry',
+            'For players who like to plan every trip',
+        ] },
+        { key: 'group', name: 'Group', icon: 'GROUP_IRONMAN', line: 'Ironman with your friends', points: [
+            'A group of 2 to 5 players',
+            'Start together and share what you earn within the group',
+            'Groups are ranked together on their own hiscores',
+        ] },
+        { key: 'perma', name: 'Perma', icon: 'PERMA_IRONMAN', line: 'Death takes everything', points: [
+            'Every Ironman rule applies',
+            'Die, and you lose every tradeable item you own, bank included',
+            'Your account and your levels live on',
+        ] },
+    ];
+
+    function buildModes() {
+        const row = document.getElementById('hm-modes');
+        const box = document.getElementById('hm-mode-box');
+        if (!row || !box) return;
+
+        const show = (mode) => {
+            row.querySelectorAll('.hm-mode').forEach(b => {
+                const on = b.dataset.mode === mode.key;
+                b.setAttribute('aria-selected', String(on));
+                b.tabIndex = on ? 0 : -1;
+            });
+            box.innerHTML = `<h3 class="hm-box-title">${mode.name}</h3><ul>${mode.points.map(p => `<li>${escapeHtml(p)}</li>`).join('')}</ul>`;
+        };
+
+        row.innerHTML = MODES.map(m => `
+            <button type="button" class="hm-mode" role="tab" data-mode="${m.key}">
+                <img src="/shared/sprites/game-ranks/${m.icon}.png" alt="" draggable="false">
+                <b>${m.name}</b><span>${m.line}</span>
+            </button>`).join('');
+        row.addEventListener('click', (e) => {
+            const button = e.target.closest('.hm-mode');
+            if (button) show(MODES.find(m => m.key === button.dataset.mode));
+        });
+        row.addEventListener('keydown', (e) => {
+            if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+            const buttons = [...row.querySelectorAll('.hm-mode')];
+            const at = buttons.indexOf(document.activeElement);
+            if (at < 0) return;
+            e.preventDefault();
+            const next = buttons[(at + (e.key === 'ArrowRight' ? 1 : buttons.length - 1)) % buttons.length];
+            next.focus();
+            next.click();
+        });
+        show(MODES[1]);
+    }
+
+    // === Right now: top players and events. The section stays hidden until the game has something to show ===
+
+    const TOP_MIN_PLAYERS = 5; // a shorter list looks empty
+
+    async function getJson(path) {
+        const res = await fetch(`${API_BASE}${path}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+    }
+
+    function timeLeft(ms) {
+        const minutes = Math.max(1, Math.round(ms / 60000));
+        if (minutes < 60) return `${minutes}m`;
+        const hours = Math.floor(minutes / 60);
+        return hours < 48 ? `${hours}h ${minutes % 60}m` : `${Math.floor(hours / 24)}d`;
+    }
+
+    async function loadTopPlayers() {
+        const data = await getJson(`/api/v1/hiscores?skill=overall&mode=all&rate=all&donator=all&page=1&limit=${TOP_MIN_PLAYERS}`);
+        const players = data.players || [];
+        if (players.length < TOP_MIN_PLAYERS) return false;
+        document.getElementById('hm-top-rows').innerHTML = players.map((p, i) => `
+            <a class="hm-row" href="https://adventurers.elderos.io/${encodeURIComponent(p.username)}" data-page-link="adventurers">
+                <span class="hm-row-n">${i + 1}</span>
+                <span class="hm-row-main">${escapeHtml(p.username)}</span>
+                <span class="hm-row-val">${Number(p.level || 0).toLocaleString()}</span>
+            </a>`).join('');
+        document.getElementById('hm-top').hidden = false;
+        return true;
+    }
+
+    async function loadEvents() {
+        const [active, upcoming] = await Promise.all([
+            getJson('/api/v1/events/active').catch(() => ({})),
+            getJson('/api/v1/events/upcoming?limit=3').catch(() => ({})),
+        ]);
+        const now = Date.now();
+        const rows = [
+            ...(active.events || []).map(e => ({ e, live: true, when: `Ends in ${timeLeft(e.endTime - now)}` })),
+            ...(upcoming.events || []).map(e => ({ e, live: false, when: `In ${timeLeft(e.startTime - now)}` })),
+        ].slice(0, 5);
+        if (!rows.length) return false;
+        document.getElementById('hm-events-rows').innerHTML = rows.map(({ e, live, when }) => `
+            <div class="hm-row">
+                <span class="hm-row-main">${escapeHtml(e.name || e.eventTypeDisplay || 'Event')}<small>${escapeHtml(e.eventTypeDisplay || '')}</small></span>
+                <span class="hm-row-val${live ? ' live' : ''}">${live ? 'Live · ' : ''}${escapeHtml(when)}</span>
+            </div>`).join('');
+        document.getElementById('hm-events').hidden = false;
+        return true;
+    }
+
+    async function loadRightNow() {
+        const section = document.getElementById('hm-live');
+        if (!section) return;
+        const shown = await Promise.all([loadTopPlayers().catch(() => false), loadEvents().catch(() => false)]);
+        if (shown.some(Boolean)) section.hidden = false;
+    }
+
     // === Init ===
 
     function init() {
+        buildModes();
         loadNewsPreview();
         loadLiveStats();
+        loadRightNow();
     }
 
     if (document.readyState === 'loading') {
