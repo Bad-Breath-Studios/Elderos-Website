@@ -45,8 +45,9 @@ export function readSwitches(text) {
 /**
  * @param apply { detail(level settings), markers(on), npcNames(on), dayNight(on) }: each is called once at the
  *              start with the remembered choice and again whenever the visitor changes it
+ * @param time { get(): part of the day 0 to 1, set(part), name(part): word for it }: the time-of-day slider
  */
-export function startSettings(apply) {
+export function startSettings(apply, time) {
     const box = document.getElementById('map-settings');
     const toggle = document.getElementById('map-settings-toggle');
     toggle.addEventListener('click', () => {
@@ -67,6 +68,28 @@ export function startSettings(apply) {
             apply.detail(DETAIL[button.dataset.value]);
         });
     }
+
+    // time of day: dragging sets it; while time passes the slider follows along
+    const slider = document.getElementById('map-time');
+    const timeName = document.getElementById('map-time-name');
+    let dragging = false;
+    function showTime(part) {
+        slider.style.setProperty('--at', `${part * 100}%`);
+        timeName.textContent = time.name(part);
+    }
+    slider.addEventListener('input', () => {
+        const part = Number(slider.value) / 1000;
+        time.set(part);
+        showTime(part);
+    });
+    slider.addEventListener('pointerdown', () => { dragging = true; });
+    window.addEventListener('pointerup', () => { dragging = false; });
+    setInterval(() => {
+        if (dragging || box.hidden) return;
+        slider.value = String(Math.round(time.get() * 1000));
+        showTime(time.get());
+    }, 500);
+    showTime(time.get());
 
     const switches = readSwitches(stored(SWITCH_KEY));
     for (const button of document.querySelectorAll('#map-settings [data-setting]')) {

@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/shared/shared.css?v=4">
     <link rel="stylesheet" href="/shared/navbar.css?v=18">
-    <link rel="stylesheet" href="css/map.css?v=9">
+    <link rel="stylesheet" href="css/map.css?v=10">
     <script src="/shared/lockdown-check.js?v=7"></script>
 </head>
 <body class="map-page">
@@ -53,9 +53,17 @@
                             aria-labelledby="map-set-names"></button>
                 </div>
                 <div class="map-setting">
-                    <span id="map-set-day">Day and night</span>
+                    <span id="map-set-day">Time passes</span>
                     <button type="button" class="map-switch" role="switch" data-setting="dayNight"
                             aria-labelledby="map-set-day"></button>
+                </div>
+                <div class="map-setting map-setting--stack">
+                    <div class="map-setting-line">
+                        <span id="map-set-time">Time of day</span>
+                        <span id="map-time-name" class="map-setting-value"></span>
+                    </div>
+                    <input id="map-time" class="map-slider" type="range" min="0" max="999" value="0"
+                           aria-labelledby="map-set-time">
                 </div>
             </div>
             <div id="map-tours" class="map-box map-tours" hidden>
@@ -98,6 +106,6 @@
 
     <script src="/shared/auth.js?v=31"></script>
     <script src="/shared/navbar.js?v=34"></script>
-    <script type="module" src="js/main.js?v=13"></script>
+    <script type="module" src="js/main.js?v=14"></script>
 </body>
 </html>

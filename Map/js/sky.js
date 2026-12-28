@@ -15,6 +15,18 @@ const LOOKS = {
 const SCHEDULE = [[0, 'day'], [0.4, 'day'], [0.48, 'dusk'], [0.56, 'night'], [0.8, 'night'], [0.88, 'dawn'],
     [0.96, 'day'], [1, 'day']];
 
+/** A word for a part of the day, for the settings slider. */
+export function partName(part) {
+    const p = ((part % 1) + 1) % 1;
+    if (p < 0.1) return 'Morning';
+    if (p < 0.3) return 'Midday';
+    if (p < 0.42) return 'Afternoon';
+    if (p < 0.54) return 'Dusk';
+    if (p < 0.82) return 'Night';
+    if (p < 0.95) return 'Dawn';
+    return 'Morning';
+}
+
 const blend = (a, b, t) => a.map((value, i) => value + (b[i] - value) * t);
 
 /** The look of the sky at a part of the day, 0 to 1 (0 is morning, about 0.68 is midnight). */
@@ -136,10 +148,11 @@ export function createSky(ctx) {
     scene.fog.color = horizon;
 
     let cycle = true;
-    let started = null;
-    let lastPart = -1;
+    let part = 0;               // the time of day, 0 to 1
+    let last = null;
+    let drawn = -1;
 
-    function show(part) {
+    function show() {
         const look = skyAt(part);
         tint.setRGB(...look.tint);
         top.setRGB(...look.top);
@@ -147,24 +160,25 @@ export function createSky(ctx) {
         stars.material.opacity = look.stars;
         stars.visible = look.stars > 0.01;
         sea.material.color.copy(ctx.seaColour).multiply(tint);
+        drawn = part;
     }
-    show(0);
+    show();
 
     return {
         update(nowMs) {
             dome.position.copy(camera.position);
             stars.position.copy(camera.position);
-            started ??= nowMs;
-            const part = cycle ? ((nowMs - started) / DAY_MS) % 1 : 0;
-            if (Math.abs(part - lastPart) < 0.0005) return;     // colours change slowly: a few updates a second
-            lastPart = part;
-            show(part);
+            if (cycle && last !== null) part = (part + (nowMs - last) / DAY_MS) % 1;
+            last = nowMs;
+            if (Math.abs(part - drawn) >= 0.0005) show();       // colours change slowly: a few updates a second
         },
-        /** Off keeps it day. Turning it on starts a new day from the morning. */
-        setCycle(on) {
-            cycle = on;
-            started = null;
-            lastPart = -1;
+        /** On: time passes. Off: it stays the time it is. */
+        setCycle(on) { cycle = on; },
+        /** Jumps to a time of day, 0 to 1. */
+        setPart(value) {
+            part = ((value % 1) + 1) % 1;
+            show();
         },
+        part: () => part,
     };
 }

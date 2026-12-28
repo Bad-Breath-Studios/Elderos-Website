@@ -219,3 +219,14 @@ test('remembered switches: saved true or false wins, anything else is the defaul
     assert.equal(readSwitches('{"npcNames":false,"dayNight":"yes"}').npcNames, false);
     assert.equal(readSwitches('{"npcNames":false,"dayNight":"yes"}').dayNight, true);
 });
+
+import { partName } from '../../Map/js/sky.js';
+
+test('a part of the day has a word', () => {
+    assert.equal(partName(0), 'Morning');
+    assert.equal(partName(0.2), 'Midday');
+    assert.equal(partName(0.48), 'Dusk');
+    assert.equal(partName(0.68), 'Night');
+    assert.equal(partName(0.9), 'Dawn');
+    assert.equal(partName(1.99), 'Morning');
+});

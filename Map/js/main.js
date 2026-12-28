@@ -4,7 +4,7 @@ import { canDraw3d, createScene, addFarPieces } from './scene.js';
 import { createNear } from './near.js';
 import { createMid } from './mid.js';
 import { DETAIL } from './residency.js';
-import { createSky } from './sky.js';
+import { createSky, partName } from './sky.js';
 import { createNames } from './names.js';
 import { readDetail, startSettings } from './settings.js';
 import { createMarkers } from './markers.js';
@@ -51,7 +51,7 @@ function startAtlas(ctx) {
         markers: (on) => layer.setIconsShown(on),
         npcNames: (on) => names.setShown(on),
         dayNight: (on) => ctx.sky.setCycle(on),
-    });
+    }, { get: ctx.sky.part, set: ctx.sky.setPart, name: partName });
     if (ctx.startMarker) ui.showInfo(ctx.startMarker);
 
     let tourStop = null;      // while the camera rests on a tour stop, the address names the stop
