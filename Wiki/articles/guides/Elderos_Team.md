@@ -25,10 +25,10 @@ image: corrovox.png
 Rank: {icon:co-owner.png} Co-owner
 Role: Developer and community manager
 Lives in: United Kingdom
-RSPS experience: Over 10 years as a player, about 5 as a developer
+RSPS experience: Over 10 years as a player, about 3 as a developer
 :::
 
-Corrovox is the co-owner of Elderos, a developer and its community manager. He has played RSPS for over 10 years and has been developing them for about 5. Arigon was the first server he worked on, when he joined Ashpire's team, and he has worked only with Ashpire since.
+Corrovox is the co-owner of Elderos, a developer and its community manager. He has played RSPS for over 10 years and has been developing them for about 3. Arigon was the first server he worked on, when he joined Ashpire's team, and he has worked only with Ashpire since.
 
 ## Chex
 
