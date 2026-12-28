@@ -59,6 +59,9 @@ body { font-family: 'Outfit', sans-serif; }
 .item-link { display: inline-flex; align-items: center; vertical-align: middle; }
 .link-icon { flex: none; width: 36px; height: 32px; margin: -4px 8px -4px 0; } /* no taller than the line of text */
 
+/* --- Small pictures in text: {icon:file.png} --- */
+.wiki-icon { display: inline-block; vertical-align: middle; max-width: 100%; max-height: 28px; margin-right: 4px; image-rendering: pixelated; }
+
 /* --- Info box (right of the intro) --- */
 .infobox {
     float: right; clear: right; width: 300px; margin: 0 0 18px 24px;
@@ -201,6 +204,22 @@ td.rarity { white-space: nowrap; }
 .home-list { list-style: none; margin-left: 0 !important; columns: 2; column-gap: 32px; }
 .home-list li { break-inside: avoid; padding: 4px 0; }
 .home-summary { display: block; color: var(--text-dim); font-size: 0.85rem; }
+
+/* "All pages" under home.md, and its categories. */
+.wiki-content h2.home-all { clear: both; }
+.wiki-content h3.home-category { color: var(--gold); }
+
+/* --- Cards: a grid of links (:::cards) --- */
+.wiki-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 12px; margin: 0 0 18px; }
+.wiki-content a.wiki-card {
+    display: flex; flex-direction: column; gap: 6px; padding: 14px; text-align: center; overflow-wrap: anywhere;
+    background: var(--bg-surface); border: 1px solid var(--border-hover); border-radius: var(--radius-sm); text-decoration: none;
+}
+.wiki-content a.wiki-card:hover { border-color: var(--accent); text-decoration: none; }
+.wiki-content a.wiki-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.card-picture { display: block; align-self: center; max-width: 100%; max-height: 96px; object-fit: contain; }
+.card-title { font-weight: 600; color: var(--accent); }
+.card-text { font-size: 0.85rem; color: var(--text-dim); }
 
 /* --- A to Z index pages --- */
 .index-letters { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }

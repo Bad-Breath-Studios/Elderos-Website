@@ -6,6 +6,7 @@ Articles for wiki.elderos.io. Edited through git only. Built by `Elderos-Deploy/
 
 - `articles/<category>/<Title_with_underscores>.md`: one article. The folder name is the category (`-` shows as a space).
 - `articles/<category>/<Title_with_underscores>/`: that article's pictures and GIFs. Same name as the `.md` file.
+- `home.md` and `home/`: the top of the home page and its pictures. See "Home page".
 - `navboxes/<name>.yaml`: a navigation box (`title`, `pages`), shared by the pages it lists. Every page must exist; this is checked when an article shows the box.
 - `templates/`: the page layout, styles and search script. After a change to `wiki.css` or `wiki.js`, raise its `?v=` in `page.html`.
 - `data/sample.json`: a small stand-in for the game data, used when a build is not given the real export.
@@ -113,6 +114,11 @@ Header one | Header two
 cell | cell
 :::
 
+:::cards
+[[Page title]] | One sentence. | file-in-the-article-folder.png
+[Shown](https://example.com) | One sentence.
+:::
+
 :::navbox name-of-the-yaml-file
 :::
 
@@ -121,11 +127,13 @@ cell | cell
 
 - Put the info box first, the navigation box last.
 - Each block starts with `:::name` and ends with `:::`, both alone on their line. A block can't hold another block.
-- Inside a block only `[[links]]` work: no bold, no Markdown links. For those in a table, use a normal Markdown table.
+- Inside a block only `[[links]]`, `{icon:}` and `{item:}` work: no bold, no Markdown links (except as the target of a
+  card). For those in a table, use a normal Markdown table.
 - A picture is alone on its line, with no title and no spaces in the file name. The caption can hold `[[links]]`.
 - A picture is a `.png`, `.jpg`, `.jpeg`, `.gif` or `.webp` file. Only those the article shows are published; the build
   names the other files of its folder in a note.
-- Blocks and pictures work even inside a code sample, so an article can't show this syntax.
+- Blocks and pictures work even inside a code sample, so an article can't show this syntax. `[[links]]`, `{icon:}` and
+  `{item:}` are left as written there.
 - `:::examine`, `:::drops`, `:::loot`, `:::dropped_by`, `:::found_in`, `:::made_by` and `:::used_in` without a name are about the article's
   `entity:`. A title on `:::infobox` is optional then: it takes the entity's name.
 
@@ -138,6 +146,28 @@ cell | cell
 | `:::found_in Name` | The loot boxes that hold an item. |
 | `:::made_by Name` | How players get an item: the shops that sell it, and how it is made and gathered: materials, tools, place or source, skill, XP, quantity, chance. |
 | `:::used_in Name` | What an item is used for, as a material or as a tool: the product, the skill, the place and the amount used. |
+
+### Icons and items in text
+
+```markdown
+{icon:file-in-the-article-folder.png} Moderator: see {item:Abyssal whip}.
+```
+
+- `{icon:file.png}` is a small picture in the line, at most 28 px high. The file is in the article's own folder, with the
+  same names and kinds as other pictures, and is published like them.
+- `{item:Item name}` is the item's drawn icon (in a build with `--art`) and a link to its page. The item must have a page.
+  The title of its page works too ("Ring (id 5)"), for one of several items of a name.
+- Both work in text, lists, headings, picture captions, Markdown tables, `:::table` cells, info box values (not labels)
+  and `:::cards`. Not in the header, a block's name line or a navigation box file.
+- Inside another link (a `[[link]]`'s shown text, a Markdown link, a card) only `{icon:}` works: `{item:}` is a link itself.
+
+### Cards
+
+`:::cards` is a grid of link cards, one per line: `target | text | picture.png`.
+
+- The target is `[[Page title]]`, `[[Page title|shown]]` or `[Shown](https://...)` to another site. The whole card links there.
+- The text is one plain sentence. It may hold `{icon:}` but no link.
+- The picture is optional. It is in the article's folder and shows at the top of the card, at most 96 px high.
 
 ### The automatic info box
 
@@ -236,6 +266,24 @@ A chance up to 1/2 is written 1/N, above that as a percentage, in every table of
 
 Rarity colours: `Always`, and one or more `per kill` or `per opening`, are blue; a percentage counts as its chance; a chance up to 1/25 green, up to 1/100
 yellow, up to 1/1000 orange, rarer red. Anything else (`Unknown`, other text) stays grey.
+
+## Home page
+
+`home.md`, when there is one, is the top of the home page. It is written like an article: Markdown, every block,
+`[[links]]`, `{icon:}` and `{item:}`, with its pictures in `home/`.
+
+```markdown
+---
+summary: One sentence.
+---
+Welcome. ## and ### work as in an article.
+```
+
+- The header is optional and holds only `summary`, the page's description in link previews. No `title`, no `entity`.
+- Under it the home page lists all pages by category, under "All pages", then "Browse". There is no contents box.
+- It is not an article: it has no page under `/w/` and is not in search or `lookup.json`. It is checked like one, and
+  faults are reported as `home.md:` (header) or `home:`.
+- Without `home.md` the home page is just the lists.
 
 ## Drawn pictures
 
@@ -344,7 +392,13 @@ and `redirects.yaml` are listed first, all of them; the rest is checked once tho
 - A link to a page that does not exist.
 - A Markdown link to a page of this wiki, or one that does not start with `https://`, `http://` or `mailto:`.
 - A Markdown picture from another site.
-- A picture file that is missing or is not a picture, or a picture not alone on its line.
+- A picture file that is missing or is not a picture, or a picture not alone on its line. The same for an `{icon:}` and a
+  card's picture.
+- An `{icon:}` file name with spaces or brackets, or an `{item:}` that is not a listed item with a page.
+- `{item:}` inside another link, or `{icon:}`/`{item:}` in an info box label.
+- A `:::cards` block without lines, a card that is not `target | text | picture.png` (the picture may be left out), a
+  target that is neither a `[[link]]` nor a link to another site, or a link in a card's text.
+- A `home.md` header that is not closed or holds anything but `summary`.
 - An unknown `:::name`, or a line starting with `:::` that is not a block.
 - A block that is not closed.
 - Lines inside `:::drops`, `:::loot`, `:::dropped_by`, `:::found_in`, `:::made_by`, `:::used_in`, `:::examine` or `:::navbox`.
