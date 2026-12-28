@@ -202,14 +202,19 @@ test('mid pieces reach further the further out the camera is, within limits', ()
 import { skyAt } from '../../Map/js/sky.js';
 import { readSwitches, SWITCH_DEFAULTS } from '../../Map/js/settings.js';
 
-test('the sky is plain day in the morning, dark with stars at night, and loops', () => {
-    assert.deepEqual(skyAt(0).tint, [1, 1, 1]);
-    assert.equal(skyAt(0.2).stars, 0);
-    const night = skyAt(0.68);
+test('the sky follows the sun: white light by day, blue and starry at night, and it loops', () => {
+    const noon = skyAt(0.135);
+    assert.ok(noon.altitude > 55 && noon.stars === 0);
+    assert.deepEqual(noon.tint, [1, 1, 1]);
+    assert.equal(skyAt(0).stars, 0);
+    const night = skyAt(0.635);
     assert.equal(night.stars, 1);
+    assert.equal(night.daylight, 0);
     assert.ok(night.tint[0] < 0.7 && night.tint[2] > night.tint[0]);     // darker and bluer than day
-    const dusk = skyAt(0.48);
-    assert.ok(dusk.horizon[0] > dusk.horizon[2]);          // a warm horizon
+    const sunset = skyAt(0.385);
+    assert.ok(Math.abs(sunset.altitude) < 1 && sunset.sun[0] < 0);       // on the horizon, in the west
+    assert.ok(sunset.horizon[0] > sunset.horizon[2]);                    // a warm horizon
+    assert.ok(skyAt(0.885).sun[0] > 0);                                   // it rises in the east
     assert.deepEqual(skyAt(1.2), skyAt(0.2));
 });
 
@@ -224,9 +229,10 @@ import { partName } from '../../Map/js/sky.js';
 
 test('a part of the day has a word', () => {
     assert.equal(partName(0), 'Morning');
-    assert.equal(partName(0.2), 'Midday');
-    assert.equal(partName(0.48), 'Dusk');
-    assert.equal(partName(0.68), 'Night');
-    assert.equal(partName(0.9), 'Dawn');
+    assert.equal(partName(0.135), 'Midday');
+    assert.equal(partName(0.3), 'Afternoon');
+    assert.equal(partName(0.385), 'Dusk');
+    assert.equal(partName(0.635), 'Night');
+    assert.equal(partName(0.885), 'Dawn');
     assert.equal(partName(1.99), 'Morning');
 });

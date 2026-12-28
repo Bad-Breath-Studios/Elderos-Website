@@ -1,48 +1,75 @@
-// The sky around the map: a dome that changes colour through a day, stars at night, mist that closes the world
-// in at its edges, and the one colour everything on the map is tinted with (ctx.tint).
+// The sky around the map: a dome coloured by where the sun stands, the sun and the moon, stars at night, mist that
+// closes the world in at its edges, and the one colour everything on the map is tinted with (ctx.tint).
 import * as THREE from '../vendor/three/three.module.min.js';
 
 export const DAY_MS = 6 * 60 * 1000;       // one full day and night
 
-// tint: what the map's colours are multiplied by; top and horizon: the sky; stars: how visible, 0 to 1
-const LOOKS = {
-    day: { tint: [1, 1, 1], top: [0.25, 0.47, 0.78], horizon: [0.73, 0.83, 0.92], stars: 0 },
-    dusk: { tint: [1, 0.76, 0.6], top: [0.23, 0.22, 0.43], horizon: [0.94, 0.58, 0.35], stars: 0.15 },
-    night: { tint: [0.5, 0.58, 0.86], top: [0.02, 0.035, 0.08], horizon: [0.1, 0.15, 0.27], stars: 1 },
-    dawn: { tint: [0.95, 0.8, 0.76], top: [0.29, 0.36, 0.58], horizon: [0.95, 0.7, 0.55], stars: 0.1 },
+// Sky colours by the height of the sun in degrees, and the way the sky is put together from them (the sun-side
+// horizon, the glow, the disc), follow the day and night sky of the 117 HD plugin. See vendor/117hd-LICENSE.txt.
+const hex = (text) => [1, 3, 5].map((at) => parseInt(text.slice(at, at + 2), 16) / 255);
+const profile = (rows) => rows.map(([altitude, colour]) => [altitude, hex(colour)]);
+const ZENITH = profile([[-30, '#010104'], [-15, '#060D20'], [-12, '#10264D'], [-8, '#284878'], [-3, '#465E8C'],
+    [0, '#645078'], [5, '#788CB4'], [15, '#6496C8'], [30, '#5A91C8'], [50, '#558CC3'], [90, '#5087BE']]);
+const HORIZON = profile([[-30, '#010205'], [-15, '#20100E'], [-12, '#482B30'], [-8, '#785450'], [-3, '#8C5046'],
+    [0, '#DC8250'], [5, '#E6AA78'], [10, '#C8B4A0'], [20, '#AAAFB9'], [30, '#96A5BE'], [50, '#8CA0BE'],
+    [90, '#879BB9']]);
+const SUN_GLOW = profile([[-30, '#000000'], [-18, '#000000'], [-15, '#140704'], [-12, '#32120C'], [-8, '#59271B'],
+    [-5, '#783629'], [-2, '#B45032'], [0, '#FF9650'], [5, '#FFC882'], [15, '#FFE6B4'], [30, '#FFFADC'],
+    [50, '#FFFFF0'], [90, '#FFFFFA']]);
+
+const NOON = 0.135;             // part of the day when the sun is highest; the day starts mid-morning
+const TILT = Math.PI / 6;       // the sun's path leans to the south
+const NIGHT_TINT = [0.5, 0.58, 0.86];
+const LOW_SUN_TINT = [1, 0.8, 0.64];
+const NIGHT_HORIZON = [0.05, 0.08, 0.15];       // the night keeps a little blue, so the land can still be read
+const NIGHT_ZENITH = [0.01, 0.02, 0.05];
+
+const blend = (a, b, t) => a.map((value, i) => value + (b[i] - value) * t);
+const step = (from, to, x) => {
+    const t = Math.min(1, Math.max(0, (x - from) / (to - from)));
+    return t * t * (3 - 2 * t);
 };
-// the day as [part of the day, look]; between two entries the looks blend
-const SCHEDULE = [[0, 'day'], [0.4, 'day'], [0.48, 'dusk'], [0.56, 'night'], [0.8, 'night'], [0.88, 'dawn'],
-    [0.96, 'day'], [1, 'day']];
+
+function at(rows, altitude) {
+    if (altitude <= rows[0][0]) return rows[0][1];
+    for (let i = 0; i + 1 < rows.length; i++) {
+        if (altitude <= rows[i + 1][0]) {
+            return blend(rows[i][1], rows[i + 1][1], (altitude - rows[i][0]) / (rows[i + 1][0] - rows[i][0]));
+        }
+    }
+    return rows[rows.length - 1][1];
+}
+
+/**
+ * The sky at a part of the day, 0 to 1 (0 is mid-morning, 0.135 noon, 0.385 sunset, 0.635 midnight, 0.885 sunrise).
+ * sun: where it stands (x east, y up, z south); altitude: its height in degrees; daylight: 1 by day, 0 in deep
+ * night; tint: what the map's colours are multiplied by; stars: how visible, 0 to 1.
+ */
+export function skyAt(part) {
+    const p = ((part % 1) + 1) % 1;
+    const turn = (p - NOON) * Math.PI * 2;
+    const sun = [-Math.sin(turn), Math.cos(turn) * Math.cos(TILT), Math.cos(turn) * Math.sin(TILT)];
+    const altitude = Math.asin(sun[1]) * 180 / Math.PI;
+    const night = 1 - step(-16, -2, altitude);
+    const byDay = blend(LOW_SUN_TINT, [1, 1, 1], step(2, 26, altitude));
+    return {
+        sun, altitude, rising: p > NOON + 0.5 || p < NOON,
+        daylight: step(-18, 0, altitude),
+        zenith: blend(at(ZENITH, altitude), NIGHT_ZENITH, night * 0.6),
+        horizon: blend(at(HORIZON, altitude), NIGHT_HORIZON, night * 0.8),
+        sunGlow: at(SUN_GLOW, altitude),
+        tint: blend(NIGHT_TINT, byDay, step(-10, 5, altitude)),
+        stars: 1 - step(-14, -4, altitude),
+    };
+}
 
 /** A word for a part of the day, for the settings slider. */
 export function partName(part) {
-    const p = ((part % 1) + 1) % 1;
-    if (p < 0.1) return 'Morning';
-    if (p < 0.3) return 'Midday';
-    if (p < 0.42) return 'Afternoon';
-    if (p < 0.54) return 'Dusk';
-    if (p < 0.82) return 'Night';
-    if (p < 0.95) return 'Dawn';
-    return 'Morning';
-}
-
-const blend = (a, b, t) => a.map((value, i) => value + (b[i] - value) * t);
-
-/** The look of the sky at a part of the day, 0 to 1 (0 is morning, about 0.68 is midnight). */
-export function skyAt(part) {
-    const p = ((part % 1) + 1) % 1;
-    let i = 0;
-    while (i < SCHEDULE.length - 2 && SCHEDULE[i + 1][0] <= p) i++;
-    const [from, fromLook] = SCHEDULE[i];
-    const [to, toLook] = SCHEDULE[i + 1];
-    const t = to === from ? 0 : (p - from) / (to - from);
-    const eased = t * t * (3 - 2 * t);
-    const a = LOOKS[fromLook], b = LOOKS[toLook];
-    return {
-        tint: blend(a.tint, b.tint, eased), top: blend(a.top, b.top, eased),
-        horizon: blend(a.horizon, b.horizon, eased), stars: a.stars + (b.stars - a.stars) * eased,
-    };
+    const sky = skyAt(part);
+    if (sky.altitude > 40) return 'Midday';
+    if (sky.altitude > 8) return sky.rising ? 'Morning' : 'Afternoon';
+    if (sky.altitude > -9) return sky.rising ? 'Dawn' : 'Dusk';
+    return 'Night';
 }
 
 const CORNER_STEPS = 10;
@@ -128,14 +155,54 @@ export function createSky(ctx) {
     const { width, depth, span } = ctx.size;
     const radius = span * 3;
 
-    const top = new THREE.Color();
+    const zenith = new THREE.Color();
     const horizon = new THREE.Color();
-    const dome = new THREE.Mesh(new THREE.SphereGeometry(radius, 32, 16), new THREE.ShaderMaterial({
-        uniforms: { top: { value: top }, horizon: { value: horizon } },
-        vertexShader: 'varying float h; void main() { h = normalize(position).y;'
+    const sunGlow = new THREE.Color();
+    const sunDir = new THREE.Vector3(0, 1, 0);
+    const moonDir = new THREE.Vector3(0, -1, 0);
+    const uniforms = {
+        zenith: { value: zenith }, horizon: { value: horizon }, sunGlow: { value: sunGlow },
+        sunDir: { value: sunDir }, moonDir: { value: moonDir }, daylight: { value: 1 },
+    };
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 24), new THREE.ShaderMaterial({
+        uniforms,
+        vertexShader: 'varying vec3 dir; void main() { dir = position;'
             + ' gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-        fragmentShader: 'uniform vec3 top; uniform vec3 horizon; varying float h;'
-            + ' void main() { gl_FragColor = vec4(mix(horizon, top, pow(clamp(h, 0.0, 1.0), 0.55)), 1.0); }',
+        fragmentShader: `
+            uniform vec3 zenith; uniform vec3 horizon; uniform vec3 sunGlow;
+            uniform vec3 sunDir; uniform vec3 moonDir; uniform float daylight;
+            varying vec3 dir;
+            void main() {
+                vec3 v = normalize(dir);
+                float flatLen = length(v.xz);
+                vec3 viewFlat = flatLen > 1e-4 ? vec3(v.x, 0.0, v.z) / flatLen : vec3(0.0);
+                vec3 sunFlat = normalize(vec3(sunDir.x, 0.0, sunDir.z) + vec3(1e-5, 0.0, 0.0));
+                // the horizon is brighter and warmer on the sun's side; straight up there is no side
+                float facing = dot(viewFlat, sunFlat) * smoothstep(0.0, 0.35, flatLen);
+                float sunSide = smoothstep(0.0, 1.0, (facing + 1.0) * 0.5);
+                float upBlend = smoothstep(-0.1, 0.7, v.y);
+                float height = clamp(sunDir.y, 0.0, 1.0);
+                vec3 darkSide = mix(zenith * mix(0.7, 1.0, smoothstep(0.0, 0.34, height)), horizon,
+                    smoothstep(0.0, 0.64, height));
+                vec3 low = mix(zenith, mix(darkSide, horizon, sunSide), daylight);
+                vec3 colour = mix(low, zenith, upBlend);
+                // scattered sunlight; after sunset it stays at the horizon
+                vec3 glowDir = normalize(vec3(sunDir.x, max(0.0, sunDir.y), sunDir.z));
+                float s = max(dot(v, glowDir), 0.0);
+                float s2 = s * s, s8 = s2 * s2 * s2 * s2, s32 = s8 * s8 * s8 * s8, s128 = s32 * s32 * s32 * s32;
+                colour += sunGlow * (s128 * 0.4 + s32 * 0.25 + s8 * 0.15 + s2 * s * sqrt(s) * 0.08);
+                // the sun's disc, gone once it is under the horizon
+                float sunUp = smoothstep(-0.07, -0.01, sunDir.y) * smoothstep(-0.09, 0.04, v.y + 0.08);
+                colour += sunGlow * 1.2 * smoothstep(0.99925, 0.99955, dot(v, sunDir)) * sunUp;
+                // the moon: a pale disc with a soft halo, only in the dark
+                float m = max(dot(v, moonDir), 0.0);
+                float moonUp = smoothstep(-0.07, -0.01, moonDir.y) * smoothstep(-0.09, 0.04, v.y + 0.08)
+                    * (1.0 - daylight);
+                float m64 = pow(m, 64.0);
+                colour = mix(colour, vec3(0.86, 0.9, 1.0), smoothstep(0.99955, 0.9997, m) * moonUp);
+                colour += vec3(0.25, 0.33, 0.55) * (m64 * m64 * 0.35 + m64 * 0.06) * moonUp;
+                gl_FragColor = vec4(colour, 1.0);
+            }`,
         side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
     }));
     dome.renderOrder = -10;
@@ -188,8 +255,13 @@ export function createSky(ctx) {
     function show() {
         const look = skyAt(part);
         tint.setRGB(...look.tint);
-        top.setRGB(...look.top);
+        zenith.setRGB(...look.zenith);
         horizon.setRGB(...look.horizon);
+        sunGlow.setRGB(...look.sunGlow);
+        sunDir.set(...look.sun);
+        moonDir.set(-look.sun[0], -look.sun[1] * 0.9 + 0.12, -look.sun[2]).normalize();    // roughly opposite the sun
+        uniforms.daylight.value = look.daylight;
+        ctx.night = 1 - look.daylight;
         stars.material.opacity = look.stars;
         stars.visible = look.stars > 0.01;
         sea.material.color.copy(ctx.seaColour).multiply(tint);

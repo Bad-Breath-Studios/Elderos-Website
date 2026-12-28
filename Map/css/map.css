@@ -849,8 +849,8 @@
     margin: 0;
     border: 1px solid #6b5327;
     border-radius: 4px;
-    /* the day itself: blue day, orange dusk, dark night, pink dawn */
-    background: linear-gradient(90deg, #7fb2e6 0%, #7fb2e6 38%, #f0975a 48%, #131c33 57%, #131c33 79%, #f2b48c 88%, #7fb2e6 97%);
+    /* the day itself: blue day, sunset at 38.5%, dark night, sunrise at 88.5% */
+    background: linear-gradient(90deg, #7fb2e6 0%, #7fb2e6 30%, #f0975a 38.5%, #131c33 46%, #131c33 81%, #f2b48c 88.5%, #7fb2e6 96%);
     cursor: pointer;
 }
 

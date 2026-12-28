@@ -52,7 +52,7 @@ function startAtlas(ctx) {
         markers: (on) => layer.setIconsShown(on),
         npcNames: (on) => names.setShown(on),
         dayNight: (on) => ctx.sky.setCycle(on),
-    }, { get: ctx.sky.part, set: ctx.sky.setPart, name: partName });
+    }, { get: ctx.sky.part, set: ctx.sky.setPart, name: partName }, ctx.heldTime ? { dayNight: false } : {});
     if (ctx.startMarker) ui.showInfo(ctx.startMarker);
 
     let tourStop = null;      // while the camera rests on a tour stop, the address names the stop
@@ -105,6 +105,11 @@ async function run() {
         ctx.markers = markers;
         ctx.sky = createSky(ctx);
         ctx.onFrame((nowMs) => ctx.sky.update(nowMs));
+        // ?time=0.4 opens the map at that part of the day and keeps it there (0 mid-morning, 0.385 sunset,
+        // 0.635 midnight), so a link to a night view shows night
+        const time = Number(new URLSearchParams(window.location.search).get('time'));
+        ctx.heldTime = time > 0 && time < 1;
+        if (ctx.heldTime) ctx.sky.setPart(time);
         ctx.tours = await fetch(`${base}tour.json?v=${version}`)
             .then((response) => (response.ok ? response.json() : { tours: [] }))
             .then((file) => (Array.isArray(file.tours) ? file.tours : []))

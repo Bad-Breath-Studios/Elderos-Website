@@ -45,9 +45,10 @@ export function readSwitches(text) {
 /**
  * @param apply { detail(level settings), placeNames(on), markers(on), npcNames(on), dayNight(on) }: each is called once at the
  *              start with the remembered choice and again whenever the visitor changes it
+ * @param forNow switches to start this visit with instead of the remembered ones (not stored)
  * @param time { get(): part of the day 0 to 1, set(part), name(part): word for it }: the time-of-day slider
  */
-export function startSettings(apply, time) {
+export function startSettings(apply, time, forNow = {}) {
     const box = document.getElementById('map-settings');
     const toggle = document.getElementById('map-settings-toggle');
     toggle.addEventListener('click', () => {
@@ -91,7 +92,7 @@ export function startSettings(apply, time) {
     }, 500);
     showTime(time.get());
 
-    const switches = readSwitches(stored(SWITCH_KEY));
+    const switches = { ...readSwitches(stored(SWITCH_KEY)), ...forNow };
     for (const button of document.querySelectorAll('#map-settings [data-setting]')) {
         const key = button.dataset.setting;
         button.setAttribute('aria-checked', String(switches[key]));
