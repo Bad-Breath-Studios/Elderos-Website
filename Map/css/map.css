@@ -13,6 +13,10 @@
     bottom: 0;
     background: #0b1a2a;
 }
+/* Behind the team's secret link the page has no navbar. */
+.map-bare .map-stage {
+    top: 0;
+}
 
 .map-canvas {
     display: block;

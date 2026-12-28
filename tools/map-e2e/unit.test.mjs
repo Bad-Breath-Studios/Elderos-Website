@@ -38,6 +38,10 @@ test('data base is local only on localhost', () => {
     assert.equal(dataBase({ hostname: '127.0.0.1', search: '?data=local' }), '/data/');
     assert.equal(dataBase({ hostname: 'map.elderos.io', search: '?data=local' }), null);
     assert.equal(dataBase({ hostname: 'localhost', search: '' }), null);
+    const token = 'ab'.repeat(20);
+    assert.equal(dataBase({ hostname: 'cdn.elderos.io', search: '', pathname: `/world/${token}/` }), 'data/');
+    assert.equal(dataBase({ hostname: 'cdn.elderos.io', search: '', pathname: `/world/${token}/x/` }), null);
+    assert.equal(dataBase({ hostname: 'cdn.elderos.io', search: '', pathname: '/world/short/' }), null);
 });
 
 test('start position comes from a tile fragment only', () => {
