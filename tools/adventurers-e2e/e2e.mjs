@@ -2,7 +2,7 @@
 // usage: node tools/adventurers-e2e/e2e.mjs [chrome.exe]     (PYTHON=<python> when "py" / "python3" is not the one to use)
 // Starts serve.py on port 8733 and its own Chrome, and stops both. Prints PASS or FAIL per check; exits 1 on a failure.
 import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -201,6 +201,31 @@ async function run() {
     await choose(0, '');
     same(await evaluate(`document.querySelector('select[data-slot="1"] option[value="totalLevel"]').disabled`), false);
     await press('Escape');
+  });
+  await check('a slot opens its own menu: taken stats are off, Escape closes only the menu, a click picks', async () => {
+    await openEditor();
+    const MENU = `document.querySelector('.ed-dd-menu')`;
+    await evaluate(`document.querySelector('[data-group="showcase"]').scrollIntoView()`);
+    await click('select[data-slot="1"] ~ .ed-dd-btn');
+    ok(await evaluate(`!!${MENU}`), 'no menu');
+    ok(await evaluate(`(() => { const m = ${MENU}.getBoundingClientRect(), b = document.querySelector('.ed-body').getBoundingClientRect(); return m.top >= b.top && m.bottom <= b.bottom && m.left >= b.left && m.right <= b.right; })()`), 'the menu is cut off');
+    same(await evaluate(`getComputedStyle(document.querySelector('select[data-slot="1"]')).display`), 'none', 'the browser\'s own select');
+    same(await evaluate(`${MENU}.querySelector('[data-value="totalLevel"]').disabled`), true, 'a taken stat');
+    same(await evaluate(`[...${MENU}.querySelectorAll('.ed-dd-head')].map(h => h.textContent).slice(0, 2).join()`), 'Stats,Skills');
+    if (process.env.SHOT) {
+      const shot = await send('Page.captureScreenshot', { format: 'png', clip: { x: 800, y: 0, width: 480, height: 900, scale: 1.3 } });
+      writeFileSync(process.env.SHOT, Buffer.from(shot.result.data, 'base64'));
+    }
+    await press('Escape');
+    ok(!(await evaluate(`!!${MENU}`)) && await isOpen(), 'Escape did not close just the menu');
+    same(await evaluate(`document.activeElement.className`), 'ed-dd-btn');
+    await press('Enter');
+    const value = await evaluate(`(() => { const o = ${MENU}.querySelector('.ed-dd-opt:not(:disabled):not(.active)[data-value^="skill:"]'); o.click(); return o.dataset.value; })()`);
+    ok(!(await evaluate(`!!${MENU}`)), 'the menu stayed');
+    same(await evaluate(`document.querySelector('select[data-slot="1"]').value`), value);
+    same(await evaluate(`(() => { const s = document.querySelector('select[data-slot="1"]'); return s.parentElement.querySelector('.ed-dd-text').textContent === s.selectedOptions[0].text; })()`), true, 'the button names the pick');
+    await press('Escape');
+    ok(!(await isOpen()), 'the panel stayed');
   });
 
   // ---- refusals: nothing is lost, the panel stays ----

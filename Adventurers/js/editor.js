@@ -79,6 +79,7 @@ const ProfileEditor = (() => {
         root.querySelectorAll('.ps-particles').forEach(box => ProfileStyleView.fill(box, ProfileStyleView.HEADER_PARTICLES));
         dressSamples();
         lockTakenStats();
+        nameSlots();
         stopUnseenMotion();
         fadeJump();
 
@@ -283,18 +284,113 @@ const ProfileEditor = (() => {
             <div class="ed-slots">${slots.join('')}</div>`;
     }
 
+    // The <select> holds the choice and stays out of sight; the button and its menu are what the player uses,
+    // because a browser draws its own list and arrow for a <select>, in its own colours.
+    const CHEVRON = '<svg class="ed-dd-chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const CHECK = '<svg class="ed-dd-check" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 6.5 5 9l4.5-5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
     function slot(index, picked) {
         return `
-            <label class="ed-slot">
-                <span class="ed-slot-n">${index + 1}<span class="ed-sr"> showcase slot</span></span>
-                <select data-slot="${index}">
+            <div class="ed-slot ed-dd">
+                <span class="ed-slot-n" aria-hidden="true">${index + 1}</span>
+                <select data-slot="${index}" hidden tabindex="-1">
                     <option value="">Empty</option>
                     ${statGroups(picked).map(([label, options]) => `
                     <optgroup label="${label}">
                         ${options.map(o => `<option value="${escapeHtml(o.key)}" ${o.key === picked ? 'selected' : ''}>${escapeHtml(o.label)}</option>`).join('')}
                     </optgroup>`).join('')}
                 </select>
-            </label>`;
+                <button type="button" class="ed-dd-btn" data-do="slot" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="ed-dd-text"></span>${CHEVRON}
+                </button>
+            </div>`;
+    }
+
+    // Each button says what its <select> holds
+    function nameSlots() {
+        open.root.querySelectorAll('.ed-dd').forEach(dd => {
+            const select = dd.querySelector('select');
+            const text = select.selectedOptions[0] ? select.selectedOptions[0].text : 'Empty';
+            dd.querySelector('.ed-dd-text').textContent = text;
+            dd.classList.toggle('ed-dd-empty', !select.value);
+            dd.querySelector('.ed-dd-btn').setAttribute('aria-label', `Showcase slot ${Number(select.dataset.slot) + 1}: ${text}`);
+        });
+    }
+
+    function closeMenu(focusButton) {
+        const dd = open && open.root.querySelector('.ed-dd.ed-dd-open');
+        if (!dd) return false;
+        dd.querySelector('.ed-dd-menu').remove();
+        dd.classList.remove('ed-dd-open', 'ed-dd-up');
+        const button = dd.querySelector('.ed-dd-btn');
+        button.setAttribute('aria-expanded', 'false');
+        if (focusButton) button.focus();
+        return true;
+    }
+
+    function openMenu(dd) {
+        closeMenu(false);
+        const select = dd.querySelector('select');
+        const item = o => `<button type="button" class="ed-dd-opt${o.selected ? ' active' : ''}" role="option" aria-selected="${o.selected}" data-value="${escapeHtml(o.value)}"${o.disabled ? ' disabled title="Already in another slot"' : ''}><span>${escapeHtml(o.text)}</span>${CHECK}</button>`;
+        const menu = document.createElement('div');
+        menu.className = 'ed-dd-menu';
+        menu.setAttribute('role', 'listbox');
+        menu.innerHTML = [...select.children].map(node => node.tagName === 'OPTGROUP'
+            ? `<div class="ed-dd-group" role="group" aria-label="${escapeHtml(node.label)}"><div class="ed-dd-head" aria-hidden="true">${escapeHtml(node.label)}</div>${[...node.children].map(item).join('')}</div>`
+            : item(node)).join('');
+        dd.appendChild(menu);
+        dd.classList.add('ed-dd-open');
+        dd.querySelector('.ed-dd-btn').setAttribute('aria-expanded', 'true');
+
+        // Upwards when it does not fit below and there is more room above; never taller than the room it has
+        const body = open.root.querySelector('.ed-body').getBoundingClientRect();
+        const box = dd.getBoundingClientRect();
+        const below = body.bottom - box.bottom, above = box.top - body.top;
+        const up = below < menu.offsetHeight + 14 && above > below;
+        dd.classList.toggle('ed-dd-up', up);
+        menu.style.maxHeight = `${Math.max(120, Math.min(300, (up ? above : below) - 14))}px`;
+
+        const picked = menu.querySelector('.ed-dd-opt.active');
+        if (picked) menu.scrollTop = picked.offsetTop - menu.clientHeight / 2 + picked.offsetHeight / 2;
+        return menu;
+    }
+
+    function chooseOption(option) {
+        const dd = option.closest('.ed-dd');
+        const select = dd.querySelector('select');
+        const changed = select.value !== option.dataset.value;
+        closeMenu(true);
+        if (!changed) return;
+        select.value = option.dataset.value;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    // Arrow keys, Home, End and letters in an open menu; an arrow on the button opens it. True when the key was used.
+    function menuKey(e) {
+        const dd = document.activeElement && document.activeElement.closest ? document.activeElement.closest('.ed-dd') : null;
+        if (!dd || !open.root.contains(dd)) return false;
+        const isOpen = dd.classList.contains('ed-dd-open');
+        const letter = e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey;
+        if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key) && !(letter && isOpen)) return false;
+        e.preventDefault();
+        const menu = isOpen ? dd.querySelector('.ed-dd-menu') : openMenu(dd);
+        const options = [...menu.querySelectorAll('.ed-dd-opt:not(:disabled)')];
+        if (!options.length) return true;
+        const at = options.indexOf(document.activeElement);
+        let next;
+        if (letter) {
+            const starts = o => o.textContent.trim().toLowerCase().startsWith(e.key.toLowerCase());
+            next = options.findIndex((o, i) => i > at && starts(o));
+            if (next < 0) next = options.findIndex(starts);
+            if (next < 0) return true;
+        } else if (!isOpen || at < 0) {
+            next = Math.max(0, options.findIndex(o => o.classList.contains('active')));
+        } else {
+            next = e.key === 'Home' ? 0 : e.key === 'End' ? options.length - 1
+                : Math.max(0, Math.min(options.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1)));
+        }
+        options[next].focus();
+        return true;
     }
 
     function lockedSlot(index) {
@@ -329,6 +425,14 @@ const ProfileEditor = (() => {
     function onClick(e) {
         if (e.target.classList.contains('ed-backdrop')) { cancel(); return; }
         const button = e.target.closest('button');
+        if (button && button.classList.contains('ed-dd-opt')) { chooseOption(button); return; }
+        if (button && button.dataset.do === 'slot') {
+            const dd = button.closest('.ed-dd');
+            if (dd.classList.contains('ed-dd-open')) closeMenu(false);
+            else openMenu(dd);
+            return;
+        }
+        if (!e.target.closest('.ed-dd-menu')) closeMenu(false);
         if (!button) return;
         if (button.dataset.kind) pick(button);
         else if (button.dataset.jump) reveal(`[data-group="${button.dataset.jump}"]`);
@@ -354,6 +458,7 @@ const ProfileEditor = (() => {
         ProfileModel.changeStat(open.draft, index, e.target.value);
         open.showcaseShown = true;
         lockTakenStats();
+        nameSlots();
         showDraft();
         if (ProfileModel.parseTab(window.location.hash) !== 'overview') window.location.hash = 'overview'; // where the stats are
     }
@@ -396,11 +501,14 @@ const ProfileEditor = (() => {
 
     function onKey(e) {
         if (loginWindowOpen()) return; // it is on top and has its own keys
+        if (menuKey(e)) return;
         if (e.key === 'Escape') {
             e.preventDefault();
+            if (closeMenu(true)) return;
             if (open.panel.hidden) setPreview(false);
             else cancel();
         } else if (e.key === 'Tab') {
+            closeMenu(true);
             const stops = [...open.root.querySelectorAll('button, a[href], select')].filter(usableNow);
             const at = stops.indexOf(document.activeElement);
             const last = stops.length - 1;

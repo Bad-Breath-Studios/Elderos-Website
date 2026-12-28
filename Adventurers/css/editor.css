@@ -110,14 +110,39 @@
 
 /* ── Showcase slots ─────────────────────────────────────────── */
 .ed-slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.ed-slot { display: flex; align-items: stretch; min-width: 0; min-height: 42px; border-radius: 8px; border: 1px solid var(--ed-line); background: var(--bg-elevated); overflow: hidden; }
+.ed-slot { position: relative; display: flex; align-items: stretch; min-width: 0; min-height: 42px; border-radius: 8px; border: 1px solid var(--ed-line); background: var(--bg-elevated); transition: border-color 150ms, box-shadow 150ms; }
+.ed-slot-locked { overflow: hidden; }
 .ed-slot:not(.ed-slot-locked):hover { border-color: rgba(255,255,255,0.32); }
-.ed-slot:focus-within { border-color: var(--accent); }
-.ed-slot-n { display: flex; align-items: center; justify-content: center; flex: 0 0 28px; font: 600 12px 'JetBrains Mono', monospace; color: var(--ed-soft); background: rgba(255,255,255,0.05); }
-.ed-slot select { flex: 1; min-width: 0; padding: 0 6px; border: none; background: transparent; font-size: 14px; text-overflow: ellipsis; color-scheme: dark; }
-.ed-slot select:focus-visible { outline-offset: -2px; }
-.ed-slot option, .ed-slot optgroup { background: var(--bg-elevated); color: var(--ed-text); }
-.ed-slot option:disabled { color: rgba(255,255,255,0.35); }
+.ed-slot.ed-dd:focus-within, .ed-slot.ed-dd-open { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft, rgba(249,115,22,0.12)); }
+.ed-slot-n { display: flex; align-items: center; justify-content: center; flex: 0 0 28px; border-radius: 7px 0 0 7px; font: 600 12px 'JetBrains Mono', monospace; color: var(--ed-soft); background: rgba(255,255,255,0.05); }
+
+/* The slot's own dropdown (the <select> behind it is hidden) */
+.ed-dd-btn { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px; border: none; border-radius: 0 7px 7px 0; background: transparent; font-size: 14px; font-weight: 500; text-align: left; }
+.ed .ed-dd-btn:focus-visible { outline: none; } /* the slot shows the focus */
+.ed-dd-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-dd-empty .ed-dd-text { color: var(--ed-soft); font-weight: 400; }
+.ed-dd-chevron { flex-shrink: 0; color: var(--ed-soft); transition: transform 180ms ease, color 150ms; }
+.ed-dd-btn:hover .ed-dd-chevron { color: var(--ed-text); }
+.ed-dd-open .ed-dd-chevron { color: var(--accent); transform: rotate(180deg); }
+.ed-dd-menu {
+    position: absolute; z-index: 5; top: calc(100% + 6px); left: -1px; width: max(100% + 2px, 236px); max-height: 300px; overflow-y: auto; overscroll-behavior: contain; padding: 4px;
+    border: 1px solid rgba(255,255,255,0.16); border-radius: 10px; background: var(--bg-elevated); box-shadow: 0 14px 36px rgba(0,0,0,0.65);
+    scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.22) transparent; animation: ed-dd-in 140ms ease-out;
+}
+.ed-slots > :nth-child(even) .ed-dd-menu { left: auto; right: -1px; }
+.ed-dd-up .ed-dd-menu { top: auto; bottom: calc(100% + 6px); }
+.ed-dd-menu::-webkit-scrollbar { width: 6px; }
+.ed-dd-menu::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 3px; }
+.ed-dd-head { padding: 9px 10px 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.5); }
+.ed-dd-group + .ed-dd-group, .ed-dd-opt + .ed-dd-group { margin-top: 4px; border-top: 1px solid var(--ed-line); }
+.ed-dd-opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 7px 10px; border: none; border-radius: 6px; background: transparent; font-size: 14px; text-align: left; color: var(--ed-soft); transition: background 120ms, color 120ms; }
+.ed-dd-opt span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-dd-opt:hover:not(:disabled), .ed .ed-dd-opt:focus-visible { outline: none; background: rgba(255,255,255,0.08); color: var(--ed-text); }
+.ed-dd-opt.active { background: rgba(249,115,22,0.14); color: var(--accent); }
+.ed-dd-opt:disabled { color: rgba(255,255,255,0.3); cursor: not-allowed; }
+.ed-dd-check { flex-shrink: 0; visibility: hidden; }
+.ed-dd-opt.active .ed-dd-check { visibility: visible; }
+@keyframes ed-dd-in { from { opacity: 0; transform: translateY(-4px); } }
 .ed-slot .ed-lock { flex: 1; margin: 0; border-top: none; border-left: 1px solid var(--rank-border); }
 
 /* ── Bottom bar ─────────────────────────────────────────────── */
@@ -155,18 +180,20 @@
     .ed-foot { padding: 12px 16px; }
     .ed-btn { padding: 11px 16px; }
     .ed-slot { min-height: 46px; }
-    .ed-slot select { font-size: 16px; } /* smaller text makes phones zoom in */
+    .ed-dd-opt { padding: 10px; }
     .ed-is-open { overflow: hidden; }
     .ed-is-open:has(.ed-previewing) { overflow: auto; }
 }
 @media (max-width: 420px) {
     .ed-swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ed-slots { grid-template-columns: 1fr; gap: 8px; }
+    .ed-slots > :nth-child(n) .ed-dd-menu { left: -1px; right: auto; width: calc(100% + 2px); }
     .ed-swatches { gap: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .ed-panel { animation: none; }
+    .ed-panel, .ed-dd-menu { animation: none; }
+    .ed-dd-chevron { transition: none; }
     /* Effects stand still in their swatch, so there is something to choose by */
     .ed-sample .ps-particles i { animation: none !important; opacity: 0.9 !important; top: var(--y) !important; bottom: auto !important; }
 }
