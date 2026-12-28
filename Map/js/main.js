@@ -3,7 +3,10 @@ import { dataBase, loadWorld } from './world-data.js';
 import { canDraw3d, createScene, addFarPieces } from './scene.js';
 import { createNear } from './near.js';
 import { createMid } from './mid.js';
-import { DETAIL, pickDetail } from './residency.js';
+import { DETAIL } from './residency.js';
+import { createSky } from './sky.js';
+import { createNames } from './names.js';
+import { readDetail, startSettings } from './settings.js';
 import { createMarkers } from './markers.js';
 import { createUi } from './ui.js';
 import { createTourPanel, stopView, tourAddress, tourStart } from './tour.js';
@@ -26,38 +29,7 @@ function showFailure(message) {
     fail.hidden = false;
 }
 
-const DETAIL_KEY = 'elderos.map.detail';
-
-function readDetail() {
-    let stored = null;
-    try {
-        stored = localStorage.getItem(DETAIL_KEY);
-    } catch {
-        // storage is closed: use the default for this device
-    }
-    return pickDetail(stored, {
-        touch: navigator.maxTouchPoints > 0,
-        screenWidth: window.screen.width,
-        screenHeight: window.screen.height,
-    });
-}
-
-/** The detail choice in the filter list: changes what is held at once, and is remembered. */
-function startDetailChoice(ctx) {
-    const select = document.getElementById('map-detail');
-    select.value = readDetail();
-    select.addEventListener('change', () => {
-        ctx.near.setSettings(DETAIL[select.value]);
-        ctx.mid.setMaxHeld(DETAIL[select.value].midHeld);
-        try {
-            localStorage.setItem(DETAIL_KEY, select.value);
-        } catch {
-            // the choice still holds for this visit
-        }
-    });
-}
-
-/** Marker icons, search, filters, the info box, and an address that follows the camera. */
+/** Marker icons, search, settings, the info box, and an address that follows the camera. */
 function startAtlas(ctx) {
     let ui = null;
     const goTo = (marker) => {
@@ -69,6 +41,17 @@ function startAtlas(ctx) {
     const layer = createMarkers(ctx, document.getElementById('map-markers'), ctx.markers, goTo);
     ui = createUi(ctx.markers, layer, goTo);
     ctx.onFrame(() => layer.update());
+    const names = createNames(ctx, document.getElementById('map-markers'), ctx.near);
+    ctx.onFrame((nowMs) => names.update(nowMs));
+    startSettings({
+        detail(level) {
+            ctx.near.setSettings(level);
+            ctx.mid.setMaxHeld(level.midHeld);
+        },
+        markers: (on) => layer.setIconsShown(on),
+        npcNames: (on) => names.setShown(on),
+        dayNight: (on) => ctx.sky.setCycle(on),
+    });
     if (ctx.startMarker) ui.showInfo(ctx.startMarker);
 
     let tourStop = null;      // while the camera rests on a tour stop, the address names the stop
@@ -119,6 +102,8 @@ async function run() {
         const start = placeFromAddress(window.location.hash, markers);
         ctx = createScene(canvas, world, heights, start);
         ctx.markers = markers;
+        ctx.sky = createSky(ctx);
+        ctx.onFrame((nowMs) => ctx.sky.update(nowMs));
         ctx.tours = await fetch(`${base}tour.json?v=${version}`)
             .then((response) => (response.ok ? response.json() : { tours: [] }))
             .then((file) => (Array.isArray(file.tours) ? file.tours : []))
@@ -144,7 +129,6 @@ async function run() {
     progress.hidden = true;
     hint.hidden = false;
     startAtlas(ctx);
-    startDetailChoice(ctx);
     window.addEventListener('resize', ctx.resize);
     ctx.start();
     window.elderosWorldMap = ctx;   // for tests and for looking around in the console

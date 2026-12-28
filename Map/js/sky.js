@@ -1,0 +1,170 @@
+// The sky around the map: a dome that changes colour through a day, stars at night, mist that closes the world
+// in at its edges, and the one colour everything on the map is tinted with (ctx.tint).
+import * as THREE from '../vendor/three/three.module.min.js';
+
+export const DAY_MS = 6 * 60 * 1000;       // one full day and night
+
+// tint: what the map's colours are multiplied by; top and horizon: the sky; stars: how visible, 0 to 1
+const LOOKS = {
+    day: { tint: [1, 1, 1], top: [0.25, 0.47, 0.78], horizon: [0.73, 0.83, 0.92], stars: 0 },
+    dusk: { tint: [1, 0.76, 0.6], top: [0.23, 0.22, 0.43], horizon: [0.94, 0.58, 0.35], stars: 0.15 },
+    night: { tint: [0.5, 0.58, 0.86], top: [0.02, 0.035, 0.08], horizon: [0.1, 0.15, 0.27], stars: 1 },
+    dawn: { tint: [0.95, 0.8, 0.76], top: [0.29, 0.36, 0.58], horizon: [0.95, 0.7, 0.55], stars: 0.1 },
+};
+// the day as [part of the day, look]; between two entries the looks blend
+const SCHEDULE = [[0, 'day'], [0.4, 'day'], [0.48, 'dusk'], [0.56, 'night'], [0.8, 'night'], [0.88, 'dawn'],
+    [0.96, 'day'], [1, 'day']];
+
+const blend = (a, b, t) => a.map((value, i) => value + (b[i] - value) * t);
+
+/** The look of the sky at a part of the day, 0 to 1 (0 is morning, about 0.68 is midnight). */
+export function skyAt(part) {
+    const p = ((part % 1) + 1) % 1;
+    let i = 0;
+    while (i < SCHEDULE.length - 2 && SCHEDULE[i + 1][0] <= p) i++;
+    const [from, fromLook] = SCHEDULE[i];
+    const [to, toLook] = SCHEDULE[i + 1];
+    const t = to === from ? 0 : (p - from) / (to - from);
+    const eased = t * t * (3 - 2 * t);
+    const a = LOOKS[fromLook], b = LOOKS[toLook];
+    return {
+        tint: blend(a.tint, b.tint, eased), top: blend(a.top, b.top, eased),
+        horizon: blend(a.horizon, b.horizon, eased), stars: a.stars + (b.stars - a.stars) * eased,
+    };
+}
+
+const CORNER_STEPS = 10;
+
+/** Points of a rounded rectangle `margin` tiles outside the world, going round once: [x, z] pairs. */
+function ring(width, depth, margin) {
+    const points = [];
+    // x runs 0 to width, z runs -depth to 0; each corner is rounded with a quarter circle
+    const corners = [[width, 0, 0], [0, 0, 1], [0, -depth, 2], [width, -depth, 3]];    // x, z, quarter turn
+    for (const [x, z, quarter] of corners) {
+        for (let s = 0; s <= CORNER_STEPS; s++) {
+            const angle = (quarter + s / CORNER_STEPS) * Math.PI / 2;
+            points.push([x + Math.cos(angle) * margin, z + Math.sin(angle) * margin]);
+        }
+    }
+    return points;
+}
+
+/** Mist lying on the sea around the world, thickening outwards into the sky's horizon colour, so the map ends in haze and not in nothing. */
+function mistGeometry(width, depth, seaLevel) {
+    const positions = [];
+    const colours = [];
+    function strip(a, b, ya, yb, alphaA, alphaB) {       // a, b: rings with the same number of points
+        for (let i = 0; i < a.length; i++) {
+            const j = (i + 1) % a.length;
+            const quad = [[a[i], ya, alphaA], [a[j], ya, alphaA], [b[j], yb, alphaB],
+                [a[i], ya, alphaA], [b[j], yb, alphaB], [b[i], yb, alphaB]];
+            for (const [[x, z], y, alpha] of quad) {
+                positions.push(x, y, z);
+                colours.push(1, 1, 1, alpha);
+            }
+        }
+    }
+    const floor = seaLevel + 0.6;
+    // many thin rings, so the haze thickens evenly with no visible steps
+    const FROM = 120, TO = 640, RINGS = 14;
+    const floors = [];
+    for (let i = 0; i <= RINGS; i++) {
+        const t = i / RINGS;
+        floors.push([FROM + (TO - FROM) * t, t * t * (3 - 2 * t)]);
+    }
+    floors.push([9000, 1]);
+    for (let i = 0; i + 1 < floors.length; i++) {
+        strip(ring(width, depth, floors[i][0]), ring(width, depth, floors[i + 1][0]), floor, floor,
+            floors[i][1], floors[i + 1][1]);
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colours, 4));
+    return geometry;
+}
+
+/**
+ * @param ctx the scene; reads ctx.tint, ctx.sea, ctx.seaColour, ctx.size
+ * @returns {{ update(nowMs): void, setCycle(on): void }}
+ */
+export function createSky(ctx) {
+    const { scene, camera, tint, sea } = ctx;
+    const { width, depth, span } = ctx.size;
+    const radius = span * 3;
+
+    const top = new THREE.Color();
+    const horizon = new THREE.Color();
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(radius, 32, 16), new THREE.ShaderMaterial({
+        uniforms: { top: { value: top }, horizon: { value: horizon } },
+        vertexShader: 'varying float h; void main() { h = normalize(position).y;'
+            + ' gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: 'uniform vec3 top; uniform vec3 horizon; varying float h;'
+            + ' void main() { gl_FragColor = vec4(mix(horizon, top, pow(clamp(h, 0.0, 1.0), 0.55)), 1.0); }',
+        side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
+    }));
+    dome.renderOrder = -10;
+    dome.frustumCulled = false;
+    scene.add(dome);
+
+    const starPoints = [];
+    let seed = 7;
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;     // the same sky on every visit
+    for (let i = 0; i < 700; i++) {
+        const turn = random() * Math.PI * 2;
+        const up = 0.08 + random() * 0.92;
+        const flat = Math.sqrt(1 - up * up);
+        starPoints.push(Math.cos(turn) * flat * radius * 0.95, up * radius * 0.95, Math.sin(turn) * flat * radius * 0.95);
+    }
+    const starGeometry = new THREE.BufferGeometry();
+    starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starPoints, 3));
+    const stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({
+        color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0,
+        depthWrite: false, depthTest: false, fog: false,
+    }));
+    stars.renderOrder = -9;
+    stars.frustumCulled = false;
+    scene.add(stars);
+
+    const mist = new THREE.Mesh(mistGeometry(width, depth, sea.position.y), new THREE.MeshBasicMaterial({
+        vertexColors: true, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide,
+    }));
+    mist.material.color = horizon;
+    mist.renderOrder = 5;
+    mist.frustumCulled = false;
+    scene.add(mist);
+    scene.background = horizon;
+    scene.fog.color = horizon;
+
+    let cycle = true;
+    let started = null;
+    let lastPart = -1;
+
+    function show(part) {
+        const look = skyAt(part);
+        tint.setRGB(...look.tint);
+        top.setRGB(...look.top);
+        horizon.setRGB(...look.horizon);
+        stars.material.opacity = look.stars;
+        stars.visible = look.stars > 0.01;
+        sea.material.color.copy(ctx.seaColour).multiply(tint);
+    }
+    show(0);
+
+    return {
+        update(nowMs) {
+            dome.position.copy(camera.position);
+            stars.position.copy(camera.position);
+            started ??= nowMs;
+            const part = cycle ? ((nowMs - started) / DAY_MS) % 1 : 0;
+            if (Math.abs(part - lastPart) < 0.0005) return;     // colours change slowly: a few updates a second
+            lastPart = part;
+            show(part);
+        },
+        /** Off keeps it day. Turning it on starts a new day from the morning. */
+        setCycle(on) {
+            cycle = on;
+            started = null;
+            lastPart = -1;
+        },
+    };
+}

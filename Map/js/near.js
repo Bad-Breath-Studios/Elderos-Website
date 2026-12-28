@@ -32,6 +32,7 @@ export function createNear(ctx, base, textureInfo, startSettings = DEFAULT_SETTI
     // Ground shows its top only. Objects show both sides of every face, as the game and the map editor draw them.
     const flatGround = new THREE.MeshBasicMaterial({ vertexColors: true });
     const flatObject = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
+    flatGround.color = flatObject.color = ctx.tint;       // the time of day
     const textured = new Map();        // "<texture id>|<ground or object>" -> material
     const images = new Map();          // texture id -> texture
     const sliding = [];                // { texture, direction, speed }
@@ -64,6 +65,7 @@ export function createNear(ctx, base, textureInfo, startSettings = DEFAULT_SETTI
                 vertexColors: true, map: imageFor(id), alphaTest: ALPHA_CUT,
                 side: ground ? THREE.FrontSide : THREE.DoubleSide,
             });
+            material.color = ctx.tint;
             textured.set(key, material);
         }
         return material;
@@ -178,6 +180,10 @@ export function createNear(ctx, base, textureInfo, startSettings = DEFAULT_SETTI
             }
         },
         setUpperVisible(mode) { upperMode = mode; },
+        /** Every animated object and NPC placed right now. */
+        *liveGroups() {
+            for (const piece of pieces.values()) yield* piece.liveGroups;
+        },
         /** Changes how much is held (a detail level). Squares already shown are reloaded to match. */
         setSettings(next) {
             const liveChanged = (next.live === false) !== (settings.live === false);

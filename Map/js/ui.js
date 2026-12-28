@@ -1,25 +1,6 @@
-// The map's panel: search box with results, the filter switches, and the info box for a picked place.
+// The map's panel: search box with results, and the info box for a picked place.
 import { search } from './search.js';
-import { KINDS, kindLabels } from './markers.js';
-
-const FILTER_KEY = 'elderos.map.hiddenKinds';
-
-function readHidden() {
-    try {
-        const stored = JSON.parse(localStorage.getItem(FILTER_KEY) || '[]');
-        return new Set(Array.isArray(stored) ? stored.filter((kind) => typeof kind === 'string') : []);
-    } catch {
-        return new Set();
-    }
-}
-
-function writeHidden(hidden) {
-    try {
-        localStorage.setItem(FILTER_KEY, JSON.stringify([...hidden]));
-    } catch {
-        // private mode or storage full: the switches still work for this visit
-    }
-}
+import { kindLabels } from './markers.js';
 
 /**
  * @param markerLayer from createMarkers
@@ -30,8 +11,6 @@ export function createUi(markers, markerLayer, goTo) {
     const panel = document.getElementById('map-panel');
     const input = document.getElementById('map-search');
     const results = document.getElementById('map-results');
-    const filters = document.getElementById('map-filters');
-    const filterToggle = document.getElementById('map-filter-toggle');
     const info = document.getElementById('map-info');
     const infoName = document.getElementById('map-info-name');
     const infoKind = document.getElementById('map-info-kind');
@@ -86,34 +65,6 @@ export function createUi(markers, markerLayer, goTo) {
             results.hidden = true;
             input.blur();
         }
-    });
-
-    // filter switches
-    const hidden = readHidden();
-    for (const kind of markerLayer.kindsPresent()) {
-        const row = document.createElement('label');
-        row.className = 'map-filter';
-        const box = document.createElement('input');
-        box.type = 'checkbox';
-        box.checked = !hidden.has(kind);
-        const dot = document.createElement('span');
-        dot.className = `map-filter-dot map-marker--${kind}`;
-        const text = document.createElement('span');
-        text.textContent = KINDS[kind].label;
-        row.append(box, dot, text);
-        box.addEventListener('change', () => {
-            if (box.checked) hidden.delete(kind);
-            else hidden.add(kind);
-            markerLayer.setKindShown(kind, box.checked);
-            writeHidden(hidden);
-        });
-        markerLayer.setKindShown(kind, box.checked);
-        filters.append(row);
-    }
-    filterToggle.addEventListener('click', () => {
-        const open = filters.hidden;
-        filters.hidden = !open;
-        filterToggle.setAttribute('aria-expanded', String(open));
     });
 
     panel.hidden = false;

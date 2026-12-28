@@ -38,6 +38,12 @@ export function createLive(base, version, materialFor) {
             if (!parts.has(texture)) parts.set(texture, []);
             parts.get(texture)[node.userData.frame ?? 0] = node.geometry;
         });
+        let height = 0;                // of the first pose, in tiles: where a name goes
+        for (const frames of parts.values()) {
+            const first = frames.find(Boolean);
+            first.computeBoundingBox();
+            height = Math.max(height, first.boundingBox.max.y * UNIT);
+        }
         const ticks = gltf.scene.userData.ticks ?? [1];
         const ends = [];
         let total = 0;
@@ -46,7 +52,7 @@ export function createLive(base, version, materialFor) {
             ends.push(total);
         }
         return { parts: [...parts.entries()].map(([texture, frames]) => ({ texture, frames })),
-            ends, total, frame: 0, meshes: new Set() };
+            ends, total, height, frame: 0, meshes: new Set() };
     }
 
     function frameAt(model, nowMs) {
@@ -72,7 +78,7 @@ export function createLive(base, version, materialFor) {
                 const group = new THREE.Group();
                 group.position.set(entry.x, entry.y, entry.z);
                 group.scale.setScalar(UNIT);
-                group.userData = { level: entry.level, model };
+                group.userData = { level: entry.level, model, name: entry.name ?? null, height: model.height };
                 for (const part of model.parts) {
                     const frames = part.frames;
                     const mesh = new THREE.Mesh(frames[Math.min(model.frame, frames.length - 1)],

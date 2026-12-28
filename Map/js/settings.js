@@ -1,0 +1,83 @@
+// The Settings box: how much detail to draw and a few switches. Every choice is remembered on this device.
+import { DETAIL, pickDetail } from './residency.js';
+
+const DETAIL_KEY = 'elderos.map.detail';
+const SWITCH_KEY = 'elderos.map.settings';
+export const SWITCH_DEFAULTS = { markers: true, npcNames: true, dayNight: true };
+
+function stored(key) {
+    try {
+        return localStorage.getItem(key);
+    } catch {
+        return null;        // storage is closed: defaults apply
+    }
+}
+
+function store(key, value) {
+    try {
+        localStorage.setItem(key, value);
+    } catch {
+        // the choice still holds for this visit
+    }
+}
+
+/** The detail level to start with: the remembered one, else by device. */
+export function readDetail() {
+    return pickDetail(stored(DETAIL_KEY), {
+        touch: navigator.maxTouchPoints > 0,
+        screenWidth: window.screen.width,
+        screenHeight: window.screen.height,
+    });
+}
+
+/** The remembered switches over the defaults; anything that is not true or false is ignored. */
+export function readSwitches(text) {
+    const out = { ...SWITCH_DEFAULTS };
+    try {
+        const saved = JSON.parse(text || '{}');
+        for (const key of Object.keys(out)) if (typeof saved?.[key] === 'boolean') out[key] = saved[key];
+    } catch {
+        // not ours or damaged: defaults
+    }
+    return out;
+}
+
+/**
+ * @param apply { detail(level settings), markers(on), npcNames(on), dayNight(on) }: each is called once at the
+ *              start with the remembered choice and again whenever the visitor changes it
+ */
+export function startSettings(apply) {
+    const box = document.getElementById('map-settings');
+    const toggle = document.getElementById('map-settings-toggle');
+    toggle.addEventListener('click', () => {
+        const open = box.hidden;
+        box.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+    });
+
+    const levels = [...document.querySelectorAll('#map-detail [data-value]')];
+    function showDetail(value) {
+        for (const button of levels) button.setAttribute('aria-checked', String(button.dataset.value === value));
+    }
+    showDetail(readDetail());
+    for (const button of levels) {
+        button.addEventListener('click', () => {
+            showDetail(button.dataset.value);
+            store(DETAIL_KEY, button.dataset.value);
+            apply.detail(DETAIL[button.dataset.value]);
+        });
+    }
+
+    const switches = readSwitches(stored(SWITCH_KEY));
+    for (const button of document.querySelectorAll('#map-settings [data-setting]')) {
+        const key = button.dataset.setting;
+        button.setAttribute('aria-checked', String(switches[key]));
+        apply[key](switches[key]);
+        button.addEventListener('click', () => {
+            switches[key] = !switches[key];
+            button.setAttribute('aria-checked', String(switches[key]));
+            store(SWITCH_KEY, JSON.stringify(switches));
+            apply[key](switches[key]);
+        });
+    }
+}

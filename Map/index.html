@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/shared/shared.css?v=4">
     <link rel="stylesheet" href="/shared/navbar.css?v=18">
-    <link rel="stylesheet" href="css/map.css?v=8">
+    <link rel="stylesheet" href="css/map.css?v=9">
     <script src="/shared/lockdown-check.js?v=7"></script>
 </head>
 <body class="map-page">
@@ -29,19 +29,34 @@
             <div class="map-search-row">
                 <input id="map-search" class="map-search" type="search" placeholder="Search the world" autocomplete="off"
                        spellcheck="false" aria-label="Search the world">
-                <button id="map-filter-toggle" class="map-filter-toggle" type="button" aria-expanded="false"
-                        aria-controls="map-filters">Filters</button>
+                <button id="map-settings-toggle" class="map-filter-toggle" type="button" aria-expanded="false"
+                        aria-controls="map-settings">Settings</button>
             </div>
             <ul id="map-results" class="map-box map-results" hidden></ul>
-            <div id="map-filters" class="map-box map-filters" hidden>
-                <label class="map-detail">
+            <div id="map-settings" class="map-box map-settings" hidden>
+                <div class="map-setting">
                     <span>Detail</span>
-                    <select id="map-detail" class="map-detail-select">
-                        <option value="low">Low</option>
-                        <option value="medium">Medium</option>
-                        <option value="high">High</option>
-                    </select>
-                </label>
+                    <div id="map-detail" class="map-seg" role="radiogroup" aria-label="Detail">
+                        <button type="button" role="radio" data-value="low">Low</button>
+                        <button type="button" role="radio" data-value="medium">Medium</button>
+                        <button type="button" role="radio" data-value="high">High</button>
+                    </div>
+                </div>
+                <div class="map-setting">
+                    <span id="map-set-markers">Map markers</span>
+                    <button type="button" class="map-switch" role="switch" data-setting="markers"
+                            aria-labelledby="map-set-markers"></button>
+                </div>
+                <div class="map-setting">
+                    <span id="map-set-names">NPC names</span>
+                    <button type="button" class="map-switch" role="switch" data-setting="npcNames"
+                            aria-labelledby="map-set-names"></button>
+                </div>
+                <div class="map-setting">
+                    <span id="map-set-day">Day and night</span>
+                    <button type="button" class="map-switch" role="switch" data-setting="dayNight"
+                            aria-labelledby="map-set-day"></button>
+                </div>
             </div>
             <div id="map-tours" class="map-box map-tours" hidden>
                 <button id="map-tours-toggle" class="map-box-head" type="button" aria-expanded="true"
@@ -83,6 +98,6 @@
 
     <script src="/shared/auth.js?v=31"></script>
     <script src="/shared/navbar.js?v=34"></script>
-    <script type="module" src="js/main.js?v=12"></script>
+    <script type="module" src="js/main.js?v=13"></script>
 </body>
 </html>

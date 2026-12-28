@@ -228,8 +228,7 @@
     border-color: var(--accent);
 }
 
-.map-results,
-.map-filters {
+.map-results {
     margin: 0;
     padding: 4px;
     list-style: none;
@@ -238,7 +237,6 @@
 }
 
 .map-results[hidden],
-.map-filters[hidden],
 .map-panel[hidden],
 .map-info[hidden] {
     display: none;
@@ -273,20 +271,6 @@
 .map-result-kind {
     font-size: 0.72rem;
     color: var(--text-dim);
-}
-
-.map-filter {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 5px 8px;
-    font-size: 0.85rem;
-    color: var(--text);
-    cursor: pointer;
-}
-
-.map-filter input {
-    accent-color: var(--accent);
 }
 
 /* ── Info box ── */
@@ -464,28 +448,6 @@
     display: none;
 }
 
-.map-detail {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 5px 8px 8px;
-    margin-bottom: 4px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    font-size: 0.85rem;
-    color: var(--text);
-}
-
-.map-detail-select {
-    height: 28px;
-    padding: 0 6px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 3px;
-    background: var(--bg-input);
-    color: var(--text);
-    font: inherit;
-    font-size: 0.85rem;
-}
 
 
 /* ── The shared box look: warm dark panel, bronze edge with a light inner line, gold corner marks ── */
@@ -743,5 +705,120 @@
 .map-tour-button[hidden],
 .map-tour[hidden],
 .map-info[hidden] {
+    display: none;
+}
+
+
+/* ── Settings ── */
+.map-settings {
+    padding: 6px 10px;
+}
+
+.map-settings[hidden] {
+    display: none;
+}
+
+.map-setting {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 40px;
+    font-size: 0.88rem;
+    color: var(--text);
+}
+
+.map-setting + .map-setting {
+    border-top: 1px solid rgba(255, 214, 140, 0.1);
+}
+
+.map-seg {
+    display: flex;
+    border: 1px solid #6b5327;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.map-seg button {
+    height: 26px;
+    padding: 0 10px;
+    border: 0;
+    background: rgba(0, 0, 0, 0.35);
+    color: #b9ae9a;
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.map-seg button + button {
+    border-left: 1px solid #6b5327;
+}
+
+.map-seg button:hover {
+    color: var(--text);
+}
+
+.map-seg button[aria-checked="true"] {
+    background: linear-gradient(180deg, #ffcf5c, #e0a11a);
+    color: #1a0d04;
+}
+
+.map-switch {
+    position: relative;
+    flex: none;
+    width: 40px;
+    height: 20px;
+    padding: 0;
+    border: 1px solid #6b5327;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.5);
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.map-switch::after {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #8d8372;
+    transition: transform 0.15s, background 0.15s;
+}
+
+.map-switch[aria-checked="true"] {
+    border-color: var(--gold);
+    background: rgba(251, 191, 36, 0.25);
+}
+
+.map-switch[aria-checked="true"]::after {
+    transform: translateX(20px);
+    background: var(--gold);
+}
+
+.map-switch:focus-visible,
+.map-seg button:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 1px;
+}
+
+/* ── Names over NPCs ── */
+.map-npc-name {
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: #ffff00;
+    font-size: 0.74rem;
+    font-weight: 600;
+    text-shadow: 1px 1px 0 #000, -1px 0 0 #000, 0 -1px 0 #000;
+    white-space: nowrap;
+    pointer-events: none;
+    will-change: transform;
+}
+
+.map-npc-name[hidden] {
     display: none;
 }

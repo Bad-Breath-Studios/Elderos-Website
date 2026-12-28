@@ -89,6 +89,14 @@ export function createMarkers(ctx, container, markers, onPick) {
                 }
             }
         },
+        /** Shows or hides every icon marker (banks, shops, ...). Place names always show. */
+        setIconsShown(shown) {
+            for (const kind of Object.keys(KINDS)) {
+                if (KINDS[kind].name) continue;
+                if (shown) hidden.delete(kind);
+                else hidden.add(kind);
+            }
+        },
         setKindShown(kind, shown) {
             if (shown) hidden.delete(kind);
             else hidden.add(kind);

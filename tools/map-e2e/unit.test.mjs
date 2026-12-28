@@ -197,3 +197,25 @@ test('mid pieces reach further the further out the camera is, within limits', ()
     assert.equal(midSettings(600, 40).maxHeld, 40);
     assert.ok(midSettings(600, 40).keepRadius > midSettings(600, 40).loadRadius);
 });
+
+// ── sky and settings ──
+import { skyAt } from '../../Map/js/sky.js';
+import { readSwitches, SWITCH_DEFAULTS } from '../../Map/js/settings.js';
+
+test('the sky is plain day in the morning, dark with stars at night, and loops', () => {
+    assert.deepEqual(skyAt(0).tint, [1, 1, 1]);
+    assert.equal(skyAt(0.2).stars, 0);
+    const night = skyAt(0.68);
+    assert.equal(night.stars, 1);
+    assert.ok(night.tint[0] < 0.7 && night.tint[2] > night.tint[0]);     // darker and bluer than day
+    const dusk = skyAt(0.48);
+    assert.ok(dusk.horizon[0] > dusk.horizon[2]);          // a warm horizon
+    assert.deepEqual(skyAt(1.2), skyAt(0.2));
+});
+
+test('remembered switches: saved true or false wins, anything else is the default', () => {
+    assert.deepEqual(readSwitches(null), SWITCH_DEFAULTS);
+    assert.deepEqual(readSwitches('not json'), SWITCH_DEFAULTS);
+    assert.equal(readSwitches('{"npcNames":false,"dayNight":"yes"}').npcNames, false);
+    assert.equal(readSwitches('{"npcNames":false,"dayNight":"yes"}').dayNight, true);
+});

@@ -4,7 +4,6 @@ import { OrbitControls } from '../vendor/three/OrbitControls.js';
 import { GLTFLoader } from '../vendor/three/GLTFLoader.js';
 import { squareOrigin, heightAt } from './world-data.js';
 
-const SKY = 0x0b1a2a;
 const SEA = 0x4f5a72;            // average colour of the baked sea
 const SEA_DROP = 1;              // the plane sits under the baked sea, so the two never flicker
 const SQUARE_TILES = 64;
@@ -47,12 +46,14 @@ export function createScene(canvas, world, heights, start = null) {
     const centre = new THREE.Vector3(widthTiles / 2, 0, -depthTiles / 2);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(SKY);
-    scene.fog = new THREE.Fog(SKY, span * 1.6, span * 4);
+    scene.fog = new THREE.Fog(0x000000, span * 1.6, span * 4);      // the sky gives it its colour
+    // everything on the map is multiplied by this one colour (the time of day); materials share the object
+    const tint = new THREE.Color(1, 1, 1);
+    const seaColour = new THREE.Color(world.seaColour ?? SEA);
 
     const sea = new THREE.Mesh(
         new THREE.PlaneGeometry(widthTiles + SEA_MARGIN, depthTiles + SEA_MARGIN),
-        new THREE.MeshBasicMaterial({ color: world.seaColour ?? SEA }));
+        new THREE.MeshBasicMaterial({ color: seaColour.clone() }));
     sea.rotation.x = -Math.PI / 2;
     sea.position.set(centre.x, (world.seaLevel ?? 0) - SEA_DROP, centre.z);
     scene.add(sea);
@@ -208,7 +209,8 @@ export function createScene(canvas, world, heights, start = null) {
     }
 
     return {
-        scene, camera, renderer, controls, world, heights, resize, lookAt, glideTo, stopRest,
+        scene, camera, renderer, controls, world, heights, resize, lookAt, glideTo, stopRest, tint, sea, seaColour,
+        size: { width: widthTiles, depth: depthTiles, span },
         farBySquare: new Map(),
         onFrame(listener) { frameListeners.push(listener); },
         start() { resize(); renderer.setAnimationLoop(frame); },
@@ -242,6 +244,7 @@ export async function addFarPieces(ctx, base, onProgress) {
                 const origin = squareOrigin(world, sx, sy);
                 gltf.scene.position.set(origin.x, 0, origin.z);
                 gltf.scene.traverse((node) => {
+                    if (node.isMesh) node.material.color = ctx.tint;
                     if (!node.isMesh || !node.material.map) return;
                     node.material.map.anisotropy = anisotropy;
                     node.material.map.colorSpace = THREE.NoColorSpace;
