@@ -47,7 +47,7 @@ function startAtlas(ctx) {
     const names = createNames(ctx, document.getElementById('map-markers'), ctx.near);
     ctx.onFrame((nowMs) => names.update(nowMs));
     const hover = createHover(ctx, document.getElementById('map-markers'), ctx.near,
-        (npc) => ui.showInfo({ name: npc.name, type: 'NPC' }));
+        (thing) => ui.showInfo({ name: thing.name, type: thing.npc ? 'NPC' : 'Object' }));
     ctx.onFrame((nowMs) => hover.update(nowMs));
     ctx.lights.setShown(DETAIL[readDetail()].live !== false);
     ctx.lightMap.setShown(DETAIL[readDetail()].live !== false);

@@ -35,7 +35,7 @@ export function createNames(ctx, container, near) {
         const found = [];
         for (const group of near.liveGroups()) {
             const name = group.userData.name;
-            if (!name || !group.visible) continue;
+            if (!name || !group.userData.npc || !group.visible) continue;
             group.getWorldPosition(point);
             const distance = Math.hypot(point.x - target.x, point.z - target.z);
             if (distance <= REACH) found.push({ group, distance });
@@ -63,6 +63,8 @@ export function createNames(ctx, container, near) {
             for (const group of picked) {
                 if (!group.parent) continue;        // its square was dropped since the last pick
                 group.getWorldPosition(point);
+                point.x += group.userData.model.middle.x;
+                point.z += group.userData.model.middle.z;
                 point.y += group.userData.height + 0.25;
                 point.project(camera);
                 if (point.z > 1 || Math.abs(point.x) > 1.05 || Math.abs(point.y) > 1.05) continue;

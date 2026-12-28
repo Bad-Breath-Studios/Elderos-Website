@@ -1,3 +1,6 @@
+// Animated objects, standing NPCs, and the objects a visitor can point at (bank booths, altars...). The last are
+// drawn by the square's still piece already: their model here is never drawn, it only tells when the pointer is on
+// one and gives the shape to light up.
 // Animated objects and standing NPCs. Each type is loaded once (live/models/<key>.glb: one mesh per animation
 // frame) and shared by everything of that type; frames step at the game's speed.
 import * as THREE from '../vendor/three/three.module.min.js';
@@ -15,6 +18,7 @@ export function createLive(base, version, materialFor) {
     const loader = new GLTFLoader();
     const models = new Map();          // key -> Promise<model | null>
     const playing = new Set();         // models with more than one frame and something placed
+    const unseen = new THREE.MeshBasicMaterial({ visible: false });
 
     function load(key) {
         let promise = models.get(key);
@@ -38,12 +42,16 @@ export function createLive(base, version, materialFor) {
             if (!parts.has(texture)) parts.set(texture, []);
             parts.get(texture)[node.userData.frame ?? 0] = node.geometry;
         });
-        let height = 0;                // of the first pose, in tiles: where a name goes
+        const box = new THREE.Box3();  // of the first pose
         for (const frames of parts.values()) {
             const first = frames.find(Boolean);
             first.computeBoundingBox();
-            height = Math.max(height, first.boundingBox.max.y * UNIT);
+            box.union(first.boundingBox);
         }
+        const height = box.max.y * UNIT;                // in tiles: where a name goes
+        // where its middle stands, from the corner of its tile it is placed by, and how far it reaches from there
+        const middle = { x: (box.min.x + box.max.x) / 2 * UNIT, z: (box.min.z + box.max.z) / 2 * UNIT };
+        const girth = Math.hypot(box.max.x - box.min.x, box.max.z - box.min.z) / 2 * UNIT;
         const ticks = gltf.scene.userData.ticks ?? [1];
         const ends = [];
         let total = 0;
@@ -52,7 +60,7 @@ export function createLive(base, version, materialFor) {
             ends.push(total);
         }
         return { parts: [...parts.entries()].map(([texture, frames]) => ({ texture, frames })),
-            ends, total, height, frame: 0, meshes: new Set() };
+            ends, total, height, middle, girth, frame: 0, meshes: new Set() };
     }
 
     function frameAt(model, nowMs) {
@@ -78,11 +86,12 @@ export function createLive(base, version, materialFor) {
                 const group = new THREE.Group();
                 group.position.set(entry.x, entry.y, entry.z);
                 group.scale.setScalar(UNIT);
-                group.userData = { level: entry.level, model, name: entry.name ?? null, height: model.height };
+                group.userData = { level: entry.level, model, name: entry.name ?? null, height: model.height,
+                    npc: entry.model.startsWith('npc_'), yaw: entry.yaw ?? null };
                 for (const part of model.parts) {
                     const frames = part.frames;
                     const mesh = new THREE.Mesh(frames[Math.min(model.frame, frames.length - 1)],
-                        materialFor(part.texture, false, entry.level > 0 ? 1 : 0));
+                        entry.still ? unseen : materialFor(part.texture, false, entry.level > 0 ? 1 : 0));
                     mesh.userData.frames = frames;
                     group.add(mesh);
                     model.meshes.add(mesh);

@@ -182,6 +182,15 @@ export function createNear(ctx, base, textureInfo, startSettings = DEFAULT_SETTI
         setUpperVisible(mode) { upperMode = mode; },
         /** Whether roofs and upper floors are drawn right now. */
         upperShown() { return upperShown; },
+        /** The drawn meshes of the still pieces (ground, walls, objects) held right now; hidden floors left out. */
+        *stillMeshes() {
+            function* drawn(node) {
+                if (!node.visible || node.userData.model) return;       // a hidden floor, or a live thing
+                if (node.isMesh) yield node;
+                for (const child of node.children) yield* drawn(child);
+            }
+            for (const piece of pieces.values()) yield* drawn(piece.object);
+        },
         /** Every animated object and NPC placed right now. */
         *liveGroups() {
             for (const piece of pieces.values()) yield* piece.liveGroups;
