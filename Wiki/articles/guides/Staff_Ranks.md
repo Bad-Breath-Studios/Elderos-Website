@@ -38,11 +38,10 @@ In a ticket, give your username, say what happened, and add a screenshot if you 
 
 ## Icons that are not staff
 
-Players can have up to three icons: one for staff or YouTuber, one for a donator rank and one for a game mode.
+Players can have up to three icons: one for a staff rank, one for a donator rank and one for a game mode.
 
 | Icon | What it means |
 |:-:|---|
-| {icon:youtuber.png} | **YouTuber**: makes videos about Elderos. Not staff. |
 | {icon:ironman.png} | Ironman |
 | {icon:hardcore-ironman.png} | Hardcore Ironman |
 | {icon:ultimate-ironman.png} | Ultimate Ironman |
