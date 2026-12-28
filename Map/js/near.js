@@ -4,6 +4,7 @@ import * as THREE from '../vendor/three/three.module.min.js';
 import { GLTFLoader } from '../vendor/three/GLTFLoader.js';
 import { squareOrigin } from './world-data.js';
 import { wanted, toDrop, squareKey, DEFAULT_SETTINGS } from './residency.js';
+import { createLive } from './live.js';
 
 const CHECK_EVERY_MS = 150;
 const LOADS_AT_ONCE = 2;
@@ -67,7 +68,9 @@ export function createNear(ctx, base, textureInfo, settings = DEFAULT_SETTINGS) 
         return material;
     }
 
-    function install(square, gltf) {
+    const live = createLive(base, version, materialFor);
+
+    function install(square, gltf, liveList) {
         const origin = squareOrigin(world, square[0], square[1]);
         const object = gltf.scene;
         object.position.set(origin.x, 0, origin.z);
@@ -82,7 +85,18 @@ export function createNear(ctx, base, textureInfo, settings = DEFAULT_SETTINGS) 
             }
         });
         group.add(object);
-        pieces.set(squareKey(square), { square, object, upper });
+        const piece = { square, object, upper, liveGroups: [] };
+        pieces.set(squareKey(square), piece);
+        // animated objects and NPCs arrive after the still piece; the square is usable meanwhile
+        live.place(object, liveList, () => pieces.get(squareKey(square)) === piece).then((groups) => {
+            piece.liveGroups = groups;
+            for (const liveGroup of groups) {
+                if (liveGroup.userData.level > 0) {
+                    upper.push(liveGroup);
+                    liveGroup.visible = upperShown;
+                }
+            }
+        });
         const far = ctx.farBySquare?.get(squareKey(square));
         if (far) far.visible = false;
     }
@@ -91,6 +105,8 @@ export function createNear(ctx, base, textureInfo, settings = DEFAULT_SETTINGS) 
         const piece = pieces.get(key);
         if (!piece) return;
         group.remove(piece.object);
+        live.remove(piece.liveGroups);
+        for (const liveGroup of piece.liveGroups) piece.object.remove(liveGroup);   // their geometry is shared: kept
         piece.object.traverse((node) => { if (node.isMesh) node.geometry.dispose(); });   // materials are shared
         pieces.delete(key);
         const far = ctx.farBySquare?.get(key);
@@ -101,12 +117,17 @@ export function createNear(ctx, base, textureInfo, settings = DEFAULT_SETTINGS) 
         const key = squareKey(square);
         loading.add(key);
         try {
-            const gltf = await loader.loadAsync(`${base}near/${key}.glb?v=${version}`);
+            const [gltf, liveList] = await Promise.all([
+                loader.loadAsync(`${base}near/${key}.glb?v=${version}`),
+                fetch(`${base}live/${key}.json?v=${version}`)
+                    .then((response) => (response.ok ? response.json() : []))
+                    .catch(() => []),      // without the list the square still shows, minus its moving things
+            ]);
             // dropped from the wanted list while it loaded: keep it only if it is still in range
             const target = controls.target;
             const distance = camera.position.distanceTo(target);
             const stillWanted = wanted(world, target, distance, settings).some((s) => squareKey(s) === key);
-            if (stillWanted) install(square, gltf);
+            if (stillWanted) install(square, gltf, liveList);
             else gltf.scene.traverse((node) => { if (node.isMesh) node.geometry.dispose(); });
         } catch (error) {
             console.warn(`World map: detail of ${key} failed to load`, error);   // its far piece stays
@@ -136,6 +157,7 @@ export function createNear(ctx, base, textureInfo, settings = DEFAULT_SETTINGS) 
     return {
         update(nowMs) {
             slide(nowMs);
+            live.update(nowMs);
             const target = controls.target;
             const distance = camera.position.distanceTo(target);
             applyUpper(distance);
