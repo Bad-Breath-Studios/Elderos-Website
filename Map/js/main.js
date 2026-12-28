@@ -2,8 +2,10 @@
 import { dataBase, loadWorld } from './world-data.js';
 import { canDraw3d, createScene, addFarPieces } from './scene.js';
 import { createNear } from './near.js';
+import { DETAIL, pickDetail } from './residency.js';
 import { createMarkers } from './markers.js';
 import { createUi } from './ui.js';
+import { createTourPanel, stopView, tourStart } from './tour.js';
 import { formatAddress, placeFromAddress, viewDistance } from './address.js';
 
 const NOT_PUBLISHED = 'The world map is not open yet. Check back soon.';
@@ -23,6 +25,36 @@ function showFailure(message) {
     fail.hidden = false;
 }
 
+const DETAIL_KEY = 'elderos.map.detail';
+
+function readDetail() {
+    let stored = null;
+    try {
+        stored = localStorage.getItem(DETAIL_KEY);
+    } catch {
+        // storage is closed: use the default for this device
+    }
+    return pickDetail(stored, {
+        touch: navigator.maxTouchPoints > 0,
+        screenWidth: window.screen.width,
+        screenHeight: window.screen.height,
+    });
+}
+
+/** The detail choice in the filter list: changes what is held at once, and is remembered. */
+function startDetailChoice(ctx) {
+    const select = document.getElementById('map-detail');
+    select.value = readDetail();
+    select.addEventListener('change', () => {
+        ctx.near.setSettings(DETAIL[select.value]);
+        try {
+            localStorage.setItem(DETAIL_KEY, select.value);
+        } catch {
+            // the choice still holds for this visit
+        }
+    });
+}
+
 /** Marker icons, search, filters, the info box, and an address that follows the camera. */
 function startAtlas(ctx) {
     let ui = null;
@@ -35,13 +67,35 @@ function startAtlas(ctx) {
     ctx.onFrame(() => layer.update());
     if (ctx.startMarker) ui.showInfo(ctx.startMarker);
 
+    let orbitAfterGlide = false;
+    ctx.controls.addEventListener('start', () => { orbitAfterGlide = false; });   // the visitor took over
     ctx.controls.addEventListener('end', () => {
+        if (orbitAfterGlide) {          // a tour stop that turns: start once the camera has arrived
+            orbitAfterGlide = false;
+            ctx.setOrbit(true);
+        }
         const target = ctx.controls.target;
         const address = formatAddress(target.x + ctx.world.originTile[0], ctx.world.originTile[1] - target.z,
             ctx.camera.position.distanceTo(target));
         window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${address}`);
     });
+    const tour = createTourPanel(ctx.tourStops, (stop) => {
+        ui.hideInfo();
+        const view = stopView(stop);
+        ctx.setOrbit(false);
+        ctx.glideTo(view.tileX, view.tileY, view.distance, view);
+        ctx.near.setUpperVisible(stop.roofs ? 'auto' : 'hide');
+        orbitAfterGlide = stop.orbit;
+    }, () => {
+        ctx.setOrbit(false);
+        orbitAfterGlide = false;
+        ctx.near.setUpperVisible('auto');
+    });
+    if (ctx.startTour >= 0) tour.start(ctx.startTour);
+
     window.addEventListener('hashchange', () => {
+        const stopIndex = tourStart(window.location.hash, ctx.tourStops);
+        if (stopIndex >= 0) return tour.start(stopIndex);
         const place = placeFromAddress(window.location.hash, ctx.markers);
         if (!place) return;
         ctx.glideTo(place.tileX, place.tileY, place.distance);
@@ -64,6 +118,11 @@ async function run() {
         const start = placeFromAddress(window.location.hash, markers);
         ctx = createScene(canvas, world, heights, start);
         ctx.markers = markers;
+        ctx.tourStops = await fetch(`${base}tour.json?v=${version}`)
+            .then((response) => (response.ok ? response.json() : { stops: [] }))
+            .then((tour) => (Array.isArray(tour.stops) ? tour.stops : []))
+            .catch(() => []);         // without it the map still shows, with no tour
+        ctx.startTour = tourStart(window.location.hash, ctx.tourStops);
         ctx.startMarker = start?.marker ?? null;
         const result = await addFarPieces(ctx, base, (done, total) => {
             bar.style.width = `${Math.round((done / total) * 100)}%`;
@@ -72,7 +131,7 @@ async function run() {
         const textureInfo = await fetch(`${base}textures.json?v=${encodeURIComponent(world.version)}`)
             .then((response) => (response.ok ? response.json() : {}))
             .catch(() => ({}));       // without it the map still shows; animated textures stand still
-        ctx.near = createNear(ctx, base, textureInfo);
+        ctx.near = createNear(ctx, base, textureInfo, DETAIL[readDetail()]);
         ctx.onFrame((nowMs) => ctx.near.update(nowMs));
     } catch (error) {
         console.error('World map failed to load', error);
@@ -82,6 +141,7 @@ async function run() {
     progress.hidden = true;
     hint.hidden = false;
     startAtlas(ctx);
+    startDetailChoice(ctx);
     window.addEventListener('resize', ctx.resize);
     ctx.start();
     window.elderosWorldMap = ctx;   // for tests and for looking around in the console

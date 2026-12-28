@@ -19,7 +19,8 @@ const NO_TEXTURE = -1;
  * @param textureInfo textures.json: id -> { direction, speed }
  * @returns {{ update(nowMs: number): void, setUpperVisible(mode: 'auto'|'show'|'hide'): void, held(): string[] }}
  */
-export function createNear(ctx, base, textureInfo, settings = DEFAULT_SETTINGS) {
+export function createNear(ctx, base, textureInfo, startSettings = DEFAULT_SETTINGS) {
+    let settings = startSettings;
     const { world, scene, camera, controls, renderer } = ctx;
     const loader = new GLTFLoader();
     const imageLoader = new THREE.TextureLoader();
@@ -88,7 +89,8 @@ export function createNear(ctx, base, textureInfo, settings = DEFAULT_SETTINGS) 
         const piece = { square, object, upper, liveGroups: [] };
         pieces.set(squareKey(square), piece);
         // animated objects and NPCs arrive after the still piece; the square is usable meanwhile
-        live.place(object, liveList, () => pieces.get(squareKey(square)) === piece).then((groups) => {
+        const shown = settings.live === false ? [] : liveList;
+        live.place(object, shown, () => pieces.get(squareKey(square)) === piece).then((groups) => {
             piece.liveGroups = groups;
             for (const liveGroup of groups) {
                 if (liveGroup.userData.level > 0) {
@@ -172,6 +174,13 @@ export function createNear(ctx, base, textureInfo, settings = DEFAULT_SETTINGS) 
             }
         },
         setUpperVisible(mode) { upperMode = mode; },
+        /** Changes how much is held (a detail level). Squares already shown are reloaded to match. */
+        setSettings(next) {
+            const liveChanged = (next.live === false) !== (settings.live === false);
+            settings = next;
+            if (liveChanged) for (const key of [...pieces.keys()]) drop(key);
+            lastCheck = -Infinity;
+        },
         held() { return [...pieces.keys()]; },
         busy() { return loading.size > 0; },
     };

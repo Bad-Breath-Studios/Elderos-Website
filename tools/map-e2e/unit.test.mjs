@@ -128,3 +128,56 @@ test('an address is a tile or a marker id', () => {
     assert.equal(placeFromAddress('#nowhere', places), null);
     assert.equal(placeFromAddress('', places), null);
 });
+
+// ── tour steps ──
+import { createTourSteps, stopView, tourStart } from '../../Map/js/tour.js';
+
+test('tour steps start, move within the ends, jump and leave', () => {
+    const stops = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+    const steps = createTourSteps(stops);
+    assert.equal(steps.running, false);
+    assert.equal(steps.stop, null);
+    assert.equal(steps.next(), null);                 // not running: nothing happens
+    assert.equal(steps.start().id, 'a');
+    assert.equal(steps.isFirst, true);
+    assert.equal(steps.previous().id, 'a');           // stays on the first
+    assert.equal(steps.next().id, 'b');
+    assert.equal(steps.next().id, 'c');
+    assert.equal(steps.isLast, true);
+    assert.equal(steps.next().id, 'c');               // stays on the last
+    assert.equal(steps.goTo(0).id, 'a');
+    assert.equal(steps.goTo(99).id, 'c');
+    steps.leave();
+    assert.equal(steps.running, false);
+    assert.equal(createTourSteps([]).start(), null);  // no stops: no tour
+});
+
+test('a stop gives the scene its tile, distance and angles', () => {
+    assert.deepEqual(stopView({ tile: [1622, 2364], distance: 15, yaw: 90, pitch: 50 }),
+        { tileX: 1622, tileY: 2364, distance: 15, yaw: 90, pitch: 50 });
+});
+
+test('an address can start the tour, at a named stop too', () => {
+    const stops = [{ id: 'a' }, { id: 'throne-room' }];
+    assert.equal(tourStart('#tour', stops), 0);
+    assert.equal(tourStart('#tour/throne-room', stops), 1);
+    assert.equal(tourStart('#tour/unknown', stops), 0);
+    assert.equal(tourStart('#1622,2336,40', stops), -1);
+    assert.equal(tourStart('#tour', []), -1);
+});
+
+// ── detail levels ──
+import { DETAIL, pickDetail } from '../../Map/js/residency.js';
+
+test('detail: a stored choice wins, phones start low, the rest medium', () => {
+    const phone = { touch: true, screenWidth: 390, screenHeight: 844 };
+    const desktop = { touch: false, screenWidth: 1920, screenHeight: 1080 };
+    const tablet = { touch: true, screenWidth: 820, screenHeight: 1180 };
+    assert.equal(pickDetail(null, phone), 'low');
+    assert.equal(pickDetail(null, desktop), 'medium');
+    assert.equal(pickDetail(null, tablet), 'medium');
+    assert.equal(pickDetail('high', phone), 'high');
+    assert.equal(pickDetail('nonsense', desktop), 'medium');
+    assert.equal(DETAIL.low.live, false);
+    assert.ok(DETAIL.low.maxHeld < DETAIL.medium.maxHeld && DETAIL.medium.maxHeld < DETAIL.high.maxHeld);
+});

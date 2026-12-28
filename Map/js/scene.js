@@ -99,8 +99,12 @@ export function createScene(canvas, world, heights, start = null) {
     const offset = new THREE.Vector3();
     const ball = new THREE.Spherical();
 
-    /** Eases the camera to look at a world tile from `distance` tiles away. A drag or scroll stops it. */
-    function glideTo(tileX, tileY, distance, nowMs = performance.now()) {
+    /**
+     * Eases the camera to look at a world tile from `distance` tiles away. A drag or scroll stops it.
+     * @param view optional { yaw, pitch } in degrees: yaw 0 looks north, 90 east; pitch is above the ground.
+     *             Left out, the camera keeps the direction it looks from.
+     */
+    function glideTo(tileX, tileY, distance, view = null) {
         const to = new THREE.Vector3(tileX - world.originTile[0], heightAt(heights, world, tileX, tileY),
             world.originTile[1] - tileY);
         offset.copy(camera.position).sub(controls.target);
@@ -108,26 +112,44 @@ export function createScene(canvas, world, heights, start = null) {
         const travel = to.distanceTo(controls.target);
         const toRadius = THREE.MathUtils.clamp(distance, MIN_DISTANCE, span * 1.15);
         glide = {
-            start: nowMs, from: controls.target.clone(), to,
+            start: null, from: controls.target.clone(), to,     // timed from the first frame that draws it
             fromRadius: ball.radius, toRadius, phi: ball.phi, theta: ball.theta,
+            toPhi: view?.pitch == null ? ball.phi
+                : THREE.MathUtils.clamp(THREE.MathUtils.degToRad(90 - view.pitch), MIN_POLAR, MAX_POLAR),
+            toTheta: view?.yaw == null ? ball.theta : nearestTurn(ball.theta, THREE.MathUtils.degToRad(-view.yaw)),
             rise: travel > LONG_JUMP ? Math.min(travel * 0.55, span * 0.5) : 0,
         };
     }
 
+    /** The angle equal to `to` (a full turn apart at most) that is nearest to `from`, so the camera turns the short way. */
+    function nearestTurn(from, to) {
+        const full = Math.PI * 2;
+        return from + ((((to - from) % full) + full + Math.PI) % full) - Math.PI;
+    }
+
     function stepGlide(nowMs) {
         if (!glide) return;
+        glide.start ??= nowMs;
         const t = Math.min(1, (nowMs - glide.start) / GLIDE_MS);
         const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
         controls.target.lerpVectors(glide.from, glide.to, eased);
         const radius = THREE.MathUtils.lerp(glide.fromRadius, glide.toRadius, eased) + Math.sin(Math.PI * t) * glide.rise;
-        ball.set(radius, glide.phi, glide.theta);
+        ball.set(radius, THREE.MathUtils.lerp(glide.phi, glide.toPhi, eased),
+            THREE.MathUtils.lerp(glide.theta, glide.toTheta, eased));
         camera.position.setFromSpherical(ball).add(controls.target);
         if (t >= 1) {
             glide = null;
             controls.dispatchEvent({ type: 'end' });
         }
     }
-    controls.addEventListener('start', () => { glide = null; });
+    controls.addEventListener('start', () => {
+        glide = null;
+        controls.autoRotate = false;
+    });
+    controls.autoRotateSpeed = 0.6;
+
+    /** Turns slowly around what the camera looks at, until the visitor touches the view. */
+    function setOrbit(on) { controls.autoRotate = on; }
 
     function resize() {
         const box = canvas.parentElement.getBoundingClientRect();
@@ -139,7 +161,8 @@ export function createScene(canvas, world, heights, start = null) {
     }
 
     const frameListeners = [];
-    function frame(nowMs) {
+    function frame() {
+        const nowMs = performance.now();    // one clock for everything that moves
         stepGlide(nowMs);
         controls.update();
         for (const listener of frameListeners) listener(nowMs);
@@ -147,7 +170,7 @@ export function createScene(canvas, world, heights, start = null) {
     }
 
     return {
-        scene, camera, renderer, controls, world, heights, resize, lookAt, glideTo,
+        scene, camera, renderer, controls, world, heights, resize, lookAt, glideTo, setOrbit,
         farBySquare: new Map(),
         onFrame(listener) { frameListeners.push(listener); },
         start() { resize(); renderer.setAnimationLoop(frame); },
