@@ -18,6 +18,9 @@ const FETCHES_AT_ONCE = 8;
 const ANISOTROPY = 4;
 const SEA_MARGIN = 6000;
 
+// The game's colours are shown exactly as stored: no conversion on the way in or out.
+THREE.ColorManagement.enabled = false;
+
 /** Tests whether this browser can draw 3D at all. */
 export function canDraw3d() {
     try {
@@ -35,6 +38,7 @@ export function canDraw3d() {
 export function createScene(canvas, world, heights, start = null) {
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO));
+    renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 
     const b = world.bounds;
     const widthTiles = (b.maxX - b.minX + 1) * SQUARE_TILES;
@@ -97,13 +101,17 @@ export function createScene(canvas, world, heights, start = null) {
         camera.updateProjectionMatrix();
     }
 
-    function frame() {
+    const frameListeners = [];
+    function frame(nowMs) {
         controls.update();
+        for (const listener of frameListeners) listener(nowMs);
         renderer.render(scene, camera);
     }
 
     return {
         scene, camera, renderer, controls, world, heights, resize, lookAt,
+        farBySquare: new Map(),
+        onFrame(listener) { frameListeners.push(listener); },
         start() { resize(); renderer.setAnimationLoop(frame); },
         stop() { renderer.setAnimationLoop(null); },
     };
@@ -135,9 +143,12 @@ export async function addFarPieces(ctx, base, onProgress) {
                 const origin = squareOrigin(world, sx, sy);
                 gltf.scene.position.set(origin.x, 0, origin.z);
                 gltf.scene.traverse((node) => {
-                    if (node.isMesh && node.material.map) node.material.map.anisotropy = anisotropy;
+                    if (!node.isMesh || !node.material.map) return;
+                    node.material.map.anisotropy = anisotropy;
+                    node.material.map.colorSpace = THREE.NoColorSpace;
                 });
                 far.add(gltf.scene);
+                ctx.farBySquare.set(`${sx}_${sy}`, gltf.scene);
             } catch (error) {
                 failed++;
                 console.warn(`World map: piece ${sx}_${sy} failed to load`, error);

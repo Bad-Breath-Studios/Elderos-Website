@@ -47,3 +47,47 @@ test('start position comes from a tile fragment only', () => {
     assert.equal(parseStart(''), null);
     assert.equal(parseStart('#1622,2336,abc'), null);
 });
+
+// ── residency ──
+import { wanted, toDrop, distanceToSquare, squareKey, DEFAULT_SETTINGS } from '../../Map/js/residency.js';
+
+const grid = { originTile: [960, 2048], squares: [] };
+for (let x = 15; x <= 19; x++) for (let y = 32; y <= 36; y++) if (!(x === 19 && y === 36)) grid.squares.push([x, y]);
+// viewer target over the middle of square (17,34): tile (1120, 2208)
+const middle = { x: 1120 - 960, z: 2048 - 2208 };
+
+test('distance to a square is 0 inside it and grows outside', () => {
+    assert.equal(distanceToSquare(grid, middle, [17, 34]), 0);
+    assert.equal(distanceToSquare(grid, middle, [18, 34]), 32);
+    assert.equal(distanceToSquare(grid, middle, [15, 34]), 96);
+});
+
+test('nothing is wanted when the camera is far away', () => {
+    assert.deepEqual(wanted(grid, middle, DEFAULT_SETTINGS.nearDistance + 1), []);
+});
+
+test('close up, the squares within the load radius are wanted, nearest first, only those that exist', () => {
+    const tight = wanted(grid, middle, 100, { ...DEFAULT_SETTINGS, loadRadius: 60 }).map(squareKey);
+    assert.equal(tight[0], '17_34');
+    assert.equal(tight.length, 9);                     // the square and its eight neighbours (32 or 45 tiles away)
+    assert.ok(!tight.includes('15_34'));               // 96 tiles away
+    const wide = wanted(grid, middle, 100).map(squareKey);
+    assert.equal(wide.length, 13);                     // plus the four squares two steps away in a straight line
+    assert.ok(wide.includes('15_34'));
+    assert.ok(!wide.includes('19_36'));                // not in the world
+});
+
+test('the cap keeps the nearest squares', () => {
+    const list = wanted(grid, middle, 100, { ...DEFAULT_SETTINGS, maxHeld: 3 });
+    assert.equal(list.length, 3);
+    assert.equal(squareKey(list[0]), '17_34');
+});
+
+test('held squares are dropped when out of range, over the cap, or when the camera leaves', () => {
+    const held = [[17, 34], [18, 34], [15, 32]];
+    assert.deepEqual(toDrop(grid, middle, 100, held), []);
+    assert.deepEqual(toDrop(grid, middle, 100, held, { ...DEFAULT_SETTINGS, keepRadius: 60 }), ['15_32']);
+    assert.deepEqual(toDrop(grid, middle, 100, held, { ...DEFAULT_SETTINGS, maxHeld: 1 }), ['18_34', '15_32']);
+    assert.deepEqual(toDrop(grid, middle, 350, held), []);                       // inside the leave margin
+    assert.deepEqual(toDrop(grid, middle, 500, held).sort(), ['15_32', '17_34', '18_34']);
+});

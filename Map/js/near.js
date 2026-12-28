@@ -1,0 +1,141 @@
+// Full-detail map pieces: loads the squares near the camera, drops them when far, shares one material per game
+// texture, slides animated textures, and hides roofs and upper floors when the camera is close.
+import * as THREE from '../vendor/three/three.module.min.js';
+import { GLTFLoader } from '../vendor/three/GLTFLoader.js';
+import { squareOrigin } from './world-data.js';
+import { wanted, toDrop, squareKey, DEFAULT_SETTINGS } from './residency.js';
+
+const CHECK_EVERY_MS = 150;
+const LOADS_AT_ONCE = 2;
+const ALPHA_CUT = 0.5;                 // texture pixels more see-through than this are not drawn, as in the game
+const TICK_SECONDS = 0.6;
+const TEXTURE_SIZE = 128;
+const UPPER_HIDE_DISTANCE = 45;        // closer than this, roofs and upper floors are hidden
+const NO_TEXTURE = -1;
+
+/**
+ * @param ctx the scene from createScene, with `farBySquare`
+ * @param textureInfo textures.json: id -> { direction, speed }
+ * @returns {{ update(nowMs: number): void, setUpperVisible(mode: 'auto'|'show'|'hide'): void, held(): string[] }}
+ */
+export function createNear(ctx, base, textureInfo, settings = DEFAULT_SETTINGS) {
+    const { world, scene, camera, controls, renderer } = ctx;
+    const loader = new GLTFLoader();
+    const imageLoader = new THREE.TextureLoader();
+    const version = encodeURIComponent(world.version);
+    const group = new THREE.Group();
+    group.name = 'near';
+    scene.add(group);
+
+    const flat = new THREE.MeshBasicMaterial({ vertexColors: true });
+    const textured = new Map();        // texture id -> material
+    const sliding = [];                // { texture, direction, speed }
+    const pieces = new Map();          // key -> { square, object, upper: Object3D[] }
+    const loading = new Set();
+    let lastCheck = -Infinity;
+    let upperMode = 'auto';
+    let upperShown = true;
+
+    function materialFor(id) {
+        if (id === NO_TEXTURE) return flat;
+        let material = textured.get(id);
+        if (material) return material;
+        const texture = imageLoader.load(`${base}textures/${id}.png?v=${version}`);
+        texture.flipY = false;                      // first picture row is v = 0, as the game uploads it
+        texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+        texture.colorSpace = THREE.NoColorSpace;    // colours are shown as stored
+        texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+        material = new THREE.MeshBasicMaterial({ vertexColors: true, map: texture, alphaTest: ALPHA_CUT });
+        textured.set(id, material);
+        const info = textureInfo?.[id];
+        if (info && info.speed > 0) sliding.push({ texture, direction: info.direction, speed: info.speed });
+        return material;
+    }
+
+    function install(square, gltf) {
+        const origin = squareOrigin(world, square[0], square[1]);
+        const object = gltf.scene;
+        object.position.set(origin.x, 0, origin.z);
+        const upper = [];
+        object.traverse((node) => {
+            if (!node.isMesh) return;
+            const extras = node.userData || {};
+            node.material = materialFor(extras.texture ?? NO_TEXTURE);
+            if (extras.kind === 'roof' || extras.level > 0) {
+                upper.push(node);
+                node.visible = upperShown;
+            }
+        });
+        group.add(object);
+        pieces.set(squareKey(square), { square, object, upper });
+        const far = ctx.farBySquare?.get(squareKey(square));
+        if (far) far.visible = false;
+    }
+
+    function drop(key) {
+        const piece = pieces.get(key);
+        if (!piece) return;
+        group.remove(piece.object);
+        piece.object.traverse((node) => { if (node.isMesh) node.geometry.dispose(); });   // materials are shared
+        pieces.delete(key);
+        const far = ctx.farBySquare?.get(key);
+        if (far) far.visible = true;
+    }
+
+    async function load(square) {
+        const key = squareKey(square);
+        loading.add(key);
+        try {
+            const gltf = await loader.loadAsync(`${base}near/${key}.glb?v=${version}`);
+            // dropped from the wanted list while it loaded: keep it only if it is still in range
+            const target = controls.target;
+            const distance = camera.position.distanceTo(target);
+            const stillWanted = wanted(world, target, distance, settings).some((s) => squareKey(s) === key);
+            if (stillWanted) install(square, gltf);
+            else gltf.scene.traverse((node) => { if (node.isMesh) node.geometry.dispose(); });
+        } catch (error) {
+            console.warn(`World map: detail of ${key} failed to load`, error);   // its far piece stays
+        } finally {
+            loading.delete(key);
+        }
+    }
+
+    function applyUpper(distance) {
+        const show = upperMode === 'show' || (upperMode === 'auto' && distance >= UPPER_HIDE_DISTANCE);
+        if (show === upperShown) return;
+        upperShown = show;
+        for (const piece of pieces.values()) for (const node of piece.upper) node.visible = show;
+    }
+
+    function slide(nowMs) {
+        const ticks = nowMs / 1000 / TICK_SECONDS;
+        for (const entry of sliding) {
+            const offset = (ticks * entry.speed / TEXTURE_SIZE) % 1;
+            if (entry.direction === 1) entry.texture.offset.x = offset;
+            else if (entry.direction === 2) entry.texture.offset.x = -offset;
+            else if (entry.direction === 3) entry.texture.offset.y = -offset;
+            else if (entry.direction === 4) entry.texture.offset.y = offset;
+        }
+    }
+
+    return {
+        update(nowMs) {
+            slide(nowMs);
+            const target = controls.target;
+            const distance = camera.position.distanceTo(target);
+            applyUpper(distance);
+            if (nowMs - lastCheck < CHECK_EVERY_MS) return;
+            lastCheck = nowMs;
+            const held = [...pieces.values()].map((piece) => piece.square);
+            for (const key of toDrop(world, target, distance, held, settings)) drop(key);
+            for (const square of wanted(world, target, distance, settings)) {
+                if (loading.size >= LOADS_AT_ONCE) break;
+                const key = squareKey(square);
+                if (!pieces.has(key) && !loading.has(key)) load(square);
+            }
+        },
+        setUpperVisible(mode) { upperMode = mode; },
+        held() { return [...pieces.keys()]; },
+        busy() { return loading.size > 0; },
+    };
+}
