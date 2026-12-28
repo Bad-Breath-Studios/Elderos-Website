@@ -2,7 +2,7 @@
 title: Firemaking
 summary: Burn logs, share a campfire, and fight the cold at the Wintertodt.
 ---
-**Firemaking** is the skill of burning logs. Use a tinderbox on logs in your inventory to light them. You can't light a fire close to a bank.
+**Firemaking** is the skill of burning logs. A fire gives you XP, and you can cook on it. Use a tinderbox on logs in your inventory to light them. You can't light a fire close to a bank.
 
 ## Logs
 
@@ -30,9 +30,18 @@ A campfire is better with company: every other player feeding it gives you 2% mo
 
 ## The Wintertodt
 
-The Wintertodt is fought by everyone together, beyond the Doors of Dinh at the Wintertodt Camp. You need level 50. Light the braziers, feed them, mend them when they break, and keep yourself warm with food.
+The Wintertodt is fought by everyone together, beyond the Doors of Dinh at the Wintertodt Camp. You need level 50. Light the braziers, feed them, mend them when they break, and keep yourself warm: eat food, drink the potions you can mix there, and wear warm clothes. Up to four warm pieces count.
 
-You need 500 points in a round for a reward, and more points give more. Every round also has a goal for the whole team, which adds a reward for everyone who earned one. Take your rewards from the reward cart in the camp. Each one has a 1 in 5,000 chance of the Phoenix pet for your [[Kindred]].
+:::table
+Action | Points
+Light or mend a brazier | 25
+Burn a bruma root | 10
+Burn bruma kindling, cut from a root | 25
+Warm a freezing player with a potion | 50
+Heal a pyromancer with a potion | 75
+:::
+
+You need 500 points in a round for two rewards, and every 500 more give another. Every round also has a goal for the whole team, which adds one more for everyone who reached 500 points. Take your rewards from the reward cart in the camp. Each one has a 1 in 5,000 chance of the Phoenix pet for your [[Kindred]].
 
 ## The Great Bonfire
 

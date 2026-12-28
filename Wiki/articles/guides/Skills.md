@@ -1,43 +1,74 @@
 ---
 title: Skills
-summary: All 23 skills, and Renown, which goes on after level 99.
+summary: All 23 skills, how to train each one on Elderos, and what comes after level 99.
 ---
-There are 23 **skills** on Elderos, and each goes up to level 99.
+There are 23 **skills** on Elderos, and each goes up to level 99. You get XP in a skill by using it, and more XP means a higher level. A higher level lets you use better gear, gather better things and make more.
+
+How fast you level depends on the mode you chose when you made your character: see [[Game Modes]].
+
+## Combat skills
 
 :::table
-Kind | Skills
-Combat | Attack, Strength, Defence, Hitpoints, Ranged, Magic, Prayer, [[Slayer]]
-Gathering | [[Mining]], [[Woodcutting]], Fishing, Farming, Hunter
-Making | Smithing, Crafting, Fletching, Cooking, [[Firemaking]], Herblore, Runecraft, Artifice
-Other | Agility, Thieving
+Skill | How to train it
+{icon:attack.png} Attack | Fight with a melee weapon in an accurate style. It lets you wield better weapons.
+{icon:strength.png} Strength | Fight with a melee weapon in an aggressive style. It makes you hit harder.
+{icon:defence.png} Defence | Fight in a defensive style. It lets you wear better armour.
+{icon:hitpoints.png} Hitpoints | Goes up by itself as you deal damage. It is how much damage you can take.
+{icon:ranged.png} Ranged | Fight with a bow, a crossbow or thrown weapons.
+{icon:magic.png} Magic | Cast spells from your spellbook.
+{icon:prayer.png} Prayer | Bury bones, or offer them at the altar in the Monastery at Edgeville for more XP.
+{icon:slayer.png} [[Slayer]] | Take a contract from the Slayer Master in Elderia and kill the monsters on it.
 :::
 
-Artifice takes the place of Construction.
-
-A skill cape needs level 99. Mac sells them at the Masters' Camp in Elderia, and the max cape too, once you have 99 in all 23 skills.
-
-## Renown
-
-Level 99 is not the end. **Renown** has ten tiers in every skill, and nothing is ever reset: you keep your level and your XP.
+## Gathering skills
 
 :::table
-Renown | XP
-1 | 30,000,000
-2 | 60,000,000
-3 | 100,000,000
-4 | 150,000,000
-5 | 200,000,000
-6 | 300,000,000
-7 | 400,000,000
-8 | 550,000,000
-9 | 750,000,000
-10 | 1,000,000,000
+Skill | How to train it
+{icon:mining.png} [[Mining]] | Mine rocks with a pickaxe. The Mining Guild and the Motherlode Mine are under Falador.
+{icon:woodcutting.png} [[Woodcutting]] | Chop trees with an axe. The Woodcutting Guild is east of Edgeville.
+{icon:fishing.png} Fishing | Catch fish at fishing spots. Port Sarim has the Fishing Guild's dock (level 68), aerial fishing and the way to Tempoross.
+{icon:farming.png} Farming | Plant seeds in patches and come back when they have grown. The Farming Guild by Al Kharid needs level 45.
+{icon:hunter.png} Hunter | Catch birds, chinchompas and bigger animals. The Hunter Guild is by Ardougne.
 :::
 
-When you have the XP, take an offering of coins, relic shards and two supplies to the skill's Elder at the Academy. `::renown` shows what the next tier asks for and, once you have the XP, which Elder takes it.
+## Making skills
 
-For now only Elder Bryndra is there, for the gathering and making skills except Hunter and Runecraft. The other skills can't claim Renown yet.
+:::table
+Skill | How to train it
+{icon:smithing.png} Smithing | Smelt ore into bars and hammer them into gear at an anvil. The Blast Furnace and the Giants' Foundry (level 15) are under Falador.
+{icon:crafting.png} Crafting | Make leather, jewellery, pottery and more. The Crafting Guild by Al Kharid needs level 40.
+{icon:fletching.png} Fletching | Carve logs into bows, and make arrows and bolts.
+{icon:cooking.png} Cooking | Cook food on a fire or a range. The Chef's Guild at Varrock needs level 32.
+{icon:firemaking.png} [[Firemaking]] | Burn logs, or fight the Wintertodt from level 50.
+{icon:herblore.png} Herblore | Clean herbs and mix potions. Mastering Mixology in Taverley opens at level 60.
+{icon:runecraft.png} Runecraft | Make runes. Guardians of the Rift, through the portal by the Wizards' Tower, opens at level 27.
+{icon:artifice.png} Artifice | Take gear apart and make other gear stronger, at the bench in the south of Elderia. It takes the place of Construction.
+:::
 
-Past a tier's XP, what you earn is held for you until you claim, but only up to half of the way between the last tier and this one. After that it is lost. So claim before you train on. If the skill's Elder isn't there yet, stop before the held XP is full.
+## Other skills
 
-Each tier pays as many Renown points as its number: 1 for the first, 10 for the last. All skills share the same points, and you spend them on sixteen special tools.
+:::table
+Skill | How to train it
+{icon:agility.png} Agility | Run laps of the rooftop courses below.
+{icon:thieving.png} Thieving | Pick pockets, and steal from the market stalls in Ardougne.
+:::
+
+Agility has eight rooftop courses:
+
+:::table
+Course | Agility level
+Draynor | 1
+Al Kharid | 20
+Varrock | 30
+Canifis | 40
+Falador | 50
+Port Sarim | 60
+Rellekka | 80
+Ardougne | 90
+:::
+
+## After level 99
+
+- **Skill capes.** With 99 in a skill you can buy its cape from Mac. You find Mac at the Masters' Camp in Elderia and in the [[Warriors' Guild]].
+- **The max cape.** Mac sells this one too, for 2,277,000 coins, once you have 99 in all 23 skills.
+- **[[Renown]].** Ten more tiers in every skill, for the XP you earn past 99.

@@ -15,9 +15,9 @@ Artisan | Gathering, making things, and other help while skilling
 Exploration | Loot and travel
 :::
 
-You earn XP from Academy assignments. Talk to Elder Bryndra and choose "My assignments": the window has all three Elders. Draegor's assignments pay Warfare XP, Bryndra's Artisan and Noyvym's Exploration. `::academy` shows them from anywhere, but taking and handing in is done through an Elder.
+You earn XP from [[Academy]] assignments. Read the assignment board in the Academy, north of the castle in Elderia. Draegor's assignments pay Warfare XP, Bryndra's Artisan and Noyvym's Exploration. `::academy` shows them from anywhere, but taking and handing in is done at the board.
 
-Claiming Renown gives Artisan XP as well; the [[Skills]] page explains it.
+A level costs a little more each time: the XP you need in total is the level, times itself, times 100. Level 10 is 10,000 XP and level 50 is 250,000.
 
 ## Points
 

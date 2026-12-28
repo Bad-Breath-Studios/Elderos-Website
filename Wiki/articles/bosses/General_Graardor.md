@@ -11,7 +11,9 @@ Location: God Wars Dungeon
 
 ## Getting in
 
-For now the way in is a private copy of the chamber: type `::instances` to open one for a fee, or join someone else's. The dungeon's own door asks for a killcount of 40, which can't be earned yet.
+The way in is a private copy of the chamber. Type `::instances` to open one for 350,000 coins, or join someone else's for free. A copy lasts at least 30 minutes and holds up to 10 players; see [[Bosses]] for the rest.
+
+The `::teleports` window takes you to the chamber's own door in the God Wars Dungeon. That door only opens for 40 kills of the god's followers, and there are none to fight at the moment.
 
 ## The fight
 

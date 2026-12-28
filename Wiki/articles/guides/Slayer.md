@@ -18,10 +18,12 @@ Konar | 75 combat | 0.15
 Nieve | 85 combat | 0.15
 Duradel | 100 combat and 50 Slayer | 0.18
 Toreath | 95 Slayer and 200 finished tasks | 1.50
-Krystilia | Nothing | See her card
+Krystilia | Nothing | 0.25
 :::
 
-Toreath only gives bosses. Kills for Krystilia only count in the Wilderness.
+Toreath only gives bosses. Kills for Krystilia only count in the Wilderness, and pay 0.25 points each.
+
+Buy an enchanted gem from the Slayer Master for 1 coin and take it with you. Use it anywhere to see your contract and how many kills are left.
 
 ## Length
 
@@ -37,7 +39,7 @@ Infernal | 5 times | 50%
 Apocalyptic | 10 times | 75%
 :::
 
-There is also a featured contract, the same for everyone. It changes every day, you can take it once a day, and it pays 25% more points.
+There is also a featured contract, the same for everyone and always of medium length. It changes every day, you can take it once a day, and it pays 25% more points.
 
 ## Changing a contract
 
@@ -83,6 +85,23 @@ Ring bling | 600 | Craft Slayer rings, with 75 Crafting
 Broader fletching | 600 | Fletch broad arrows and bolts, with 52 Fletching
 :::
 
-A Slayer helmet is made from a black mask, earmuffs, a facemask, a nose peg, a spiny helmet and an enchanted gem. More unlocks change the colour of the helmet.
+A Slayer helmet is made from a black mask, earmuffs, a facemask, a nose peg, a spiny helmet and an enchanted gem. Wear it on a contract and your melee attacks on those monsters hit about 17% harder and are about 17% more accurate. More unlocks change the colour of the helmet.
 
-The Slayer Master also sells the gear some monsters ask for, and has a second shop that takes Slayer points.
+## The two shops
+
+The Slayer Master sells Slayer gear for coins: the enchanted gem and the other parts of a Slayer helmet, except the black mask, and items such as a mirror shield and a leaf-bladed spear. Take a facemask or a Slayer helmet to the [[Thermonuclear smoke devil]], as its smoke drains your stats without one.
+
+The second shop takes Slayer points:
+
+:::table
+Item | Points
+Broad arrowhead pack | 70
+Unfinished broad bolt pack | 70
+Slayer ring (8) | 150
+Void knight gloves | 250
+Void helmets, each | 300
+Void knight top | 400
+Void knight robe | 400
+Fighter torso | 1,000
+Rune pouch | 1,500
+:::
