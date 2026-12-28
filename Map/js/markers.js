@@ -89,10 +89,13 @@ export function createMarkers(ctx, container, markers, onPick) {
                 }
             }
         },
-        /** Shows or hides every icon marker (banks, shops, ...). Place names always show. */
-        setIconsShown(shown) {
+        /** Shows or hides every icon marker (banks, shops, ...). */
+        setIconsShown(shown) { this.setGroupShown(false, shown); },
+        /** Shows or hides the names of kingdoms, towns and places. */
+        setNamesShown(shown) { this.setGroupShown(true, shown); },
+        setGroupShown(names, shown) {
             for (const kind of Object.keys(KINDS)) {
-                if (KINDS[kind].name) continue;
+                if (!!KINDS[kind].name !== names) continue;
                 if (shown) hidden.delete(kind);
                 else hidden.add(kind);
             }

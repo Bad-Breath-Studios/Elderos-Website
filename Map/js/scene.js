@@ -209,7 +209,7 @@ export function createScene(canvas, world, heights, start = null) {
     }
 
     return {
-        scene, camera, renderer, controls, world, heights, resize, lookAt, glideTo, stopRest, tint, sea, seaColour,
+        scene, camera, renderer, controls, world, heights, resize, lookAt, glideTo, stopRest, tint, sea, seaColour, seaLevel: world.seaLevel ?? 0,
         size: { width: widthTiles, depth: depthTiles, span },
         farBySquare: new Map(),
         onFrame(listener) { frameListeners.push(listener); },

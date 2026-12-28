@@ -3,7 +3,7 @@ import { DETAIL, pickDetail } from './residency.js';
 
 const DETAIL_KEY = 'elderos.map.detail';
 const SWITCH_KEY = 'elderos.map.settings';
-export const SWITCH_DEFAULTS = { markers: true, npcNames: true, dayNight: true };
+export const SWITCH_DEFAULTS = { placeNames: true, markers: true, npcNames: true, dayNight: true };
 
 function stored(key) {
     try {
@@ -43,7 +43,7 @@ export function readSwitches(text) {
 }
 
 /**
- * @param apply { detail(level settings), markers(on), npcNames(on), dayNight(on) }: each is called once at the
+ * @param apply { detail(level settings), placeNames(on), markers(on), npcNames(on), dayNight(on) }: each is called once at the
  *              start with the remembered choice and again whenever the visitor changes it
  * @param time { get(): part of the day 0 to 1, set(part), name(part): word for it }: the time-of-day slider
  */

@@ -65,7 +65,8 @@ function ring(width, depth, margin) {
 }
 
 /** Mist lying on the sea around the world, thickening outwards into the sky's horizon colour, so the map ends in haze and not in nothing. */
-function mistGeometry(width, depth, seaLevel) {
+/** Triangles between rings of the same number of points, with a height and an opacity per ring. */
+function ringMesh(bands) {
     const positions = [];
     const colours = [];
     function strip(a, b, ya, yb, alphaA, alphaB) {       // a, b: rings with the same number of points
@@ -79,25 +80,43 @@ function mistGeometry(width, depth, seaLevel) {
             }
         }
     }
-    const floor = seaLevel + 2;
-    // many thin rings, so the haze thickens evenly with no visible steps
-    // It starts inside the world, over the sea near the border, and is solid just outside it, so the border of
-    // the map squares is never seen. Land stands higher than the mist and shows through.
-    const FROM = -130, TO = 70, RINGS = 16;
+    for (const [a, b, ya, yb, alphaA, alphaB] of bands) strip(a, b, ya, yb, alphaA, alphaB);
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colours, 4));
+    return geometry;
+}
+
+const FAR_OUT = 9000;
+
+/**
+ * Open sea from the border of the world outwards, level with the map's own sea. (The big sea plane lies a little
+ * lower so the two never flicker, which alone would leave a step, seen as a line, all along the border.)
+ */
+function outerSeaGeometry(width, depth, seaLevel) {
+    // it laps a tile and a half over the border, which hides the dark rim the far-away pictures have there
+    return ringMesh([[ring(width, depth, -1.5), ring(width, depth, FAR_OUT), seaLevel, seaLevel, 1, 1]]);
+}
+
+/**
+ * Mist lying on the sea outside the world, thickening outwards into the sky's horizon colour, so the sea runs
+ * into haze and not into nothing. It starts at the border: ports and ships stand right at the edge of the map.
+ */
+function mistGeometry(width, depth, seaLevel) {
+    const floor = seaLevel + 0.3;
+    const FROM = 0, TO = 260, RINGS = 16;       // many thin rings, so it thickens evenly with no visible steps
     const floors = [];
     for (let i = 0; i <= RINGS; i++) {
         const t = i / RINGS;
         floors.push([FROM + (TO - FROM) * t, t * t * (3 - 2 * t)]);
     }
-    floors.push([9000, 1]);
+    floors.push([FAR_OUT, 1]);
+    const bands = [];
     for (let i = 0; i + 1 < floors.length; i++) {
-        strip(ring(width, depth, floors[i][0]), ring(width, depth, floors[i + 1][0]), floor, floor,
-            floors[i][1], floors[i + 1][1]);
+        bands.push([ring(width, depth, floors[i][0]), ring(width, depth, floors[i + 1][0]), floor, floor,
+            floors[i][1], floors[i + 1][1]]);
     }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colours, 4));
-    return geometry;
+    return ringMesh(bands);
 }
 
 /**
@@ -142,7 +161,16 @@ export function createSky(ctx) {
     stars.frustumCulled = false;
     scene.add(stars);
 
-    const mist = new THREE.Mesh(mistGeometry(width, depth, sea.position.y), new THREE.MeshBasicMaterial({
+    const outerSeaLook = sea.material.clone();
+    outerSeaLook.color = sea.material.color;        // one colour object: the time of day reaches both
+    outerSeaLook.polygonOffset = true;              // wins over the map's own sea where the two overlap
+    outerSeaLook.polygonOffsetFactor = -2;
+    outerSeaLook.polygonOffsetUnits = -2;
+    const outerSea = new THREE.Mesh(outerSeaGeometry(width, depth, ctx.seaLevel), outerSeaLook);
+    outerSea.frustumCulled = false;
+    scene.add(outerSea);
+
+    const mist = new THREE.Mesh(mistGeometry(width, depth, ctx.seaLevel), new THREE.MeshBasicMaterial({
         vertexColors: true, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide,
     }));
     mist.material.color = horizon;

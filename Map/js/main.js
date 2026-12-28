@@ -48,6 +48,7 @@ function startAtlas(ctx) {
             ctx.near.setSettings(level);
             ctx.mid.setMaxHeld(level.midHeld);
         },
+        placeNames: (on) => layer.setNamesShown(on),
         markers: (on) => layer.setIconsShown(on),
         npcNames: (on) => names.setShown(on),
         dayNight: (on) => ctx.sky.setCycle(on),
