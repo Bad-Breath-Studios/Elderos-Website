@@ -7,6 +7,7 @@ import { DETAIL } from './residency.js';
 import { createSky, partName } from './sky.js';
 import { createNames } from './names.js';
 import { createLights } from './lights.js';
+import { createLightMap } from './lightmap.js';
 import { readDetail, startSettings } from './settings.js';
 import { createMarkers } from './markers.js';
 import { createUi } from './ui.js';
@@ -45,11 +46,13 @@ function startAtlas(ctx) {
     const names = createNames(ctx, document.getElementById('map-markers'), ctx.near);
     ctx.onFrame((nowMs) => names.update(nowMs));
     ctx.lights.setShown(DETAIL[readDetail()].live !== false);
+    ctx.lightMap.setShown(DETAIL[readDetail()].live !== false);
     startSettings({
         detail(level) {
             ctx.near.setSettings(level);
             ctx.mid.setMaxHeld(level.midHeld);
             ctx.lights.setShown(level.live !== false);      // Low detail: no night lights
+            ctx.lightMap.setShown(level.live !== false);
         },
         placeNames: (on) => layer.setNamesShown(on),
         markers: (on) => layer.setIconsShown(on),
@@ -124,6 +127,8 @@ async function run() {
             .catch(() => []);         // without it the map still shows, with no tours
         ctx.startTour = tourStart(window.location.hash, ctx.tours);
         ctx.startMarker = start?.marker ?? null;
+        ctx.lightMap = createLightMap(ctx, base, version);
+        ctx.onFrame(() => ctx.lightMap.update());
         const result = await addFarPieces(ctx, base, (done, total) => {
             bar.style.width = `${Math.round((done / total) * 100)}%`;
         });

@@ -30,6 +30,7 @@ export function createMid(ctx, base, startMaxHeld) {
     scene.add(group);
     const material = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
     material.color = ctx.tint;      // the time of day
+    ctx.lightMap?.apply(material, 0);
     const pieces = new Map();       // key -> { square, object }
     const loading = new Set();
     const missing = new Set();      // squares with no mid piece (open sea, empty land)

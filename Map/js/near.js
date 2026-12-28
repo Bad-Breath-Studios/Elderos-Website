@@ -5,6 +5,7 @@ import { GLTFLoader } from '../vendor/three/GLTFLoader.js';
 import { squareOrigin } from './world-data.js';
 import { wanted, toDrop, squareKey, DEFAULT_SETTINGS } from './residency.js';
 import { createLive } from './live.js';
+import { lightBand } from './lightmap.js';
 
 const CHECK_EVERY_MS = 150;
 const LOADS_AT_ONCE = 2;
@@ -30,10 +31,8 @@ export function createNear(ctx, base, textureInfo, startSettings = DEFAULT_SETTI
     scene.add(group);
 
     // Ground shows its top only. Objects show both sides of every face, as the game and the map editor draw them.
-    const flatGround = new THREE.MeshBasicMaterial({ vertexColors: true });
-    const flatObject = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
-    flatGround.color = flatObject.color = ctx.tint;       // the time of day
-    const textured = new Map();        // "<texture id>|<ground or object>" -> material
+    // One material per texture, side and light band (ground floor, floors above, or no lamp light for roofs).
+    const materials = new Map();       // "<texture id>|<ground or object>|<band>" -> material
     const images = new Map();          // texture id -> texture
     const sliding = [];                // { texture, direction, speed }
     const pieces = new Map();          // key -> { square, object, upper: Object3D[] }
@@ -56,17 +55,17 @@ export function createNear(ctx, base, textureInfo, startSettings = DEFAULT_SETTI
         return texture;
     }
 
-    function materialFor(id, ground) {
-        if (id === NO_TEXTURE) return ground ? flatGround : flatObject;
-        const key = `${id}|${ground ? 'ground' : 'object'}`;
-        let material = textured.get(key);
+    function materialFor(id, ground, band = 0) {
+        const key = `${id}|${ground ? 'ground' : 'object'}|${band}`;
+        let material = materials.get(key);
         if (!material) {
-            material = new THREE.MeshBasicMaterial({
-                vertexColors: true, map: imageFor(id), alphaTest: ALPHA_CUT,
-                side: ground ? THREE.FrontSide : THREE.DoubleSide,
-            });
-            material.color = ctx.tint;
-            textured.set(key, material);
+            const side = ground ? THREE.FrontSide : THREE.DoubleSide;
+            material = id === NO_TEXTURE
+                ? new THREE.MeshBasicMaterial({ vertexColors: true, side })
+                : new THREE.MeshBasicMaterial({ vertexColors: true, map: imageFor(id), alphaTest: ALPHA_CUT, side });
+            material.color = ctx.tint;                  // the time of day
+            ctx.lightMap?.apply(material, band);        // lamp light at night
+            materials.set(key, material);
         }
         return material;
     }
@@ -81,7 +80,8 @@ export function createNear(ctx, base, textureInfo, startSettings = DEFAULT_SETTI
         object.traverse((node) => {
             if (!node.isMesh) return;
             const extras = node.userData || {};
-            node.material = materialFor(extras.texture ?? NO_TEXTURE, extras.kind === 'ground');
+            node.material = materialFor(extras.texture ?? NO_TEXTURE, extras.kind === 'ground',
+                lightBand(extras.kind, extras.level ?? 0));
             if (extras.kind === 'roof' || extras.level > 0) {
                 upper.push(node);
                 node.visible = upperShown;
@@ -180,6 +180,8 @@ export function createNear(ctx, base, textureInfo, startSettings = DEFAULT_SETTI
             }
         },
         setUpperVisible(mode) { upperMode = mode; },
+        /** Whether roofs and upper floors are drawn right now. */
+        upperShown() { return upperShown; },
         /** Every animated object and NPC placed right now. */
         *liveGroups() {
             for (const piece of pieces.values()) yield* piece.liveGroups;

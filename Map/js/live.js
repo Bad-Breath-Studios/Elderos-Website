@@ -8,7 +8,7 @@ const UNIT = 1 / 128;          // model positions are whole numbers of 1/128 til
 const NO_TEXTURE = -1;
 
 /**
- * @param materialFor (textureId, isGround) => material, shared with the still pieces
+ * @param materialFor (textureId, isGround, lightBand) => material, shared with the still pieces
  * @returns {{ place(parent, list, isCurrent): Promise<Object3D[]>, remove(groups): void, update(nowMs): void }}
  */
 export function createLive(base, version, materialFor) {
@@ -82,7 +82,7 @@ export function createLive(base, version, materialFor) {
                 for (const part of model.parts) {
                     const frames = part.frames;
                     const mesh = new THREE.Mesh(frames[Math.min(model.frame, frames.length - 1)],
-                        materialFor(part.texture, false));
+                        materialFor(part.texture, false, entry.level > 0 ? 1 : 0));
                     mesh.userData.frames = frames;
                     group.add(mesh);
                     model.meshes.add(mesh);

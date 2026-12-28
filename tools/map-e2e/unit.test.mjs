@@ -243,7 +243,7 @@ test('lights are placed in the world by their square, and bad entries are skippe
     const world = { originTile: [960, 2048] };
     const lights = flattenLights(world, {
         '15_32': [[1.5, 10, -2.5, 1.6, 8, 1, 0.5, 0, 1, 1]],
-        '16_32': [[0.5, 4, -0.5, 2, 6, 1, 1, 1, 0.2, 0], [1, 2, 3]],
+        '16_32': [[0.5, 4, -0.5, 2, 6, 1, 1, 1, 0.2, 0, 2], [1, 2, 3]],
         nonsense: [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0]],
     });
     assert.equal(lights.count, 2);
@@ -251,4 +251,15 @@ test('lights are placed in the world by their square, and bad entries are skippe
     assert.equal(lights.place[4], 64.5);                 // one square east
     assert.deepEqual(lights.colour.slice(0, 3), [0.95, 0.475, 0]);
     assert.equal(lights.kind[0], 1);
+    assert.deepEqual(lights.level, [0, 2]);              // the level is 0 when a light does not give one
+});
+
+import { lightBand, lightUv } from '../../Map/js/lightmap.js';
+
+test('lamp light: roofs get none, upper floors their own picture, and the picture has north at v = 1', () => {
+    assert.equal(lightBand('roof', 1), null);
+    assert.equal(lightBand('ground', 0), 0);
+    assert.equal(lightBand('objects', 2), 1);
+    assert.deepEqual(lightUv(640, -352, 1280, 704), [0.5, 0.5]);
+    assert.deepEqual(lightUv(0, -704, 1280, 704), [0, 1]);
 });
