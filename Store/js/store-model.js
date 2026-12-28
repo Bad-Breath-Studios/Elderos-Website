@@ -145,10 +145,18 @@ const StoreModel = (() => {
         return 'items';
     }
 
+    // Who a purchase goes to. The token is what the Hub reads; the cached account (kept per site) can be an older
+    // login's, so it only supplies the spelling when both name the same account.
+    function buyerName(cachedName, tokenName) {
+        if (!tokenName) return cachedName || null;
+        const same = cachedName && String(cachedName).toLowerCase() === String(tokenName).toLowerCase();
+        return String(same ? cachedName : tokenName);
+    }
+
     return {
         MAX_QUANTITY, basePrice, salePrice, isLimited, categoryLabel, categories, worldLabel, filterProducts,
         featured, topSellers, bonusPercent, packageCoins, toMs, isEventActive, countdownParts, pad2,
-        stockLevel, formatCoins, formatDollars, parseTab, safeColor, defaultCartTab,
+        stockLevel, formatCoins, formatDollars, parseTab, safeColor, defaultCartTab, buyerName,
     };
 })();
 

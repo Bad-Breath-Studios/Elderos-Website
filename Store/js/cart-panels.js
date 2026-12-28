@@ -125,6 +125,7 @@ const CartPanels = (() => {
         $('coins-cart-coins').textContent = `${StoreModel.formatCoins(coins)} Eldercoins`;
         $('coins-pay-btn').disabled = empty;
         $('coins-pay-btn').textContent = Auth.isLoggedIn() ? 'Pay with card' : 'Log in to pay';
+        if (typeof Checkout !== 'undefined') Checkout.renderBuyer();
     }
 
     function render() {

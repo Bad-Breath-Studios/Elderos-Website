@@ -7,3 +7,10 @@
         Header set Cache-Control "no-cache"
     </FilesMatch>
 </IfModule>
+
+# No framing: auth.js signs the client's browser in, never inside a frame. Frame rules only:
+# this page has inline script and CDN scripts that a fuller policy would block.
+<IfModule mod_headers.c>
+    Header always set X-Frame-Options "DENY"
+    Header always set Content-Security-Policy "frame-ancestors 'none';"
+</IfModule>

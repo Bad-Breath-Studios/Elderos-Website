@@ -34,6 +34,7 @@
     window.__elderosPageHidden = true;
     // Safety net — reveal page if navbar.js fails to do so within 4 seconds
     window.__lockdownRevealTimer = setTimeout(function () {
+        window.__elderosPageHidden = false;
         document.documentElement.style.visibility = '';
     }, 4000);
 })();

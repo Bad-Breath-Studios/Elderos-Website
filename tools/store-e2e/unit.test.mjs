@@ -155,3 +155,12 @@ test('cart opens on the Eldercoins tab on the Eldercoins page or when only coins
   assert.equal(M.defaultCartTab('cosmetics', 0, 0), 'items');
   assert.equal(M.defaultCartTab(null, 0, 0), 'items');
 });
+
+test('the buyer named at the paying step is the account of the session, not an older cached one', () => {
+  assert.equal(M.buyerName('Alice', 'Alice'), 'Alice');
+  assert.equal(M.buyerName('Alice', 'alice'), 'Alice');
+  assert.equal(M.buyerName('Alice', 'Bob'), 'Bob');
+  assert.equal(M.buyerName(null, 'Bob'), 'Bob');
+  assert.equal(M.buyerName('Alice', undefined), 'Alice');
+  assert.equal(M.buyerName(null, null), null);
+});

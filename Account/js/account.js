@@ -19,7 +19,7 @@ const Account = (() => {
         }
     }
 
-    async function api(path, options) {
+    async function send(path, options) {
         const opts = options || {};
         const method = opts.method || 'POST';
         const headers = {};
@@ -54,6 +54,136 @@ const Account = (() => {
             throw new ApiError(res.status, data.error || 'error', data.message || GENERIC_MESSAGE);
         }
         return data;
+    }
+
+    // === "Confirm it's you" ===
+    // A session started from the game has no password behind it, so the Hub answers reauth_required on
+    // security changes. Ask for the password (or an authenticator code) and send the call again with it.
+    // A password that was accepted is kept in memory for 5 minutes, so the two steps of 2FA setup ask once. An
+    // authenticator code is not: it expires, and resending it would cost one of the five tries.
+
+    const REMEMBER_MS = 5 * 60 * 1000;
+    const AUTHENTICATOR_CODE = /^\d{6}$/;
+    let remembered = null; // { proof, at }
+    let turn = Promise.resolve(); // calls take turns, so there is only ever one box
+
+    async function api(path, options) {
+        const focused = document.activeElement; // read now: the button that was clicked loses it once disabled
+        try {
+            return await send(path, options);
+        } catch (ex) {
+            if (!(ex instanceof ApiError) || ex.code !== 'reauth_required') throw ex;
+            const run = turn.then(() => confirmAndSend(path, options || {}));
+            turn = run.catch(() => undefined);
+            try {
+                return await run;
+            } finally {
+                giveFocusBack(focused);
+            }
+        }
+    }
+
+    // After the caller has enabled its button again, and only if nothing else has taken the focus.
+    function giveFocusBack(node) {
+        if (!node || node === document.body) return;
+        setTimeout(() => {
+            if (node.isConnected && document.activeElement === document.body) node.focus();
+        }, 0);
+    }
+
+    async function confirmAndSend(path, opts) {
+        let proof = remembered && Date.now() - remembered.at < REMEMBER_MS ? remembered.proof : null;
+        let fromMemory = proof !== null;
+        let problem = '';
+        for (;;) {
+            if (proof === null) {
+                proof = await askProof(problem);
+                fromMemory = false;
+                if (proof === null) throw new ApiError(0, 'cancelled', 'Cancelled.');
+            }
+            try {
+                const body = Object.assign({}, opts.body, { reauth: proof });
+                const data = await send(path, Object.assign({}, opts, { body }));
+                if (!AUTHENTICATOR_CODE.test(proof.trim())) remembered = { proof, at: Date.now() };
+                return data;
+            } catch (ex) {
+                const code = ex instanceof ApiError ? ex.code : '';
+                if (code === 'reauth_failed') {
+                    remembered = null;
+                    proof = null;
+                    // a remembered one was not typed just now: ask without calling anything wrong
+                    problem = fromMemory ? '' : ex.message || 'That is not right. Try again.';
+                    continue;
+                }
+                // Locked: forget. Anything else (network, 500 ...) says nothing about the proof.
+                if (code === 'reauth_locked') remembered = null;
+                throw ex;
+            }
+        }
+    }
+
+    /** Shows the box. Resolves with what was typed, or null when cancelled. */
+    function askProof(problem) {
+        return new Promise((resolve) => {
+            const overlay = document.createElement('div');
+            overlay.className = 'confirm-overlay';
+            const box = document.createElement('form');
+            box.className = 'confirm-box card form';
+            box.setAttribute('role', 'dialog');
+            box.setAttribute('aria-modal', 'true');
+            box.setAttribute('aria-labelledby', 'confirm-title');
+
+            const title = document.createElement('h2');
+            title.id = 'confirm-title';
+            title.textContent = "Confirm it's you";
+            const hint = document.createElement('p');
+            hint.className = 'confirm-hint';
+            hint.textContent = 'You were signed in from the game. Enter your password, or a code from your authenticator app, to make this change.';
+            const input = document.createElement('input');
+            input.type = 'password';
+            input.id = 'confirm-proof';
+            input.autocomplete = 'current-password';
+            input.required = true;
+            input.setAttribute('aria-label', 'Password or authenticator code');
+            const error = document.createElement('p');
+            error.className = 'form-error';
+            error.id = 'confirm-error';
+            error.hidden = !problem;
+            error.textContent = problem || '';
+            const row = document.createElement('div');
+            row.className = 'confirm-actions';
+            const cancel = document.createElement('button');
+            cancel.type = 'button';
+            cancel.id = 'confirm-cancel';
+            cancel.className = 'btn btn-secondary';
+            cancel.textContent = 'Cancel';
+            const ok = document.createElement('button');
+            ok.type = 'submit';
+            ok.id = 'confirm-ok';
+            ok.className = 'btn';
+            ok.textContent = 'Confirm';
+            row.append(cancel, ok);
+            box.append(title, hint, input, error, row);
+            overlay.append(box);
+
+            const behind = [...document.body.children].filter((node) => !node.inert);
+            const close = (value) => {
+                document.removeEventListener('keydown', onKey);
+                behind.forEach((node) => { node.inert = false; });
+                overlay.remove();
+                resolve(value);
+            };
+            const onKey = (e) => { if (e.key === 'Escape') close(null); };
+            document.addEventListener('keydown', onKey);
+            cancel.addEventListener('click', () => close(null));
+            box.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (input.value) close(input.value);
+            });
+            behind.forEach((node) => { node.inert = true; });
+            document.body.append(overlay);
+            input.focus();
+        });
     }
 
     function expireSession() {

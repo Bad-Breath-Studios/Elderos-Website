@@ -197,6 +197,9 @@
         const isLoggedIn = typeof Auth !== 'undefined' && Auth.isLoggedIn();
         const user = isLoggedIn ? Auth.getUser() : null;
         const username = isLoggedIn ? Auth.getUsername() : null;
+        // A session started from the game is named in the account menu (fixed text). An older cached auth.js can't tell.
+        const gameSession = typeof Auth !== 'undefined' && Auth.isGameSession && Auth.isGameSession()
+            ? '<div class="nav-game-session">Signed in from the game</div>' : '';
 
         // Auth section for desktop
         let authHTML = '';
@@ -209,6 +212,7 @@
                         <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
                     </button>
                     <div class="nav-dropdown" id="nav-dropdown">
+                        ${gameSession}
                         <a href="https://adventurers.elderos.io/${encodeURIComponent(username || '')}" class="nav-dropdown-item">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a8.38 8.38 0 0 1 13 0"/></svg>
                             My Profile
@@ -240,6 +244,7 @@
         let mobileAuthHTML = '';
         if (isLoggedIn) {
             mobileAuthHTML = `
+                ${gameSession}
                 <a href="https://account.elderos.io/" class="nav-link">Account</a>
                 <a href="https://account.elderos.io/#security" class="nav-link">Security</a>
                 ${isStaffUser(user) ? staffMobileHTML() : ''}
@@ -350,6 +355,7 @@
             clearTimeout(window.__lockdownRevealTimer);
             window.__lockdownRevealTimer = null;
         }
+        window.__elderosPageHidden = false; // shown: whoever hides it next shows it again (auth.js)
         document.documentElement.style.visibility = '';
     }
 
@@ -425,6 +431,11 @@
             revealPage();
             return;
         }
+
+        // A sign-in from the game may be under way: until it is over this visitor looks logged out, and a
+        // staff member would be sent away from a staff-only page. A sign-in reloads the page.
+        const signingIn = typeof Auth !== 'undefined' && Auth.signInSettled && Auth.signInSettled();
+        if (signingIn) await signingIn;
 
         // Site status — the whole-site lockdown (non-homepage sites) and staff-only pages. The
         // page shows now and the check runs in the background, unless lockdown-check.js hid it

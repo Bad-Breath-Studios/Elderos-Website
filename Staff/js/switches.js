@@ -16,7 +16,8 @@ const Switches = {
         tournaments: 'Sign-ups are cancelled. A tournament that is being fought is finished.',
         minigame: 'Nobody new gets in. Players inside can finish.',
         raid: 'Parties can\'t start it. Runs going on are finished.',
-        boss: 'Current fights can be finished. No new ones start.'
+        boss: 'Current fights can be finished. No new ones start.',
+        web_sign_in: 'Links opened from the game no longer sign the player in on the website. The pages still open.',
     },
     TIMES: [['', 'Until staff turn it on'], [15, '15 minutes'], [60, '1 hour'], [180, '3 hours'], [720, '12 hours'], [1440, '1 day'], [10080, '7 days']],
 

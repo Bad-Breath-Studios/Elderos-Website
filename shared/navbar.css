@@ -307,6 +307,13 @@
     opacity: 0.6;
 }
 
+/* "Signed in from the game": the account dropdown and the mobile menu */
+.nav-game-session {
+    padding: 6px 12px 8px;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+}
+
 .nav-dropdown-divider {
     height: 1px;
     background: var(--border);
