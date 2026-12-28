@@ -1,7 +1,15 @@
 ---
 title: Mining
-summary: Pickaxes, where to mine, the Mining Guild and the Motherlode Mine.
+summary: Pickaxes, rocks, the mines under Falador, and metal for the King's sword.
 ---
+:::infobox Mining
+image: mining.png
+What you do: Dig ore out of rocks
+What you need: A pickaxe
+Goes well with: [[Smithing]]
+Community event: The Great Forging
+:::
+
 **Mining** is the skill of digging ore out of rocks. Carry or wield a pickaxe you have the level for, and click a rock. When a rock is empty, it takes a while to fill again.
 
 Start with copper and tin at level 1: together they make bronze. Iron opens at level 15.
@@ -23,12 +31,33 @@ Adamant pickaxe | 31
 
 While you mine ordinary rocks, a gem sometimes turns up as well. A charged amulet of glory makes that about three times as likely.
 
+You can make a dragon pickaxe better with [[Artifice]]. A [[Tempered pickaxe]] and the ones after it sometimes bring in a second ore.
+
+## Rocks
+
+:::table
+Rock | Level | XP | Fills again after
+[[Clay]] | 1 | 5 | A moment
+[[Copper ore]] | 1 | 17.5 | A moment
+[[Tin ore]] | 1 | 17.5 | A moment
+[[Iron ore]] | 15 | 35 | 12 seconds
+[[Silver ore]] | 20 | 40 | 2 minutes
+[[Coal]] | 30 | 50 | 1 minute
+[[Gold ore]] | 40 | 65 | 2 minutes
+[[Mithril ore]] | 55 | 80 | 4 minutes
+[[Adamantite ore]] | 70 | 95 | 8 minutes
+[[Runite ore]] | 85 | 125 | 24 minutes
+[[Amethyst]] | 92 | 240 | 75 seconds
+:::
+
+The XP is before your XP rate. See [[Game Modes]].
+
 ## Where to mine
 
 :::table
 Place | What is there
 South of Lumbridge | Copper, tin, coal, mithril
-The Crafting Guild by Al Kharid | Clay, silver, gold
+South of Rellekka | Clay, silver, coal
 Under Falador | The Mining Guild and the Motherlode Mine
 Resource Area in the Wilderness | Iron, coal, gold, mithril, adamantite
 :::
@@ -64,9 +93,27 @@ The upper level, from level 57, where veins last longer | 100
 A bigger sack, for 189 ore in place of 108 | 200
 :::
 
-## What you can mine
+## Gear that helps
 
-The page of each ore, such as [[Iron ore]], shows the XP it gives.
+:::table
+Item | What it does | Where it comes from
+[[Coal bag]] | Holds 27 coal | Prospector Percy
+[[Gem bag]] | Holds the gems you find | Prospector Percy
+[[Prospector helmet]], [[Prospector jacket|jacket]], [[Prospector legs|legs]] and [[Prospector boots|boots]] | 2.5% more Mining XP with all four on | Prospector Percy
+:::
+
+## The Great Forging
+
+The whole world gives metal for a colossal sword for the King. **The King's cart** stands in Falador, by the path just outside the courtyard with the ladder. Give it any ore, at any level, noted or not, and you get a fifth of its usual Mining XP.
+
+When the order is full, everyone forges the sword together. If they finish it, the whole world gets 10% more Mining and Smithing XP for an hour. See [[Smithing]] for what each ore is worth, how it works and what you can win.
+
+## What you can mine
 
 :::used_in Bronze pickaxe
 :::
+
+## After level 99
+
+- **Skill cape.** Mac sells the [[Mining cape]], at the Masters' Camp in [[Elderia]] and in the [[Warriors' Guild]]. While you wear it, you have a 1 in 20 chance of an extra ore, with its XP, for anything up to adamantite.
+- **[[Renown]].** Ten more tiers, for the XP you earn past 99.

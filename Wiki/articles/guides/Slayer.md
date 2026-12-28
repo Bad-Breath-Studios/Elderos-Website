@@ -2,7 +2,9 @@
 title: Slayer
 summary: Take a contract, kill the monsters on it, and spend the points on unlocks and gear.
 ---
-**Slayer** is the skill of killing the monsters you are told to. You take a contract from the Slayer Master, get Slayer XP for each kill, and are paid Slayer points when it is done.
+{icon:slayer.png} **Slayer** is the skill of killing the monsters you are told to. You take a contract from the Slayer Master, get Slayer XP for each kill, and are paid Slayer points when it is done. Some monsters need a high enough Slayer level.
+
+Only monsters on your contract give Slayer XP. For most of them it is as much as the monster has hitpoints. The XP is before your XP rate: see [[Game Modes]].
 
 ## Getting a contract
 
@@ -20,12 +22,48 @@ Konar | 75 combat | 0.15
 Nieve | 85 combat | 0.15
 Duradel | 100 combat and 50 Slayer | 0.18
 Toreath | 95 Slayer and 200 finished tasks | 1.50
-Krystilia | Nothing | Shown in the window
+Krystilia | Nothing | 0.25
 :::
 
 Toreath only gives bosses. Kills for Krystilia only count in the Wilderness.
 
 Buy an enchanted gem from the Slayer Master for 1 coin and take it with you. Use it anywhere to see your contract and how many kills are left.
+
+## Monsters to hunt
+
+Not every monster a contract can name lives in the world. Look at the three offers before you pick, and take one of these:
+
+:::table
+Contract | You need | What to kill
+Abyssal demons | 85 Slayer, 85 combat | [[Abyssal Sire]]
+Araxytes | 92 Slayer | [[Araxxor]]
+Aviansies | Nothing | [[Kree'arra]] and the bodyguards
+Bears | 13 combat | [[Callisto]], [[Artio]]
+Birds | Nothing | [[Chicken]]
+Black demons | 80 combat | [[Demonic gorilla]]
+Black dragons | 80 combat | [[King Black Dragon]]
+Blue dragons | 65 combat | [[Vorkath]]
+Cave kraken | 87 Slayer, 80 combat | [[Kraken]]
+Cows | Nothing | [[Cow]]
+Crabs | Nothing | [[Rock Crab]]
+Dagannoth | 75 combat | [[Dagannoth Rex]], [[Dagannoth Prime]], [[Dagannoth Supreme]]
+Ghosts | 13 combat | [[Revenant imp]] and all other revenants
+Goblins | Nothing | [[Goblin]]
+Greater demons | 70 combat | [[Tormented Demon]], [[K'ril Tsutsaroth]]
+Hill giants | 25 combat | [[Cyclops]]
+Kalphites | 15 combat | [[Kalphite Queen]]
+Lesser nagua | 48 Slayer | [[Amoxliatl]]
+Monkeys | Nothing | [[Demonic gorilla]]
+Revenants | Nothing | [[Revenant imp]] and all other revenants
+Scorpions | 7 combat | [[Scorpia]]
+Skeletons | 15 combat | [[Vet'ion]], [[Calvar'ion]]
+Smoke devils | 93 Slayer, 85 combat | [[Thermonuclear smoke devil]]
+Spiders | Nothing | [[Sarachnis]], [[Venenatis]], [[Spindel]]
+Tzhaar | Nothing | [[TzHaar-Hur]], [[TzTok-Jad]] and the Fight Caves
+Zombies | 10 combat | [[Vorkath]]
+:::
+
+No master gives all of these. Many of them are bosses: [[Bosses]] says how to reach them. Revenants, Callisto, Artio, Venenatis, Spindel, Vet'ion, Calvar'ion, Scorpia and the King Black Dragon are in the Wilderness, where other players can attack you.
 
 ## Length
 
@@ -109,3 +147,8 @@ Void knight robe | 400
 Fighter torso | 1,000
 Rune pouch | 1,500
 :::
+
+## After level 99
+
+- **The Slayer cape.** With it, masters offer you their monsters whatever your combat level is. Buy it from Mac at the Masters' Camp in Elderia or in the [[Warriors' Guild]].
+- **[[Renown]].** Ten more tiers, for the XP you earn past 99.

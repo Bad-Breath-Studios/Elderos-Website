@@ -56,7 +56,7 @@ All of them are on [[Commands]].
 ## Skills
 
 :::cards
-[[Skills]] | All 23 skills at a glance. | skills-icon.png
+[[Skills]] | All 23 skills, each with its own page, and their community events. | skills-icon.png
 [[Renown]] | What comes after level 99. | renown-icon.png
 [[Academy]] | Daily assignments that pay coins and XP. | academy-icon.png
 [[Mining]] | Rocks, pickaxes and where to dig. | mining-icon.png
