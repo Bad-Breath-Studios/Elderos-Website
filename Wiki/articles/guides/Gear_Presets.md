@@ -18,6 +18,8 @@ A **gear preset** is a saved loadout. Save your setup for a boss or a skill once
 3. Click **New preset** in the list. It saves what you have on you now.
 4. Give it a name of up to 16 characters, a colour and a picture.
 
+![A saved preset.](window.png)
+
 You can also open the window with `::gear` to look at your presets and change them. That works anywhere except in combat and in the Wilderness, but you can't load from there.
 
 ## What is saved

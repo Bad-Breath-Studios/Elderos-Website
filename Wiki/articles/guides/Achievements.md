@@ -15,6 +15,8 @@ Points shop: The Medal Keeper, in the castle in Elderia
 
 Open the Achievements page of your journal. It shows your points, how many medals you have and the next ones you are close to. **Claim** takes the rewards that are ready, and **Open** brings up the full window.
 
+![The Overview shows your next medals.](window.png)
+
 The window has an Overview and six groups:
 
 :::table
@@ -58,6 +60,8 @@ Rewards wait until you claim them. Pick a medal and press **Claim**, and you als
 ## The Achievement Shop
 
 The **Medal Keeper** stands in the castle in [[Elderia]], just south of King Aurelio. Trade with them to spend your points. Some things also need a number of claimed medals.
+
+![The Medal Keeper's shop.](shop.png)
 
 Spending points does not lower the lifetime total that the shop shows you.
 

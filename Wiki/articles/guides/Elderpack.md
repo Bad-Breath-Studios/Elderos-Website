@@ -3,6 +3,7 @@ title: Elderpack
 summary: The backpack everyone gets. It holds loot and tools, and it grows with you.
 ---
 :::infobox At a glance
+image: worn.png
 Opened from: The Open option on the pack
 Available to: Everyone
 First pack: Free, as soon as you have chosen your game mode
@@ -17,6 +18,8 @@ You get your first one, the {item:Worn Elderpack}, when you start. If your inven
 ## What it holds
 
 The pack has three parts.
+
+![Storage, tools and quick slots.](window.png)
 
 ### Storage
 

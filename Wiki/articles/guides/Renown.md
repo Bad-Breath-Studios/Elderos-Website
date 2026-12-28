@@ -4,6 +4,8 @@ summary: Ten tiers in every skill for the XP you earn past level 99.
 ---
 Level 99 is not the end of a skill. **Renown** has ten tiers in each of the 23 [[Skills]], and you reach them with the XP you earn after 99. Nothing is ever reset: you keep your level and your XP.
 
+![The Renown window.](window.png)
+
 Type `::renown` anywhere to open the Renown window. It shows your XP towards the next tier of each skill.
 
 ## The tiers

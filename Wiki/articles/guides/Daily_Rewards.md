@@ -17,6 +17,8 @@ New day: 00:00 UTC
 2. A chat message tells you when your reward is ready.
 3. Open the window from your Player Hub tab, or type `::daily`, and press **Claim**.
 
+![One reward for each day you play.](window.png)
+
 The next reward opens the day after. You can click any day in the window to see what it gives.
 
 You can't claim in the Wilderness or while you are using lent gear.

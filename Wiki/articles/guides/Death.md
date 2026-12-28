@@ -45,6 +45,8 @@ You can take one stack and leave the rest for later. A stack is always taken who
 
 ## What it costs
 
+![The reclaim window. In your first hours everything is free.](reclaim.png)
+
 :::table
 What | Fee
 A stack worth less than 100,000 coins | Free

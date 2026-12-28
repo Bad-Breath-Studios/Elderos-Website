@@ -25,8 +25,10 @@ The chance is for each ore, fish, log and so on. The Phoenix comes from the rewa
 
 Take a pet to Probita, who runs the Pet Factory, and choose to splice it. You find Probita on the long pier on Ardougne's west coast. Splicing uses up the pet and is for good. Your Kindred then has:
 
+![The Kindred window.](window.png)
+
 - **Its form.** Your first pet replaces the kitten. After that you choose which form to show.
-- **Its traits.** They fill any empty socket they fit. You can move traits around later in the Kindred window.
+- **Its traits.** They fill any empty socket they fit. You can move traits around later in the Kindred window. To open it, talk to Probita and choose "Manage my Kindred."
 
 ## Sockets
 

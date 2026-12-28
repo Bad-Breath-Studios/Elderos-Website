@@ -19,6 +19,8 @@ Everything on it comes from other players. The server doesn't sell or buy anythi
 - Type `::market` anywhere, except in combat or in the Wilderness.
 - Type `::market` and an item's name, such as `::market abyssal whip`, to go straight to that item's price.
 
+![Your offers and what is ready to collect.](my-offers.png)
+
 ![The Marketplace stall in Elderia.](stall.png)
 
 The window has four tabs:
@@ -36,6 +38,8 @@ History | The latest trades, yours or everyone's
 1. Open the Marketplace and click the item in your inventory. Banknotes work too.
 2. Set the amount and the price for one item. The window shows the guide price, the best offers, the tax and what you will get.
 3. Click **Confirm offer**. The items leave your inventory and wait in the offer.
+
+![Setting the amount and price.](new-offer.png)
 
 ## Buying
 

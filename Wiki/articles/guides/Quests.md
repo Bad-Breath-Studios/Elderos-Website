@@ -15,6 +15,8 @@ You need: Nothing
 
 Open the Quests page of your journal. The main story, *The Journey to the Crown*, is at the top. Other quests are below it.
 
+![The quest list.](list.png)
+
 Click a quest to open its quest book. It shows what to do next, what you need and what you will get.
 
 You can **track** a quest you have started. When the person or thing you need is close by, an arrow points to it.
@@ -31,6 +33,8 @@ The first chapter of the story. New characters play it right after they are made
 ### The Silent Bell
 
 **To start:** speak to Duke Horacio, upstairs in Lumbridge Castle, west of the bell.
+
+![The quest book.](bell.png)
 
 - **Length:** short
 - **Requirements:** none

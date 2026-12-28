@@ -25,6 +25,8 @@ Noyvym | Variety: different monsters, fish, trees and more, and some minigames |
 - Do the task. The window shows how far you are.
 - Go back to the board and hand it in.
 
+![Offers from the three Elders.](window.png)
+
 You don't like the offers, or what you took? Swap it for two new offers. Your progress on a dropped assignment is lost. The first swap of the day is free. The second costs 50,000 coins, the third 100,000, the fourth 250,000 and every one after that 500,000.
 
 ## Grades

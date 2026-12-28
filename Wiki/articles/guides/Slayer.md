@@ -31,6 +31,8 @@ Buy an enchanted gem from the Slayer Master for 1 coin and take it with you. Use
 
 A longer contract pays a bonus on all its points.
 
+![Picking a contract.](window.png)
+
 :::table
 Length | Kills | Bonus points
 Short | Half | None

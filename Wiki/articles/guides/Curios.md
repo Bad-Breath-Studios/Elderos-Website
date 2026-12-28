@@ -8,6 +8,8 @@ summary: Perks for fighting, skilling and exploring that you unlock with points 
 
 Every group has its own XP, level, points and slots. The highest level is 200.
 
+![The Curios window.](window.png)
+
 :::table
 Group | What its curios help with
 Warfare | Melee, ranged and magic, and staying alive

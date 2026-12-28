@@ -27,6 +27,8 @@ You will also find a bank in or near these places:
 
 Every account has 600 slots. A stack of the same item takes one slot, whatever its size. Items that don't stack in your inventory do stack in the bank.
 
+![What your bank space is made of.](space.png)
+
 There are two ways to get more:
 
 - **Donator ranks.** Each rank adds slots; you have the bonus of your highest rank. See [[Donator Ranks]].
@@ -50,6 +52,8 @@ With all 4 vouchers, the most a bank can hold is 1,400. Move your mouse over the
 ## Tabs
 
 Drag an item onto the empty tab at the top to make a new tab. You can have 9 besides the main one. Drag a tab to move it. Right-click a tab to collapse it, which puts its items back in the main tab.
+
+![The bank window.](window.png)
 
 In the settings menu you choose whether tabs show their first item, a number or a Roman numeral.
 
