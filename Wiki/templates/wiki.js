@@ -171,3 +171,67 @@
     // Pressing on the list must not take the focus from the box: that would close it before the click arrives.
     list.addEventListener('mousedown', function (event) { event.preventDefault(); });
 }());
+
+/* Elderos Wiki: click a picture to see it large. Escape, the cross or a click anywhere closes it. */
+(function () {
+    'use strict';
+
+    if (typeof HTMLDialogElement === 'undefined') return;   // very old browser: pictures stay as they are
+    var pictures = document.querySelectorAll('.wiki-figure img, .infobox-image img:not(.item-picture)');   // item icons gain nothing
+    if (!pictures.length) return;
+
+    var box = document.createElement('dialog');
+    box.className = 'wiki-zoom';
+    box.setAttribute('aria-label', 'Picture');
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'wiki-zoom-close';
+    close.setAttribute('aria-label', 'Close');
+    close.textContent = '\u00d7';
+    var large = document.createElement('img');
+    large.alt = '';
+    var caption = document.createElement('p');
+    caption.className = 'wiki-zoom-caption';
+    box.appendChild(close);
+    box.appendChild(large);
+    box.appendChild(caption);
+    document.body.appendChild(box);
+
+    function open(picture) {
+        var natural = picture.naturalWidth || picture.width;
+        var tall = picture.naturalHeight || picture.height;
+        if (!natural || !tall) return;
+        // As large as the window allows, but never more than three times its real size.
+        var scale = Math.min((window.innerWidth * 0.92) / natural, (window.innerHeight * 0.82) / tall, 3);
+        large.src = picture.currentSrc || picture.src;
+        large.alt = picture.alt;
+        large.style.width = Math.round(natural * scale) + 'px';
+        large.classList.toggle('wiki-zoom-pixels', scale > 1.5);
+        var figure = picture.closest('figure');
+        var text = figure && figure.querySelector('figcaption');
+        caption.textContent = text ? text.textContent : picture.alt;
+        caption.hidden = !caption.textContent;
+        box.showModal();
+    }
+
+    box.addEventListener('click', function () { box.close(); });
+
+    function enable(picture) {
+        picture.classList.add('wiki-zoomable');
+        picture.tabIndex = 0;
+        picture.setAttribute('role', 'button');
+        picture.setAttribute('aria-label', (picture.alt ? picture.alt + ': ' : '') + 'show larger');
+        picture.addEventListener('click', function () { open(picture); });
+        picture.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(picture); }
+        });
+    }
+
+    Array.prototype.forEach.call(pictures, function (picture) {
+        if (picture.closest('.wiki-figure')) { enable(picture); return; }
+        // In an info box only real pictures, not a skill or rank icon.
+        function check() { if (picture.naturalWidth >= 120) enable(picture); }
+        if (picture.complete) check();
+        else picture.addEventListener('load', check);
+    });
+}());
