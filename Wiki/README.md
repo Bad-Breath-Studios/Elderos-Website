@@ -34,6 +34,7 @@ Plain Markdown. Sections start with ## and ###.
 - No other header fields. Put a value that contains `: ` in quotes.
 - The contents box appears by itself before the first `##`, when the page has two or more headings.
 - Link to a page: `[[Page title]]` or `[[Page title|shown text]]`, in text, tables and blocks. The page must exist.
+  `[[Items]]` and `[[Monsters]]` are the A to Z lists, in a build that has them.
 - Link to another site: `[shown text](https://...)`. A link of this kind to a page of the wiki (`/w/...`) stops the build:
   nothing would check it. `[text](#heading)` and `[text](/)`, the home page, are fine.
 - A row of a table needs as many cells as the header, in a `:::table` and in a Markdown table.
@@ -167,7 +168,8 @@ cell | cell
 
 - The target is `[[Page title]]`, `[[Page title|shown]]` or `[Shown](https://...)` to another site. The whole card links there.
 - The text is one plain sentence. It may hold `{icon:}` but no link.
-- The picture is optional. It is in the article's folder and shows at the top of the card, at most 96 px high.
+- The picture is optional. It is in the article's folder and shows at the top of the card, centred in a space 96 px high:
+  a small one keeps its size, a large one is made smaller.
 
 ### The automatic info box
 
