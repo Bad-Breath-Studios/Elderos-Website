@@ -166,6 +166,7 @@
     display: block;
 }
 
+.map-marker--minigame { color: #c084fc; }
 .map-marker--bell { color: #fbbf24; }
 .map-marker--bank { color: #f5d76e; }
 .map-marker--shop { color: #4fc3f7; }

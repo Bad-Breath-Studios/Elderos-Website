@@ -8,6 +8,7 @@ export const KINDS = {
     kingdom: { label: 'Kingdoms', one: 'Kingdom', within: Infinity, name: true },
     town: { label: 'Towns', one: 'Town', within: 1400, name: true },
     place: { label: 'Places', one: 'Place', within: 420, name: true },
+    minigame: { label: 'Minigames', one: 'Minigame', within: 420 },
     bell: { label: 'Travel bells', one: 'Travel bell', within: 420 },
     bank: { label: 'Banks', one: 'Bank', within: 300 },
     shop: { label: 'Shops', one: 'Shop', within: 200 },

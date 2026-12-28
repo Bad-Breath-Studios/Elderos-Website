@@ -69,17 +69,11 @@ function startAtlas(ctx) {
     ctx.onFrame(() => layer.update());
     if (ctx.startMarker) ui.showInfo(ctx.startMarker);
 
-    let orbitAfterGlide = false;
     let tourStop = null;      // while the camera rests on a tour stop, the address names the stop
     ctx.controls.addEventListener('start', () => {      // the visitor took over
-        orbitAfterGlide = false;
         tourStop = null;
     });
     ctx.controls.addEventListener('end', () => {
-        if (orbitAfterGlide) {          // a tour stop that turns: start once the camera has arrived
-            orbitAfterGlide = false;
-            ctx.setOrbit(true);
-        }
         const target = ctx.controls.target;
         const address = formatAddress(target.x + ctx.world.originTile[0], ctx.world.originTile[1] - target.z,
             ctx.camera.position.distanceTo(target));
@@ -89,13 +83,10 @@ function startAtlas(ctx) {
         tourStop = tourAddress(tourShown, stop);
         ui.hideInfo();
         const view = stopView(stop);
-        ctx.setOrbit(false);
-        ctx.glideTo(view.tileX, view.tileY, view.distance, view);
+        ctx.glideTo(view.tileX, view.tileY, view.distance, { ...view, rest: stop.orbit ? 'orbit' : 'sway' });
         ctx.near.setUpperVisible(stop.roofs ? 'auto' : 'hide');
-        orbitAfterGlide = stop.orbit;
     }, () => {
-        ctx.setOrbit(false);
-        orbitAfterGlide = false;
+        ctx.stopRest();
         ctx.near.setUpperVisible('auto');
         tourStop = null;
     });

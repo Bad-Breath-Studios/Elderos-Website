@@ -92,17 +92,25 @@ export function createScene(canvas, world, heights, start = null) {
         camera.position.set(x, y + Math.cos(START_POLAR) * d, z + Math.sin(START_POLAR) * d);
     }
 
-    // gliding: the camera eases to a new place, keeping the direction it looks from
-    const GLIDE_MS = 1500;
-    const LONG_JUMP = 260;          // tiles; further than this the camera rises on the way
+    // gliding: the camera flies to a new place in one easy movement, then (on a tour stop) keeps moving a little
+    const LONG_JUMP = 80;           // tiles; further than this the camera rises on the way
+    const SWAY = THREE.MathUtils.degToRad(14);      // how far a resting tour view swings to each side
+    const SWAY_MS = 30000;          // one full swing there and back
+    const ORBIT_PER_MS = THREE.MathUtils.degToRad(4) / 1000;
+    const REST_RAMP_MS = 3500;      // the resting movement starts from standstill over this long
+    const PUSH_IN = 0.07;           // a resting view creeps this much closer over PUSH_IN_MS
+    const PUSH_IN_MS = 25000;
     let glide = null;
+    let rest = null;
     const offset = new THREE.Vector3();
     const ball = new THREE.Spherical();
+    const smooth = (t) => t * t * t * (t * (t * 6 - 15) + 10);      // starts and ends with no speed and no jolt
 
     /**
-     * Eases the camera to look at a world tile from `distance` tiles away. A drag or scroll stops it.
-     * @param view optional { yaw, pitch } in degrees: yaw 0 looks north, 90 east; pitch is above the ground.
-     *             Left out, the camera keeps the direction it looks from.
+     * Flies the camera to look at a world tile from `distance` tiles away. A drag or scroll stops it.
+     * @param view optional { yaw, pitch, rest }: yaw and pitch in degrees (yaw 0 looks north, 90 east; pitch is
+     *             above the ground); left out, the camera keeps the direction it looks from. rest 'sway' or
+     *             'orbit' keeps the camera moving slowly once it has arrived.
      */
     function glideTo(tileX, tileY, distance, view = null) {
         const to = new THREE.Vector3(tileX - world.originTile[0], heightAt(heights, world, tileX, tileY),
@@ -111,13 +119,19 @@ export function createScene(canvas, world, heights, start = null) {
         ball.setFromVector3(offset);
         const travel = to.distanceTo(controls.target);
         const toRadius = THREE.MathUtils.clamp(distance, MIN_DISTANCE, span * 1.15);
+        const toPhi = view?.pitch == null ? ball.phi
+            : THREE.MathUtils.clamp(THREE.MathUtils.degToRad(90 - view.pitch), MIN_POLAR, MAX_POLAR);
+        const toTheta = view?.yaw == null ? ball.theta : nearestTurn(ball.theta, THREE.MathUtils.degToRad(-view.yaw));
+        const turn = THREE.MathUtils.radToDeg(Math.abs(toTheta - ball.theta));
+        const zoom = Math.abs(Math.log(toRadius / ball.radius));
+        rest = null;
         glide = {
             start: null, from: controls.target.clone(), to,     // timed from the first frame that draws it
-            fromRadius: ball.radius, toRadius, phi: ball.phi, theta: ball.theta,
-            toPhi: view?.pitch == null ? ball.phi
-                : THREE.MathUtils.clamp(THREE.MathUtils.degToRad(90 - view.pitch), MIN_POLAR, MAX_POLAR),
-            toTheta: view?.yaw == null ? ball.theta : nearestTurn(ball.theta, THREE.MathUtils.degToRad(-view.yaw)),
-            rise: travel > LONG_JUMP ? Math.min(travel * 0.55, span * 0.5) : 0,
+            fromRadius: ball.radius, toRadius, phi: ball.phi, theta: ball.theta, toPhi, toTheta,
+            rise: travel > LONG_JUMP ? Math.min((travel - LONG_JUMP) * 0.5, span * 0.45) : 0,
+            // longer for a longer way, a bigger turn or a bigger change of zoom, so nothing ever whips round
+            ms: THREE.MathUtils.clamp(1600 + travel * 3 + turn * 12 + zoom * 700, view ? 2600 : 1600, 7000),
+            rest: view?.rest ?? null,
         };
     }
 
@@ -127,29 +141,52 @@ export function createScene(canvas, world, heights, start = null) {
         return from + ((((to - from) % full) + full + Math.PI) % full) - Math.PI;
     }
 
+    function place(radius, phi, theta) {
+        ball.set(radius, THREE.MathUtils.clamp(phi, MIN_POLAR, MAX_POLAR), theta);
+        camera.position.setFromSpherical(ball).add(controls.target);
+    }
+
     function stepGlide(nowMs) {
         if (!glide) return;
         glide.start ??= nowMs;
-        const t = Math.min(1, (nowMs - glide.start) / GLIDE_MS);
-        const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        const t = Math.min(1, (nowMs - glide.start) / glide.ms);
+        const eased = smooth(t);
+        const arc = Math.sin(Math.PI * eased);          // 0 at both ends, 1 half way
         controls.target.lerpVectors(glide.from, glide.to, eased);
-        const radius = THREE.MathUtils.lerp(glide.fromRadius, glide.toRadius, eased) + Math.sin(Math.PI * t) * glide.rise;
-        ball.set(radius, THREE.MathUtils.lerp(glide.phi, glide.toPhi, eased),
+        // zoom is eased in its logarithm, so going from far to near feels even all the way down
+        const radius = Math.exp(THREE.MathUtils.lerp(Math.log(glide.fromRadius), Math.log(glide.toRadius), eased))
+            + arc * glide.rise;
+        // on a long flight the camera also looks down more while it is high
+        const lookDown = arc * 0.3 * Math.min(1, glide.rise / 250);
+        place(radius, THREE.MathUtils.lerp(glide.phi, glide.toPhi, eased) - lookDown,
             THREE.MathUtils.lerp(glide.theta, glide.toTheta, eased));
-        camera.position.setFromSpherical(ball).add(controls.target);
         if (t >= 1) {
+            if (glide.rest) {
+                rest = { mode: glide.rest, start: nowMs, radius: glide.toRadius, phi: glide.toPhi, theta: glide.toTheta };
+            }
             glide = null;
             controls.dispatchEvent({ type: 'end' });
         }
     }
+
+    /** A resting tour view: swings slowly from side to side (or all the way round) and creeps closer. */
+    function stepRest(nowMs) {
+        if (!rest) return;
+        const ms = nowMs - rest.start;
+        const ramp = smooth(Math.min(1, ms / REST_RAMP_MS));
+        const theta = rest.mode === 'orbit'
+            ? rest.theta + ORBIT_PER_MS * (ms - REST_RAMP_MS * 0.5 * Math.min(1, ms / REST_RAMP_MS)) * ramp
+            : rest.theta + SWAY * Math.sin((ms / SWAY_MS) * Math.PI * 2) * ramp;
+        const closer = 1 - PUSH_IN * smooth(Math.min(1, ms / PUSH_IN_MS));
+        place(rest.radius * closer, rest.phi, theta);
+    }
     controls.addEventListener('start', () => {
         glide = null;
-        controls.autoRotate = false;
+        rest = null;
     });
-    controls.autoRotateSpeed = 0.6;
 
-    /** Turns slowly around what the camera looks at, until the visitor touches the view. */
-    function setOrbit(on) { controls.autoRotate = on; }
+    /** Ends the slow movement of a resting tour view. */
+    function stopRest() { rest = null; }
 
     function resize() {
         const box = canvas.parentElement.getBoundingClientRect();
@@ -164,13 +201,14 @@ export function createScene(canvas, world, heights, start = null) {
     function frame() {
         const nowMs = performance.now();    // one clock for everything that moves
         stepGlide(nowMs);
+        stepRest(nowMs);
         controls.update();
         for (const listener of frameListeners) listener(nowMs);
         renderer.render(scene, camera);
     }
 
     return {
-        scene, camera, renderer, controls, world, heights, resize, lookAt, glideTo, setOrbit,
+        scene, camera, renderer, controls, world, heights, resize, lookAt, glideTo, stopRest,
         farBySquare: new Map(),
         onFrame(listener) { frameListeners.push(listener); },
         start() { resize(); renderer.setAnimationLoop(frame); },
