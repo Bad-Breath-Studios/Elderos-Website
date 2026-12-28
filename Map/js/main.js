@@ -61,7 +61,9 @@ function startDetailChoice(ctx) {
 function startAtlas(ctx) {
     let ui = null;
     const goTo = (marker) => {
-        ctx.glideTo(marker.tile[0], marker.tile[1], viewDistance(marker));
+        // a marker inside a building comes with the direction that faces its entrance
+        ctx.glideTo(marker.tile[0], marker.tile[1], viewDistance(marker),
+            marker.yaw == null ? null : { yaw: marker.yaw });
         ui.showInfo(marker);
     };
     const layer = createMarkers(ctx, document.getElementById('map-markers'), ctx.markers, goTo);
