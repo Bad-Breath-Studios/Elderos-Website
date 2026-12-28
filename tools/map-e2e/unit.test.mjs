@@ -263,3 +263,15 @@ test('lamp light: roofs get none, upper floors their own picture, and the pictur
     assert.deepEqual(lightUv(640, -352, 1280, 704), [0.5, 0.5]);
     assert.deepEqual(lightUv(0, -704, 1280, 704), [0, 1]);
 });
+
+import { tourStep } from '../../Map/js/tour.js';
+
+test('Next runs through every tour and then starts over; Previous goes back across tours', () => {
+    const sizes = [2, 3];
+    assert.deepEqual(tourStep(sizes, 0, 0, true), { tour: 0, stop: 1 });
+    assert.deepEqual(tourStep(sizes, 0, 1, true), { tour: 1, stop: 0 });       // on to the next tour
+    assert.deepEqual(tourStep(sizes, 1, 2, true), { tour: 0, stop: 0 });       // after the last: from the start
+    assert.deepEqual(tourStep(sizes, 1, 0, false), { tour: 0, stop: 1 });      // back into the tour before
+    assert.equal(tourStep(sizes, 0, 0, false), null);
+    assert.deepEqual(tourStep([4], 0, 3, true), { tour: 0, stop: 0 });         // a single tour loops
+});

@@ -43,7 +43,21 @@ export function tourAddress(tour, stop) {
     return `#tour/${encodeURIComponent(tour.id)}/${encodeURIComponent(stop.id)}`;
 }
 
-const PLAY_URL = 'https://play.elderos.io/';
+/**
+ * Where Next and Previous lead from a stop: on within the tour, then into the next tour's first stop, and after
+ * the last tour back to the very first stop. Previous mirrors it but stops at the very first stop (null).
+ * @param sizes the number of stops of each tour
+ */
+export function tourStep(sizes, tour, stop, forward) {
+    if (forward) {
+        if (stop + 1 < sizes[tour]) return { tour, stop: stop + 1 };
+        return { tour: (tour + 1) % sizes.length, stop: 0 };
+    }
+    if (stop > 0) return { tour, stop: stop - 1 };
+    if (tour === 0) return null;
+    return { tour: tour - 1, stop: sizes[tour - 1] - 1 };
+}
+
 const TOURS_OPEN_KEY = 'elderos.map.toursOpen';
 
 /**
@@ -62,7 +76,6 @@ export function createTourPanel(tours, show, onLeave) {
     const link = document.getElementById('map-tour-link');
     const previous = document.getElementById('map-tour-previous');
     const next = document.getElementById('map-tour-next');
-    const play = document.getElementById('map-tour-play');
     const close = document.getElementById('map-tour-close');
     const box = document.getElementById('map-tours');
     const toggle = document.getElementById('map-tours-toggle');
@@ -137,9 +150,12 @@ export function createTourPanel(tours, show, onLeave) {
             link.textContent = stop.link.label;
         }
         link.hidden = !stop.link;
-        previous.disabled = steps.isFirst;
-        next.hidden = steps.isLast;
-        play.hidden = !steps.isLast;
+        const tourIndex = tours.indexOf(tour);
+        previous.disabled = steps.isFirst && tourIndex === 0;
+        // the last stop leads on to the next tour, and the last tour of all back to the start
+        if (!steps.isLast) next.textContent = 'Next';
+        else if (tourIndex + 1 < tours.length) next.textContent = `Next: ${tours[tourIndex + 1].name}`;
+        else next.textContent = 'Start over';
         const section = sections.find((s) => s.tour === tour);
         section.rows.forEach((row, i) => row.classList.toggle('map-tour-row--current', i === steps.index));
         section.rows[steps.index].scrollIntoView({ block: 'nearest' });
@@ -170,8 +186,15 @@ export function createTourPanel(tours, show, onLeave) {
         onLeave();
     }
 
-    previous.addEventListener('click', () => { steps.previous(); draw(); });
-    next.addEventListener('click', () => { steps.next(); draw(); });
+    function step(forward) {
+        const to = tourStep(tours.map((t) => t.stops.length), tours.indexOf(tour), steps.index, forward);
+        if (!to) return;
+        if (tours[to.tour] === tour) { steps.goTo(to.stop); draw(); }
+        else start(to.tour, to.stop);
+    }
+
+    previous.addEventListener('click', () => step(false));
+    next.addEventListener('click', () => step(true));
     close.addEventListener('click', leave);
     toggle.addEventListener('click', () => {
         const open = body.hidden;
@@ -182,11 +205,10 @@ export function createTourPanel(tours, show, onLeave) {
             // the choice still holds for this visit
         }
     });
-    play.href = PLAY_URL;
     window.addEventListener('keydown', (event) => {
         if (!steps.running || event.target instanceof HTMLInputElement) return;
-        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') { steps.next(); draw(); event.preventDefault(); }
-        else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') { steps.previous(); draw(); event.preventDefault(); }
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') { step(true); event.preventDefault(); }
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') { step(false); event.preventDefault(); }
         else if (event.key === 'Escape') leave();
     });
 
