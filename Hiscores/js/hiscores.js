@@ -95,7 +95,7 @@
         { key: 'emerald',     label: 'Emerald',   icon: '/shared/sprites/donator-ranks/EMERALD.png' },
         { key: 'ruby',        label: 'Ruby',       icon: '/shared/sprites/donator-ranks/RUBY.png' },
         { key: 'diamond',     label: 'Diamond',    icon: '/shared/sprites/donator-ranks/DIAMOND.png' },
-        { key: 'dragonstone', label: 'Dragon.',    icon: '/shared/sprites/donator-ranks/DRAGONSTONE.png' },
+        { key: 'dragonstone', label: 'Dragonstone',   icon: '/shared/sprites/donator-ranks/DRAGONSTONE.png' },
         { key: 'onyx',        label: 'Onyx',       icon: '/shared/sprites/donator-ranks/ONYX.png' },
         { key: 'zenyte',      label: 'Zenyte',     icon: '/shared/sprites/donator-ranks/ZENYTE.png' },
         { key: 'eternal',     label: 'Eternal',    icon: '/shared/sprites/donator-ranks/ETERNAL.png' },
@@ -330,34 +330,47 @@
         ).join('');
     }
 
-    // === Build XP Rate Filter Chips ===
+    // === Filter dropdowns (XP rate, donator rank, group size) ===
+    const CHEVRON = '<svg class="filter-dd-chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const CHECK = '<svg class="filter-dd-check" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 6.5 5 9l4.5-5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+    // kind is the data attribute the option carries: rate, donator or size
+    function dropdownHtml(kind, label, options, current) {
+        const picked = options.find(o => o.key === current) || options[0];
+        const face = o => `${o.icon ? iconImg(o.icon, '', 'chip-icon') : ''}<span class="filter-dd-text">${o.label}</span>`;
+        return `<span class="filter-label" id="dd-label-${kind}">${label}</span>` +
+            `<div class="filter-dd${picked.key !== 'all' ? ' filtered' : ''}">` +
+                `<button type="button" class="filter-dd-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="dd-label-${kind}">` +
+                    `<span class="filter-dd-value">${face(picked)}</span>${CHEVRON}` +
+                `</button>` +
+                `<div class="filter-dd-menu" role="listbox" aria-labelledby="dd-label-${kind}">` +
+                    options.map(o =>
+                        `<button type="button" class="filter-dd-option${o.key === picked.key ? ' active' : ''}" role="option" aria-selected="${o.key === picked.key}" data-${kind}="${o.key}">${face(o)}${CHECK}</button>`
+                    ).join('') +
+                `</div>` +
+            `</div>`;
+    }
+
+    function closeDropdowns(except) {
+        for (const dd of $$('.filter-dd.open')) {
+            if (dd === except) continue;
+            dd.classList.remove('open');
+            dd.querySelector('.filter-dd-btn').setAttribute('aria-expanded', 'false');
+        }
+    }
+
     function buildRateChips() {
         const container = $('#rate-chips');
         if (!container) return;
-        container.innerHTML =
-            '<span class="filter-label">XP rate:</span>' +
-            RATES.map(r =>
-                `<button class="filter-chip${r.key === state.rate ? ' active' : ''}" data-rate="${r.key}">${r.label}</button>`
-            ).join('');
+        container.innerHTML = dropdownHtml('rate', 'XP rate', RATES, state.rate);
     }
 
-    // === Build Donator Filter Chips ===
     function buildDonatorChips() {
         const container = $('#donator-chips');
         if (!container) return;
-        if (isGroups()) {
-            container.innerHTML =
-                '<span class="filter-label">Group size:</span>' +
-                SIZES.map(s =>
-                    `<button class="filter-chip${s.key === state.size ? ' active' : ''}" data-size="${s.key}">${s.label}</button>`
-                ).join('');
-            return;
-        }
-        container.innerHTML =
-            '<span class="filter-label">Donator:</span>' +
-            DONATORS.map(d =>
-                `<button class="filter-chip${d.key === state.donator ? ' active' : ''}" data-donator="${d.key}">${d.icon ? iconImg(d.icon, d.label, 'chip-icon') : ''}${d.label}</button>`
-            ).join('');
+        container.innerHTML = isGroups()
+            ? dropdownHtml('size', 'Group size', SIZES, state.size)
+            : dropdownHtml('donator', 'Donator', DONATORS, state.donator);
     }
 
     // === Bind Events ===
@@ -393,19 +406,63 @@
             }
         });
 
-        // XP rate and donator chip clicks
+        // Filter dropdowns: open and close, pick an option
         document.addEventListener('click', (e) => {
-            const chip = e.target.closest('.filter-chip');
-            if (chip) {
-                if (chip.dataset.rate) state.rate = chip.dataset.rate;
-                else if (chip.dataset.size) state.size = chip.dataset.size;
-                else state.donator = chip.dataset.donator;
-                state.page = 1;
-                buildRateChips();
-                buildDonatorChips();
-                updateUrl();
-                debouncedFetch();
+            const btn = e.target.closest('.filter-dd-btn');
+            if (btn) {
+                const dd = btn.parentElement;
+                closeDropdowns(dd);
+                const open = dd.classList.toggle('open');
+                btn.setAttribute('aria-expanded', String(open));
+                return;
             }
+            const opt = e.target.closest('.filter-dd-option');
+            if (!opt) {
+                closeDropdowns();
+                return;
+            }
+            if (opt.dataset.rate) state.rate = opt.dataset.rate;
+            else if (opt.dataset.size) state.size = opt.dataset.size;
+            else state.donator = opt.dataset.donator;
+            const row = opt.closest('.filter-row');
+            state.page = 1;
+            buildRateChips();
+            buildDonatorChips();
+            if (row) row.querySelector('.filter-dd-btn').focus();
+            updateUrl();
+            debouncedFetch();
+        });
+
+        // Keyboard: Escape closes, the arrow keys move through the options
+        document.addEventListener('keydown', (e) => {
+            const dd = e.target.closest && e.target.closest('.filter-dd');
+            if (!dd) return;
+            const btn = dd.querySelector('.filter-dd-btn');
+            if (e.key === 'Escape') {
+                if (dd.classList.contains('open')) { closeDropdowns(); btn.focus(); }
+                return;
+            }
+            if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Home' && e.key !== 'End') return;
+            e.preventDefault();
+            const opts = [...dd.querySelectorAll('.filter-dd-option')];
+            if (!dd.classList.contains('open')) {
+                closeDropdowns();
+                dd.classList.add('open');
+                btn.setAttribute('aria-expanded', 'true');
+                (dd.querySelector('.filter-dd-option.active') || opts[0]).focus();
+                return;
+            }
+            const at = opts.indexOf(document.activeElement);
+            const next = e.key === 'Home' ? 0 : e.key === 'End' ? opts.length - 1
+                : at < 0 ? opts.findIndex(o => o.classList.contains('active'))
+                : Math.max(0, Math.min(opts.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1)));
+            opts[Math.max(0, next)].focus();
+        });
+
+        // Leaving a dropdown with Tab closes it
+        document.addEventListener('focusin', (e) => {
+            const open = $('.filter-dd.open');
+            if (open && !open.contains(e.target)) closeDropdowns();
         });
 
         // Pagination clicks
