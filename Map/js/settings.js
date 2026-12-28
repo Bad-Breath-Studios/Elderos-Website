@@ -3,7 +3,7 @@ import { DETAIL, pickDetail } from './residency.js';
 
 const DETAIL_KEY = 'elderos.map.detail';
 const SWITCH_KEY = 'elderos.map.settings';
-export const SWITCH_DEFAULTS = { placeNames: true, markers: true, npcNames: true, dayNight: true };
+export const SWITCH_DEFAULTS = { placeNames: true, markers: true, npcNames: false, dayNight: true };
 
 function stored(key) {
     try {

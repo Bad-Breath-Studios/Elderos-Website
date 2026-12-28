@@ -1,0 +1,155 @@
+// Pointing at an NPC lights it up and shows its name; a click flies the camera in close. On a touch screen the
+// first tap does the pointing and a second tap on the same NPC flies in.
+import * as THREE from '../vendor/three/three.module.min.js';
+
+const WITHIN = 110;             // tiles from the camera: further NPCs are too small to point at
+const GIRTH = 0.5;              // tiles around an NPC's middle line that count as pointing at it
+const CLICK_SLACK = 5;          // pixels the pointer may move between press and release and still be a click
+const ZOOM_DISTANCE = 9;        // tiles, the close-up
+const ZOOM_PITCH = 24;          // degrees above the ground
+const GROW_MS = 220;            // the glow swells in over this long
+const GLOW = 0xffc94a;
+
+/**
+ * Which standing thing a ray points at: the one whose upright middle line (feet to head) passes within GIRTH of
+ * the ray, nearest the ray's start first. Pure.
+ * @param origin, direction the ray ({x, y, z}; direction of length 1)
+ * @param things [{ x, y, z, height }]: feet position and height in tiles
+ * @returns the index in `things`, or -1
+ */
+export function pointedAt(origin, direction, things, within = WITHIN, girth = GIRTH) {
+    let best = -1, bestAlong = Infinity;
+    for (let i = 0; i < things.length; i++) {
+        const thing = things[i];
+        // closest approach of the ray to the segment from the feet straight up to the head
+        const wx = origin.x - thing.x, wy = origin.y - thing.y, wz = origin.z - thing.z;
+        const b = direction.y;                              // ray direction . up
+        const d = direction.x * wx + direction.y * wy + direction.z * wz;
+        const e = wy;
+        const span = 1 - b * b;
+        let up = span > 1e-6 ? (e - b * d) / span : 0;      // how far up the segment
+        up = Math.min(Math.max(up, 0), Math.max(thing.height, 0.5));
+        const along = up * b - d;                           // how far along the ray
+        if (along <= 0 || along > within || along >= bestAlong) continue;
+        const gx = wx + direction.x * along, gy = wy + direction.y * along - up, gz = wz + direction.z * along;
+        if (gx * gx + gy * gy + gz * gz > girth * girth) continue;
+        best = i;
+        bestAlong = along;
+    }
+    return best;
+}
+
+/**
+ * @param near from createNear (liveGroups(): the placed NPCs and animated objects)
+ * @param onZoom called with { name } when the camera flies in on an NPC
+ * @returns {{ update(nowMs): void }}
+ */
+export function createHover(ctx, container, near, onZoom) {
+    const { camera, renderer, world } = ctx;
+    const canvas = renderer.domElement;
+    const caster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const point = new THREE.Vector3();
+    const fill = new THREE.MeshBasicMaterial({ color: GLOW, transparent: true, opacity: 0.3,
+        blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1,
+        polygonOffsetUnits: -2 });
+    const rim = new THREE.MeshBasicMaterial({ color: GLOW, side: THREE.BackSide, transparent: true, opacity: 0.85,
+        depthWrite: false });
+    const tag = document.createElement('span');
+    tag.className = 'map-npc-name map-npc-name--pointed';
+    tag.hidden = true;
+    container.append(tag);
+
+    let moved = null;           // { x, y } of a pointer move not looked at yet
+    let lit = null;             // { group, glow, since }
+    let press = null;
+
+    function find(clientX, clientY) {
+        const box = canvas.getBoundingClientRect();
+        pointer.set(((clientX - box.left) / box.width) * 2 - 1, 1 - ((clientY - box.top) / box.height) * 2);
+        caster.setFromCamera(pointer, camera);
+        const groups = [], things = [];
+        for (const group of near.liveGroups()) {
+            if (!group.userData.name || !group.visible) continue;
+            group.getWorldPosition(point);
+            groups.push(group);
+            things.push({ x: point.x, y: point.y, z: point.z, height: group.userData.height });
+        }
+        const i = pointedAt(caster.ray.origin, caster.ray.direction, things);
+        return i < 0 ? null : groups[i];
+    }
+
+    function light(group, nowMs) {
+        if (lit?.group === group) return;
+        if (lit) lit.group.remove(lit.glow);
+        lit = null;
+        tag.hidden = true;
+        canvas.style.cursor = group ? 'pointer' : '';
+        if (!group) return;
+        const glow = new THREE.Group();
+        for (const mesh of [...group.children]) {
+            const inner = new THREE.Mesh(mesh.geometry, fill);
+            const outer = new THREE.Mesh(mesh.geometry, rim);
+            inner.userData.of = outer.userData.of = mesh;
+            inner.renderOrder = 2;
+            outer.renderOrder = 1;
+            outer.userData.rim = true;
+            glow.add(outer, inner);
+        }
+        group.add(glow);
+        tag.textContent = group.userData.name;
+        lit = { group, glow, since: nowMs };
+    }
+
+    canvas.addEventListener('pointermove', (event) => {
+        if (event.pointerType === 'mouse' && event.buttons === 0) moved = { x: event.clientX, y: event.clientY };
+    });
+    canvas.addEventListener('pointerleave', () => {
+        moved = null;
+        light(null, 0);
+    });
+    canvas.addEventListener('pointerdown', (event) => {
+        press = { x: event.clientX, y: event.clientY };
+    });
+    canvas.addEventListener('pointerup', (event) => {
+        const click = press && Math.hypot(event.clientX - press.x, event.clientY - press.y) <= CLICK_SLACK;
+        press = null;
+        if (!click || event.button !== 0) return;
+        const group = find(event.clientX, event.clientY);
+        const already = lit?.group === group;
+        light(group, performance.now());
+        // a mouse was already pointing at it; a finger points with its first tap and flies in with its second
+        if (!group || (event.pointerType !== 'mouse' && !already)) return;
+        group.getWorldPosition(point);
+        ctx.glideTo(point.x + world.originTile[0], world.originTile[1] - point.z, ZOOM_DISTANCE,
+            { pitch: ZOOM_PITCH, rest: 'orbit' });
+        onZoom({ name: group.userData.name });
+    });
+
+    return {
+        update(nowMs) {
+            if (moved) {
+                light(find(moved.x, moved.y), nowMs);
+                moved = null;
+            }
+            if (!lit) return;
+            const { group, glow } = lit;
+            if (!group.parent || !group.visible) return light(null, nowMs);     // its square or floor went away
+            const grown = Math.min((nowMs - lit.since) / GROW_MS, 1);
+            const pulse = 0.5 + 0.5 * Math.sin((nowMs - lit.since) / 240);
+            fill.opacity = grown * (0.3 + 0.3 * pulse);
+            rim.opacity = grown * (0.55 + 0.35 * pulse);
+            const swell = 1 + grown * (0.07 + 0.04 * pulse);
+            for (const mesh of glow.children) {
+                mesh.geometry = mesh.userData.of.geometry;      // follow the animation
+                if (mesh.userData.rim) mesh.scale.set(swell, 1 + (swell - 1) * 0.5, swell);
+            }
+            group.getWorldPosition(point);
+            point.y += group.userData.height + 0.3;
+            point.project(camera);
+            tag.style.transform = `translate(${((point.x + 1) / 2) * canvas.clientWidth}px, `
+                + `${((1 - point.y) / 2) * canvas.clientHeight}px) translate(-50%, -100%)`;
+            tag.hidden = point.z > 1;
+        },
+    };
+}

@@ -6,6 +6,7 @@ import { createMid } from './mid.js';
 import { DETAIL } from './residency.js';
 import { createSky, partName } from './sky.js';
 import { createNames } from './names.js';
+import { createHover } from './hover.js';
 import { createLights } from './lights.js';
 import { createLightMap } from './lightmap.js';
 import { readDetail, startSettings } from './settings.js';
@@ -45,6 +46,9 @@ function startAtlas(ctx) {
     ctx.onFrame(() => layer.update());
     const names = createNames(ctx, document.getElementById('map-markers'), ctx.near);
     ctx.onFrame((nowMs) => names.update(nowMs));
+    const hover = createHover(ctx, document.getElementById('map-markers'), ctx.near,
+        (npc) => ui.showInfo({ name: npc.name, type: 'NPC' }));
+    ctx.onFrame((nowMs) => hover.update(nowMs));
     ctx.lights.setShown(DETAIL[readDetail()].live !== false);
     ctx.lightMap.setShown(DETAIL[readDetail()].live !== false);
     startSettings({
