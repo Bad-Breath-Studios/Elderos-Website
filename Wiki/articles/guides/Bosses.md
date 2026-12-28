@@ -13,19 +13,17 @@ Type `::teleports` and pick the boss from the list. See [[Teleporting]] for how 
 :::table
 Boss | Where the teleport takes you | Private copy
 [[Giant Mole]] | Into its burrow | Yes
-[[Kalphite Queen]] | Into her lair | Yes
 [[Dagannoth Rex]], [[Dagannoth Prime]] and [[Dagannoth Supreme]] | To the ladder down to all three | Yes
 [[Kraken]] | Into the cave; go through the crevice | Yes
 [[Abyssal Sire]] | Into the Abyss, where its chambers are | Yes
 [[Corporeal Beast]] | To the passage into its cave | Yes
 [[Vorkath]] | To its island; climb into the crater | No
-[[Doom of Mokhaiotl]] | To the ruins; go in through the entrance | No
 [[Tormented Demon]] | Into their temple | No
 [[The Nightmare]] | To where she sleeps; disturb her to start | No
 [[TzTok-Jad]] | To the Fight Caves, in the minigames list | No
 :::
 
-Vorkath and the Doom of Mokhaiotl always give you a fight of your own. The Nightmare can be fought by a group, and the pool beside her starts [[Phosani's Nightmare]], a harder fight for one player.
+Vorkath always gives you a fight of your own. The Nightmare can be fought by a group, and the pool beside her starts [[Phosani's Nightmare]], a harder fight for one player.
 
 ## In the Wilderness
 
@@ -59,7 +57,7 @@ Boss | Where
 
 ## Only in a private copy
 
-These nine have no other way in for now.
+You can only fight these ten in a private copy.
 
 :::table
 Boss | You need
@@ -72,27 +70,15 @@ Boss | You need
 [[Sarachnis]] | Nothing
 [[Scurrius]] | Nothing
 [[Amoxliatl]] | Nothing
+[[Kalphite Queen]] | Nothing
 :::
 
 ## A private copy
 
-Type `::instances`, or use the Hunter's Gate in the Hunters' Lodge, north of the Slayer Camp in Elderia. You pay once, and you choose who may come in: only your party, your friends and clan, or everyone. Joining someone else's copy is free.
-
-:::table
-Boss | Price in coins
-[[Scurrius]] | 50,000
-[[Giant Mole]] | 100,000
-[[King Black Dragon]], [[Sarachnis]], [[Amoxliatl]] | 150,000
-[[Kalphite Queen]], [[Kraken]], [[Thermonuclear smoke devil]] | 200,000
-Dagannoth Kings | 250,000
-[[Abyssal Sire]] | 300,000
-[[General Graardor]], [[Commander Zilyana]], [[K'ril Tsutsaroth]], [[Kree'arra]] | 350,000
-[[Araxxor]] | 400,000
-[[Corporeal Beast]] | 500,000
-:::
+Type `::instances`, or use the Hunter's Gate in the Hunters' Lodge, north of the Slayer Camp in Elderia. You pay coins to open one, and you choose who may come in: only your party, your friends and clan, or everyone. Joining someone else's copy is free. The window shows the price of each boss before you pay.
 
 - **Slayer levels.** The Slayer bosses need their level here too: 85 for the Abyssal Sire, 87 for the Kraken, 92 for Araxxor and 93 for the smoke devil. Everyone who joins needs it.
-- **Time.** A copy lasts 30 minutes, or longer with a [[Donator Ranks|donator rank]]. You can add 15 minutes at a time for half the price, up to 180 minutes left.
-- **Players.** Up to 10 at once. You can host one copy at a time.
-- **Closing.** It closes early when nobody has been inside for three minutes. Coins are not returned.
+- **Time.** A copy stays open for a set time, and longer with a [[Donator Ranks|donator rank]]. The window shows the time left, and you can pay to add more.
+- **Players.** Only so many players fit in one copy. You can host one copy at a time.
+- **Closing.** It closes early when nobody has been inside for a while. Coins are not returned.
 - **Faster returns.** If the host has a donator rank, the boss comes back sooner for everyone inside.

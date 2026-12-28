@@ -58,12 +58,7 @@ The quest book of a region also has a list of tasks to do there, such as killing
 
 The tasks come in four tiers. Finish every task of a tier, then claim its reward in the quest book:
 
-:::table
-Tier | Coins | XP lamp, for a skill you choose
-Easy | 10,000 | 10% of a level
-Medium | 50,000 | 25% of a level
-Hard | 150,000 | 50% of a level
-Elite | 500,000 | A full level
-:::
+- **Tiers:** Easy, Medium, Hard and Elite.
+- **Each tier pays:** coins, and a lamp that gives XP in a skill you choose. Harder tiers pay more.
 
 You also get the region's own item, and it gets better with each tier you claim. Lumbridge's is the Explorer's ring, which can teleport you to Lumbridge. From the Medium tier it also gives you more crops when you harvest.

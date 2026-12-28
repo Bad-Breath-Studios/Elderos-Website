@@ -73,7 +73,7 @@ Price for one | Tax | You get
 
 You get a message when an offer is filled, on whichever world you are, and a reminder when you log in. Open **My Offers** and click the offer, or **Collect all**.
 
-Coins and items come to your inventory. More than one of an item comes as banknotes. Items that don't fit go to your bank, and if that is full too, the Marketplace holds them until you have room.
+Coins go to your coin pouch and items to your inventory. More than one of an item comes as banknotes. Items that don't fit go to your bank, and if that is full too, the Marketplace holds them until you have room.
 
 A filled offer keeps its slot until you collect it.
 
@@ -87,7 +87,7 @@ Everyone has 6 slots. Each [[Donator Ranks|donator rank]] adds one, up to 15.
 
 ## Prices and the watchlist
 
-The guide price follows what players really pay, and moves by at most 5% a day. It is only advice: you choose your own price.
+The guide price follows what players really pay, and changes slowly. It is only advice: you choose your own price.
 
 Click the star on an item in Prices to watch it, and say at which price you want to be told. You can watch up to 50 items.
 

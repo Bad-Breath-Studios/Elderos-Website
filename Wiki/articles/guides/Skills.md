@@ -16,7 +16,7 @@ Skill | How to train it
 {icon:hitpoints.png} Hitpoints | Goes up by itself as you deal damage. It is how much damage you can take.
 {icon:ranged.png} Ranged | Fight with a bow, a crossbow or thrown weapons.
 {icon:magic.png} Magic | Cast spells from your spellbook.
-{icon:prayer.png} Prayer | Bury bones, or offer them at the altar in the Monastery at Edgeville for more XP.
+{icon:prayer.png} Prayer | Bury bones, or offer them at the altar upstairs in the Monastery at Edgeville (level 31) for more XP.
 {icon:slayer.png} [[Slayer]] | Take a contract from the Slayer Master in Elderia and kill the monsters on it.
 :::
 

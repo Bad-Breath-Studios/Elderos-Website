@@ -10,7 +10,7 @@ summary: "The Elderos wiki: how to start, what there is to do, and where to find
 [[Game Modes]] | Normal, five kinds of Ironman, and how fast you want to level.
 [[Elderia]] | The home city, and where to find everything in it.
 [[Teleporting]] | Every quick way to get around.
-[[Commands]] | Everything you can type in the chat box.
+[[Commands]] | The shortcuts you can type in the chat box.
 [[Eli]] | The clockwork owl who answers your questions in the game.
 :::
 
@@ -25,7 +25,7 @@ Type | What it does
 ::ai | Asks [[Eli]] a question
 ::daily | Opens your [[Daily Rewards]]
 ::staff | Shows which staff are on your world
-::commands | Lists every command
+::commands | Lists the commands
 :::
 
 ## Your character
@@ -36,8 +36,8 @@ Type | What it does
 [[Bank]] | Where your items are safe, and how to get more space.
 [[Elderpack]] | The backpack everyone gets, and how to make it bigger.
 [[Gear Presets]] | Put on a whole setup at the bank with one click.
-[[Curios]] | Small finds that give your character extra perks.
-[[Kindred]] | Your follower, who grows with every pet you find.
+[[Curios]] | Perks you unlock with points and switch on when you need them.
+[[Kindred]] | Your one follower. Every pet you find can become part of it.
 [[Titles]] | A title to wear with your name.
 [[Death]] | What you keep when you die, and how to get the rest back.
 :::

@@ -11,15 +11,13 @@ From the highest rank to the lowest:
 | Icon | Rank | What they do |
 |:-:|---|---|
 | {icon:owner.png} | **Owner** | Decides where Elderos is going and has the last word on everything. |
-| {icon:co-owner.png} | **Co-owner** | Runs Elderos together with the owner, and can appoint staff. |
-| {icon:developer.png} | **Developer** | Builds the game: new content, fixes and updates. Restarts a world when that is needed. |
-| {icon:manager.png} | **Manager** | Coordinates the staff teams. Makes announcements to the whole server and runs tournaments. |
-| {icon:administrator.png} | **Administrator** | Handles serious cases: permanent bans, lifting bans, and problems with an account. Looks after the worlds, the [[Store]] and [[Events|events]]. |
+| {icon:co-owner.png} | **Co-owner** | Runs Elderos together with the owner. |
+| {icon:developer.png} | **Developer** | Builds the game: new content, fixes and updates. |
+| {icon:manager.png} | **Manager** | Coordinates the staff teams and keeps everyone working together. |
+| {icon:administrator.png} | **Administrator** | Looks after the daily running of Elderos and handles the most serious cases. |
 | {icon:head-moderator.png} | **Head Moderator** | Leads the moderators and takes the harder cases. |
-| {icon:moderator.png} | **Moderator** | Enforces the [[Server Rules|rules]]. Settles reports, can give timeouts and temporary bans, and can set up events. |
-| {icon:support.png} | **Support** | Your first stop for a question or a small problem. Can warn or mute players who spoil the chat. |
-
-A higher rank can also do what the ranks below it do.
+| {icon:moderator.png} | **Moderator** | Keeps the game fair: looks into reports and makes sure the [[Server Rules|rules]] are followed. |
+| {icon:support.png} | **Support** | Your first stop for a question or a small problem. Helps new players and keeps the chat friendly. |
 
 ## How to recognise staff
 

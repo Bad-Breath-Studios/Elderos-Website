@@ -27,7 +27,7 @@ It has two pages.
 
 ### The map
 
-This is a map of the kingdom, region by region. Pick a region to see its bell and the places in it. Click a place to travel to the bell nearest to it, and walk from there.
+This is a map of the kingdom, region by region. Pick a region to see its bell and the places in it. Click a place to choose the bell nearest to it, press Teleport, and walk from there.
 
 ### Other places
 

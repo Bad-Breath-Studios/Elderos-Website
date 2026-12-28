@@ -28,7 +28,7 @@ Renown | Total XP in the skill
 
 A tier does not come by itself. When you have the XP, one of the three Elders takes an offering of coins, relic shards and two kinds of supplies for it. The window lists what the next tier costs.
 
-The Elders are not in Elderia at the moment, so no tier can be claimed yet. You can still earn the XP for your first one, and some of the next.
+There is no Elder in the world to take an offering to, so tiers can't be claimed. You can still earn the XP for your first one, and some of the next.
 
 ## Held XP
 

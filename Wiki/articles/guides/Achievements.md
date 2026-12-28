@@ -53,7 +53,7 @@ What a medal pays depends on how hard it is, not on its colour:
 | Elite | 50 | 400,000 |
 | Master | 100 | 1,000,000 |
 
-Rewards wait until you claim them. Pick a medal and press **Claim**, and you also get any ready medals below it. **Claim all** takes everything at once. The coins go to your inventory. You can't claim while you are using lent gear.
+Rewards wait until you claim them. Pick a medal and press **Claim**, and you also get any ready medals below it. The coins go to your inventory. **Claim all** takes everything at once and shows the coins in a reward window, where you take them or send them to your bank. You can't claim while you are using lent gear.
 
 ## The Achievement Shop
 
@@ -67,7 +67,7 @@ Spending points does not lower the lifetime total that the shop shows you.
 |---|---|---|
 | the Decorated | 300 | 50 claimed medals |
 | the Accomplished | 800 | 100 claimed medals |
-| the Legendary | 1,500 | Every medal you can earn, claimed |
+| the Legendary | 1,500 | Every medal, claimed. Nobody can buy it at the moment, because one medal needs more quests than there are |
 
 See [[Titles]] for how to wear one.
 

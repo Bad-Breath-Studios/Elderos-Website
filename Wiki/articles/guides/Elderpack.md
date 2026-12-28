@@ -22,7 +22,7 @@ The pack has three parts.
 
 Storage is for loot: items that can be traded. You can put things in anywhere outside the Wilderness, but you only take them out **at a bank**.
 
-These don't go in: food, potions, items that can't be traded, and another Elderpack.
+These don't go in: food, potions, coins, items that can't be traded, and another Elderpack.
 
 ### Tools
 

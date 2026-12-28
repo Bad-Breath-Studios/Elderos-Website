@@ -17,11 +17,11 @@ The Woodcutting Guild is on the coast east of Edgeville, and you need level 60 t
 
 ## Forestry
 
-Ask the Friendly Forester for a forestry kit: it is free. There is one by the guild's gate and one at Mirror Lake, north of Draynor Village.
+Ask the Friendly Forester for a forestry kit: it is free. There is one by the guild's gate and one at Mirror Lake, west of Draynor Village.
 
 Carry the kit and an event may start near you while you chop. It has to be outside the guild, and plain trees never start one. Anyone close by can join in. Events pay anima-infused bark, which the Friendly Forester takes in the Forestry Shop for tools, outfits and sawmill vouchers.
 
-Chopping the same tree as other players helps everyone: with two or more at it, each of you chops as if one level better for every player there, up to ten.
+Outside the guild, chopping the same tree as other players helps everyone: with two or more at it, each of you chops as if one level better for every player there, up to ten.
 
 ## The Wicked Tree
 

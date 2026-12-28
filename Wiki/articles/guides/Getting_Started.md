@@ -59,7 +59,7 @@ It is short. It gives you 10,000 coins, some XP, and the use of Lumbridge's bell
 - The bank is at the top of the castle.
 - The general store buys and sells simple things.
 - The swamp in the south has copper and tin to mine.
-- The furnace is just south-west of the castle.
+- The furnace is in the south-east of the town, past the church.
 
 ### 3. Go to Elderia
 

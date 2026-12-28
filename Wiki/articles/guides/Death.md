@@ -51,13 +51,13 @@ Your first 20 hours of play | Free
 Every kind of Ironman | Half
 :::
 
-The value is the [[Marketplace]]'s guide price at the moment you died. The fee doesn't change after that.
+The value is the [[Marketplace]]'s guide price at the moment you died. The fee doesn't change after that. Death's own window shows the exact price of each stack: go by that, and not by a fee you see in the Items kept on death window.
 
 For example: you die with items worth 10,000,000 coins that you don't keep, all in stacks of over 100,000. Death asks 200,000 coins for them.
 
 ## How long he keeps them
 
-There is no time limit, but there is a limit in space. Death holds **200 stacks**. Dying again doesn't delete what he already has; it is added. When it goes over 200, the oldest stacks are gone for good. He warns you from 150.
+There is no time limit, but there is a limit in space. Death holds **200 stacks**. Dying again doesn't delete what he already has; it is added. When it goes over 200, the oldest stacks are gone for good. He warns you once he holds more than 150.
 
 ## In the Wilderness
 

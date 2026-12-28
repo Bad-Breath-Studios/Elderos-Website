@@ -23,7 +23,7 @@ You can use Eldercoins in two places:
 Kind | What it is
 Cosmetics | Items for your looks
 Untradeables | Items that can't be traded between players
-Utility | Vouchers: more bank space, or points for [[Curios]]
+Utility | Useful things, such as the {item:Bank space voucher}
 Limited | Items sold for a short time or with a limited stock, when there are any
 :::
 

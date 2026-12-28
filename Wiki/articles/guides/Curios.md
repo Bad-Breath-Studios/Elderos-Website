@@ -17,7 +17,7 @@ Exploration | Loot and travel
 
 You earn XP from [[Academy]] assignments. Read the assignment board in the Academy, north of the castle in Elderia. Draegor's assignments pay Warfare XP, Bryndra's Artisan and Noyvym's Exploration. `::academy` shows them from anywhere, but taking and handing in is done at the board.
 
-A level costs a little more each time: the XP you need in total is the level, times itself, times 100. Level 10 is 10,000 XP and level 50 is 250,000.
+Each level costs more than the one before: the new level, times itself, times 100. Level 2 costs 400 XP and level 10 costs 10,000. In total, level 10 takes 38,400 XP and level 50 takes 4,292,400.
 
 ## Points
 

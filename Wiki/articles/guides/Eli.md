@@ -4,7 +4,7 @@ summary: The clockwork owl who answers your questions about the game.
 ---
 :::infobox Eli
 Who: A clockwork owl, and your guide
-Where: Elderia, just south of the Grand Exchange
+Where: Elderia, just south of the Marketplace
 Ask from anywhere: ::ai
 :::
 
@@ -16,7 +16,7 @@ You meet him in the opening, right after you make your character. The King of El
 
 - Type `::ai` in the chat box. This works from anywhere.
 - Click the **Assistance** button by your chat box.
-- Walk up to him in [[Elderia]] and pick "I have a question...". He stands just south of the Grand Exchange. If you are far away, type `::home` and walk south.
+- Walk up to him in [[Elderia]] and pick "I have a question...". He stands just south of the Marketplace. If you are far away, type `::home` and walk south.
 
 All three open the same chat window. Type your question and press Enter, or open the list of ready questions and click one:
 

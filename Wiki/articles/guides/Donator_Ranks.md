@@ -44,20 +44,7 @@ Your rank's luck is added to the luck of your game mode and XP rate (see [[Game 
 
 ## Boss instances
 
-When you open a boss instance (`::instances`), it lasts longer and the boss comes back sooner. This goes by the rank of the player who opens it, so everyone in it gains.
-
-| Icon | Rank of the host | Instance lasts | Boss returns |
-|:-:|---|---|---|
-| – | No rank | 30 minutes | Normal time |
-| {icon:sapphire.png} | Sapphire | 35 minutes | 5% sooner |
-| {icon:emerald.png} | Emerald | 40 minutes | 10% sooner |
-| {icon:ruby.png} | Ruby | 45 minutes | 15% sooner |
-| {icon:diamond.png} | Diamond | 50 minutes | 20% sooner |
-| {icon:dragonstone.png} | Dragonstone | 55 minutes | 25% sooner |
-| {icon:onyx.png} | Onyx | 60 minutes | 30% sooner |
-| {icon:zenyte.png} | Zenyte | 70 minutes | 35% sooner |
-| {icon:eternal.png} | Eternal | 80 minutes | 40% sooner |
-| {icon:ascendant.png} | Ascendant | 90 minutes | 50% sooner |
+When you open a boss instance (`::instances`), a donator rank makes it last longer and brings the boss back sooner. The higher the rank, the bigger the difference. This goes by the rank of the player who opens it, so everyone in it gains.
 
 ## Titles and capes
 
@@ -98,18 +85,11 @@ A rank opens what is in its row and everything above it:
 | {icon:dragonstone.png} | Dragonstone | Yew | Mithril, adamantite | Shark |
 | {icon:zenyte.png} | Zenyte | Magic | Runite | Anglerfish |
 
-The three best have a limit for each day:
-
-:::table
-Resource | Zenyte | Eternal | Ascendant
-Magic logs | 200 | 300 | 400
-Runite ore | 40 | 60 | 80
-Anglerfish | 200 | 300 | 400
-:::
+Magic logs, runite ore and anglerfish have a limit for each day. Eternal has a higher limit than Zenyte, and Ascendant the highest.
 
 ## Your profile on the website
 
-Your player profile on the Elderos website can be dressed up with colours, frames, patterns, name styles and effects. Sapphire opens the first ones, and higher ranks open more. A rank also lets you show more stats: three without a rank, four from Sapphire, six from Dragonstone and eight with Ascendant.
+Your player profile on the Elderos website can be dressed up with colours, frames, patterns, name styles and effects. Sapphire opens the first ones, and higher ranks open more. A rank also lets you show more stats: three without a rank, four from Sapphire, six from Dragonstone and eight with Ascendant. When the profile pages aren't open to players, you land on the Elderos home page instead.
 
 ## Not part of a rank
 

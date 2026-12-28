@@ -39,7 +39,7 @@ Only your **streak** starts again. The streak counts the days you claimed in a r
 
 ## Where the reward goes
 
-It goes to your inventory. What doesn't fit goes to your [[Bank|bank]]. If there is no room in either, you lose nothing: make some room and claim again.
+It goes to your inventory. If it doesn't fit there, all of it goes to your [[Bank|bank]]. Ultimate Ironmen have no bank, so they need room in their inventory. If there is no room in either, you lose nothing: make some room and claim again.
 
 ## When things reset
 
@@ -52,4 +52,4 @@ Weekly | Monday at 00:00 UTC
 Monthly | The 1st of the month at 00:00 UTC
 :::
 
-The World page of your journal has a Resets list that shows what each one covers.
+The **Resets** button on the World page of your journal shows what each one covers.

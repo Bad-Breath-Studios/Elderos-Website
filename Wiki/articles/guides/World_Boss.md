@@ -34,7 +34,7 @@ The bar at the top of your screen shows its health, the time left, your damage a
 
 :::table
 Boss | What to look out for
-[[Skotizo]] | Stay off the marked ground. Altars wake up during the fight and protect him: he can't be hurt until you put them all out
+[[Skotizo]] | Stay off the marked ground. Altars wake up during the fight and protect him: he takes very little damage until you put them all out
 [[Glod]] | Keep moving. He throws rocks, shakes the ground and jumps on people. Leave the shadow he is about to land on
 [[Mutant Tarn]] | He calls the dead to him. While they walk he takes half damage, and each one that reaches him heals him, so kill them first. When darkness comes, get into the light
 [[The Fallen Guardian]] | Hide behind a pillar when his gem is about to burst. Then its cage is open for a short time: hit him, as he takes more damage

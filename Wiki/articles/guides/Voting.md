@@ -25,4 +25,4 @@ The page also ranks the players who completed the most days this week. The list 
 
 ## Rewards
 
-The Vote page shows a reward for a full day and for each milestone. Rewards you earn are kept on your account. The game has no way to collect them at the moment, so don't count on them yet: vote because you want to help.
+The game has no way to hand out vote rewards at the moment, even if the Vote page shows them. Vote because you want to help new players find Elderos.

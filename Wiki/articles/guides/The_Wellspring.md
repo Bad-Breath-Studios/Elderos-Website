@@ -3,7 +3,7 @@ title: The Wellspring
 summary: A fountain in Elderia where players give coins and items together to earn a boost for everyone.
 ---
 :::infobox The Wellspring
-Where: Elderia, beside the Grand Exchange
+Where: Elderia, beside the Marketplace stall
 Look from anywhere: ::wellspring
 Available to: Everyone
 A blessing lasts: 3 hours, or 5 at the weekend
@@ -13,7 +13,7 @@ A blessing lasts: 3 hours, or 5 at the weekend
 
 ## Making an offering
 
-1. Go to the fountain beside the Grand Exchange. Type `::home` if you are far away.
+1. Go to the fountain beside the [[Marketplace]] stall. Type `::home` if you are far away.
 2. Choose a blessing.
 3. Offer coins or items to it.
 

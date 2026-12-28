@@ -65,7 +65,7 @@ the Golden Mind | Golden Answer
 the Know-it-all | On a Roll
 :::
 
-Three more are sold by the Medal Keeper for achievement points: the Decorated, the Accomplished and the Legendary.
+Two more are sold by the Medal Keeper for achievement points: the Decorated and the Accomplished. A third, the Legendary, needs every medal, and those can't all be earned at the moment.
 
 ## Mastering a skill
 

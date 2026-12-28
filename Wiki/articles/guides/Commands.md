@@ -1,6 +1,6 @@
 ---
 title: Commands
-summary: Every command you can type in the chat box, and what it does.
+summary: The commands you can type in the chat box, and what each one does.
 ---
 A **command** is a shortcut you type in the chat box. Start with two colons, such as `::home`, and press Enter. Most of them also work as a button somewhere in the game, so you don't have to learn them.
 

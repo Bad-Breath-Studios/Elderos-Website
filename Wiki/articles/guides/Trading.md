@@ -36,7 +36,7 @@ The second screen is there to protect you. Nothing can be changed any more once 
 - When an offer changes, both accepts are taken back and the Accept button is locked for 3 seconds. Use them to look again.
 - If the other player takes something out, the slot flashes and a red warning stays on the window.
 - Right-click an item and choose Examine if you aren't sure what it is.
-- If you gave something with an enhancement, or are about to get it, look at the chat box: it names the enhanced items you will receive.
+- If you are about to get an item with an enhancement, the chat box names it. Read that before you accept the second time.
 
 A trade can't be undone. Never hand something over on a promise that you will get it back, and don't let anyone rush you. Scams are against the [[Server Rules]]: report them to staff.
 

@@ -30,11 +30,11 @@ An altar | On the top floor of the castle
 A cooking range | On the west side of the castle
 A furnace, anvils and a loom | At the Academy, north
 The [[Academy]] | North, behind the castle
-The Slayer Master | At the Slayer Camp, north-west
+The Slayer Master | At the Slayer Camp, west and a little north
 Mac, who sells skill capes | At the Masters' Camp, west
 The Farm | Far north-west
 The [[Warriors' Guild]] | North-east
-The Pet Garden | East
+The Pet Garden | East, a little to the south
 The Ironman tutor | At the Iron Keep, south-east
 :::
 
@@ -69,7 +69,7 @@ Mac sells the skill capes, for skills you have at level 99, and the max cape.
 
 ### Farm
 
-The Farm has Farming patches, a dairy churn and a loom.
+The Farm has a dairy churn and a loom. The Farming patches are not here: you find them in the far north-east, north of the Warriors' Guild.
 
 ### Warriors' Guild
 

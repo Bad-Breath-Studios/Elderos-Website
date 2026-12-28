@@ -18,10 +18,10 @@ Konar | 75 combat | 0.15
 Nieve | 85 combat | 0.15
 Duradel | 100 combat and 50 Slayer | 0.18
 Toreath | 95 Slayer and 200 finished tasks | 1.50
-Krystilia | Nothing | 0.25
+Krystilia | Nothing | Shown in the window
 :::
 
-Toreath only gives bosses. Kills for Krystilia only count in the Wilderness, and pay 0.25 points each.
+Toreath only gives bosses. Kills for Krystilia only count in the Wilderness.
 
 Buy an enchanted gem from the Slayer Master for 1 coin and take it with you. Use it anywhere to see your contract and how many kills are left.
 
@@ -85,11 +85,11 @@ Ring bling | 600 | Craft Slayer rings, with 75 Crafting
 Broader fletching | 600 | Fletch broad arrows and bolts, with 52 Fletching
 :::
 
-A Slayer helmet is made from a black mask, earmuffs, a facemask, a nose peg, a spiny helmet and an enchanted gem. Wear it on a contract and your melee attacks on those monsters hit about 17% harder and are about 17% more accurate. More unlocks change the colour of the helmet.
+A Slayer helmet is made from a black mask, earmuffs, a facemask, a nose peg, a spiny helmet and an enchanted gem. No monster in the world drops a black mask, so the helmet can't be made today: spend your points on something else first.
 
 ## The two shops
 
-The Slayer Master sells Slayer gear for coins: the enchanted gem and the other parts of a Slayer helmet, except the black mask, and items such as a mirror shield and a leaf-bladed spear. Take a facemask or a Slayer helmet to the [[Thermonuclear smoke devil]], as its smoke drains your stats without one.
+The Slayer Master sells Slayer gear for coins: the enchanted gem, earmuffs, a facemask, a nose peg, a spiny helmet, and items such as a mirror shield and a leaf-bladed spear. Take a facemask to the [[Thermonuclear smoke devil]], as its smoke drains your stats without one.
 
 The second shop takes Slayer points:
 

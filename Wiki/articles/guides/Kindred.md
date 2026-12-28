@@ -45,17 +45,7 @@ A Kindred with combat traits helps when you hit a monster.
 
 ## Pet Essence and fusing
 
-Pet Essence raises the traits of a pet you have spliced, up to tier three. You get it from pets you already have. The rarer the pet, the more it gives and the more its tiers cost.
-
-:::table
-Pet | Essence for a second one | Cost of tier 2 | Cost of tier 3
-Common | 100 | 200 | 500
-Uncommon | 300 | 600 | 1,500
-Rare | 600 | 1,200 | 3,000
-Legendary | 1,000 | 2,000 | 5,000
-:::
-
-Tier 2 makes a trait 15% stronger and tier 3 makes it 30% stronger.
+Pet Essence raises the traits of a pet you have spliced, up to tier three. You get it from pets you already have. The rarer the pet, the more it gives and the more its tiers cost. Each tier makes the trait stronger. The Kindred window shows what the next tier costs.
 
 Probita can also fuse two pets you have spliced, for Pet Essence. The right pair makes a mutation, with its own look and a stronger trait. You keep both pets. Which pairs work is for you to find out.
 

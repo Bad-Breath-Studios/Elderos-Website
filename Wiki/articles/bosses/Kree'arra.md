@@ -12,9 +12,9 @@ Max hit: 69 ranged, 25 melee, 21 magic
 
 ## Getting in
 
-The way in is a private copy of the chamber. Type `::instances` to open one for 350,000 coins, or join someone else's for free. A copy lasts at least 30 minutes and holds up to 10 players; see [[Bosses]] for the rest.
+The way in is a private copy of the chamber. Type `::instances` to open one for coins, or join someone else's for free. It stays open for a set time, and you can pay to add more; see [[Bosses]] for the rest.
 
-The `::teleports` window takes you to the chamber's own door in the God Wars Dungeon. That door only opens for 40 kills of the god's followers, and there are none to fight at the moment.
+The `::teleports` window takes you to the God Wars Dungeon, near the chamber. You can't get in from there: the door only opens for 40 kills of the god's followers, and there are none in the dungeon.
 
 ## The fight
 
