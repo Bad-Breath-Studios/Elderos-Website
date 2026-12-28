@@ -171,6 +171,7 @@
     const state = {
         skill: 'overall',
         category: 'skills',   // skills | bosses | activities
+        tab: 'skills',        // the list the sidebar shows
         mode: 'all',
         rate: 'all',
         donator: 'all',
@@ -243,6 +244,7 @@
         } else {
             state.category = 'skills';
         }
+        state.tab = state.category;
     }
 
     function updateUrl() {
@@ -259,41 +261,30 @@
     }
 
     // === Build Sidebar ===
+    // One list at a time, picked with the tabs on top. The open tab (state.tab) is only what the list shows:
+    // the board on screen stays until an entry is clicked.
+    const SIDEBAR_TABS = [
+        { key: 'skills',     label: 'Skills',     items: SKILLS },
+        { key: 'bosses',     label: 'Bosses',     items: BOSSES },
+        { key: 'activities', label: 'Activities', items: ACTIVITIES },
+    ];
+
     function buildSidebar() {
         const sidebar = $('#sidebar');
         if (!sidebar) return;
+        const open = SIDEBAR_TABS.find(t => t.key === state.tab) || SIDEBAR_TABS[0];
 
-        let html = '';
+        let html = '<div class="sidebar-tabs" role="tablist" aria-label="Rankings">' +
+            SIDEBAR_TABS.map(t =>
+                `<button type="button" class="sidebar-tab${t === open ? ' active' : ''}${t.key === state.category ? ' current' : ''}" role="tab" aria-selected="${t === open}" data-tab="${t.key}">${t.label}</button>`
+            ).join('') +
+            '</div>';
 
-        // Skills section
-        html += '<div class="sidebar-section">';
-        html += '<div class="section-title">Skills</div>';
-        for (const s of SKILLS) {
-            const active = state.category === 'skills' && state.skill === s.key ? ' active' : '';
-            html += `<div class="sidebar-item${active}" data-category="skills" data-skill="${s.key}">
+        html += '<div class="sidebar-list" role="tabpanel">';
+        for (const s of open.items) {
+            const active = state.category === open.key && state.skill === s.key ? ' active' : '';
+            html += `<div class="sidebar-item${active}" data-category="${open.key}" data-skill="${s.key}">
                 ${iconImg(s.icon, s.name, 'sidebar-icon')}<span>${s.name}</span>
-            </div>`;
-        }
-        html += '</div>';
-
-        // Bosses section
-        html += '<div class="sidebar-section">';
-        html += '<div class="section-title">Bosses</div>';
-        for (const b of BOSSES) {
-            const active = state.category === 'bosses' && state.skill === b.key ? ' active' : '';
-            html += `<div class="sidebar-item${active}" data-category="bosses" data-skill="${b.key}">
-                ${iconImg(b.icon, b.name, 'sidebar-icon')}<span>${b.name}</span>
-            </div>`;
-        }
-        html += '</div>';
-
-        // Activities section
-        html += '<div class="sidebar-section">';
-        html += '<div class="section-title">Activities</div>';
-        for (const a of ACTIVITIES) {
-            const active = state.category === 'activities' && state.skill === a.key ? ' active' : '';
-            html += `<div class="sidebar-item${active}" data-category="activities" data-skill="${a.key}">
-                ${iconImg(a.icon, a.name, 'sidebar-icon')}<span>${a.name}</span>
             </div>`;
         }
         html += '</div>';
@@ -381,6 +372,13 @@
 
         // Sidebar clicks
         document.addEventListener('click', (e) => {
+            const tab = e.target.closest('.sidebar-tab');
+            if (tab) {
+                state.tab = tab.dataset.tab;
+                buildSidebar();
+                $(`.sidebar-tab[data-tab="${state.tab}"]`).focus();
+                return;
+            }
             const item = e.target.closest('.sidebar-item');
             if (item) {
                 state.category = item.dataset.category;
@@ -914,6 +912,7 @@
         clearFilters() {
             state.skill = 'overall';
             state.category = 'skills';
+            state.tab = 'skills';
             state.mode = 'all';
             state.rate = 'all';
             state.donator = 'all';

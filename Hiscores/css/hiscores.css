@@ -82,35 +82,62 @@ body {
 }
 
 /* === Sidebar === */
+/* No scroll area of its own: with one list per tab it is short enough to move with the page */
 .sidebar {
-    position: sticky;
-    top: 80px;
     align-self: start;
-    max-height: calc(100vh - 100px);
-    overflow-y: auto;
-    padding-right: 8px;
 }
-.sidebar::-webkit-scrollbar { width: 4px; }
-.sidebar::-webkit-scrollbar-track { background: transparent; }
-.sidebar::-webkit-scrollbar-thumb { background: var(--border-hover); border-radius: 2px; }
 
-.sidebar-section {
-    margin-bottom: 20px;
+.sidebar-tabs {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    margin-bottom: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
 }
-.sidebar-section .section-title {
-    font-size: 0.7rem;
-    font-weight: 600;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    padding: 0 12px;
-    margin-bottom: 6px;
+.sidebar-tab {
+    position: relative;
+    flex: 1 1 auto;
+    padding: 7px 4px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-dim);
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+.sidebar-tab:hover {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.04);
+}
+.sidebar-tab:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--accent-glow);
+}
+.sidebar-tab.active {
+    background: var(--accent);
+    color: #fff;
+}
+/* A dot on the tab that holds the board on screen, while another tab is open */
+.sidebar-tab.current:not(.active)::after {
+    content: '';
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
 }
 .sidebar-item {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 8px 12px;
+    padding: 7px 12px;
     border-radius: var(--radius-sm);
     cursor: pointer;
     transition: all 0.15s;
@@ -1061,8 +1088,9 @@ body {
         overflow-x: auto;
         overflow-y: visible;
     }
-    .sidebar-section { margin-bottom: 8px; width: 100%; }
-    .sidebar-section .section-title { display: none; }
+    .sidebar-tabs { width: 100%; margin-bottom: 4px; }
+    .sidebar-list { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
+    .sidebar-list .sidebar-item { margin-bottom: 0; }
     .sidebar-item {
         padding: 6px 10px;
         font-size: 0.78rem;
