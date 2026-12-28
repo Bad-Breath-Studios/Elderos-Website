@@ -236,3 +236,19 @@ test('a part of the day has a word', () => {
     assert.equal(partName(0.885), 'Dawn');
     assert.equal(partName(1.99), 'Morning');
 });
+
+import { flattenLights } from '../../Map/js/lights.js';
+
+test('lights are placed in the world by their square, and bad entries are skipped', () => {
+    const world = { originTile: [960, 2048] };
+    const lights = flattenLights(world, {
+        '15_32': [[1.5, 10, -2.5, 1.6, 8, 1, 0.5, 0, 1, 1]],
+        '16_32': [[0.5, 4, -0.5, 2, 6, 1, 1, 1, 0.2, 0], [1, 2, 3]],
+        nonsense: [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0]],
+    });
+    assert.equal(lights.count, 2);
+    assert.deepEqual(lights.place.slice(0, 4), [1.5, 10, -2.5, 1.6]);
+    assert.equal(lights.place[4], 64.5);                 // one square east
+    assert.deepEqual(lights.colour.slice(0, 3), [0.95, 0.475, 0]);
+    assert.equal(lights.kind[0], 1);
+});

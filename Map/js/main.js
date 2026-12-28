@@ -6,6 +6,7 @@ import { createMid } from './mid.js';
 import { DETAIL } from './residency.js';
 import { createSky, partName } from './sky.js';
 import { createNames } from './names.js';
+import { createLights } from './lights.js';
 import { readDetail, startSettings } from './settings.js';
 import { createMarkers } from './markers.js';
 import { createUi } from './ui.js';
@@ -43,10 +44,12 @@ function startAtlas(ctx) {
     ctx.onFrame(() => layer.update());
     const names = createNames(ctx, document.getElementById('map-markers'), ctx.near);
     ctx.onFrame((nowMs) => names.update(nowMs));
+    ctx.lights.setShown(DETAIL[readDetail()].live !== false);
     startSettings({
         detail(level) {
             ctx.near.setSettings(level);
             ctx.mid.setMaxHeld(level.midHeld);
+            ctx.lights.setShown(level.live !== false);      // Low detail: no night lights
         },
         placeNames: (on) => layer.setNamesShown(on),
         markers: (on) => layer.setIconsShown(on),
@@ -110,6 +113,11 @@ async function run() {
         const time = Number(new URLSearchParams(window.location.search).get('time'));
         ctx.heldTime = time > 0 && time < 1;
         if (ctx.heldTime) ctx.sky.setPart(time);
+        // ?look=<yaw>,<pitch> turns the camera at the starting place (yaw 0 looks north, pitch 90 straight down)
+        const look = (new URLSearchParams(window.location.search).get('look') || '').split(',').map(Number);
+        if (start && look.length === 2 && look.every(Number.isFinite)) {
+            ctx.glideTo(start.tileX, start.tileY, start.distance, { yaw: look[0], pitch: look[1] });
+        }
         ctx.tours = await fetch(`${base}tour.json?v=${version}`)
             .then((response) => (response.ok ? response.json() : { tours: [] }))
             .then((file) => (Array.isArray(file.tours) ? file.tours : []))
@@ -125,6 +133,11 @@ async function run() {
             .catch(() => ({}));       // without it the map still shows; animated textures stand still
         ctx.near = createNear(ctx, base, textureInfo, DETAIL[readDetail()]);
         ctx.onFrame((nowMs) => ctx.near.update(nowMs));
+        const lightList = await fetch(`${base}lights.json?v=${version}`)
+            .then((response) => (response.ok ? response.json() : {}))
+            .catch(() => ({}));       // without it the nights are simply dark
+        ctx.lights = createLights(ctx, lightList);
+        ctx.onFrame((nowMs) => ctx.lights.update(nowMs));
         ctx.mid = createMid(ctx, base, DETAIL[readDetail()].midHeld);
         ctx.onFrame((nowMs) => ctx.mid.update(nowMs));
     } catch (error) {
