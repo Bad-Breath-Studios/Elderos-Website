@@ -10,6 +10,8 @@ You need no level to begin. The Castaway sword you start with is enough, and Iro
 
 Open the combat tab, pick a style, and attack a monster. The style decides which skill gets the XP, and you get it for every point of damage you do.
 
+![The styles in the combat tab.](styles.png)
+
 :::table
 Style | Attack XP for each damage | What else it trains
 Accurate | 4 | Nothing
@@ -43,6 +45,8 @@ A defender in your other hand adds to your attacks. You win them one after anoth
 ## Where to train
 
 Start with something that hardly hits back, then move on when the kills get quick.
+
+![Rock crabs near Rellekka.](rock-crabs.png)
 
 :::table
 Monster | Combat level | Hitpoints | Where

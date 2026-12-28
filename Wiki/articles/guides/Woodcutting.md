@@ -91,6 +91,8 @@ Plank | From | Coins each
 
 Forestry is chopping together. Ask the Friendly Forester for a forestry kit: it is free. There is one by the guild's gate and one at Mirror Lake, west of Draynor Village.
 
+![The Friendly Forester.](forester.png)
+
 Outside the guild, chopping the same tree as other players helps everyone: with two or more at it, each of you chops as if one level better for every player there, up to ten. This does not work on redwoods.
 
 With a kit you also pick up leaves from oaks, willows, maples, yews and magic trees. With 35 Cooking and 35 Woodcutting, you can wrap food in them to make Forester's rations.

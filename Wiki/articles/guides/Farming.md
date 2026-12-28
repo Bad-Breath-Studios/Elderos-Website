@@ -162,6 +162,8 @@ The places with allotments have a compost bin as well.
 
 The guild is by Al Kharid. You need Farming 45 to go in, and more for the two wings.
 
+![The Farming Guild.](farming-guild.png)
+
 :::table
 Part | Level | What grows there
 Main hall and gardens | 45 | Two allotments, a flower, a bush, a cactus
@@ -176,6 +178,8 @@ You also find a bank chest here, and a seed vault that keeps your seeds out of y
 ## Hespori
 
 Hespori is a giant plant that the whole server grows together, then fights. It lives in the guild's west wing, so you need Farming 65.
+
+![The Hespori planter, next to the cave.](hespori.png)
 
 **Feeding it.** Put any farming seeds in the Hespori planter. Better seeds count for more, and you get Farming XP for each one. When the planter is full, Hespori rises. One in ten is Cursed: it has twice the health, but gives more keys.
 

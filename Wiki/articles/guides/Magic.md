@@ -24,6 +24,8 @@ An elemental staff gives you endless runes of its element while you hold it. A {
 
 Set a spell to cast by itself from the combat tab when you hold a staff.
 
+![The standard spellbook.](spellbook.png)
+
 :::table
 Level | Spell | Runes | XP for a cast | Most damage
 1 | Wind Strike | 1 air, 1 mind | 5.5 | 2
@@ -128,6 +130,8 @@ A {item:Magic potion(3)} lifts your Magic level for a while. Some prayers help t
 ## Kolodion's Trial
 
 Kolodion waits at the Mage Arena in the north of the Wilderness. With 60 Magic you can take the trial, alone, in an arena of your own. Only magic hurts Kolodion.
+
+![Kolodion's first shape.](kolodion.png)
 
 Kolodion fights you in five shapes, one after the other:
 

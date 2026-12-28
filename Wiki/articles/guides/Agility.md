@@ -7,6 +7,8 @@ summary: The eight rooftop courses, marks of grace, and the Graceful outfit that
 You train it on the rooftop courses. Start in Draynor Village at level 1: click the rough wall by Grace, and then follow the obstacles over the roofs until you are back on the ground.
 
 ## Rooftop courses
+![Crossing a tightrope on the Draynor Village course.](draynor.png)
+
 
 :::table
 Course | Level | XP for a lap | Obstacles
@@ -44,6 +46,8 @@ After a mark, it takes about three minutes before you can get the next one. Once
 ## Grace's shop
 
 Grace stands in Draynor Village, where the course begins. She takes marks of grace, and can show you how many laps you have run on each course.
+
+![Grace's shop.](grace.png)
 
 :::table
 Item | Marks | Run energy comes back faster by

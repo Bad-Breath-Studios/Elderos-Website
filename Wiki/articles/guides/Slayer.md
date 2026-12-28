@@ -107,6 +107,8 @@ Every | Points
 
 A hex makes the contract harder and pays more Slayer points and Slayer XP. You can pick up to three.
 
+![Picking hexes.](hexes.png)
+
 :::table
 Hex | Slayer level | Rule | Bonus
 Bare Skin | 1 | No helmet, body or legs | 10%
@@ -118,6 +120,8 @@ Fasting | 30 | No food or potions | 15%
 Blunted | 40 | You deal 25% less damage | 15%
 Against the Clock | 50 | Beat the time limit | 20%
 :::
+
+You can also tick **Wildcard**. The game then adds one more hex at random, from those your level allows and you did not pick, and that hex's bonus counts double.
 
 ## Unlocks
 

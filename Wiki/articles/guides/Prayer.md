@@ -36,6 +36,8 @@ Ashes | XP | Dropped by
 
 The Monastery is near Edgeville. The monks downstairs heal you if you ask. Upstairs, which needs level 31 Prayer, stands the gilded altar.
 
+![The gilded altar.](monastery.png)
+
 Use bones on the gilded altar to offer them:
 
 :::table
@@ -53,6 +55,8 @@ To light a burner you need 30 [[Firemaking]], a tinderbox and a clean [[Marrenti
 ## The Chaos Altar
 
 This altar stands in the Wilderness, west of the Lava Maze.
+
+![The Chaos Altar.](chaos-altar.png)
 
 An offering gives 3.5 times the XP of burying, and half of the time the bone isn't used up. Next to it, a druid turns noted bones back into bones for 50 coins each.
 

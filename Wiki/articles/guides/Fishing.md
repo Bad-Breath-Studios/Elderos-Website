@@ -68,6 +68,8 @@ Dark crab | The Wilderness: by the Resource Area, and west of the Chaos Temple
 
 The guild has the east platform of Port Sarim's docks. Anyone may walk in. From level 68 you fish there as if you were 7 levels better.
 
+![The Fishing Guild's dock at Port Sarim.](fishing-guild.png)
+
 Roachey runs the guild's shop. Kylie Minnow takes 40 minnows for one raw shark, and gives the sharks as bank notes.
 
 **Minnows** need level 82 and the full angler outfit. You catch 10 to 14 at a time. If a flying fish turns up, move to another spot: it eats your minnows.

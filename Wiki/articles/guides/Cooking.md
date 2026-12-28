@@ -126,6 +126,8 @@ Hudo, at the Chef's Guild, sells the tins and ingredients for gnome food. You ca
 
 The guild is the windmill west of Varrock. You need Cooking 32 and must wear a [[Chef's hat]]. A Cooking cape works too. A [[Goblin]] sometimes drops the hat.
 
+![The Chef's Guild.](chefs-guild.png)
+
 Inside are a bank, a windmill, a dairy churn, and food and tins you can pick up. To make flour, put grain in the hopper on the top floor, pull the lever, and fill your pots from the bin at the bottom.
 
 Hudo's shop is outside, so you don't need the level to buy from him. Another windmill stands west of Lumbridge.

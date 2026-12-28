@@ -25,6 +25,8 @@ Level | What to do | Where
 
 Choose Steal-from on a stall. It is empty for a while after that, so go from one stall to the next. You can't steal while you are in a fight or when your inventory is full.
 
+![The market in Ardougne.](stalls.png)
+
 :::table
 Stall | Level | XP | Full again after | Where | What you get
 Baker's stall | 5 | 16 | 2 seconds | Ardougne | [[Cake]], [[Bread]] or a [[Chocolate bar]]
@@ -69,6 +71,8 @@ Level | XP | What is inside | Full again after | Where
 ## The Sorceress's Garden
 
 The Sorceress lives in a house in Al Kharid. Her apprentice, on the ground floor, can send you to the garden: ask, or choose the teleport option. The fountain in the garden brings you back.
+
+![The Sorceress's Garden.](garden.png)
 
 There are four gardens, and each has a sq'irk tree. Elementals walk round in every garden, always the same way. They only see what is straight in front of them, up to two tiles away. If one catches you, you are sent back to the start.
 

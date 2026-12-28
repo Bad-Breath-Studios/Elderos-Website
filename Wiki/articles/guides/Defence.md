@@ -19,6 +19,8 @@ Melee | Controlled | 1.33 | 1.33 in [[Attack]] and [[Strength]]
 All of them train [[Hitpoints]] too. The XP is before your XP rate: see [[Game Modes]].
 
 ## Melee armour
+![Rune armour, from level 40.](armour.png)
+
 
 :::table
 Defence level | Armour | Where it comes from

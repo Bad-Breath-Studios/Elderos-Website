@@ -38,11 +38,15 @@ At level 22, for example, one essence makes three air runes. More runes don't gi
 
 This is the main way to train. A group of players keeps a rift shut by making runes and feeding the Great Guardian. You need 27 Runecraft and a pickaxe. The essence is free.
 
+![The portal to the Temple of the Eye.](portal.png)
+
 **To get there**, go through the portal on the grass in front of the Wizards' Tower, west of Draynor Village. It takes you to the Temple of the Eye.
 
 ### How a round goes
 
 You have two minutes to prepare before the rift opens.
+
+![A round at the rift.](rift.png)
 
 - **Mine** guardian fragments from the remains. You get [[Mining]] XP too.
 - **Work** the fragments into guardian essence at the workbench. This gives a little [[Crafting]] XP.
@@ -109,6 +113,8 @@ All but the small one wear out with use, and then hold less. The Dark Mage in th
 ## The Abyss
 
 The Abyss leads to every altar in the list above except the blood altar. You need your own [[Pure essence]]. [[Chaos Fanatic]], [[Scorpia]] and [[Dagannoth Prime]] drop it.
+
+![The Mage of Zamorak.](mage.png)
 
 - **Find the Mage of Zamorak** in the Wilderness, east of the Dark Warriors' Fortress. This is level 8 Wilderness. Choose Teleport.
 - **You arrive with a skull and no Prayer points.** With a skull you lose more if you die, so don't bring anything valuable. The monsters there attack you.

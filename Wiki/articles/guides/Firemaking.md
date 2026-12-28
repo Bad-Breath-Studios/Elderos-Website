@@ -67,6 +67,8 @@ Pyromancer boots | 2%
 
 The Great Bonfire burns in the camp, and the whole world feeds it. Give it any logs, at any Firemaking level, noted or not. Better logs count for more, and you get a fifth of their usual XP. Players who earn a reward at the Wintertodt feed it too.
 
+![The Great Bonfire.](bonfire.png)
+
 :::table
 Logs | Worth
 Logs | 1

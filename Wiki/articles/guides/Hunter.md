@@ -188,6 +188,8 @@ You get 1,950 Hunter XP at level 80, and more as you level. You also pick herbs 
 
 The guild is south of Ardougne, west of the Feldip Hills. Anyone can walk in. The Burrow, down the stairs, needs Hunter 46.
 
+![The Hunter Guild.](hunter-guild.png)
+
 **Hunters' Rumours.** The hunters in the Burrow each ask you to catch one kind of animal. Keep catching it until you find a rare piece, then bring that back. You are sure to find it after a set number of catches.
 
 :::table

@@ -121,6 +121,8 @@ Shield | Level | XP
 
 Zorvo's dead gather outside the city, and the archers on the wall need arrows. The whole world fills their armoury, and then everyone defends the wall together.
 
+![The Captain of the archers.](captain.png)
+
 **Filling the armoury.** Just fletch, anywhere. About 1 in 25 times that you make something, it counts for the armoury, and a harder item counts for more. You don't lose anything. The armoury is full at 20,000.
 
 **Going to the wall.** When it is full, everyone gets a message, and the dead arrive two minutes later. Go to the **Captain of the archers**, just inside the north gate of [[Elderia]], and ask to be taken to the wall. Any Fletching level will do, and you don't need to bring anything. It lasts ten minutes at most. To leave, teleport away.

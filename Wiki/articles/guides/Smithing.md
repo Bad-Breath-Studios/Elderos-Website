@@ -97,6 +97,8 @@ Tips and bolts are for [[Fletching]]. Some boss gear is put together at an anvil
 
 Take the ladder in the courtyard in Falador and choose the Blast Furnace. It smelts with half the coal, and it never loses iron. Every player's ore goes through the same machine, so it runs better when people help.
 
+![The Blast Furnace.](blast-furnace.png)
+
 - Put your ore on the belt, and the coal first. Iron ore becomes steel when there is coal inside.
 - Take your bars from the dispenser. They come out hot: pour a [[Bucket of water]] over them, or wait twelve seconds.
 - It holds up to 28 ores and 254 coal of yours at a time.
@@ -116,6 +118,8 @@ Each station gives XP in its own skill, and a little Smithing XP when other play
 ## The Giants' Foundry
 
 The same ladder leads to the Giants' Foundry. You need level 15. Here you make huge swords for Kovac the giant.
+
+![The Giants' Foundry.](foundry.png)
 
 1. Ask Kovac for a commission. It is two words, such as broad and heavy.
 2. Set the mould with the parts that suit those words best.
@@ -148,6 +152,8 @@ With the double ammo mould you can make cannonballs at any furnace from level 35
 ## The Great Forging
 
 The King has ordered a colossal sword, and the whole world makes it together. **The King's cart** stands in Falador, by the path just outside the courtyard with the ladder.
+
+![The King's cart in Falador.](kings-cart.png)
 
 Give the cart any ore or bar, at any level, noted or not. You get a fifth of its usual XP: Mining XP for ore, Smithing XP for bars. Better metal counts for more.
 

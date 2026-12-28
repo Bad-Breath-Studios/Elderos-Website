@@ -17,6 +17,8 @@ Start with leather. Kill a cow, take the [[Cowhide]] to a tanner and sew yoursel
 
 The Lumbridge General Store sells chisels. Pellem's Fur Store, at the Hunter Guild near Ardougne, sells needles and thread.
 
+![The crafting shop in Al Kharid.](workshop.png)
+
 :::table
 You need | Where
 A tanner | Ellis, in Al Kharid

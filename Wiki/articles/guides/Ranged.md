@@ -25,6 +25,8 @@ The page of [[Attack]] lists good monsters to start on.
 
 A bow can't fire arrows that are too good for it. A shortbow shoots faster, a longbow shoots further: 10 tiles against 7.
 
+![Arrows go in the ammunition slot.](ammunition.png)
+
 :::table
 Ranged level | Bow | Best arrows
 1 | {item:Shortbow} or {item:Longbow} | {item:Iron arrow}

@@ -120,6 +120,8 @@ Tar | Level | XP
 
 This is a potion lab under Taverley. You need Herblore 60. Supervisor Lalo explains it and runs the shop.
 
+![The potion lab under Taverley.](mixology.png)
+
 1. **Refine herbs** into paste. There are three kinds: mox, aga and lye. Put the paste in the hopper.
 2. **Mix.** You see three orders at a time. Pull three levers to mix the right potion.
 3. **Finish it** at the machine the order asks for: the agitator, the retort or the alembic.

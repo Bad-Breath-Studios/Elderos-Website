@@ -68,6 +68,8 @@ Other players can't attack you in the Wilderness, but the longer you stay, the h
 
 Take the ladder in the courtyard in Falador. It leads to four places: the Mining Guild, the Motherlode Mine, the Blast Furnace and the Giants' Foundry.
 
+![The Mining Guild.](guild.png)
+
 **The Mining Guild** needs level 60. Inside, you mine as if you were 7 levels better, and the rocks fill again in half the time.
 
 ## The Motherlode Mine

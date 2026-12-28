@@ -67,6 +67,8 @@ Below level 60, buy them from other players on the [[Marketplace]].
 
 You can enhance weapons, shields and armour that need level 60 or more in a combat skill. Gear that uses charges can't be enhanced.
 
+![Enhancing at the bench.](window.png)
+
 :::table
 Step | Artifice level | Chance | Parts | Elder crystals | Coins | XP
 +1 | 40 | {rarity} Always | 20 | 1 | 100,000 | 200
@@ -94,6 +96,8 @@ An enhanced item keeps its level when you bank or trade it. Shops don't buy enha
 ## The fitting
 
 When an enhancement or upgrade can fail, you get a small puzzle first: a board of metal tiles with grooves in them. Click a tile to turn it, and lead the light from the left side to the item on the right. You have 30 seconds.
+
+![The fitting.](fitting.png)
 
 :::table
 What you do | Bonus
