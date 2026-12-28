@@ -204,7 +204,7 @@ import { readSwitches, SWITCH_DEFAULTS } from '../../Map/js/settings.js';
 
 test('the sky follows the sun: white light by day, blue and starry at night, and it loops', () => {
     const noon = skyAt(0.135);
-    assert.ok(noon.altitude > 55 && noon.stars === 0);
+    assert.ok(noon.altitude > 30 && noon.stars === 0);
     assert.deepEqual(noon.tint, [1, 1, 1]);
     assert.equal(skyAt(0).stars, 0);
     const night = skyAt(0.635);
