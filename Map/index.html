@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/shared/shared.css?v=4">
     <link rel="stylesheet" href="/shared/navbar.css?v=18">
-    <link rel="stylesheet" href="css/map.css?v=4">
+    <link rel="stylesheet" href="css/map.css?v=5">
     <script src="/shared/lockdown-check.js?v=7"></script>
 </head>
 <body class="map-page">
@@ -33,7 +33,14 @@
                         aria-controls="map-filters">Filters</button>
             </div>
             <ul id="map-results" class="map-results" hidden></ul>
-            <button id="map-tour-start" class="map-tour-start" type="button" hidden>Take the tour</button>
+            <button id="map-tour-start" class="map-tour-start" type="button" hidden>Take a tour</button>
+            <div id="map-tour-list" class="map-tour-list" hidden>
+                <div class="map-tour-list-head">
+                    <select id="map-tour-pick" class="map-tour-pick" aria-label="Choose a tour"></select>
+                    <button id="map-tour-close" class="map-tour-close" type="button" aria-label="Leave the tour">&times;</button>
+                </div>
+                <ol id="map-tour-stops" class="map-tour-stops"></ol>
+            </div>
             <div id="map-filters" class="map-filters" hidden>
                 <label class="map-detail">
                     <span>Detail</span>
@@ -51,7 +58,6 @@
             <div id="map-info-kind" class="map-info-kind"></div>
         </aside>
         <section id="map-tour" class="map-tour" aria-label="Guided tour" hidden>
-            <button id="map-tour-close" class="map-info-close" type="button" aria-label="Leave the tour">&times;</button>
             <div id="map-tour-count" class="map-tour-count"></div>
             <h2 id="map-tour-title" class="map-tour-title"></h2>
             <div id="map-tour-text" class="map-tour-text"></div>
@@ -61,7 +67,6 @@
                 <button id="map-tour-next" class="map-tour-button map-tour-button--main" type="button">Next</button>
                 <a id="map-tour-play" class="map-tour-button map-tour-button--main" hidden>Play now</a>
             </div>
-            <ol id="map-tour-stops" class="map-tour-stops"></ol>
         </section>
         <div id="map-progress" class="map-progress" role="status">
             <div class="map-progress-box">
@@ -80,6 +85,6 @@
 
     <script src="/shared/auth.js?v=31"></script>
     <script src="/shared/navbar.js?v=34"></script>
-    <script type="module" src="js/main.js?v=8"></script>
+    <script type="module" src="js/main.js?v=9"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@ import { createMid } from './mid.js';
 import { DETAIL, pickDetail } from './residency.js';
 import { createMarkers } from './markers.js';
 import { createUi } from './ui.js';
-import { createTourPanel, stopView, tourStart } from './tour.js';
+import { createTourPanel, stopView, tourAddress, tourStart } from './tour.js';
 import { formatAddress, placeFromAddress, viewDistance } from './address.js';
 
 const NOT_PUBLISHED = 'The world map is not open yet. Check back soon.';
@@ -70,7 +70,11 @@ function startAtlas(ctx) {
     if (ctx.startMarker) ui.showInfo(ctx.startMarker);
 
     let orbitAfterGlide = false;
-    ctx.controls.addEventListener('start', () => { orbitAfterGlide = false; });   // the visitor took over
+    let tourStop = null;      // while the camera rests on a tour stop, the address names the stop
+    ctx.controls.addEventListener('start', () => {      // the visitor took over
+        orbitAfterGlide = false;
+        tourStop = null;
+    });
     ctx.controls.addEventListener('end', () => {
         if (orbitAfterGlide) {          // a tour stop that turns: start once the camera has arrived
             orbitAfterGlide = false;
@@ -79,9 +83,10 @@ function startAtlas(ctx) {
         const target = ctx.controls.target;
         const address = formatAddress(target.x + ctx.world.originTile[0], ctx.world.originTile[1] - target.z,
             ctx.camera.position.distanceTo(target));
-        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${address}`);
+        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${tourStop ?? address}`);
     });
-    const tour = createTourPanel(ctx.tourStops, (stop) => {
+    const tour = createTourPanel(ctx.tours, (tourShown, stop) => {
+        tourStop = tourAddress(tourShown, stop);
         ui.hideInfo();
         const view = stopView(stop);
         ctx.setOrbit(false);
@@ -92,12 +97,13 @@ function startAtlas(ctx) {
         ctx.setOrbit(false);
         orbitAfterGlide = false;
         ctx.near.setUpperVisible('auto');
+        tourStop = null;
     });
-    if (ctx.startTour >= 0) tour.start(ctx.startTour);
+    if (ctx.startTour) tour.start(ctx.startTour.tour, ctx.startTour.stop);
 
     window.addEventListener('hashchange', () => {
-        const stopIndex = tourStart(window.location.hash, ctx.tourStops);
-        if (stopIndex >= 0) return tour.start(stopIndex);
+        const at = tourStart(window.location.hash, ctx.tours);
+        if (at) return tour.start(at.tour, at.stop);
         const place = placeFromAddress(window.location.hash, ctx.markers);
         if (!place) return;
         ctx.glideTo(place.tileX, place.tileY, place.distance);
@@ -120,11 +126,11 @@ async function run() {
         const start = placeFromAddress(window.location.hash, markers);
         ctx = createScene(canvas, world, heights, start);
         ctx.markers = markers;
-        ctx.tourStops = await fetch(`${base}tour.json?v=${version}`)
-            .then((response) => (response.ok ? response.json() : { stops: [] }))
-            .then((tour) => (Array.isArray(tour.stops) ? tour.stops : []))
-            .catch(() => []);         // without it the map still shows, with no tour
-        ctx.startTour = tourStart(window.location.hash, ctx.tourStops);
+        ctx.tours = await fetch(`${base}tour.json?v=${version}`)
+            .then((response) => (response.ok ? response.json() : { tours: [] }))
+            .then((file) => (Array.isArray(file.tours) ? file.tours : []))
+            .catch(() => []);         // without it the map still shows, with no tours
+        ctx.startTour = tourStart(window.location.hash, ctx.tours);
         ctx.startMarker = start?.marker ?? null;
         const result = await addFarPieces(ctx, base, (done, total) => {
             bar.style.width = `${Math.round((done / total) * 100)}%`;

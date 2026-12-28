@@ -130,7 +130,7 @@ test('an address is a tile or a marker id', () => {
 });
 
 // ── tour steps ──
-import { createTourSteps, stopView, tourStart } from '../../Map/js/tour.js';
+import { createTourSteps, stopView, tourStart, tourAddress } from '../../Map/js/tour.js';
 
 test('tour steps start, move within the ends, jump and leave', () => {
     const stops = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
@@ -157,13 +157,18 @@ test('a stop gives the scene its tile, distance and angles', () => {
         { tileX: 1622, tileY: 2364, distance: 15, yaw: 90, pitch: 50 });
 });
 
-test('an address can start the tour, at a named stop too', () => {
-    const stops = [{ id: 'a' }, { id: 'throne-room' }];
-    assert.equal(tourStart('#tour', stops), 0);
-    assert.equal(tourStart('#tour/throne-room', stops), 1);
-    assert.equal(tourStart('#tour/unknown', stops), 0);
-    assert.equal(tourStart('#1622,2336,40', stops), -1);
-    assert.equal(tourStart('#tour', []), -1);
+test('an address can start a tour, at a named tour and stop too', () => {
+    const tours = [
+        { id: 'elderos', stops: [{ id: 'overview' }] },
+        { id: 'elderia', stops: [{ id: 'overview' }, { id: 'throne-room' }] },
+    ];
+    assert.deepEqual(tourStart('#tour', tours), { tour: 0, stop: 0 });
+    assert.deepEqual(tourStart('#tour/elderia', tours), { tour: 1, stop: 0 });
+    assert.deepEqual(tourStart('#tour/elderia/throne-room', tours), { tour: 1, stop: 1 });
+    assert.deepEqual(tourStart('#tour/unknown/throne-room', tours), { tour: 0, stop: 0 });
+    assert.equal(tourStart('#1622,2336,40', tours), null);
+    assert.equal(tourStart('#tour', []), null);
+    assert.equal(tourAddress(tours[1], tours[1].stops[1]), '#tour/elderia/throne-room');
 });
 
 // ── detail levels ──

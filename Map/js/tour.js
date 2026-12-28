@@ -1,4 +1,5 @@
-// The guided tour. The step logic is pure; the panel part draws it and listens for clicks and keys.
+// The guided tours: one per city, each a list of stops. The step logic is pure; the panel part draws the tour
+// picker, the numbered stop list and the stop's text, and listens for clicks and keys.
 
 /** Step logic over a list of stops: where we are and what the buttons do. No page, no drawing. */
 export function createTourSteps(stops) {
@@ -25,25 +26,31 @@ export function stopView(stop) {
 }
 
 /**
- * Which stop an address starts the tour at: "#tour" is the first, "#tour/<stop id>" that stop (the first when
- * the id is unknown). -1 when the address does not ask for the tour or there are no stops.
+ * Which tour and stop an address starts at: "#tour" is the first tour, "#tour/<tour id>" that tour's first stop,
+ * "#tour/<tour id>/<stop id>" that stop. Unknown ids fall back to the first. Null when the address does not ask
+ * for a tour or there are none.
  */
-export function tourStart(hash, stops) {
-    const m = /^#tour(?:\/(.+))?$/.exec(hash || '');
-    if (!m || stops.length === 0) return -1;
-    const at = m[1] ? stops.findIndex((stop) => stop.id === decodeURIComponent(m[1])) : 0;
-    return Math.max(0, at);
+export function tourStart(hash, tours) {
+    const m = /^#tour(?:\/([^/]+))?(?:\/([^/]+))?$/.exec(hash || '');
+    if (!m || tours.length === 0) return null;
+    const tour = Math.max(0, m[1] ? tours.findIndex((t) => t.id === decodeURIComponent(m[1])) : 0);
+    const stop = Math.max(0, m[2] ? tours[tour].stops.findIndex((s) => s.id === decodeURIComponent(m[2])) : 0);
+    return { tour, stop };
+}
+
+/** The address of a stop, for sharing. */
+export function tourAddress(tour, stop) {
+    return `#tour/${encodeURIComponent(tour.id)}/${encodeURIComponent(stop.id)}`;
 }
 
 const PLAY_URL = 'https://play.elderos.io/';
 
 /**
- * @param show called with a stop to move the camera and set roofs and turning
- * @param onLeave called when the tour ends (camera stays where it is)
- * @returns {{ start(at?: number): void, leave(): void, running(): boolean }}
+ * @param show called with (tour, stop) to move the camera and set roofs and turning
+ * @param onLeave called when touring ends (camera stays where it is)
+ * @returns {{ start(tourIndex?: number, stopIndex?: number): void, leave(): void, running(): boolean }}
  */
-export function createTourPanel(stops, show, onLeave) {
-    const steps = createTourSteps(stops);
+export function createTourPanel(tours, show, onLeave) {
     const panel = document.getElementById('map-tour');
     const count = document.getElementById('map-tour-count');
     const title = document.getElementById('map-tour-title');
@@ -53,27 +60,51 @@ export function createTourPanel(stops, show, onLeave) {
     const next = document.getElementById('map-tour-next');
     const play = document.getElementById('map-tour-play');
     const close = document.getElementById('map-tour-close');
+    const listBox = document.getElementById('map-tour-list');
+    const picker = document.getElementById('map-tour-pick');
     const list = document.getElementById('map-tour-stops');
     const startButton = document.getElementById('map-tour-start');
 
-    const chips = stops.map((stop, i) => {
-        const item = document.createElement('li');
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'map-tour-chip';
-        chip.title = stop.short;
-        chip.textContent = String(i + 1);
-        chip.setAttribute('aria-label', `Stop ${i + 1}: ${stop.short}`);
-        chip.addEventListener('click', () => { steps.goTo(i); draw(); });
-        item.append(chip);
-        list.append(item);
-        return chip;
+    let tour = null;
+    let steps = createTourSteps([]);
+    let rows = [];
+
+    tours.forEach((t, i) => {
+        const option = document.createElement('option');
+        option.value = String(i);
+        option.textContent = t.name;
+        picker.append(option);
     });
+
+    function open(tourIndex, stopIndex) {
+        tour = tours[tourIndex];
+        steps = createTourSteps(tour.stops);
+        steps.start(stopIndex);
+        picker.value = String(tourIndex);
+        rows = tour.stops.map((stop, i) => {
+            const item = document.createElement('li');
+            const row = document.createElement('button');
+            row.type = 'button';
+            row.className = 'map-tour-row';
+            const number = document.createElement('span');
+            number.className = 'map-tour-number';
+            number.textContent = String(i + 1);
+            const name = document.createElement('span');
+            name.className = 'map-tour-name';
+            name.textContent = stop.short;
+            row.append(number, name);
+            row.addEventListener('click', () => { steps.goTo(i); draw(); });
+            item.append(row);
+            return item;
+        });
+        list.replaceChildren(...rows);
+        draw();
+    }
 
     function draw() {
         const stop = steps.stop;
         if (!stop) return;
-        count.textContent = `Stop ${steps.index + 1} of ${steps.count}`;
+        count.textContent = `${tour.name} \u00b7 Stop ${steps.index + 1} of ${steps.count}`;
         title.textContent = stop.title;
         text.replaceChildren(...stop.text.map((paragraph) => {
             const p = document.createElement('p');
@@ -88,21 +119,27 @@ export function createTourPanel(stops, show, onLeave) {
         previous.disabled = steps.isFirst;
         next.hidden = steps.isLast;
         play.hidden = !steps.isLast;
-        chips.forEach((chip, i) => chip.classList.toggle('map-tour-chip--current', i === steps.index));
-        show(stop);
+        rows.forEach((item, i) => {
+            const current = i === steps.index;
+            item.firstChild.classList.toggle('map-tour-row--current', current);
+            if (current) item.scrollIntoView({ block: 'nearest' });
+        });
+        show(tour, stop);
     }
 
-    function start(at = 0) {
-        if (!steps.start(at)) return;
+    function start(tourIndex = 0, stopIndex = 0) {
+        if (tours.length === 0) return;
         panel.hidden = false;
+        listBox.hidden = false;
         startButton.hidden = true;
-        draw();
+        open(Math.max(0, Math.min(tours.length - 1, tourIndex)), stopIndex);
     }
 
     function leave() {
         if (!steps.running) return;
         steps.leave();
         panel.hidden = true;
+        listBox.hidden = true;
         startButton.hidden = false;
         onLeave();
     }
@@ -110,15 +147,17 @@ export function createTourPanel(stops, show, onLeave) {
     previous.addEventListener('click', () => { steps.previous(); draw(); });
     next.addEventListener('click', () => { steps.next(); draw(); });
     close.addEventListener('click', leave);
-    startButton.addEventListener('click', () => start(0));
+    startButton.addEventListener('click', () => start(0, 0));
+    picker.addEventListener('change', () => open(Number(picker.value), 0));
     play.href = PLAY_URL;
     window.addEventListener('keydown', (event) => {
-        if (!steps.running || event.target instanceof HTMLInputElement) return;
-        if (event.key === 'ArrowRight') { steps.next(); draw(); }
-        else if (event.key === 'ArrowLeft') { steps.previous(); draw(); }
+        const typing = event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement;
+        if (!steps.running || typing) return;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') { steps.next(); draw(); event.preventDefault(); }
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') { steps.previous(); draw(); event.preventDefault(); }
         else if (event.key === 'Escape') leave();
     });
 
-    startButton.hidden = stops.length === 0;
+    startButton.hidden = tours.length === 0;
     return { start, leave, running: () => steps.running };
 }

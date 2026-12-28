@@ -369,10 +369,11 @@
 
 .map-tour {
     position: absolute;
-    left: 16px;
+    left: 50%;
     bottom: 16px;
-    width: min(380px, calc(100% - 32px));
-    padding: 16px 18px 14px;
+    transform: translateX(-50%);
+    width: min(460px, calc(100% - 32px));
+    padding: 14px 18px;
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 4px;
     background: rgba(6, 6, 10, 0.92);
@@ -439,35 +440,112 @@
     font-weight: 700;
 }
 
-.map-tour-stops {
+/* the tour picker and the numbered stop list, in the left column */
+.map-tour-list {
     display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    margin: 12px 0 0;
-    padding: 0;
-    list-style: none;
+    flex-direction: column;
+    min-height: 0;
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    border-radius: 4px;
+    background: rgba(6, 6, 10, 0.92);
 }
 
-.map-tour-chip {
-    width: 24px;
-    height: 24px;
+.map-tour-list[hidden] {
+    display: none;
+}
+
+.map-tour-list-head {
+    display: flex;
+    gap: 6px;
+    padding: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.map-tour-pick {
+    flex: 1;
+    min-width: 0;
+    height: 32px;
+    padding: 0 8px;
     border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 50%;
-    background: none;
-    color: var(--text-dim);
+    border-radius: 3px;
+    background: var(--bg-input);
+    color: var(--text);
     font: inherit;
-    font-size: 0.7rem;
-    cursor: pointer;
-}
-
-.map-tour-chip--current {
-    border-color: var(--accent);
-    background: var(--accent);
-    color: #14090a;
+    font-size: 0.9rem;
     font-weight: 700;
 }
 
-.map-tour:not([hidden]) ~ .map-hint,
+.map-tour-close {
+    width: 32px;
+    height: 32px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 3px;
+    background: none;
+    color: var(--text-dim);
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.map-tour-close:hover {
+    color: var(--text);
+    border-color: var(--accent);
+}
+
+.map-tour-stops {
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    overflow-y: auto;
+    max-height: min(52vh, 520px);
+}
+
+.map-tour-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 4px 6px;
+    border: 0;
+    border-radius: 3px;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-align: left;
+    cursor: pointer;
+}
+
+.map-tour-row:hover,
+.map-tour-row:focus-visible {
+    background: var(--accent-soft);
+    outline: none;
+}
+
+.map-tour-number {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(251, 191, 36, 0.6);
+    border-radius: 50%;
+    color: var(--gold);
+    font-size: 0.7rem;
+}
+
+.map-tour-row--current {
+    color: var(--gold);
+}
+
+.map-tour-row--current .map-tour-number {
+    background: var(--gold);
+    color: #14090a;
+}
+
 .map-stage:has(.map-tour:not([hidden])) .map-hint {
     display: none;
 }
