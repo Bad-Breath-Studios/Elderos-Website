@@ -9,7 +9,7 @@ const FLOATS = 10;      // x, ground, z, height, reach, red, green, blue, streng
 
 /** All lights of the world as flat lists in world positions. `squares`: "x_y" -> [[...FLOATS], ...]. */
 export function flattenLights(world, squares) {
-    const out = { count: 0, place: [], reach: [], colour: [], kind: [], level: [] };
+    const out = { count: 0, place: [], reach: [], colour: [], kind: [], level: [], square: [] };
     for (const [key, list] of Object.entries(squares || {})) {
         const [sx, sy] = key.split('_').map(Number);
         if (!Number.isFinite(sx) || !Number.isFinite(sy) || !Array.isArray(list)) continue;
@@ -22,6 +22,7 @@ export function flattenLights(world, squares) {
             out.reach.push(reach);
             out.colour.push(r * power, g * power, b * power);
             out.level.push(light[10] ?? 0);
+            out.square.push(key);
             out.kind.push(kind, (out.count * 0.61803) % 1);       // kind and a phase, so lights do not flicker in step
             out.count++;
         }
@@ -61,19 +62,23 @@ export function createLights(ctx, squares) {
     glowGeometry.setAttribute('place', place);
     glowGeometry.setAttribute('colour', colour);
     glowGeometry.setAttribute('kind', kind);
+    // 1 where the square's buildings are drawn, 0 where only its flat far picture is: there a light sits on the
+    // ground, or it would float in the air where its lamp post or window should be
+    const raised = new THREE.Float32BufferAttribute(new Float32Array(lights.count), 1);
+    glowGeometry.setAttribute('raised', raised);
     glowGeometry.setAttribute('level', new THREE.Float32BufferAttribute(lights.level, 1));
     const glow = new THREE.Points(glowGeometry, new THREE.ShaderMaterial({
         uniforms,
         vertexShader: `
-            attribute vec4 place; attribute vec3 colour; attribute vec2 kind; attribute float level;
+            attribute vec4 place; attribute vec3 colour; attribute vec2 kind; attribute float level; attribute float raised;
             uniform float night; uniform float time; uniform float scale; uniform float upper;
             varying vec3 tone;
             ${WAVER}
             void main() {
-                vec4 seen = modelViewMatrix * vec4(place.x, place.y + place.w, place.z, 1.0);
+                vec4 seen = modelViewMatrix * vec4(place.x, place.y + mix(1.0, place.w, raised), place.z, 1.0);
                 gl_Position = projectionMatrix * seen;
                 // about 2.4 tiles wide; from far away it never shrinks under a few pixels, so towns twinkle
-                gl_PointSize = clamp(2.4 * scale / max(-seen.z, 1.0), 3.0, 90.0);
+                gl_PointSize = clamp(2.4 * scale / max(-seen.z, 1.0), mix(2.0, 3.0, raised), 90.0);
                 // a light on a floor that is hidden right now is hidden with it
                 tone = colour * night * waver(kind, time) * (level > 0.5 ? upper : 1.0);
             }`,
@@ -92,6 +97,17 @@ export function createLights(ctx, squares) {
     group.add(glow);
 
     let shown = true;
+    let lastRaise = -Infinity;
+    function raise() {
+        const held = new Set(ctx.near?.held() ?? []);
+        let changed = false;
+        for (let i = 0; i < lights.count; i++) {
+            const key = lights.square[i];
+            const value = held.has(key) || ctx.midBySquare?.has(key) ? 1 : 0;
+            if (raised.array[i] !== value) { raised.array[i] = value; changed = true; }
+        }
+        if (changed) raised.needsUpdate = true;
+    }
     return {
         count: lights.count,
         update(nowMs) {
@@ -99,6 +115,7 @@ export function createLights(ctx, squares) {
             group.visible = night > 0.02;
             if (!group.visible) return;
             uniforms.night.value = night;
+            if (nowMs - lastRaise > 250) { lastRaise = nowMs; raise(); }
             uniforms.upper.value = ctx.near && !ctx.near.upperShown() ? 0 : 1;
             uniforms.time.value = (nowMs / 1000) % 1000;
             // pixels one tile covers at distance 1: turns a size in tiles into a point size
