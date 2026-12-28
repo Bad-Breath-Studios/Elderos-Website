@@ -27,8 +27,11 @@ export function createNear(ctx, base, textureInfo, settings = DEFAULT_SETTINGS) 
     group.name = 'near';
     scene.add(group);
 
-    const flat = new THREE.MeshBasicMaterial({ vertexColors: true });
-    const textured = new Map();        // texture id -> material
+    // Ground shows its top only. Objects show both sides of every face, as the game and the map editor draw them.
+    const flatGround = new THREE.MeshBasicMaterial({ vertexColors: true });
+    const flatObject = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
+    const textured = new Map();        // "<texture id>|<ground or object>" -> material
+    const images = new Map();          // texture id -> texture
     const sliding = [];                // { texture, direction, speed }
     const pieces = new Map();          // key -> { square, object, upper: Object3D[] }
     const loading = new Set();
@@ -36,19 +39,31 @@ export function createNear(ctx, base, textureInfo, settings = DEFAULT_SETTINGS) 
     let upperMode = 'auto';
     let upperShown = true;
 
-    function materialFor(id) {
-        if (id === NO_TEXTURE) return flat;
-        let material = textured.get(id);
-        if (material) return material;
-        const texture = imageLoader.load(`${base}textures/${id}.png?v=${version}`);
+    function imageFor(id) {
+        let texture = images.get(id);
+        if (texture) return texture;
+        texture = imageLoader.load(`${base}textures/${id}.png?v=${version}`);
         texture.flipY = false;                      // first picture row is v = 0, as the game uploads it
         texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
         texture.colorSpace = THREE.NoColorSpace;    // colours are shown as stored
         texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-        material = new THREE.MeshBasicMaterial({ vertexColors: true, map: texture, alphaTest: ALPHA_CUT });
-        textured.set(id, material);
+        images.set(id, texture);
         const info = textureInfo?.[id];
         if (info && info.speed > 0) sliding.push({ texture, direction: info.direction, speed: info.speed });
+        return texture;
+    }
+
+    function materialFor(id, ground) {
+        if (id === NO_TEXTURE) return ground ? flatGround : flatObject;
+        const key = `${id}|${ground ? 'ground' : 'object'}`;
+        let material = textured.get(key);
+        if (!material) {
+            material = new THREE.MeshBasicMaterial({
+                vertexColors: true, map: imageFor(id), alphaTest: ALPHA_CUT,
+                side: ground ? THREE.FrontSide : THREE.DoubleSide,
+            });
+            textured.set(key, material);
+        }
         return material;
     }
 
@@ -60,7 +75,7 @@ export function createNear(ctx, base, textureInfo, settings = DEFAULT_SETTINGS) 
         object.traverse((node) => {
             if (!node.isMesh) return;
             const extras = node.userData || {};
-            node.material = materialFor(extras.texture ?? NO_TEXTURE);
+            node.material = materialFor(extras.texture ?? NO_TEXTURE, extras.kind === 'ground');
             if (extras.kind === 'roof' || extras.level > 0) {
                 upper.push(node);
                 node.visible = upperShown;
