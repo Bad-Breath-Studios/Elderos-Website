@@ -44,14 +44,18 @@ export function tourAddress(tour, stop) {
 }
 
 const PLAY_URL = 'https://play.elderos.io/';
+const TOURS_OPEN_KEY = 'elderos.map.toursOpen';
 
 /**
+ * The tours as an accordion in the left column: one heading per tour, and under the open one its numbered stops.
+ * Opening a heading starts that tour; the stop's text and Previous / Next sit in the story box at the bottom.
+ *
  * @param show called with (tour, stop) to move the camera and set roofs and turning
  * @param onLeave called when touring ends (camera stays where it is)
  * @returns {{ start(tourIndex?: number, stopIndex?: number): void, leave(): void, running(): boolean }}
  */
 export function createTourPanel(tours, show, onLeave) {
-    const panel = document.getElementById('map-tour');
+    const story = document.getElementById('map-tour');
     const count = document.getElementById('map-tour-count');
     const title = document.getElementById('map-tour-title');
     const text = document.getElementById('map-tour-text');
@@ -60,28 +64,31 @@ export function createTourPanel(tours, show, onLeave) {
     const next = document.getElementById('map-tour-next');
     const play = document.getElementById('map-tour-play');
     const close = document.getElementById('map-tour-close');
-    const listBox = document.getElementById('map-tour-list');
-    const picker = document.getElementById('map-tour-pick');
-    const list = document.getElementById('map-tour-stops');
-    const startButton = document.getElementById('map-tour-start');
+    const box = document.getElementById('map-tours');
+    const toggle = document.getElementById('map-tours-toggle');
+    const body = document.getElementById('map-tours-body');
 
     let tour = null;
     let steps = createTourSteps([]);
-    let rows = [];
 
-    tours.forEach((t, i) => {
-        const option = document.createElement('option');
-        option.value = String(i);
-        option.textContent = t.name;
-        picker.append(option);
-    });
-
-    function open(tourIndex, stopIndex) {
-        tour = tours[tourIndex];
-        steps = createTourSteps(tour.stops);
-        steps.start(stopIndex);
-        picker.value = String(tourIndex);
-        rows = tour.stops.map((stop, i) => {
+    const sections = tours.map((t, tourIndex) => {
+        const section = document.createElement('section');
+        section.className = 'map-tours-city';
+        const head = document.createElement('button');
+        head.type = 'button';
+        head.className = 'map-tours-head';
+        head.setAttribute('aria-expanded', 'false');
+        const name = document.createElement('span');
+        name.className = 'map-tours-name';
+        name.textContent = t.name;
+        const size = document.createElement('span');
+        size.className = 'map-tours-size';
+        size.textContent = String(t.stops.length);
+        head.append(name, size);
+        const list = document.createElement('ol');
+        list.className = 'map-tour-stops';
+        list.hidden = true;
+        const rows = t.stops.map((stop, i) => {
             const item = document.createElement('li');
             const row = document.createElement('button');
             row.type = 'button';
@@ -89,22 +96,36 @@ export function createTourPanel(tours, show, onLeave) {
             const number = document.createElement('span');
             number.className = 'map-tour-number';
             number.textContent = String(i + 1);
-            const name = document.createElement('span');
-            name.className = 'map-tour-name';
-            name.textContent = stop.short;
-            row.append(number, name);
+            const label = document.createElement('span');
+            label.textContent = stop.short;
+            row.append(number, label);
             row.addEventListener('click', () => { steps.goTo(i); draw(); });
             item.append(row);
-            return item;
+            list.append(item);
+            return row;
         });
-        list.replaceChildren(...rows);
-        draw();
+        head.addEventListener('click', () => {
+            if (tour === t && steps.running) leave();       // a second click on the open tour closes it
+            else start(tourIndex, 0);
+        });
+        section.append(head, list);
+        body.append(section);
+        return { tour: t, section, head, list, rows };
+    });
+
+    function markOpen() {
+        for (const s of sections) {
+            const open = steps.running && s.tour === tour;
+            s.section.classList.toggle('map-tours-city--open', open);
+            s.head.setAttribute('aria-expanded', String(open));
+            s.list.hidden = !open;
+        }
     }
 
     function draw() {
         const stop = steps.stop;
         if (!stop) return;
-        count.textContent = `${tour.name} \u00b7 Stop ${steps.index + 1} of ${steps.count}`;
+        count.textContent = `${tour.name} \u00b7 ${steps.index + 1} of ${steps.count}`;
         title.textContent = stop.title;
         text.replaceChildren(...stop.text.map((paragraph) => {
             const p = document.createElement('p');
@@ -119,45 +140,63 @@ export function createTourPanel(tours, show, onLeave) {
         previous.disabled = steps.isFirst;
         next.hidden = steps.isLast;
         play.hidden = !steps.isLast;
-        rows.forEach((item, i) => {
-            const current = i === steps.index;
-            item.firstChild.classList.toggle('map-tour-row--current', current);
-            if (current) item.scrollIntoView({ block: 'nearest' });
-        });
+        const section = sections.find((s) => s.tour === tour);
+        section.rows.forEach((row, i) => row.classList.toggle('map-tour-row--current', i === steps.index));
+        section.rows[steps.index].scrollIntoView({ block: 'nearest' });
         show(tour, stop);
+    }
+
+    function setListOpen(open) {
+        body.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
     }
 
     function start(tourIndex = 0, stopIndex = 0) {
         if (tours.length === 0) return;
-        panel.hidden = false;
-        listBox.hidden = false;
-        startButton.hidden = true;
-        open(Math.max(0, Math.min(tours.length - 1, tourIndex)), stopIndex);
+        tour = tours[Math.max(0, Math.min(tours.length - 1, tourIndex))];
+        steps = createTourSteps(tour.stops);
+        steps.start(stopIndex);
+        story.hidden = false;
+        setListOpen(true);
+        markOpen();
+        draw();
     }
 
     function leave() {
         if (!steps.running) return;
         steps.leave();
-        panel.hidden = true;
-        listBox.hidden = true;
-        startButton.hidden = false;
+        story.hidden = true;
+        markOpen();
         onLeave();
     }
 
     previous.addEventListener('click', () => { steps.previous(); draw(); });
     next.addEventListener('click', () => { steps.next(); draw(); });
     close.addEventListener('click', leave);
-    startButton.addEventListener('click', () => start(0, 0));
-    picker.addEventListener('change', () => open(Number(picker.value), 0));
+    toggle.addEventListener('click', () => {
+        const open = body.hidden;
+        setListOpen(open);
+        try {
+            localStorage.setItem(TOURS_OPEN_KEY, open ? '1' : '0');
+        } catch {
+            // the choice still holds for this visit
+        }
+    });
     play.href = PLAY_URL;
     window.addEventListener('keydown', (event) => {
-        const typing = event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement;
-        if (!steps.running || typing) return;
+        if (!steps.running || event.target instanceof HTMLInputElement) return;
         if (event.key === 'ArrowRight' || event.key === 'ArrowDown') { steps.next(); draw(); event.preventDefault(); }
         else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') { steps.previous(); draw(); event.preventDefault(); }
         else if (event.key === 'Escape') leave();
     });
 
-    startButton.hidden = tours.length === 0;
+    let stored = null;
+    try {
+        stored = localStorage.getItem(TOURS_OPEN_KEY);
+    } catch {
+        // storage is closed: use the default
+    }
+    setListOpen(stored === null ? window.innerWidth >= 900 : stored === '1');   // closed at first on small screens
+    box.hidden = tours.length === 0;
     return { start, leave, running: () => steps.running };
 }

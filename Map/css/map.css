@@ -45,10 +45,6 @@
 .map-fail-box {
     width: min(360px, 80vw);
     padding: 22px 24px;
-    background: #121218;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 6px;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
     text-align: center;
 }
 
@@ -236,9 +232,6 @@
     margin: 0;
     padding: 4px;
     list-style: none;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 4px;
-    background: rgba(6, 6, 10, 0.92);
     max-height: 50vh;
     overflow-y: auto;
 }
@@ -302,9 +295,6 @@
     top: 16px;
     width: min(280px, calc(100% - 32px));
     padding: 14px 40px 14px 16px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 4px;
-    background: rgba(6, 6, 10, 0.9);
 }
 
 .map-info-name {
@@ -346,27 +336,6 @@
 }
 
 /* ── Guided tour ── */
-.map-tour-start {
-    align-self: flex-start;
-    height: 36px;
-    padding: 0 16px;
-    border: 1px solid var(--accent);
-    border-radius: 4px;
-    background: var(--accent);
-    color: #14090a;
-    font: inherit;
-    font-size: 0.9rem;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.map-tour-start[hidden],
-.map-tour[hidden],
-.map-tour-link[hidden],
-.map-tour-button[hidden] {
-    display: none;
-}
-
 .map-tour {
     position: absolute;
     left: 50%;
@@ -374,9 +343,6 @@
     transform: translateX(-50%);
     width: min(460px, calc(100% - 32px));
     padding: 14px 18px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 4px;
-    background: rgba(6, 6, 10, 0.92);
 }
 
 .map-tour-count {
@@ -440,64 +406,11 @@
     font-weight: 700;
 }
 
-/* the tour picker and the numbered stop list, in the left column */
-.map-tour-list {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    border: 1px solid rgba(251, 191, 36, 0.35);
-    border-radius: 4px;
-    background: rgba(6, 6, 10, 0.92);
-}
-
-.map-tour-list[hidden] {
-    display: none;
-}
-
-.map-tour-list-head {
-    display: flex;
-    gap: 6px;
-    padding: 8px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.map-tour-pick {
-    flex: 1;
-    min-width: 0;
-    height: 32px;
-    padding: 0 8px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 3px;
-    background: var(--bg-input);
-    color: var(--text);
-    font: inherit;
-    font-size: 0.9rem;
-    font-weight: 700;
-}
-
-.map-tour-close {
-    width: 32px;
-    height: 32px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 3px;
-    background: none;
-    color: var(--text-dim);
-    font-size: 1.2rem;
-    line-height: 1;
-    cursor: pointer;
-}
-
-.map-tour-close:hover {
-    color: var(--text);
-    border-color: var(--accent);
-}
-
 .map-tour-stops {
     margin: 0;
     padding: 6px;
     list-style: none;
     overflow-y: auto;
-    max-height: min(52vh, 520px);
 }
 
 .map-tour-row {
@@ -571,4 +484,263 @@
     color: var(--text);
     font: inherit;
     font-size: 0.85rem;
+}
+
+
+/* ── The shared box look: warm dark panel, bronze edge with a light inner line, gold corner marks ── */
+.map-box {
+    position: relative;
+    border: 1px solid #6b5327;
+    border-radius: 3px;
+    background:
+        linear-gradient(180deg, rgba(251, 191, 36, 0.07) 0, rgba(251, 191, 36, 0) 56px),
+        linear-gradient(180deg, #1c1712 0%, #100d0a 100%);
+    box-shadow:
+        inset 0 0 0 1px rgba(0, 0, 0, 0.7),
+        inset 0 0 0 2px rgba(255, 214, 140, 0.09),
+        0 10px 28px rgba(0, 0, 0, 0.6);
+}
+
+.map-info,
+.map-tour {
+    position: absolute;       /* .map-box sets relative; these float over the map */
+}
+
+.map-box::before,
+.map-box::after {
+    content: '';
+    position: absolute;
+    top: -1px;
+    width: 9px;
+    height: 9px;
+    border-top: 2px solid var(--gold);
+    pointer-events: none;
+}
+
+.map-box::before {
+    left: -1px;
+    border-left: 2px solid var(--gold);
+}
+
+.map-box::after {
+    right: -1px;
+    border-right: 2px solid var(--gold);
+}
+
+.map-box-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 36px;
+    padding: 0 12px;
+    border: 0;
+    border-bottom: 1px solid #6b5327;
+    background: linear-gradient(180deg, rgba(251, 191, 36, 0.14), rgba(251, 191, 36, 0.03));
+    color: var(--gold);
+    font-family: 'Cinzel', serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.map-box-head[aria-expanded="false"] {
+    border-bottom-color: transparent;
+}
+
+/* a small arrow that points down when open, right when closed */
+.map-box-head::after,
+.map-tours-head::before {
+    content: '';
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform 0.15s;
+}
+
+.map-box-head[aria-expanded="true"]::after,
+.map-tours-head[aria-expanded="true"]::before {
+    transform: rotate(45deg);
+}
+
+.map-search,
+.map-filter-toggle {
+    border-color: #6b5327;
+    background: linear-gradient(180deg, #1c1712, #100d0a);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.7), 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+
+.map-search::placeholder {
+    color: #9a8f7c;
+}
+
+.map-search:focus,
+.map-filter-toggle:hover,
+.map-filter-toggle[aria-expanded="true"] {
+    border-color: var(--gold);
+}
+
+.map-marker-text,
+.map-hint {
+    border: 1px solid #6b5327;
+    background: rgba(22, 18, 13, 0.92);
+}
+
+/* ── Tours accordion ── */
+.map-tours {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.map-tours[hidden],
+.map-tours-body[hidden] {
+    display: none;
+}
+
+.map-tours-body {
+    overflow-y: auto;
+    max-height: calc(100vh - 260px);
+    padding: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: #6b5327 transparent;
+}
+
+.map-tours-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 32px;
+    padding: 0 8px 0 10px;
+    border: 0;
+    border-radius: 2px;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.map-tours-head:hover,
+.map-tours-head:focus-visible {
+    background: rgba(251, 191, 36, 0.08);
+    outline: none;
+}
+
+.map-tours-name {
+    flex: 1;
+}
+
+.map-tours-size {
+    min-width: 22px;
+    padding: 1px 6px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.07);
+    color: #b9ae9a;
+    font-size: 0.7rem;
+    text-align: center;
+}
+
+.map-tours-city--open {
+    margin: 2px 0;
+    border: 1px solid rgba(251, 191, 36, 0.28);
+    border-radius: 3px;
+    background: rgba(0, 0, 0, 0.28);
+}
+
+.map-tours-city--open .map-tours-head {
+    color: var(--gold);
+    background: rgba(251, 191, 36, 0.1);
+}
+
+.map-tours-city--open .map-tours-size {
+    background: var(--gold);
+    color: #14090a;
+}
+
+.map-tour-stops {
+    padding: 4px 4px 6px 12px;
+}
+
+.map-tour-row {
+    font-weight: 500;
+    letter-spacing: 0;
+}
+
+.map-tour-row:hover,
+.map-tour-row:focus-visible {
+    background: rgba(251, 191, 36, 0.08);
+}
+
+/* ── Story box of a tour stop ── */
+.map-tour {
+    padding: 16px 20px 16px;
+}
+
+.map-tour-count {
+    color: var(--gold);
+}
+
+.map-tour-title {
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(251, 191, 36, 0.25);
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: #fff3d6;
+}
+
+.map-tour-text p {
+    color: #d6cfc2;
+}
+
+.map-tour-button {
+    border-color: #6b5327;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #2a2219, #17130e);
+    box-shadow: inset 0 1px 0 rgba(255, 214, 140, 0.12);
+}
+
+.map-tour-button:not(:disabled):hover {
+    border-color: var(--gold);
+}
+
+.map-tour-button--main {
+    border-color: #ffb066;
+    background: linear-gradient(180deg, #ff9a3d, #e2650c);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    color: #1a0d04;
+}
+
+.map-info-name {
+    font-family: 'Cinzel', serif;
+    color: #fff3d6;
+}
+
+.map-progress-title,
+.map-fail-box h1 {
+    color: var(--gold);
+}
+
+.map-progress-track {
+    border: 1px solid #6b5327;
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.map-progress-bar {
+    background: linear-gradient(180deg, #ff9a3d, #e2650c);
+}
+
+.map-tour-button[hidden],
+.map-tour[hidden],
+.map-info[hidden] {
+    display: none;
 }
