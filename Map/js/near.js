@@ -101,6 +101,8 @@ export function createNear(ctx, base, textureInfo, startSettings = DEFAULT_SETTI
         });
         const far = ctx.farBySquare?.get(squareKey(square));
         if (far) far.visible = false;
+        const mid = ctx.midBySquare?.get(squareKey(square));
+        if (mid) mid.visible = false;
     }
 
     function drop(key) {
@@ -113,6 +115,8 @@ export function createNear(ctx, base, textureInfo, startSettings = DEFAULT_SETTI
         pieces.delete(key);
         const far = ctx.farBySquare?.get(key);
         if (far) far.visible = true;
+        const mid = ctx.midBySquare?.get(key);
+        if (mid) mid.visible = true;
     }
 
     async function load(square) {

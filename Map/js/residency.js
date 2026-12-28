@@ -49,11 +49,12 @@ export function toDrop(world, target, distance, held, settings = DEFAULT_SETTING
         .map((entry) => entry.key);
 }
 
-/** Detail levels a visitor can pick. `live`: whether animated objects and NPCs are shown. */
+/** Detail levels a visitor can pick. `live`: whether animated objects and NPCs are shown;
+ * `midHeld`: how many squares show their simplified buildings and trees from afar. */
 export const DETAIL = {
-    low: { ...DEFAULT_SETTINGS, nearDistance: 200, loadRadius: 40, keepRadius: 110, maxHeld: 6, live: false },
-    medium: { ...DEFAULT_SETTINGS, maxHeld: 12, live: true },
-    high: { ...DEFAULT_SETTINGS, nearDistance: 420, loadRadius: 140, keepRadius: 220, maxHeld: 24, live: true },
+    low: { ...DEFAULT_SETTINGS, nearDistance: 200, loadRadius: 40, keepRadius: 110, maxHeld: 6, live: false, midHeld: 12 },
+    medium: { ...DEFAULT_SETTINGS, maxHeld: 12, live: true, midHeld: 40 },
+    high: { ...DEFAULT_SETTINGS, nearDistance: 420, loadRadius: 140, keepRadius: 220, maxHeld: 24, live: true, midHeld: 90 },
 };
 
 /** The stored choice when it is a known level, else low on phones and small screens, medium elsewhere. */

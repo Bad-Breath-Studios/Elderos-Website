@@ -2,6 +2,7 @@
 import { dataBase, loadWorld } from './world-data.js';
 import { canDraw3d, createScene, addFarPieces } from './scene.js';
 import { createNear } from './near.js';
+import { createMid } from './mid.js';
 import { DETAIL, pickDetail } from './residency.js';
 import { createMarkers } from './markers.js';
 import { createUi } from './ui.js';
@@ -47,6 +48,7 @@ function startDetailChoice(ctx) {
     select.value = readDetail();
     select.addEventListener('change', () => {
         ctx.near.setSettings(DETAIL[select.value]);
+        ctx.mid.setMaxHeld(DETAIL[select.value].midHeld);
         try {
             localStorage.setItem(DETAIL_KEY, select.value);
         } catch {
@@ -133,6 +135,8 @@ async function run() {
             .catch(() => ({}));       // without it the map still shows; animated textures stand still
         ctx.near = createNear(ctx, base, textureInfo, DETAIL[readDetail()]);
         ctx.onFrame((nowMs) => ctx.near.update(nowMs));
+        ctx.mid = createMid(ctx, base, DETAIL[readDetail()].midHeld);
+        ctx.onFrame((nowMs) => ctx.mid.update(nowMs));
     } catch (error) {
         console.error('World map failed to load', error);
         return showFailure(LOAD_FAILED);

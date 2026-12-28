@@ -181,3 +181,14 @@ test('detail: a stored choice wins, phones start low, the rest medium', () => {
     assert.equal(DETAIL.low.live, false);
     assert.ok(DETAIL.low.maxHeld < DETAIL.medium.maxHeld && DETAIL.medium.maxHeld < DETAIL.high.maxHeld);
 });
+
+// ── middle-distance pieces ──
+import { midSettings } from '../../Map/js/mid.js';
+
+test('mid pieces reach further the further out the camera is, within limits', () => {
+    assert.equal(midSettings(100, 40).loadRadius, 170);
+    assert.equal(midSettings(600, 40).loadRadius, 450);
+    assert.equal(midSettings(5000, 40).loadRadius, 800);
+    assert.equal(midSettings(600, 40).maxHeld, 40);
+    assert.ok(midSettings(600, 40).keepRadius > midSettings(600, 40).loadRadius);
+});
