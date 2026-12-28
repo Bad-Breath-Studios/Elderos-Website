@@ -27,11 +27,11 @@ export function stopView(stop) {
 
 /**
  * Which tour and stop an address starts at: "#tour" is the first tour, "#tour/<tour id>" that tour's first stop,
- * "#tour/<tour id>/<stop id>" that stop. Unknown ids fall back to the first. Null when the address does not ask
- * for a tour or there are none.
+ * "#tour/<tour id>/<stop id>" that stop. Unknown ids fall back to the first. An address that names nothing (a first
+ * visit) starts the first tour too. Null when the address names a place or there are no tours.
  */
 export function tourStart(hash, tours) {
-    const m = /^#tour(?:\/([^/]+))?(?:\/([^/]+))?$/.exec(hash || '');
+    const m = /^#tour(?:\/([^/]+))?(?:\/([^/]+))?$/.exec(!hash || hash === '#' ? '#tour' : hash);
     if (!m || tours.length === 0) return null;
     const tour = Math.max(0, m[1] ? tours.findIndex((t) => t.id === decodeURIComponent(m[1])) : 0);
     const stop = Math.max(0, m[2] ? tours[tour].stops.findIndex((s) => s.id === decodeURIComponent(m[2])) : 0);

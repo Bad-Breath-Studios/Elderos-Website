@@ -172,6 +172,9 @@ test('an address can start a tour, at a named tour and stop too', () => {
     assert.deepEqual(tourStart('#tour/unknown/throne-room', tours), { tour: 0, stop: 0 });
     assert.equal(tourStart('#1622,2336,40', tours), null);
     assert.equal(tourStart('#tour', []), null);
+    assert.deepEqual(tourStart('', tours), { tour: 0, stop: 0 });
+    assert.deepEqual(tourStart('#', tours), { tour: 0, stop: 0 });
+    assert.equal(tourStart('', []), null);
     assert.equal(tourAddress(tours[1], tours[1].stops[1]), '#tour/elderia/throne-room');
 });
 
