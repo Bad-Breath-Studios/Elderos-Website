@@ -286,3 +286,5 @@ td.rarity { white-space: nowrap; }
 
 /* A section that opens with its own info box (one per person on Elderos Team) starts below the box before it. */
 h2:has(+ .infobox) { clear: both; }
+/* Such boxes take turns: right, left, right. Only on wide screens: a small one puts every box above its text. */
+@media (min-width: 761px) { h2:nth-of-type(even) + .infobox { float: left; clear: left; margin: 0 24px 18px 0; } }
