@@ -3,7 +3,9 @@
 import * as THREE from '../vendor/three/three.module.min.js';
 
 const WITHIN = 110;             // tiles from the camera: further NPCs are too small to point at
-const GIRTH = 0.5;              // tiles around an NPC's middle line that count as pointing at it
+const REACH = 1.2;              // tiles around an NPC's middle line worth a closer look
+const NEAR_MISS = 0.006;        // a pointer this close to the middle line (per tile of distance, about 6 pixels)
+                                // counts even when it slips between an NPC's arms and legs
 const CLICK_SLACK = 5;          // pixels the pointer may move between press and release and still be a click
 const ZOOM_DISTANCE = 9;        // tiles, the close-up
 const ZOOM_PITCH = 24;          // degrees above the ground
@@ -11,32 +13,38 @@ const GROW_MS = 220;            // the glow swells in over this long
 const GLOW = 0xffc94a;
 
 /**
- * Which standing thing a ray points at: the one whose upright middle line (feet to head) passes within GIRTH of
- * the ray, nearest the ray's start first. Pure.
+ * The camera direction (degrees, 0 looks north, 90 east) that shows an NPC from the front. The way it faces is the
+ * last part of its model's name, "npc_<id>_<0 south | 1 west | 2 north | 3 east>". Null when the name tells nothing.
+ */
+export function frontYaw(modelKey) {
+    const m = /^npc_\d+_([0-3])$/.exec(modelKey || '');
+    return m ? Number(m[1]) * 90 : null;
+}
+
+/**
+ * The standing things a ray passes close to: those whose upright middle line (feet to head) comes within `girth`
+ * of the ray, the closest pass first. Pure.
  * @param origin, direction the ray ({x, y, z}; direction of length 1)
  * @param things [{ x, y, z, height }]: feet position and height in tiles
- * @returns the index in `things`, or -1
+ * @returns [{ index, gap, along }]: gap = how far the ray misses the middle line, along = distance down the ray
  */
-export function pointedAt(origin, direction, things, within = WITHIN, girth = GIRTH) {
-    let best = -1, bestAlong = Infinity;
-    for (let i = 0; i < things.length; i++) {
-        const thing = things[i];
+export function nearRay(origin, direction, things, within = WITHIN, girth = REACH) {
+    const found = [];
+    for (let index = 0; index < things.length; index++) {
+        const thing = things[index];
         // closest approach of the ray to the segment from the feet straight up to the head
         const wx = origin.x - thing.x, wy = origin.y - thing.y, wz = origin.z - thing.z;
         const b = direction.y;                              // ray direction . up
         const d = direction.x * wx + direction.y * wy + direction.z * wz;
-        const e = wy;
         const span = 1 - b * b;
-        let up = span > 1e-6 ? (e - b * d) / span : 0;      // how far up the segment
+        let up = span > 1e-6 ? (wy - b * d) / span : 0;     // how far up the segment
         up = Math.min(Math.max(up, 0), Math.max(thing.height, 0.5));
         const along = up * b - d;                           // how far along the ray
-        if (along <= 0 || along > within || along >= bestAlong) continue;
-        const gx = wx + direction.x * along, gy = wy + direction.y * along - up, gz = wz + direction.z * along;
-        if (gx * gx + gy * gy + gz * gz > girth * girth) continue;
-        best = i;
-        bestAlong = along;
+        if (along <= 0 || along > within) continue;
+        const gap = Math.hypot(wx + direction.x * along, wy + direction.y * along - up, wz + direction.z * along);
+        if (gap <= girth) found.push({ index, gap, along });
     }
-    return best;
+    return found.sort((one, other) => one.gap - other.gap);
 }
 
 /**
@@ -75,8 +83,19 @@ export function createHover(ctx, container, near, onZoom) {
             groups.push(group);
             things.push({ x: point.x, y: point.y, z: point.z, height: group.userData.height });
         }
-        const i = pointedAt(caster.ray.origin, caster.ray.direction, things);
-        return i < 0 ? null : groups[i];
+        // the body under the pointer wins, the nearest when several stand behind each other
+        let best = null, bestAt = Infinity;
+        const close = nearRay(caster.ray.origin, caster.ray.direction, things);
+        for (const { index } of close) {
+            const bodies = groups[index].children.filter((mesh) => mesh.userData.frames);
+            const hit = caster.intersectObjects(bodies, false)[0];
+            if (hit && hit.distance < bestAt) {
+                best = groups[index];
+                bestAt = hit.distance;
+            }
+        }
+        if (best) return best;
+        return close.length && close[0].gap <= close[0].along * NEAR_MISS ? groups[close[0].index] : null;
     }
 
     function light(group, nowMs) {
@@ -122,7 +141,7 @@ export function createHover(ctx, container, near, onZoom) {
         if (!group || (event.pointerType !== 'mouse' && !already)) return;
         group.getWorldPosition(point);
         ctx.glideTo(point.x + world.originTile[0], world.originTile[1] - point.z, ZOOM_DISTANCE,
-            { pitch: ZOOM_PITCH, rest: 'orbit' });
+            { pitch: ZOOM_PITCH, yaw: frontYaw(group.userData.model.key), rest: 'sway' });
         onZoom({ name: group.userData.name });
     });
 

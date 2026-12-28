@@ -134,7 +134,7 @@ test('an address is a tile or a marker id', () => {
 });
 
 // ── tour steps ──
-import { pointedAt } from '../../Map/js/hover.js';
+import { nearRay, frontYaw } from '../../Map/js/hover.js';
 import { createTourSteps, stopView, tourStart, tourAddress } from '../../Map/js/tour.js';
 
 test('tour steps start, move within the ends, jump and leave', () => {
@@ -284,13 +284,21 @@ test('Next runs through every tour and then starts over; Previous goes back acro
     assert.deepEqual(tourStep([4], 0, 3, true), { tour: 0, stop: 0 });         // a single tour loops
 });
 
-test('pointing picks the NPC the ray passes through, the nearer one first', () => {
+test('the camera faces an NPC from the front', () => {
+    assert.equal(frontYaw('npc_3148_0'), 0);         // it faces south: look north at it
+    assert.equal(frontYaw('npc_3148_1'), 90);
+    assert.equal(frontYaw('npc_3148_2'), 180);
+    assert.equal(frontYaw('npc_3148_3'), 270);
+    assert.equal(frontYaw('loc_1234'), null);
+});
+
+test('pointing lists the NPCs the ray passes close to, the closest pass first', () => {
     const down = { x: 0, y: -Math.SQRT1_2, z: -Math.SQRT1_2 };       // looking north and down at 45 degrees
     const eye = { x: 0, y: 10, z: 10 };
-    const things = [{ x: 0, y: 0, z: -4, height: 1.5 }, { x: 0, y: 0, z: 0, height: 1.5 }, { x: 3, y: 0, z: 0, height: 1.5 }];
-    assert.equal(pointedAt(eye, down, things), 1);
-    assert.equal(pointedAt(eye, down, [things[2]]), -1);            // three tiles to the side
-    assert.equal(pointedAt(eye, down, [{ x: 0, y: 0, z: 0.9, height: 1.5 }]), 0);     // the ray crosses its head
-    assert.equal(pointedAt(eye, down, things, 5), -1);              // too far to point at
-    assert.equal(pointedAt({ x: 0, y: 10, z: -20 }, down, things), -1);       // everything is behind the ray
+    const things = [{ x: 0.6, y: 0, z: 0, height: 1.5 }, { x: 0.1, y: 0, z: 0, height: 1.5 }, { x: 3, y: 0, z: 0, height: 1.5 }];
+    const found = nearRay(eye, down, things);
+    assert.deepEqual(found.map((entry) => entry.index), [1, 0]);     // three tiles to the side is left out
+    assert.ok(Math.abs(found[0].gap - 0.1) < 1e-9);
+    assert.equal(nearRay(eye, down, things, 5).length, 0);          // too far to point at
+    assert.equal(nearRay({ x: 0, y: 10, z: -20 }, down, things).length, 0);      // everything is behind the ray
 });

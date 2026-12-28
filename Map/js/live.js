@@ -20,7 +20,7 @@ export function createLive(base, version, materialFor) {
         let promise = models.get(key);
         if (!promise) {
             promise = loader.loadAsync(`${base}live/models/${key}.glb?v=${version}`)
-                .then((gltf) => read(gltf))
+                .then((gltf) => ({ ...read(gltf), key }))
                 .catch((error) => {
                     console.warn(`World map: live model ${key} failed to load`, error);
                     return null;
