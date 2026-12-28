@@ -87,6 +87,7 @@ All of them are on [[Commands]].
 [Discord](https://discord.gg/MwkvVMFmfg) | Talk to other players and the staff. | discord-icon.png
 [[Server Rules]] | What is and isn't allowed. | server-rules-icon.png
 [[Staff Ranks]] | Who the staff are and what they can do for you. | staff-ranks-icon.png
+[[Elderos Team]] | The people who build and run Elderos. | elderos-team-icon.png
 [[Voting]] | Help new players find Elderos. | voting-icon.png
 [[Store]] | Support Elderos and get items for your account. | store-icon.png
 [[Donator Ranks]] | What each donator rank gives. | donator-ranks-icon.png

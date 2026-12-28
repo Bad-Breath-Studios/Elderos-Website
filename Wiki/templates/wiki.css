@@ -283,3 +283,6 @@ td.rarity { white-space: nowrap; }
     border-radius: 50%; background: var(--bg-elevated); color: var(--text); font-size: 24px; line-height: 1; cursor: pointer;
 }
 .wiki-zoom-close:hover { border-color: var(--accent); }
+
+/* A section that opens with its own info box (one per person on Elderos Team) starts below the box before it. */
+h2:has(+ .infobox) { clear: both; }

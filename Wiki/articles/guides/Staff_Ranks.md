@@ -4,6 +4,8 @@ summary: Every staff rank with its icon, what each one does, and how to get help
 ---
 **Staff** answer questions, keep the game fair and build Elderos. Each rank has its own icon, shown in front of the name in chat. If somebody says they are staff and has no staff icon, they are not.
 
+Who the owners and developers are is on [[Elderos Team]].
+
 ## The ranks
 
 From the highest rank to the lowest:
