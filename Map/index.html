@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elderos World Map</title>
+    <meta name="description" content="Explore the world of Elderos in 3D.">
+    <meta property="og:title" content="Elderos World Map">
+    <meta property="og:description" content="Explore the world of Elderos in 3D.">
+    <meta property="og:type" content="website">
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/shared/shared.css?v=4">
+    <link rel="stylesheet" href="/shared/navbar.css?v=18">
+    <link rel="stylesheet" href="css/map.css?v=1">
+    <script src="/shared/lockdown-check.js?v=7"></script>
+</head>
+<body class="map-page">
+    <div class="ambient-bg"></div>
+    <div class="grain"></div>
+
+    <!-- Shared Navbar -->
+    <div id="navbar"></div>
+
+    <main id="map-stage" class="map-stage">
+        <canvas id="map-canvas" class="map-canvas" aria-label="3D map of the world of Elderos"></canvas>
+        <div id="map-progress" class="map-progress" role="status">
+            <div class="map-progress-box">
+                <div class="map-progress-title">Loading the world</div>
+                <div class="map-progress-track"><div id="map-progress-bar" class="map-progress-bar"></div></div>
+            </div>
+        </div>
+        <div id="map-fail" class="map-fail" hidden>
+            <div class="map-fail-box">
+                <h1>World Map</h1>
+                <p id="map-fail-text"></p>
+            </div>
+        </div>
+        <p id="map-hint" class="map-hint" hidden>Drag to turn &middot; Right-drag to move &middot; Scroll to zoom</p>
+    </main>
+
+    <script src="/shared/auth.js?v=31"></script>
+    <script src="/shared/navbar.js?v=34"></script>
+    <script type="module" src="js/main.js?v=1"></script>
+</body>
+</html>

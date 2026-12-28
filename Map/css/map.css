@@ -1,0 +1,99 @@
+/* World map: the 3D view fills the page under the shared navbar. */
+
+.map-page {
+    overflow: hidden;
+    font-family: 'Outfit', sans-serif;
+}
+
+.map-stage {
+    position: fixed;
+    top: 72px;          /* height of the shared navbar */
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #0b1a2a;
+}
+
+.map-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: grab;
+}
+
+.map-canvas:active {
+    cursor: grabbing;
+}
+
+.map-progress,
+.map-fail {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(6, 6, 10, 0.72);
+}
+
+.map-progress[hidden],
+.map-fail[hidden] {
+    display: none;
+}
+
+.map-progress-box,
+.map-fail-box {
+    width: min(360px, 80vw);
+    padding: 22px 24px;
+    background: #121218;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+    text-align: center;
+}
+
+.map-progress-title,
+.map-fail-box h1 {
+    margin: 0 0 14px;
+    font-family: 'Cinzel', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--text);
+}
+
+.map-progress-track {
+    height: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.map-progress-bar {
+    width: 0;
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.15s linear;
+}
+
+.map-fail-box p {
+    margin: 0;
+    color: var(--text-dim);
+    line-height: 1.5;
+}
+
+.map-hint {
+    position: absolute;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 6px 14px;
+    background: rgba(6, 6, 10, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    font-size: 0.8rem;
+    color: var(--text);
+    pointer-events: none;
+    white-space: nowrap;
+}
