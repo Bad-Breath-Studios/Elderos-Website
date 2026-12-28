@@ -128,7 +128,7 @@ async function run() {
         ctx.startTour = tourStart(window.location.hash, ctx.tours);
         ctx.startMarker = start?.marker ?? null;
         ctx.lightMap = createLightMap(ctx, base, version);
-        ctx.onFrame(() => ctx.lightMap.update());
+        ctx.onFrame((nowMs) => ctx.lightMap.update(nowMs));
         const result = await addFarPieces(ctx, base, (done, total) => {
             bar.style.width = `${Math.round((done / total) * 100)}%`;
         });

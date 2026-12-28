@@ -62,8 +62,8 @@ export function createLights(ctx, squares) {
     glowGeometry.setAttribute('place', place);
     glowGeometry.setAttribute('colour', colour);
     glowGeometry.setAttribute('kind', kind);
-    // 1 where the square's buildings are drawn, 0 where only its flat far picture is: there a light sits on the
-    // ground, or it would float in the air where its lamp post or window should be
+    // 1 where the square's buildings are drawn, 0 where only its flat far picture is: there the light is not
+    // shown, or it would hang in the air with no lamp post or window around it
     const raised = new THREE.Float32BufferAttribute(new Float32Array(lights.count), 1);
     glowGeometry.setAttribute('raised', raised);
     glowGeometry.setAttribute('level', new THREE.Float32BufferAttribute(lights.level, 1));
@@ -80,7 +80,7 @@ export function createLights(ctx, squares) {
                 // about 2.4 tiles wide; from far away it never shrinks under a few pixels, so towns twinkle
                 gl_PointSize = clamp(2.4 * scale / max(-seen.z, 1.0), mix(2.0, 3.0, raised), 90.0);
                 // a light on a floor that is hidden right now is hidden with it
-                tone = colour * night * waver(kind, time) * (level > 0.5 ? upper : 1.0);
+                tone = colour * night * waver(kind, time) * (level > 0.5 ? upper : 1.0) * raised;
             }`,
         fragmentShader: `
             varying vec3 tone;

@@ -80,6 +80,36 @@ export function partName(part) {
     return 'Night';
 }
 
+// The sky without the sun's and the moon's discs, for any direction. The dome uses it, and so does the mist at the
+// world's edge: the mist is the sky's own colour in every direction, so no line shows where the two meet.
+const SKY_GLSL = `
+    uniform vec3 zenith; uniform vec3 horizon; uniform vec3 sunGlow; uniform vec3 haze;
+    uniform vec3 sunDir; uniform vec3 moonDir; uniform float daylight; uniform float sunHeight;
+    vec3 skyBase(vec3 v) {
+        float flatLen = length(v.xz);
+        vec3 viewFlat = flatLen > 1e-4 ? vec3(v.x, 0.0, v.z) / flatLen : vec3(0.0);
+        vec3 sunFlat = normalize(vec3(sunDir.x, 0.0, sunDir.z) + vec3(1e-5, 0.0, 0.0));
+        // the horizon is brighter and warmer on the sun's side; straight up there is no side
+        float facing = dot(viewFlat, sunFlat) * smoothstep(0.0, 0.35, flatLen);
+        float sunSide = smoothstep(0.0, 1.0, (facing + 1.0) * 0.5);
+        float upBlend = smoothstep(-0.1, 0.7, v.y);
+        float height = clamp(sunHeight, 0.0, 1.0);
+        vec3 darkSide = mix(zenith * mix(0.7, 1.0, smoothstep(0.0, 0.34, height)), horizon,
+            smoothstep(0.0, 0.64, height));
+        vec3 low = mix(zenith, mix(darkSide, horizon, sunSide), daylight);
+        vec3 colour = mix(low, zenith, upBlend);
+        // at and under the horizon the sky is the haze
+        colour = mix(colour, haze, smoothstep(0.16, -0.01, v.y));
+        // scattered sunlight; after sunset it stays at the horizon
+        vec3 glowDir = normalize(vec3(sunDir.x, max(0.0, sunDir.y), sunDir.z));
+        float s = max(dot(v, glowDir), 0.0);
+        float s2 = s * s, s8 = s2 * s2 * s2 * s2, s32 = s8 * s8 * s8 * s8, s128 = s32 * s32 * s32 * s32;
+        // (weaker than a real sky's: the disc sits low all day, and a white noon glow would hide it)
+        float glowPower = mix(1.0, 0.45, smoothstep(0.1, 0.5, sunHeight));
+        return colour + sunGlow * glowPower * (s128 * 0.3 + s32 * 0.2 + s8 * 0.12 + s2 * s * sqrt(s) * 0.07);
+    }
+`;
+
 const CORNER_STEPS = 10;
 
 /** Points of a rounded rectangle `margin` tiles outside the world, going round once: [x, z] pairs. */
@@ -178,32 +208,11 @@ export function createSky(ctx) {
         vertexShader: 'varying vec3 dir; void main() { dir = position;'
             + ' gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
         fragmentShader: `
-            uniform vec3 zenith; uniform vec3 horizon; uniform vec3 sunGlow; uniform vec3 haze;
-            uniform vec3 sunDir; uniform vec3 moonDir; uniform float daylight; uniform float sunHeight;
+            ${SKY_GLSL}
             varying vec3 dir;
             void main() {
                 vec3 v = normalize(dir);
-                float flatLen = length(v.xz);
-                vec3 viewFlat = flatLen > 1e-4 ? vec3(v.x, 0.0, v.z) / flatLen : vec3(0.0);
-                vec3 sunFlat = normalize(vec3(sunDir.x, 0.0, sunDir.z) + vec3(1e-5, 0.0, 0.0));
-                // the horizon is brighter and warmer on the sun's side; straight up there is no side
-                float facing = dot(viewFlat, sunFlat) * smoothstep(0.0, 0.35, flatLen);
-                float sunSide = smoothstep(0.0, 1.0, (facing + 1.0) * 0.5);
-                float upBlend = smoothstep(-0.1, 0.7, v.y);
-                float height = clamp(sunHeight, 0.0, 1.0);
-                vec3 darkSide = mix(zenith * mix(0.7, 1.0, smoothstep(0.0, 0.34, height)), horizon,
-                    smoothstep(0.0, 0.64, height));
-                vec3 low = mix(zenith, mix(darkSide, horizon, sunSide), daylight);
-                vec3 colour = mix(low, zenith, upBlend);
-                // at the horizon the sky becomes the mist, so the two meet with no line
-                colour = mix(colour, haze, smoothstep(0.16, -0.01, v.y));
-                // scattered sunlight; after sunset it stays at the horizon
-                vec3 glowDir = normalize(vec3(sunDir.x, max(0.0, sunDir.y), sunDir.z));
-                float s = max(dot(v, glowDir), 0.0);
-                float s2 = s * s, s8 = s2 * s2 * s2 * s2, s32 = s8 * s8 * s8 * s8, s128 = s32 * s32 * s32 * s32;
-                // (weaker than a real sky's: the disc sits low all day, and a white noon glow would hide it)
-                float glowPower = mix(1.0, 0.45, smoothstep(0.1, 0.5, sunHeight));
-                colour += sunGlow * glowPower * (s128 * 0.3 + s32 * 0.2 + s8 * 0.12 + s2 * s * sqrt(s) * 0.07);
+                vec3 colour = skyBase(v);
                 // the sun's disc, gone once it is under the horizon
                 float sunUp = smoothstep(-0.07, -0.01, sunDir.y) * smoothstep(-0.09, 0.04, v.y + 0.08);
                 colour += sunGlow * 1.2 * smoothstep(0.9991, 0.9995, dot(v, sunDir)) * sunUp;
@@ -250,10 +259,17 @@ export function createSky(ctx) {
     outerSea.frustumCulled = false;
     scene.add(outerSea);
 
-    const mist = new THREE.Mesh(mistGeometry(width, depth, ctx.seaLevel), new THREE.MeshBasicMaterial({
-        vertexColors: true, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide,
+    const mist = new THREE.Mesh(mistGeometry(width, depth, ctx.seaLevel), new THREE.ShaderMaterial({
+        uniforms,
+        vertexShader: 'attribute vec4 color; varying float thick; varying vec3 at;'
+            + ' void main() { thick = color.a; vec4 world = modelMatrix * vec4(position, 1.0); at = world.xyz;'
+            + ' gl_Position = projectionMatrix * viewMatrix * world; }',
+        fragmentShader: `
+            ${SKY_GLSL}
+            varying float thick; varying vec3 at;
+            void main() { gl_FragColor = vec4(skyBase(normalize(at - cameraPosition)), thick); }`,
+        transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide,
     }));
-    mist.material.color = haze;
     mist.material.polygonOffset = true;         // far away it must still win over the sea right under it
     mist.material.polygonOffsetFactor = -6;
     mist.material.polygonOffsetUnits = -12;

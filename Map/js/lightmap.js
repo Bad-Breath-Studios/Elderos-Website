@@ -14,6 +14,7 @@ export function lightUv(x, z, width, depth) {
     return [x / width, -z / depth];
 }
 
+const ALWAYS = { value: 1 };
 const VERTEX_HEAD = 'varying vec3 vLightPos;\n';
 const VERTEX_BODY = `
     vec4 lightWorld = vec4(transformed, 1.0);
@@ -27,6 +28,7 @@ const FRAGMENT_HEAD = `
     uniform sampler2D lightPicture;
     uniform vec2 lightSize;
     uniform float lightNight;
+    uniform float lightOwn;
 `;
 // A wall stands on the line between two tiles. Looking half a tile towards the side the face is seen from picks
 // the tile on the viewer's side of it: the inside of a lit room glows, its outside wall does not.
@@ -35,7 +37,8 @@ const FRAGMENT_BODY = `
         vec3 face = normalize(cross(dFdx(vLightPos), dFdy(vLightPos)));
         if (dot(face, cameraPosition - vLightPos) < 0.0) face = -face;
         vec2 spot = vLightPos.xz + face.xz * 0.5;
-        vec3 lamp = texture2D(lightPicture, vec2(spot.x / lightSize.x, -spot.y / lightSize.y)).rgb * lightNight;
+        vec3 lamp = texture2D(lightPicture, vec2(spot.x / lightSize.x, -spot.y / lightSize.y)).rgb
+            * lightNight * lightOwn;
         // lit by a lamp, a surface shows its own colour again instead of the night's blue
         diffuseColor.rgb += diffuseColor.rgb / max(diffuse, vec3(0.05)) * lamp * 1.15;
     }
@@ -61,16 +64,21 @@ export function createLightMap(ctx, base, version) {
         }, undefined, () => {});       // without the picture, nights are simply dark
     });
     let shown = true;
+    let lastCheck = -Infinity;
 
     return {
-        /** Makes a material add the light of its band. Call once per material, before it is first drawn. */
-        apply(material, band) {
+        /**
+         * Makes a material add the light of its band. Call once per material, before it is first drawn.
+         * @param own optional { value }: this material's own strength, 0 to switch its lamp light off
+         */
+        apply(material, band, own = ALWAYS) {
             if (band === null || band === undefined || material.userData.lightBand !== undefined) return;
             material.userData.lightBand = band;
             material.onBeforeCompile = (shader) => {
                 shader.uniforms.lightPicture = pictures[band];
                 shader.uniforms.lightSize = size;
                 shader.uniforms.lightNight = night;
+                shader.uniforms.lightOwn = own;
                 shader.vertexShader = VERTEX_HEAD + shader.vertexShader
                     .replace('#include <project_vertex>', `#include <project_vertex>\n${VERTEX_BODY}`);
                 shader.fragmentShader = shader.fragmentShader
@@ -80,7 +88,16 @@ export function createLightMap(ctx, base, version) {
             material.customProgramCacheKey = () => `light${band}`;
             material.needsUpdate = true;
         },
-        update() { night.value = shown ? (ctx.night ?? 0) : 0; },
+        update(nowMs) {
+            night.value = shown ? (ctx.night ?? 0) : 0;
+            if (nowMs - lastCheck < 250 || !ctx.farBySquare) return;
+            lastCheck = nowMs;
+            // a far-away picture is lit only where the square's buildings stand on it: lamp light on a flat
+            // picture with no lamp in sight looks wrong
+            for (const [key, far] of ctx.farBySquare) {
+                if (far.userData.lampLight) far.userData.lampLight.value = ctx.midBySquare?.has(key) ? 1 : 0;
+            }
+        },
         setShown(on) { shown = on; },
     };
 }

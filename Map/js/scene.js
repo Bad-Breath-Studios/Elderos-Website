@@ -245,7 +245,8 @@ export async function addFarPieces(ctx, base, onProgress) {
                 gltf.scene.position.set(origin.x, 0, origin.z);
                 gltf.scene.traverse((node) => {
                     if (node.isMesh) node.material.color = ctx.tint;
-                    if (node.isMesh) ctx.lightMap?.apply(node.material, 0);
+                    gltf.scene.userData.lampLight ??= { value: 0 };
+                    if (node.isMesh) ctx.lightMap?.apply(node.material, 0, gltf.scene.userData.lampLight);
                     if (!node.isMesh || !node.material.map) return;
                     node.material.map.anisotropy = anisotropy;
                     node.material.map.colorSpace = THREE.NoColorSpace;
