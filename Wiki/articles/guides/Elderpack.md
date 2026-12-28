@@ -58,6 +58,8 @@ By default, items you pick up from the ground go into the pack when they fit, an
 
 ## Tiers
 
+![The Enhancement bench.](bench.png)
+
 :::table
 Pack | Storage | Quick slots
 [[Worn Elderpack]] | 8 | None

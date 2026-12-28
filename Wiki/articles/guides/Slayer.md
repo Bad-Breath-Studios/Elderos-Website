@@ -8,6 +8,8 @@ summary: Take a contract, kill the monsters on it, and spend the points on unloc
 
 The Slayer Master stands at the Slayer Camp in Elderia. One person speaks for all nine masters: pick a master, pick a length, and choose one of three offers.
 
+![The Slayer Master.](master.png)
+
 :::table
 Master | You need | Points per kill
 Turael | Nothing | 0.05

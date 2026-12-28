@@ -11,6 +11,8 @@ Nearest bank: The Marketplace stall
 
 **Elderia** is the home city of Elderos and the seat of the King. The bank, the [[Marketplace]], the teleport bell and [[Eli]] are all close together here, and you wake up here when you die. Type `::home`, or use the Home Teleport in your spellbook, to come back at any time.
 
+![The square in front of the castle.](square.png)
+
 You arrive on the square in front of the castle. All directions on this page start from that spot.
 
 ## Where is...
@@ -42,6 +44,8 @@ The Ironman tutor | At the Iron Keep, south-east
 
 The **Marketplace stall** is the heart of the city. Its clerks open the [[Marketplace]] and your [[Bank]].
 
+![The Wellspring.](wellspring.png)
+
 Around it are the **royal bell** and the **royal portal**, which both open the teleport window (see [[Teleporting]]), and **[[The Wellspring]]**, the fountain where players give together for a boost.
 
 South-east of the square is the **Enhancement bench**. You use it with the Artifice skill, and it is where you improve your [[Elderpack]].
@@ -53,11 +57,15 @@ South-east of the square is the **Enhancement bench**. You use it with the Artif
 - Upstairs, on the top floor, are an altar to restore your Prayer and a few bank booths.
 - **Death's door** is on the west side. Go through it to get your items back: see [[Death]].
 
+![King Aurelio and Queen Elysara.](throne-room.png)
+
 ## Around the city
 
 ### Academy
 
 The [[Academy]] is north of the castle. The board there has your daily assignments, and there is a furnace, a loom and two anvils.
+
+![The Academy.](academy.png)
 
 ### Slayer Camp
 
@@ -78,6 +86,8 @@ A place for melee fighters, with a bank of its own. A second Mac stands near the
 ### Iron Keep
 
 The home of the Ironmen, with bank booths and chests. The Ironman tutor gives you your armour and can change your mode: see [[Game Modes]].
+
+![The Iron Keep.](iron-keep.png)
 
 ### The north-east wall
 

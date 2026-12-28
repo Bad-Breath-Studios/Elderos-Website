@@ -19,6 +19,8 @@ Everything on it comes from other players. The server doesn't sell or buy anythi
 - Type `::market` anywhere, except in combat or in the Wilderness.
 - Type `::market` and an item's name, such as `::market abyssal whip`, to go straight to that item's price.
 
+![The Marketplace stall in Elderia.](stall.png)
+
 The window has four tabs:
 
 :::table

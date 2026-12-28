@@ -17,6 +17,8 @@ A blessing lasts: 3 hours, or 5 at the weekend
 2. Choose a blessing.
 3. Offer coins or items to it.
 
+![The Wellspring in Elderia.](fountain.png)
+
 You can offer any item that can be traded and has a guide price of at least 100,000 coins. An item counts for two thirds of its price, so coins go further. What you offer is gone for good.
 
 `::wellspring` opens the window from anywhere, so you can see how full each blessing is. It doesn't work in combat or in the Wilderness, and you can only make an offering at the fountain itself.
@@ -26,6 +28,8 @@ An offering of 1,000,000 coins or more is announced to everyone.
 ## The blessings
 
 Each blessing belongs to one of three Elders. The bigger boost is for generous players: see below.
+
+![Each bar shows how full a blessing is.](window.png)
 
 :::table
 Elder | Blessing | Boost | For big givers | Coins needed

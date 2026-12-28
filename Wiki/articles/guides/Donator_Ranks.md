@@ -46,10 +46,14 @@ Your rank's luck is added to the luck of your game mode and XP rate (see [[Game 
 
 When you open a boss instance (`::instances`), a donator rank makes it last longer and brings the boss back sooner. The higher the rank, the bigger the difference. This goes by the rank of the player who opens it, so everyone in it gains.
 
+![The Boss Instances window.](boss-instances.png)
+
 ## Titles and capes
 
 - **Title.** Each rank has a title in its own colour to wear with your name. You can use the title of your rank and of every rank below it. Type `::titles`, or see [[Titles]].
 - **Cape.** Each rank has a cape. Capes are for looks only: they have no stats and can't be traded. They are free from the Crown Jeweller on the Donator Island, for your rank and every rank below it. If you lose one, he makes you another.
+
+![The Crown Jeweller.](crown-jeweller.png)
 
 :::table
 Rank | Cape
@@ -68,11 +72,15 @@ Ascendant | [[Ascendant donator cape]]
 
 Every donator rank can go to the island. Type `::island`; it doesn't work in combat. The bell near where you arrive takes you home.
 
+![The Donator Island.](island.png)
+
 On the island you find bank chests, a Marketplace, an altar, a healing pool that restores your Hitpoints, Prayer and run energy, a furnace, anvils, a range, a pottery wheel and oven, a spinning wheel, a loom, and Farming patches with a compost bin. The Crown Jeweller stands here too.
 
 ### The Everlasting Tree, Rock and Shoal
 
 These three never run out. You choose what they give you, and every player has their own choice. You still need the skill level and a tool, the XP is the normal XP, and it goes a little slower than out in the world.
+
+![The Everlasting Tree.](everlasting-tree.png)
 
 A rank opens what is in its row and everything above it:
 

@@ -72,3 +72,5 @@ Ardougne | 90
 - **Skill capes.** With 99 in a skill you can buy its cape from Mac. You find Mac at the Masters' Camp in Elderia and in the [[Warriors' Guild]].
 - **The max cape.** Mac sells this one too, for 2,277,000 coins, once you have 99 in all 23 skills.
 - **[[Renown]].** Ten more tiers in every skill, for the XP you earn past 99.
+
+![Mac sells skill capes.](mac.png)

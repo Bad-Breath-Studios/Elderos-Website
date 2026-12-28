@@ -32,6 +32,8 @@ A campfire is better with company: every other player feeding it gives you 2% mo
 
 The Wintertodt is fought by everyone together, beyond the Doors of Dinh at the Wintertodt Camp. You need level 50. Light the braziers, feed them, mend them when they break, and keep yourself warm: eat food, drink the potions you can mix there, and wear warm clothes. Up to four warm pieces count.
 
+![The Wintertodt's camp.](wintertodt.png)
+
 :::table
 Action | Points
 Light or mend a brazier | 25

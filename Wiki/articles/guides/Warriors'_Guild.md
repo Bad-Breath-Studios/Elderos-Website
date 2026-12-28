@@ -4,6 +4,8 @@ summary: Animate armour for tokens, fight the giants upstairs for defenders, the
 ---
 The **Warriors' Guild** stands in the north-east of Elderia, and has a bank inside. It is one loop on three floors. The armour machines in the hall give you warrior guild tokens, the tokens let you fight the giants upstairs for defenders, and a rune defender or better opens the way to [[The Animated Champion]] in the cellar.
 
+![The Warriors' Guild.](guild.png)
+
 ## Armour machines
 
 Six machines stand on the ground floor, one player to each. Put in a full helm, a platebody and platelegs or a plateskirt of one metal, from bronze to rune, and the suit comes to life. Beat it and it pays tokens, then stands up again by itself.

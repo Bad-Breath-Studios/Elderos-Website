@@ -77,6 +77,8 @@ Boss | You need
 
 Type `::instances`, or use the Hunter's Gate in the Hunters' Lodge, north of the Slayer Camp in Elderia. You pay coins to open one, and you choose who may come in: only your party, your friends and clan, or everyone. Joining someone else's copy is free. The window shows the price of each boss before you pay.
 
+![Opening a private copy.](instances.png)
+
 - **Slayer levels.** The Slayer bosses need their level here too: 85 for the Abyssal Sire, 87 for the Kraken, 92 for Araxxor and 93 for the smoke devil. Everyone who joins needs it.
 - **Time.** A copy stays open for a set time, and longer with a [[Donator Ranks|donator rank]]. The window shows the time left, and you can pay to add more.
 - **Players.** Only so many players fit in one copy. You can host one copy at a time.

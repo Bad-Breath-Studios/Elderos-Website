@@ -45,6 +45,8 @@ Take the ladder in the courtyard in Falador. It leads to four places: the Mining
 
 You need level 30. Here you mine pay-dirt from the walls and wash it into ore.
 
+![The Motherlode Mine.](motherlode.png)
+
 - Mine the veins until your inventory is full of pay-dirt.
 - Put it in the hopper. The water washes it down to your sack.
 - Empty the sack and take your ore.

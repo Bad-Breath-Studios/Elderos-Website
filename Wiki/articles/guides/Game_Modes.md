@@ -101,6 +101,8 @@ In a group of three or more, a member can be voted out when all the others agree
 
 Talk to the Ironman tutor in the Iron Keep, in the south-east of [[Elderia]], and choose **Setup**. It is free, and it is for good.
 
+![The Ironman tutor in the Iron Keep.](ironman-tutor.png)
+
 :::table
 You are | You can become
 Normal | Nothing else

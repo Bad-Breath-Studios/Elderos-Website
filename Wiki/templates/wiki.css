@@ -210,7 +210,7 @@ td.rarity { white-space: nowrap; }
 .wiki-content h3.home-category { color: var(--gold); }
 
 /* --- Cards: a grid of links (:::cards) --- */
-.wiki-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 12px; margin: 0 0 18px; }
+.wiki-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr)); gap: 12px; margin: 0 0 18px; }
 .wiki-content a.wiki-card {
     display: flex; flex-direction: column; gap: 6px; padding: 14px; text-align: center; overflow-wrap: anywhere;
     background: var(--bg-surface); border: 1px solid var(--border-hover); border-radius: var(--radius-sm); text-decoration: none;
@@ -219,7 +219,7 @@ td.rarity { white-space: nowrap; }
 .wiki-content a.wiki-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 /* Every picture has the same space, so cards line up: a small one keeps its size, a large one is fitted in. */
 .card-picture { display: block; width: 100%; height: 110px; object-fit: cover; border-radius: var(--radius-sm); margin-bottom: 6px; }
-.card-picture[src$="-icon.png"] { object-fit: scale-down; image-rendering: pixelated; padding: 24px 0; } /* a small game sprite: its file is named ...-icon.png */
+.card-picture[src$="-icon.png"] { object-fit: scale-down; image-rendering: pixelated; box-sizing: border-box; padding: 18px 0; } /* a small game sprite: its file is named ...-icon.png */
 .card-title { font-weight: 600; color: var(--accent); }
 .card-text { font-size: 0.85rem; color: var(--text-dim); }
 

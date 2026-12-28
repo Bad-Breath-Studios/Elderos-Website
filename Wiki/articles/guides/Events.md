@@ -26,6 +26,8 @@ If two events of the same kind run together, only the stronger one counts.
 
 Two skills and two bosses are always in the Spotlight:
 
+![Two skills and two bosses, and the vote for the next round.](spotlight.png)
+
 :::table
 In the Spotlight | Bonus
 Two skills | 35% more XP

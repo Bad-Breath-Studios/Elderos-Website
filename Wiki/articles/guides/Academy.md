@@ -4,6 +4,8 @@ summary: Daily assignments with grades, which pay coins and curio XP.
 ---
 The **Academy** gives you small tasks, called assignments, such as killing 40 goblins or chopping 60 logs. When you finish one it gets a grade, and a better grade pays more. Assignments pay coins, and XP for your [[Curios]].
 
+![The assignment board.](board.png)
+
 The Academy is the big building north of the castle in Elderia. Read the assignment board inside to take assignments and to hand them in. Type `::academy` to look at your progress from anywhere.
 
 ## The three Elders

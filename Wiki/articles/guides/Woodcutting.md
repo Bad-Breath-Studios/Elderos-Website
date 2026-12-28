@@ -8,6 +8,8 @@ summary: Trees and their levels, the Woodcutting Guild, Forestry and the Wicked 
 
 The Woodcutting Guild is on the coast east of Edgeville, and you need level 60 to go in. While you are inside, you chop as if you were 7 levels better.
 
+![The Woodcutting Guild.](guild.png)
+
 - **Redwoods** stand in the east. Climb the ropes to reach them.
 - **Perry** sells axes.
 - **The sawmill** cuts your logs into planks for a fee.

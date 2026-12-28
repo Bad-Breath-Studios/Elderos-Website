@@ -16,6 +16,8 @@ A **title** is a word or two that you wear with your name, such as *Goblin* or *
 2. Choose a category, then a title. The window shows how it will look, and what you need for it.
 3. Press **Confirm**.
 
+![The list of titles, here the rank titles.](window.png)
+
 **Clear** takes your title off. **Hide locked** leaves out the ones you can't wear yet.
 
 ## What they cost

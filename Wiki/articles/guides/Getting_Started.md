@@ -50,6 +50,8 @@ You also have an [[Elderpack]], a backpack with room for extra items.
 
 ### 1. Do your first quest
 
+![You begin in the courtyard of Lumbridge Castle.](lumbridge-start.png)
+
 You begin in the courtyard of Lumbridge Castle. The quest **The Silent Bell** is already waiting for you. Go into the castle, climb the stairs and speak to Duke Horacio.
 
 It is short. It gives you 10,000 coins, some XP, and the use of Lumbridge's bell to travel. See [[Quests]].
@@ -83,7 +85,7 @@ Don't be afraid to die. You keep your 3 most valuable items, and for your first 
 
 :::table
 You want | Do this
-A quick answer | Type ::ai, or click the Assistance button by the chat box, to ask [[Eli]]
+A quick answer | Type ::ai to ask [[Eli]]
 To ask other players | Start your message with / to talk in the global chat
 A staff member | Type ::staff to see who is on your world
 The community | Type ::discord

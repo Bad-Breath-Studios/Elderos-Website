@@ -29,9 +29,13 @@ It has two pages.
 
 This is a map of the kingdom, region by region. Pick a region to see its bell and the places in it. Click a place to choose the bell nearest to it, press Teleport, and walk from there.
 
+![The teleport window.](map-page.png)
+
 ### Other places
 
 The second page has the places that aren't on the map, sorted into bosses, dungeons and minigames. Examples are the [[Giant Mole]], the [[King Black Dragon]], [[Zulrah]] and the God Wars bosses. For God Wars you choose which boss to visit.
+
+![Choosing a boss.](other-places.png)
 
 For a monster you see its combat level, the Slayer level you need, and how many you have killed.
 
@@ -43,6 +47,8 @@ For a monster you see its combat level, the Slayer level you need, and how many 
 - **The eye** beside a boss shows its stats and drops.
 
 ## Royal bells
+
+![Elderia's royal bell.](royal-bell.png)
 
 :::table
 Region | Its bell

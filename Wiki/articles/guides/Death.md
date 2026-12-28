@@ -35,6 +35,10 @@ What was in your Elderpack goes to Death too. A bag or pouch that goes to him, s
 3. Click the items you want and take them, or pay for everything at once.
 4. Step through the portal to go back to where you came in.
 
+![Death's door in Elderia.](door.png)
+
+![Death in his office.](office.png)
+
 You pay from your inventory and your coin pouch. The items go to your inventory, or to your bank if they don't fit. If there is no room in either, Death keeps the item and you don't pay for it.
 
 You can take one stack and leave the rest for later. A stack is always taken whole.

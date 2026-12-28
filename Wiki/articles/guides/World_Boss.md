@@ -24,6 +24,8 @@ Type `::worldboss` to see which one is next and when. The World page of your jou
 
 Type `::worldboss` to travel to the island. The usual teleport rules count, so you can't use it in the middle of a fight. See [[Teleporting]].
 
+![The path to the arena.](island.png)
+
 You arrive on a plaza by the shore. Follow the path with the torches through the red forest to the arena gate, and pass through it. A side path leads to a clearing with a bank chest and the reward chest.
 
 ## The fight
@@ -69,3 +71,5 @@ Keys go to your inventory, or to your bank if that is full. If both are full, th
 ### Opening the chest
 
 Click the reward chest on the island to use every key you carry. To open just one, use that key on the chest. Each key gives one roll of its boss's loot.
+
+![The reward chest.](chest.png)
