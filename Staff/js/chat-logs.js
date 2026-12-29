@@ -676,12 +676,12 @@ const ChatLogs = {
         if (roleInfo.staffRole && roleInfo.staffRole !== 'PLAYER') {
             const iconFile = this.STAFF_RANK_ICONS[roleInfo.staffRole];
             if (iconFile) {
-                html += `<img src="assets/staff-ranks/${iconFile}" alt="${roleInfo.staffRole}" class="conv-rank-icon" title="${roleInfo.staffRole}">`;
+                html += `<img src="assets/staff-ranks/${iconFile}?v=2" alt="${roleInfo.staffRole}" class="conv-rank-icon" title="${roleInfo.staffRole}">`;
             }
         }
         // Donator rank icon
         if (roleInfo.donatorRank) {
-            html += `<img src="assets/donator-ranks/${roleInfo.donatorRank}.png" alt="${roleInfo.donatorRank}" class="conv-rank-icon" title="${roleInfo.donatorRank}">`;
+            html += `<img src="assets/donator-ranks/${roleInfo.donatorRank}.png?v=2" alt="${roleInfo.donatorRank}" class="conv-rank-icon" title="${roleInfo.donatorRank}">`;
         }
         return html;
     },

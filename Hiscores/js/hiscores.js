@@ -34,7 +34,7 @@
         { id: 19, key: 'farming',       name: 'Farming',       icon: '/shared/sprites/skills/farming.png' },
         { id: 20, key: 'runecraft',     name: 'Runecraft',     icon: '/shared/sprites/skills/runecrafting.png' },
         { id: 21, key: 'hunter',        name: 'Hunter',        icon: '/shared/sprites/skills/hunter.png' },
-        { id: 22, key: 'augmentation',  name: 'Augmentation',  icon: '/shared/sprites/skills/augmentation.png' },
+        { id: 22, key: 'augmentation',  name: 'Artifice',      icon: '/shared/sprites/skills/artifice.png' },
     ];
 
     const BOSSES = [
@@ -64,13 +64,13 @@
     ];
 
     const MODES = [
-        { key: 'all',       label: 'All',       icon: '/shared/sprites/game-ranks/ADVENTURER.png' },
-        { key: 'normal',    label: 'Normal',    icon: '/shared/sprites/game-ranks/ADVENTURER.png' },
-        { key: 'ironman',   label: 'Ironman',   icon: '/shared/sprites/game-ranks/IRONMAN.png' },
-        { key: 'hardcore',  label: 'Hardcore',  icon: '/shared/sprites/game-ranks/HARDCORE_IRONMAN.png' },
-        { key: 'ultimate',  label: 'Ultimate',  icon: '/shared/sprites/game-ranks/ULTIMATE_IRONMAN.png' },
-        { key: 'group',     label: 'Group',     icon: '/shared/sprites/game-ranks/GROUP_IRONMAN.png' },
-        { key: 'perma',     label: 'Perma',     icon: '/shared/sprites/game-ranks/PERMA_IRONMAN.png' },
+        { key: 'all',       label: 'All',       icon: '/shared/sprites/game-ranks/ADVENTURER.png?v=2' },
+        { key: 'normal',    label: 'Normal',    icon: '/shared/sprites/game-ranks/ADVENTURER.png?v=2' },
+        { key: 'ironman',   label: 'Ironman',   icon: '/shared/sprites/game-ranks/IRONMAN.png?v=2' },
+        { key: 'hardcore',  label: 'Hardcore',  icon: '/shared/sprites/game-ranks/HARDCORE_IRONMAN.png?v=2' },
+        { key: 'ultimate',  label: 'Ultimate',  icon: '/shared/sprites/game-ranks/ULTIMATE_IRONMAN.png?v=2' },
+        { key: 'group',     label: 'Group',     icon: '/shared/sprites/game-ranks/GROUP_IRONMAN.png?v=2' },
+        { key: 'perma',     label: 'Perma',     icon: '/shared/sprites/game-ranks/PERMA_IRONMAN.png?v=2' },
     ];
 
     const RATES = [
@@ -91,15 +91,15 @@
 
     const DONATORS = [
         { key: 'all',         label: 'All',       icon: null },
-        { key: 'sapphire',    label: 'Sapphire',  icon: '/shared/sprites/donator-ranks/SAPPHIRE.png' },
-        { key: 'emerald',     label: 'Emerald',   icon: '/shared/sprites/donator-ranks/EMERALD.png' },
-        { key: 'ruby',        label: 'Ruby',       icon: '/shared/sprites/donator-ranks/RUBY.png' },
-        { key: 'diamond',     label: 'Diamond',    icon: '/shared/sprites/donator-ranks/DIAMOND.png' },
-        { key: 'dragonstone', label: 'Dragonstone',   icon: '/shared/sprites/donator-ranks/DRAGONSTONE.png' },
-        { key: 'onyx',        label: 'Onyx',       icon: '/shared/sprites/donator-ranks/ONYX.png' },
-        { key: 'zenyte',      label: 'Zenyte',     icon: '/shared/sprites/donator-ranks/ZENYTE.png' },
-        { key: 'eternal',     label: 'Eternal',    icon: '/shared/sprites/donator-ranks/ETERNAL.png' },
-        { key: 'ascendant',   label: 'Ascendant',  icon: '/shared/sprites/donator-ranks/ASCENDANT.png' },
+        { key: 'sapphire',    label: 'Sapphire',  icon: '/shared/sprites/donator-ranks/SAPPHIRE.png?v=2' },
+        { key: 'emerald',     label: 'Emerald',   icon: '/shared/sprites/donator-ranks/EMERALD.png?v=2' },
+        { key: 'ruby',        label: 'Ruby',       icon: '/shared/sprites/donator-ranks/RUBY.png?v=2' },
+        { key: 'diamond',     label: 'Diamond',    icon: '/shared/sprites/donator-ranks/DIAMOND.png?v=2' },
+        { key: 'dragonstone', label: 'Dragonstone',   icon: '/shared/sprites/donator-ranks/DRAGONSTONE.png?v=2' },
+        { key: 'onyx',        label: 'Onyx',       icon: '/shared/sprites/donator-ranks/ONYX.png?v=2' },
+        { key: 'zenyte',      label: 'Zenyte',     icon: '/shared/sprites/donator-ranks/ZENYTE.png?v=2' },
+        { key: 'eternal',     label: 'Eternal',    icon: '/shared/sprites/donator-ranks/ETERNAL.png?v=2' },
+        { key: 'ascendant',   label: 'Ascendant',  icon: '/shared/sprites/donator-ranks/ASCENDANT.png?v=2' },
     ];
 
     const ROMAN = ['—', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
@@ -136,35 +136,35 @@
 
     // Badge image maps
     const STAFF_BADGES = {
-        OWNER:          '/shared/sprites/staff-ranks/OWNER.png',
-        CO_OWNER:       '/shared/sprites/staff-ranks/CO_OWNER.png',
-        DEVELOPER:      '/shared/sprites/staff-ranks/DEVELOPER.png',
-        MANAGER:        '/shared/sprites/staff-ranks/MANAGER.png',
-        ADMINISTRATOR:  '/shared/sprites/staff-ranks/ADMIN.png',
-        HEAD_MODERATOR: '/shared/sprites/staff-ranks/HEAD_MOD.png',
-        MODERATOR:      '/shared/sprites/staff-ranks/MOD.png',
-        SUPPORT:        '/shared/sprites/staff-ranks/SUPPORT.png',
-        YOUTUBER:       '/shared/sprites/staff-ranks/YOUTUBER.png',
+        OWNER:          '/shared/sprites/staff-ranks/OWNER.png?v=2',
+        CO_OWNER:       '/shared/sprites/staff-ranks/CO_OWNER.png?v=2',
+        DEVELOPER:      '/shared/sprites/staff-ranks/DEVELOPER.png?v=2',
+        MANAGER:        '/shared/sprites/staff-ranks/MANAGER.png?v=2',
+        ADMINISTRATOR:  '/shared/sprites/staff-ranks/ADMIN.png?v=2',
+        HEAD_MODERATOR: '/shared/sprites/staff-ranks/HEAD_MOD.png?v=2',
+        MODERATOR:      '/shared/sprites/staff-ranks/MOD.png?v=2',
+        SUPPORT:        '/shared/sprites/staff-ranks/SUPPORT.png?v=2',
+        YOUTUBER:       '/shared/sprites/staff-ranks/YOUTUBER.png?v=2',
     };
 
     const DONATOR_BADGES = {
-        SAPPHIRE:    '/shared/sprites/donator-ranks/SAPPHIRE.png',
-        EMERALD:     '/shared/sprites/donator-ranks/EMERALD.png',
-        RUBY:        '/shared/sprites/donator-ranks/RUBY.png',
-        DIAMOND:     '/shared/sprites/donator-ranks/DIAMOND.png',
-        DRAGONSTONE: '/shared/sprites/donator-ranks/DRAGONSTONE.png',
-        ONYX:        '/shared/sprites/donator-ranks/ONYX.png',
-        ZENYTE:      '/shared/sprites/donator-ranks/ZENYTE.png',
-        ETERNAL:     '/shared/sprites/donator-ranks/ETERNAL.png',
-        ASCENDANT:   '/shared/sprites/donator-ranks/ASCENDANT.png',
+        SAPPHIRE:    '/shared/sprites/donator-ranks/SAPPHIRE.png?v=2',
+        EMERALD:     '/shared/sprites/donator-ranks/EMERALD.png?v=2',
+        RUBY:        '/shared/sprites/donator-ranks/RUBY.png?v=2',
+        DIAMOND:     '/shared/sprites/donator-ranks/DIAMOND.png?v=2',
+        DRAGONSTONE: '/shared/sprites/donator-ranks/DRAGONSTONE.png?v=2',
+        ONYX:        '/shared/sprites/donator-ranks/ONYX.png?v=2',
+        ZENYTE:      '/shared/sprites/donator-ranks/ZENYTE.png?v=2',
+        ETERNAL:     '/shared/sprites/donator-ranks/ETERNAL.png?v=2',
+        ASCENDANT:   '/shared/sprites/donator-ranks/ASCENDANT.png?v=2',
     };
 
     const GAMEMODE_BADGES = {
-        IRONMAN:          { name: 'Ironman',          src: '/shared/sprites/game-ranks/IRONMAN.png' },
-        HARDCORE_IRONMAN: { name: 'Hardcore Ironman', src: '/shared/sprites/game-ranks/HARDCORE_IRONMAN.png' },
-        ULTIMATE_IRONMAN: { name: 'Ultimate Ironman', src: '/shared/sprites/game-ranks/ULTIMATE_IRONMAN.png' },
-        GROUP_IRONMAN:    { name: 'Group Ironman',    src: '/shared/sprites/game-ranks/GROUP_IRONMAN.png' },
-        PERMA_IRONMAN:    { name: 'Perma Ironman',    src: '/shared/sprites/game-ranks/PERMA_IRONMAN.png' },
+        IRONMAN:          { name: 'Ironman',          src: '/shared/sprites/game-ranks/IRONMAN.png?v=2' },
+        HARDCORE_IRONMAN: { name: 'Hardcore Ironman', src: '/shared/sprites/game-ranks/HARDCORE_IRONMAN.png?v=2' },
+        ULTIMATE_IRONMAN: { name: 'Ultimate Ironman', src: '/shared/sprites/game-ranks/ULTIMATE_IRONMAN.png?v=2' },
+        GROUP_IRONMAN:    { name: 'Group Ironman',    src: '/shared/sprites/game-ranks/GROUP_IRONMAN.png?v=2' },
+        PERMA_IRONMAN:    { name: 'Perma Ironman',    src: '/shared/sprites/game-ranks/PERMA_IRONMAN.png?v=2' },
     };
 
     // === State ===
@@ -333,8 +333,8 @@
     // The picture in front of each filter's name
     const FILTER_ICONS = {
         rate:    '/shared/sprites/skills/overall.png',
-        donator: '/shared/sprites/donator-ranks/ETERNAL.png',
-        size:    '/shared/sprites/game-ranks/GROUP_IRONMAN.png',
+        donator: '/shared/sprites/donator-ranks/ETERNAL.png?v=2',
+        size:    '/shared/sprites/game-ranks/GROUP_IRONMAN.png?v=2',
     };
 
     // kind is the data attribute the option carries: rate, donator or size

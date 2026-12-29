@@ -77,7 +77,7 @@ test('a friend who has not played five hours is waiting', () => {
 });
 
 test('only known donator ranks get a picture', () => {
-  assert.equal(M.rankIcon('sapphire'), '/shared/sprites/donator-ranks/SAPPHIRE.png');
+  assert.equal(M.rankIcon('sapphire'), '/shared/sprites/donator-ranks/SAPPHIRE.png?v=2');
   assert.equal(M.rankIcon('../x'), '');
   assert.equal(M.rankIcon(null), '');
 });

@@ -44,7 +44,7 @@
         { key: 'runecraft',    name: 'Runecraft',     icon: '/shared/sprites/skills/runecrafting.png' },
         { key: 'slayer',       name: 'Slayer',        icon: '/shared/sprites/skills/slayer.png' },
         { key: 'farming',      name: 'Farming',       icon: '/shared/sprites/skills/farming.png' },
-        { key: 'augmentation', name: 'Artifice',      icon: '/shared/sprites/skills/augmentation.png' },
+        { key: 'augmentation', name: 'Artifice',      icon: '/shared/sprites/skills/artifice.png' },
         { key: 'hunter',       name: 'Hunter',        icon: '/shared/sprites/skills/hunter.png' },
     ];
 
@@ -58,35 +58,35 @@
     };
 
     const STAFF_ICONS = {
-        OWNER: '/shared/sprites/staff-ranks/OWNER.png',
-        CO_OWNER: '/shared/sprites/staff-ranks/CO_OWNER.png',
-        DEVELOPER: '/shared/sprites/staff-ranks/DEVELOPER.png',
-        MANAGER: '/shared/sprites/staff-ranks/MANAGER.png',
-        ADMINISTRATOR: '/shared/sprites/staff-ranks/ADMIN.png',
-        HEAD_MODERATOR: '/shared/sprites/staff-ranks/HEAD_MOD.png',
-        MODERATOR: '/shared/sprites/staff-ranks/MOD.png',
-        SUPPORT: '/shared/sprites/staff-ranks/SUPPORT.png',
-        YOUTUBER: '/shared/sprites/staff-ranks/YOUTUBER.png',
+        OWNER: '/shared/sprites/staff-ranks/OWNER.png?v=2',
+        CO_OWNER: '/shared/sprites/staff-ranks/CO_OWNER.png?v=2',
+        DEVELOPER: '/shared/sprites/staff-ranks/DEVELOPER.png?v=2',
+        MANAGER: '/shared/sprites/staff-ranks/MANAGER.png?v=2',
+        ADMINISTRATOR: '/shared/sprites/staff-ranks/ADMIN.png?v=2',
+        HEAD_MODERATOR: '/shared/sprites/staff-ranks/HEAD_MOD.png?v=2',
+        MODERATOR: '/shared/sprites/staff-ranks/MOD.png?v=2',
+        SUPPORT: '/shared/sprites/staff-ranks/SUPPORT.png?v=2',
+        YOUTUBER: '/shared/sprites/staff-ranks/YOUTUBER.png?v=2',
     };
 
     const DONATOR_ICONS = {
-        SAPPHIRE: '/shared/sprites/donator-ranks/SAPPHIRE.png',
-        EMERALD: '/shared/sprites/donator-ranks/EMERALD.png',
-        RUBY: '/shared/sprites/donator-ranks/RUBY.png',
-        DIAMOND: '/shared/sprites/donator-ranks/DIAMOND.png',
-        DRAGONSTONE: '/shared/sprites/donator-ranks/DRAGONSTONE.png',
-        ONYX: '/shared/sprites/donator-ranks/ONYX.png',
-        ZENYTE: '/shared/sprites/donator-ranks/ZENYTE.png',
-        ETERNAL: '/shared/sprites/donator-ranks/ETERNAL.png',
-        ASCENDANT: '/shared/sprites/donator-ranks/ASCENDANT.png',
+        SAPPHIRE: '/shared/sprites/donator-ranks/SAPPHIRE.png?v=2',
+        EMERALD: '/shared/sprites/donator-ranks/EMERALD.png?v=2',
+        RUBY: '/shared/sprites/donator-ranks/RUBY.png?v=2',
+        DIAMOND: '/shared/sprites/donator-ranks/DIAMOND.png?v=2',
+        DRAGONSTONE: '/shared/sprites/donator-ranks/DRAGONSTONE.png?v=2',
+        ONYX: '/shared/sprites/donator-ranks/ONYX.png?v=2',
+        ZENYTE: '/shared/sprites/donator-ranks/ZENYTE.png?v=2',
+        ETERNAL: '/shared/sprites/donator-ranks/ETERNAL.png?v=2',
+        ASCENDANT: '/shared/sprites/donator-ranks/ASCENDANT.png?v=2',
     };
 
     const GAMEMODE_ICONS = {
-        IRONMAN: '/shared/sprites/game-ranks/IRONMAN.png',
-        HARDCORE_IRONMAN: '/shared/sprites/game-ranks/HARDCORE_IRONMAN.png',
-        ULTIMATE_IRONMAN: '/shared/sprites/game-ranks/ULTIMATE_IRONMAN.png',
-        GROUP_IRONMAN: '/shared/sprites/game-ranks/GROUP_IRONMAN.png',
-        PERMA_IRONMAN: '/shared/sprites/game-ranks/PERMA_IRONMAN.png',
+        IRONMAN: '/shared/sprites/game-ranks/IRONMAN.png?v=2',
+        HARDCORE_IRONMAN: '/shared/sprites/game-ranks/HARDCORE_IRONMAN.png?v=2',
+        ULTIMATE_IRONMAN: '/shared/sprites/game-ranks/ULTIMATE_IRONMAN.png?v=2',
+        GROUP_IRONMAN: '/shared/sprites/game-ranks/GROUP_IRONMAN.png?v=2',
+        PERMA_IRONMAN: '/shared/sprites/game-ranks/PERMA_IRONMAN.png?v=2',
     };
 
     const GAMEMODE_NAMES = {

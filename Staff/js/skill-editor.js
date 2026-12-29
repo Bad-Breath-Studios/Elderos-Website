@@ -44,7 +44,7 @@ const SkillEditor = (() => {
         { id: 19, name: 'Farming',      icon: 'farming.png' },
         { id: 20, name: 'Runecrafting', icon: 'runecrafting.png' },
         { id: 21, name: 'Hunter',       icon: 'hunter.png' },
-        { id: 22, name: 'Augmentation', icon: 'augmentation.png' }
+        { id: 22, name: 'Artifice', icon: 'artifice.png' }
     ];
 
     // OSRS skill tab layout: 3 columns x 8 rows (last cell = Total)
@@ -56,7 +56,7 @@ const SkillEditor = (() => {
         [5, 12, 11],   // Prayer, Crafting, Firemaking
         [6, 9, 8],     // Magic, Fletching, Woodcutting
         [20, 18, 19],  // Runecrafting, Slayer, Farming
-        [22, 21, -1]   // Augmentation, Hunter, Total
+        [22, 21, -1]   // Artifice, Hunter, Total
     ];
 
     // State

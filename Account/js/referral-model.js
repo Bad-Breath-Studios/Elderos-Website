@@ -102,7 +102,7 @@ const ReferralModel = (() => {
     /** The picture of a donator rank, or '' for one the site has no picture of. */
     function rankIcon(id) {
         const key = String(id || '').toUpperCase();
-        return RANK_ICONS.includes(key) ? '/shared/sprites/donator-ranks/' + key + '.png' : '';
+        return RANK_ICONS.includes(key) ? '/shared/sprites/donator-ranks/' + key + '.png?v=2' : '';
     }
 
     return {

@@ -183,7 +183,7 @@
 
         row.innerHTML = MODES.map(m => `
             <button type="button" class="hm-mode" role="tab" data-mode="${m.key}">
-                <img src="/shared/sprites/game-ranks/${m.icon}.png" alt="" draggable="false">
+                <img src="/shared/sprites/game-ranks/${m.icon}.png?v=2" alt="" draggable="false">
                 <b>${m.name}</b><span>${m.line}</span>
             </button>`).join('');
         row.addEventListener('click', (e) => {

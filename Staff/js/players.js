@@ -495,13 +495,13 @@ const Players = {
                 if (staffRole !== 'NONE') {
                     const staffIconFile = this.getStaffRankIcon(staffRole);
                     if (staffIconFile) {
-                        rankIconsHtml += `<img src="assets/staff-ranks/${staffIconFile}" alt="${staffRole}" class="rank-icon staff-rank" title="${Utils.capitalize(staffRole.replace('_', ' '))}">`;
+                        rankIconsHtml += `<img src="assets/staff-ranks/${staffIconFile}?v=2" alt="${staffRole}" class="rank-icon staff-rank" title="${Utils.capitalize(staffRole.replace('_', ' '))}">`;
                     }
                 }
 
                 // Donator rank icon (if not NONE)
                 if (donatorRank !== 'NONE') {
-                    rankIconsHtml += `<img src="assets/donator-ranks/${donatorRank}.png" alt="${donatorRank}" class="rank-icon donator-rank" title="${Utils.capitalize(donatorRank)} Donator">`;
+                    rankIconsHtml += `<img src="assets/donator-ranks/${donatorRank}.png?v=2" alt="${donatorRank}" class="rank-icon donator-rank" title="${Utils.capitalize(donatorRank)} Donator">`;
                 }
 
                 // Display text - prioritize staff rank, fall back to donator rank

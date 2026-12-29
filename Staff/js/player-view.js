@@ -420,10 +420,10 @@ const PlayerView = {
             if (badge.type === 'staff_rank' && badge.value !== 'PLAYER') {
                 const iconFile = this.getStaffRankIcon(badge.value);
                 if (iconFile) {
-                    iconHtml = `<img src="assets/staff-ranks/${iconFile}" alt="${label}" class="player-view-badge-icon">`;
+                    iconHtml = `<img src="assets/staff-ranks/${iconFile}?v=2" alt="${label}" class="player-view-badge-icon">`;
                 }
             } else if (badge.type === 'donator_rank' && badge.value !== 'NONE') {
-                iconHtml = `<img src="assets/donator-ranks/${badge.value}.png" alt="${label}" class="player-view-badge-icon">`;
+                iconHtml = `<img src="assets/donator-ranks/${badge.value}.png?v=2" alt="${label}" class="player-view-badge-icon">`;
             }
 
             return `<span class="player-view-badge player-view-badge-${badgeClass}">${iconHtml}${label}</span>`;

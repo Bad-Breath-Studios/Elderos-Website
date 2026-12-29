@@ -344,7 +344,7 @@ const Utils = {
 
         let iconHtml = '';
         if (showIcon && iconFile) {
-            iconHtml = `<img src="assets/staff-ranks/${iconFile}" alt="${label}" class="rank-badge-icon">`;
+            iconHtml = `<img src="assets/staff-ranks/${iconFile}?v=2" alt="${label}" class="rank-badge-icon">`;
         }
 
         return `<span class="rank-badge rank-badge-${badgeClass}">${iconHtml}${label}</span>`;
@@ -367,7 +367,7 @@ const Utils = {
 
         let iconHtml = '';
         if (showIcon) {
-            iconHtml = `<img src="assets/donator-ranks/${rankUpper}.png" alt="${label}" class="rank-badge-icon">`;
+            iconHtml = `<img src="assets/donator-ranks/${rankUpper}.png?v=2" alt="${label}" class="rank-badge-icon">`;
         }
 
         return `<span class="rank-badge rank-badge-${badgeClass}">${iconHtml}${label}</span>`;
