@@ -1,7 +1,7 @@
 // Name search over the map's markers. Pure: no page, no drawing.
 
 /** Kinds listed first when names match equally well. */
-const KIND_ORDER = ['kingdom', 'town', 'place'];
+const KIND_ORDER = ['kingdom', 'town', 'island', 'place'];
 
 function rank(name, query) {
     if (name === query) return 0;

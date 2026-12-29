@@ -2,7 +2,7 @@
 import { parseStart } from './world-data.js';
 
 /** How far the camera stands from a marker of each kind when jumping to it, in tiles. */
-export const VIEW_DISTANCE = { kingdom: 520, town: 200, place: 90 };
+export const VIEW_DISTANCE = { kingdom: 520, town: 200, island: 240, place: 90 };
 export const DEFAULT_VIEW_DISTANCE = 38;
 
 export function viewDistance(marker) {

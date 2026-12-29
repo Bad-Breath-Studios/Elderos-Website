@@ -140,7 +140,8 @@
     color: #ff981f;
 }
 
-.map-marker--town {
+.map-marker--town,
+.map-marker--island {
     font-size: 1rem;
 }
 
@@ -182,6 +183,7 @@
 .map-marker--farming { color: #22c55e; }
 .map-filter-dot.map-marker--kingdom { color: #ff981f; }
 .map-filter-dot.map-marker--town,
+.map-filter-dot.map-marker--island,
 .map-filter-dot.map-marker--place { color: #ffffff; }
 
 /* ── Search and filters ── */

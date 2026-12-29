@@ -7,6 +7,7 @@ import { heightAt } from './world-data.js';
 export const KINDS = {
     kingdom: { label: 'Kingdoms', one: 'Kingdom', within: Infinity, name: true },
     town: { label: 'Towns', one: 'Town', within: 1400, name: true },
+    island: { label: 'Islands', one: 'Island', within: 1400, name: true },
     place: { label: 'Places', one: 'Place', within: 420, name: true },
     minigame: { label: 'Minigames', one: 'Minigame', within: 420 },
     bell: { label: 'Travel bells', one: 'Travel bell', within: 420 },
