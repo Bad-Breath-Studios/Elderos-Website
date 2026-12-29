@@ -21,7 +21,7 @@ const TYPES = {
     '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'application/javascript',
     '.mjs': 'application/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary',
     '.bin': 'application/octet-stream', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon',
-    '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
+    '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2',
 };
 const csp = /Content-Security-Policy "([^"]+)"/.exec(readFileSync(join(root, 'Map/.htaccess'), 'utf8'))?.[1];
 

@@ -14,6 +14,7 @@ import { createMarkers } from './markers.js';
 import { createUi } from './ui.js';
 import { createTourPanel, stopView, tourAddress, tourStart } from './tour.js';
 import { formatAddress, placeFromAddress, viewDistance } from './address.js';
+import { startMusic } from './music.js';
 
 const NOT_PUBLISHED = 'The world map is not open yet. Check back soon.';
 const NO_3D = 'Your browser cannot show 3D graphics, so the map cannot be drawn here. Try another browser or device.';
@@ -157,6 +158,7 @@ async function run() {
     progress.hidden = true;
     hint.hidden = false;
     startAtlas(ctx);
+    ctx.music = startMusic(document.getElementById('map-music'));
     window.addEventListener('resize', ctx.resize);
     ctx.start();
     window.elderosWorldMap = ctx;   // for tests and for looking around in the console

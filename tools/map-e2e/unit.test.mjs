@@ -302,3 +302,14 @@ test('pointing lists the NPCs the ray passes close to, the closest pass first', 
     assert.equal(nearRay(eye, down, things, 5).length, 0);          // too far to point at
     assert.equal(nearRay({ x: 0, y: 10, z: -20 }, down, things).length, 0);      // everything is behind the ray
 });
+
+import { readMuted, buttonLabel } from '../../Map/js/music.js';
+
+test('the music is on unless the visitor turned it off', () => {
+    assert.equal(readMuted(null), false);
+    assert.equal(readMuted('on'), false);
+    assert.equal(readMuted('garbage'), false);
+    assert.equal(readMuted('off'), true);
+    assert.equal(buttonLabel(false), 'Turn the music off');
+    assert.equal(buttonLabel(true), 'Turn the music on');
+});
