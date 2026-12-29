@@ -289,6 +289,29 @@
         return 'none';
     }
 
+    // The icons in front of a name, in the game's order: staff rank, game mode, donator rank
+    function nameIcons(p) {
+        const icon = (src, title) => src
+            ? `<img src="${src}" class="name-icon" alt="${escapeHtml(title)}" title="${escapeHtml(title)}" draggable="false">` : '';
+        const key = value => String(value || '').toUpperCase();
+        const donator = key(p.donatorRank);
+        return icon(STAFF_ICONS[key(p.staffRole)], STAFF_MAP[key(p.staffRole)])
+            + icon(GAMEMODE_ICONS[key(p.gameMode)], GAMEMODE_NAMES[key(p.gameMode)])
+            + icon(DONATOR_ICONS[donator], donator.charAt(0) + donator.slice(1).toLowerCase());
+    }
+
+    // After a name: the crest of a slower XP rate
+    function rateCrest(p) {
+        const name = RATE_NAMES[p.xpRate];
+        return name
+            ? `<img src="/shared/sprites/xp-rates/${p.xpRate.toLowerCase()}.png" class="name-crest" alt="${name}" title="${name} XP rate" draggable="false">` : '';
+    }
+
+    // A name in a list, with its icons
+    function listName(p) {
+        return `${nameIcons(p)}<span class="name-text">${escapeHtml(p.username)}</span>${rateCrest(p)}`;
+    }
+
     function profileHref(username) {
         return '/' + encodeURIComponent(username);
     }
@@ -354,15 +377,13 @@
             data.mostLiked.forEach((p, i) => {
                 const initial = (p.username || '?').charAt(0).toUpperCase();
                 const rc = rankClass(p.donatorRank);
-                const rankLabel = p.donatorRank && p.donatorRank.toUpperCase() !== 'NONE'
-                    ? `<span class="liked-badge ${rc}">${escapeHtml(p.donatorRank.charAt(0).toUpperCase() + p.donatorRank.slice(1).toLowerCase())}</span>` : '';
                 html += `
                     <a href="${profileHref(p.username)}" class="liked-card">
                         <span class="liked-rank">${i + 1}</span>
                         <div class="liked-avatar ${rc}">${avatarInner(p.avatarUrl, initial)}</div>
                         <div class="liked-info">
-                            <div class="liked-name">${escapeHtml(p.username)}</div>
-                            <div class="liked-meta">${rankLabel}<span>Total: ${formatNumber(p.totalLevel || 0)}</span></div>
+                            <div class="liked-name">${listName(p)}</div>
+                            <div class="liked-meta"><span>Total: ${formatNumber(p.totalLevel || 0)}</span></div>
                         </div>
                         <div class="liked-likes">
                             <span class="liked-heart">❤️</span>
@@ -387,7 +408,7 @@
                     <a href="${profileHref(p.username)}" class="online-card">
                         <div class="online-avatar ${rc}">${avatarInner(p.avatarUrl, initial)}</div>
                         <div class="online-info">
-                            <div class="online-name">${escapeHtml(p.username)}</div>
+                            <div class="online-name">${listName(p)}</div>
                             <div class="online-detail">Combat ${formatNumber(p.combatLevel || 3)} · Total ${formatNumber(p.totalLevel || 0)}</div>
                         </div>
                         <div class="online-status">
@@ -413,7 +434,7 @@
                 html += `
                     <a href="${profileHref(p.username)}" class="newest-card">
                         <div class="newest-avatar ${rc}">${avatarInner(p.avatarUrl, initial)}</div>
-                        <div class="newest-name">${escapeHtml(p.username)}</div>
+                        <div class="newest-name">${listName(p)}</div>
                         <div class="newest-date">${joinedAgo(p.createdAt)}</div>
                     </a>`;
             });

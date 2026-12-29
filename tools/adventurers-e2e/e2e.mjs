@@ -524,6 +524,16 @@ async function run() {
     same(await isOpen(), false, 'open');
   });
 
+  await check('landing: rank icons in front of a name, the XP rate crest after it', async () => {
+    await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+    await visit(`/${API}`, `document.querySelector('.liked-card')`);
+    const around = (selector) => evaluate(`[...document.querySelectorAll(${js(selector)})].map(n => [...n.children].map(c => c.tagName === 'IMG' ? c.title : '[' + c.textContent + ']').join(' '))`);
+    same(await around('.liked-name'), ['Owner Ironman Sapphire [Ashenvale] Challenger 3x XP rate', '[Oskren]']);
+    same(await around('.online-name'), ['Admin Onyx [Saelith] Adventurer 10x XP rate']);
+    same(await around('.newest-name'), ['Hardcore Ironman [Littlefen]']);
+    same(await evaluate(`[...document.querySelectorAll('.landing-body img')].every(i => i.complete && i.naturalWidth > 0)`), true, 'icons load');
+  });
+
   await check('no console errors or CSP violations', async () => same(problems, []));
 }
 

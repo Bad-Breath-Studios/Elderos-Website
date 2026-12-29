@@ -44,7 +44,22 @@ _htaccess = open(os.path.join(SITE, ".htaccess"), encoding="utf-8").read()
 CSP = re.search(r'Content-Security-Policy "([^"]+)"', _htaccess).group(1)
 CSP = CSP.replace("connect-src 'self'", "connect-src 'self' http://localhost:8084", 1)
 FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures")
-LANDING = {"mostLiked": [], "recentlyActive": [], "newest": []}
+LANDING = {  # names as the Hub sends them: a staff rank only for staff, the rest always
+    "mostLiked": [
+        {"username": "Ashenvale", "staffRole": "OWNER", "donatorRank": "SAPPHIRE", "gameMode": "IRONMAN",
+         "xpRate": "CHALLENGER", "likes": 29, "totalLevel": 1699},
+        {"username": "Oskren", "donatorRank": "NONE", "gameMode": "NORMAL", "xpRate": "STANDARD", "likes": 3,
+         "totalLevel": 2213},
+    ],
+    "recentlyActive": [
+        {"username": "Saelith", "staffRole": "ADMINISTRATOR", "donatorRank": "ONYX", "gameMode": "NORMAL",
+         "xpRate": "ADVENTURER", "totalLevel": 2277, "combatLevel": 126},
+    ],
+    "newest": [
+        {"username": "Littlefen", "donatorRank": "NONE", "gameMode": "HARDCORE_IRONMAN", "xpRate": "STANDARD",
+         "createdAt": 1},
+    ],
+}
 KINDS = ["banner", "frame", "theme", "pattern", "nameStyle", "effect"]
 ERRORS = {  # code: (status, the Hub's text)
     "unauthorized": (401, "Authentication required"),

@@ -672,15 +672,12 @@ body .pf-tabs .world-tab.active.casino { border-color: rgba(212,54,74,0.35); col
 .liked-name { font-size: 13px; font-weight: 600; color: var(--text-bright, #eeeef0); margin-bottom: 1px; }
 .liked-meta { font-size: 10px; color: rgba(255,255,255,0.18); display: flex; align-items: center; gap: 6px; }
 
-.liked-badge {
-    font-size: 8px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
-    padding: 1px 5px; border-radius: 3px;
-}
-.liked-badge.zenyte   { background: rgba(232,160,58,0.12); color: #e8a03a; }
-.liked-badge.onyx     { background: rgba(167,139,250,0.12); color: #a78bfa; }
-.liked-badge.diamond  { background: rgba(96,165,250,0.12); color: #60a5fa; }
-.liked-badge.ruby     { background: rgba(248,113,113,0.12); color: #f87171; }
-.liked-badge.emerald  { background: rgba(74,222,128,0.12); color: #4ade80; }
+/* Rank icons around a name in the lists, as on the hiscores */
+.liked-name, .online-name, .newest-name { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.newest-name { justify-content: center; }
+.name-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.name-icon { width: 16px; height: 16px; object-fit: contain; image-rendering: pixelated; flex-shrink: 0; }
+.name-crest { width: 16px; height: 18px; object-fit: contain; flex-shrink: 0; }
 
 .liked-likes { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
 .liked-heart { font-size: 12px; opacity: 0.5; }
