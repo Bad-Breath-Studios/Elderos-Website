@@ -151,8 +151,8 @@ test('the wiki is hidden before the check while it is, or may be, locked', () =>
 test('before a first check both scripts take the same pages as locked', async () => {
   const p = page('elderos.io', { status: new Promise(() => {}) });
   p.run('navbar.js');
-  assert.deepEqual([...p.classes].sort(), ['pl-lock-affiliate', 'pl-lock-creators', 'pl-lock-store', 'pl-lock-wiki']);
-  for (const key of ['store', 'creators', 'wiki']) {
+  assert.deepEqual([...p.classes].sort(), ['pl-lock-store', 'pl-lock-wiki']);
+  for (const key of ['store', 'wiki']) {
     const site = page(`${key}.elderos.io`);
     site.run('lockdown-check.js');
     assert.ok(site.hidden(), key);
@@ -161,7 +161,7 @@ test('before a first check both scripts take the same pages as locked', async ()
 
 test('shared.css hides the links of every page that can be locked', () => {
   const css = read('shared.css');
-  for (const key of ['store', 'creators', 'affiliate', 'vote', 'news', 'hiscores', 'adventurers', 'play', 'wiki']) {
+  for (const key of ['store', 'vote', 'news', 'hiscores', 'adventurers', 'play', 'wiki']) {
     assert.ok(css.includes(`html.pl-lock-${key} [data-page-link="${key}"]`), key);
   }
 });

@@ -11,7 +11,8 @@ const Auth = (() => {
 
     const API_BASE = (() => {
         const h = window.location.hostname;
-        if (h === 'localhost' || h === '127.0.0.1' || h === '' || window.location.protocol === 'file:')
+        // *.localhost: a subdomain site served on this machine (store.localhost), as the page tests do
+        if (h === 'localhost' || h.endsWith('.localhost') || h === '127.0.0.1' || h === '' || window.location.protocol === 'file:')
             return 'http://localhost:8084';
         return 'https://api.elderos.io';
     })();

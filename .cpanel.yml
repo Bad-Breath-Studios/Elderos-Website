@@ -8,7 +8,6 @@ deployment:
     - /bin/cp -R /home/eldessdm/repositories/elderos-website/Vote/. /home/eldessdm/vote.elderos.io/
     - /bin/cp -R /home/eldessdm/repositories/elderos-website/News/. /home/eldessdm/news.elderos.io/
     - /bin/cp -R /home/eldessdm/repositories/elderos-website/Adventurers/. /home/eldessdm/adventurers.elderos.io/
-    - /bin/cp -R /home/eldessdm/repositories/elderos-website/Creators/. /home/eldessdm/creators.elderos.io/
     - /bin/cp -R /home/eldessdm/repositories/elderos-website/Account/. /home/eldessdm/public_html/account.elderos.io/
     - /bin/cp -R /home/eldessdm/repositories/elderos-website/shared/. /home/eldessdm/adventurers.elderos.io/shared/
     - /bin/cp -R /home/eldessdm/repositories/elderos-website/shared/. /home/eldessdm/public_html/shared/
@@ -16,7 +15,6 @@ deployment:
     - /bin/cp -R /home/eldessdm/repositories/elderos-website/shared/. /home/eldessdm/play.elderos.io/shared/
     - /bin/cp -R /home/eldessdm/repositories/elderos-website/shared/. /home/eldessdm/vote.elderos.io/shared/
     - /bin/cp -R /home/eldessdm/repositories/elderos-website/shared/. /home/eldessdm/staff.elderos.io/shared/
-    - /bin/cp -R /home/eldessdm/repositories/elderos-website/shared/. /home/eldessdm/creators.elderos.io/shared/
     - /bin/cp -R /home/eldessdm/repositories/elderos-website/shared/. /home/eldessdm/news.elderos.io/shared/
     - /bin/cp -R /home/eldessdm/repositories/elderos-website/shared/. /home/eldessdm/public_html/account.elderos.io/shared/
     - /bin/cp -R /home/eldessdm/repositories/elderos-website/Store/. /home/eldessdm/public_html/store.elderos.io/

@@ -31,7 +31,7 @@ Every site renders the same navbar from `shared/`: load `shared/auth.js`, `share
 `shared/navbar.js` and put an empty `<div id="navbar"></div>` in the page. **Never hand-write nav markup** —
 `navbar.js` builds it (desktop bar, mobile menu, login modal, account dropdown).
 
-- **Desktop layout:** `Wiki · Hiscores · News · [logo] · Store · Adventurers · Creators · Vote`, with the
+- **Desktop layout:** `Wiki · Hiscores · News · [logo] · Store · Adventurers · Vote`, with the
   auth button (Log In, or the account dropdown) pinned right. The left and right link groups have equal
   width (`flex: 1 1 0`) so the logo stays centred.
 - **Mobile menu** lists the same links (plus Account/Security when logged in).
@@ -42,24 +42,27 @@ Every site renders the same navbar from `shared/`: load `shared/auth.js`, `share
 - **Breakpoints:** below 1100px the links collapse into the hamburger; 1100–1479px link padding is
   `8px 10px`; 1100–1359px the logged-in username is hidden (the button keeps `aria-label`/`title`).
 - **Cache busting:** whenever `shared/navbar.*` changes, bump its `?v=` on **every** page that loads it
-  (25 pages, one of them the wiki's `Wiki/templates/page.html`; currently `navbar.css?v=18`, `navbar.js?v=34`).
-  `grep -rl "navbar.js?v=" --include=*.html .` The same 25 load `shared.css?v=4` and `footer.js?v=9`.
+  (23 pages, one of them the wiki's `Wiki/templates/page.html`; currently `navbar.css?v=18`, `navbar.js?v=35`).
+  `grep -rl "navbar.js?v=" --include=*.html .` The same 23 load `shared.css?v=5` and `footer.js?v=10`.
 - **Deploy:** `.cpanel.yml` copies `shared/` into every subdomain folder.
 - **Lockdown check:** `navbar.js` asks `api.elderos.io/api/v1/public/site-status` on every non-homepage site
   and redirects to elderos.io when locked (staff bypass aside). Pages show at once and the check runs in
   the background; only after a check has seen a lockdown (cookie `elderos_site_locked`, 5 minutes, all
-  subdomains) does `lockdown-check.js` (15 pages, `?v=7`) hide pages until the check answers. So a visitor
+  subdomains) does `lockdown-check.js` (13 pages, `?v=8`) hide pages until the check answers. So a visitor
   arriving during a lockdown can see a page for a moment before the redirect: accepted for speed.
 - **Pre-launch (owner, staff panel → Pre-launch):** the same `site-status` answer carries `lockedPages`
-  (staff-only pages: `store`, `creators`, `affiliate`, `vote`, `news`, `hiscores`, `adventurers`, `play`,
+  (staff-only pages: `store`, `vote`, `news`, `hiscores`, `adventurers`, `play`,
   `wiki`) and `registrationOpen`. A locked page redirects everyone but logged-in staff to elderos.io (staff see a
   "Staff only" pill); `lockdown-check.js` keeps a locked page hidden until the check answers (cookie
-  `elderos_locked_pages`; before any check, the default `store.creators.affiliate.wiki`). Links to locked pages
+  `elderos_locked_pages`; before any check, the default `store.wiki`). Links to locked pages
   and register links hide through classes on `<html>` (`pl-lock-<page>`, `pl-reg-closed`; rules in
   `shared.css`): tag a link `data-page-link="<page>"` or `data-reg-link`. Don't tag links inside a
   sentence. Page keys come from `pageKey()` in `navbar.js` and must match the Hub's `LOCKABLE_PAGES`.
   This hides pages from normal visitors only: the files are still public to anyone who fetches them.
   **Tests** of page keys and locks: `node --test tools/nav-e2e/unit.test.mjs`.
+- **Gone (2026-12-28):** the Creators site (creators.elderos.io, with Clips), the staff panel's Top 10 Clips page
+  and the Affiliate page were removed. The Hub may still send the `creators` and `affiliate` page keys: the sites
+  ignore them. Don't add them back.
 - **Login card:** pages that need an account show the shared card,
   `ElderosNav.renderLoginGate(element, { title, hint })` (styles in `navbar.css`); its Log in button opens
   the navbar login window (`ElderosNav.openLogin()`). Never build a page-specific login form.
@@ -81,7 +84,7 @@ not-yet-signed-in staff member away. No site may be framed.
 
 - Such a session (`Auth.isGameSession()`, JWT claim `origin: game`) lasts 12 hours and has no password behind it. The
   Hub answers `reauth_required` on security changes; `Account.api` then shows "Confirm it's you" and resends with
-  `reauth`. Staff, admin and creator tools answer `game_session`: the player logs out and in again for those.
+  `reauth`. Staff and admin tools answer `game_session`: the player logs out and in again for those.
 - `reauth_failed` is a 401 that is **not** a logout. Act on the `error` code.
 - Never log or store a code. Never put a `handoff` value in a query string.
 - Tests: `node --test tools/handoff-e2e/unit.test.mjs`, `node tools/handoff-e2e/e2e.mjs` (fake Hub, headless Chrome).

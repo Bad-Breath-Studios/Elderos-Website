@@ -236,8 +236,6 @@ body {
    pl-reg-closed while registration is closed. Tag a link with data-page-link="<page>" or
    data-reg-link to hide it then. Keys match the Hub's LOCKABLE_PAGES. */
 html.pl-lock-store [data-page-link="store"],
-html.pl-lock-creators [data-page-link="creators"],
-html.pl-lock-affiliate [data-page-link="affiliate"],
 html.pl-lock-vote [data-page-link="vote"],
 html.pl-lock-news [data-page-link="news"],
 html.pl-lock-hiscores [data-page-link="hiscores"],

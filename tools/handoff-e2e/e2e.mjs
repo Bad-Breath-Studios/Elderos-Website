@@ -1,7 +1,7 @@
 // Page tests for sign-in from the game: the Account site in headless Chrome against fake-hub.mjs.
 // usage: node tools/handoff-e2e/e2e.mjs [chrome.exe]     (PYTHON=<python> when "py" / "python3" is not the one to use)
 // Starts fake-hub.mjs (8084), account-e2e/serve.py (8712) and its own Chrome, and stops all three. It serves the Home
-// site itself (8713): the Account site cannot be a locked page, Home/pages/affiliate.html can.
+// site itself (8713), also as store.localhost: a page is locked by its site's name, and the Account site cannot be locked.
 // Prints PASS or FAIL per check; exits 1 on a failure. Chrome can reach nothing but this machine.
 // Chrome carries the Elderos client's user agent marker, except in the checks of an ordinary browser.
 import { spawn } from 'node:child_process';
@@ -18,7 +18,8 @@ const HUB_PORT = 8084;
 const DEBUG_PORT = 9355;
 const HOME_PORT = 8713;
 const HOME = `http://127.0.0.1:${HOME_PORT}`;
-const LOCKED_PAGE = '/pages/affiliate.html'; // staff-only until the first site status answers, on any host
+const LOCKED_HOME = `http://store.localhost:${HOME_PORT}`; // the store is staff-only until the first site status answers
+const LOCKED_PAGE = '/pages/locked.html'; // made here from a Home page (lockedPage): on LOCKED_HOME it counts as the store
 const STAFF_CODE = 'S'.repeat(43);
 const BAD_CODE = 'T'.repeat(43);
 const SITE = `http://127.0.0.1:${PORT}`;
@@ -50,7 +51,7 @@ const server = spawn(python, ['-u', join(here, '../account-e2e/serve.py'), join(
   { stdio: ['ignore', 'pipe', 'inherit'] });
 const chrome = spawn(chromePath, ['--headless=new', `--remote-debugging-port=${DEBUG_PORT}`, `--user-data-dir=${profile}`,
   '--no-first-run', '--no-default-browser-check',
-  '--host-resolver-rules=MAP localhost 127.0.0.1, MAP * ~NOTFOUND, EXCLUDE 127.0.0.1', 'about:blank'], { stdio: 'ignore' });
+  '--host-resolver-rules=MAP localhost 127.0.0.1, MAP store.localhost 127.0.0.1, MAP * ~NOTFOUND, EXCLUDE 127.0.0.1', 'about:blank'], { stdio: 'ignore' });
 const within = (ms, what, promise) => {
   let timer;
   return Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`${what} did not start`)), ms); })])
@@ -65,10 +66,13 @@ const root = join(here, '../..');
 const homeCsp = /Content-Security-Policy "([^"]+)"/.exec(readFileSync(join(root, 'Home/.htaccess'), 'utf8'))[1]
   .replace("connect-src 'self'", `connect-src 'self' http://localhost:${HUB_PORT}`);
 const TYPES = { html: 'text/html; charset=utf-8', js: 'application/javascript', css: 'text/css', json: 'application/json', png: 'image/png' };
-const NEWS_ORDER = '/pages/affiliate-news-order.html'; // a lockable path with News's script order
+const NEWS_ORDER = '/pages/locked-news-order.html'; // the same page with News's script order
 const AUTH_TAG = /[ \t]*<script src="\/shared\/auth\.js\?v=\d+"><\/script>\r?\n/;
+// A Home page with lockdown-check.js in its head, as every site that can be locked has it
+const lockedPage = () => readFileSync(join(root, 'Home/pages/about.html'), 'utf8')
+  .replace('</head>', '    <script src="/shared/lockdown-check.js?v=8"></script>\n</head>');
 const newsOrder = () => {
-  const page = readFileSync(join(root, 'Home', LOCKED_PAGE), 'utf8');
+  const page = lockedPage();
   const tag = AUTH_TAG.exec(page)[0];
   return page.replace(tag, '').replace(/[ \t]*<script src="\/shared\/lockdown-check\.js/, (m) => tag + m);
 };
@@ -77,8 +81,13 @@ const home = createServer((req, res) => {
   try {
     if (path === NEWS_ORDER || path === '/framer.html' || path === '/frameable.html') { // no CSP, so framing is possible
       res.writeHead(200, { 'Content-Type': TYPES.html });
-      res.end(path === NEWS_ORDER ? newsOrder() : path === '/frameable.html' ? readFileSync(join(root, 'Home', LOCKED_PAGE))
+      res.end(path === NEWS_ORDER ? newsOrder() : path === '/frameable.html' ? lockedPage()
         : '<!DOCTYPE html><iframe width="800" height="600"></iframe><script>document.querySelector("iframe").src = "/frameable.html#handoff=" + location.hash.slice(1);</script>');
+      return;
+    }
+    if (path === LOCKED_PAGE) {
+      res.writeHead(200, { 'Content-Type': TYPES.html, 'Content-Security-Policy': homeCsp, 'Cache-Control': 'no-store' });
+      res.end(lockedPage());
       return;
     }
     if (path.includes('..')) throw new Error('outside the site');
@@ -212,7 +221,7 @@ async function visit(path, ready, timeout, site = SITE) {
 }
 async function logOutHere() { // a clean browser: no session, no cached account
   await send('Network.clearBrowserCookies');
-  for (const origin of [SITE, HOME]) await send('Storage.clearDataForOrigin', { origin, storageTypes: 'local_storage' });
+  for (const origin of [SITE, HOME, LOCKED_HOME]) await send('Storage.clearDataForOrigin', { origin, storageTypes: 'local_storage' });
   await send('Page.navigate', { url: 'about:blank' });
 }
 const resetHub = (options) => fetch(`${HUB}/__reset`, { method: 'POST', body: js(options || {}) });
@@ -251,7 +260,7 @@ const asClient = () => asBrowser('ElderosClient/1');
 /** Reports every frame in which something of a locked page could be seen. */
 async function watchLockedPage() {
   const { result } = await send('Page.addScriptToEvaluateOnNewDocument', { source: `(function watch() {
-    if (location.pathname.startsWith('/pages/affiliate') && document.body && getComputedStyle(document.documentElement).visibility === 'visible'
+    if (location.hostname === 'store.localhost' && document.body && getComputedStyle(document.documentElement).visibility === 'visible'
       && [...document.body.children].some((n) => n.tagName !== 'SCRIPT' && n.getBoundingClientRect().height > 0)) {
       console.log('locked page was seen');
     }
@@ -401,8 +410,8 @@ async function run() {
   // ---- a page only staff may see (navbar.js waits for the swap before it sends anyone away) ----
   await check('12. a staff link to a locked page signs in, and the page stays and shows', async () => {
     await logOutHere();
-    await resetHub({ lockedPages: ['affiliate'], handoffDelay: 1500 });
-    await visit(`${LOCKED_PAGE}#handoff=${STAFF_CODE}`, `${navReady} && document.getElementById('nav-staff-only-note')`, 8000, HOME);
+    await resetHub({ lockedPages: ['store'], handoffDelay: 1500 });
+    await visit(`${LOCKED_PAGE}#handoff=${STAFF_CODE}`, `${navReady} && document.getElementById('nav-staff-only-note')`, 8000, LOCKED_HOME);
     same(await evaluate('location.pathname'), LOCKED_PAGE, 'where the browser is');
     ok(await hasCookie(), 'not signed in');
     cleanAddress(await address());
@@ -410,8 +419,8 @@ async function run() {
 
   await check('13. a bad code on a locked page is still sent away', async () => {
     await logOutHere();
-    await resetHub({ lockedPages: ['affiliate'], handoffDelay: 1500 });
-    await send('Page.navigate', { url: `${HOME}${LOCKED_PAGE}#handoff=${BAD_CODE}` });
+    await resetHub({ lockedPages: ['store'], handoffDelay: 1500 });
+    await send('Page.navigate', { url: `${LOCKED_HOME}${LOCKED_PAGE}#handoff=${BAD_CODE}` });
     await waitFor(`location.href === 'https://elderos.io/'`, 'the redirect to elderos.io', 8000);
     same((await sentTo('/api/auth/handoff')).length, 1, 'handoff requests');
     ok(!(await hasCookie()), 'a cookie was set');
@@ -420,9 +429,9 @@ async function run() {
   await check('14. a refused code on an open page that was hidden at first does not blank it', async () => {
     await logOutHere();
     await resetHub();
-    await visit(LOCKED_PAGE, navReady, 8000, HOME); // hidden by lockdown-check.js, shown by navbar.js
+    await visit(LOCKED_PAGE, navReady, 8000, LOCKED_HOME); // hidden by lockdown-check.js, shown by navbar.js
     await resetHub({ handoffDelay: 500 });
-    await send('Page.navigate', { url: `${HOME}${LOCKED_PAGE}#handoff=${BAD_CODE}` });
+    await send('Page.navigate', { url: `${LOCKED_HOME}${LOCKED_PAGE}#handoff=${BAD_CODE}` });
     await waitFor(`document.documentElement.style.visibility === 'hidden'`, 'the page to hide while asking', 3000);
     await waitFor(`document.documentElement.style.visibility === ''`, 'the page to show again', 3000);
   });
@@ -528,10 +537,10 @@ async function run() {
   for (const [number, script, path] of [[23, 'usual script order', LOCKED_PAGE], [24, 'News script order', NEWS_ORDER]]) {
     await check(`${number}. locked page, ${script}, slow answer, not staff: never seen, sent away`, async () => {
       await logOutHere();
-      await resetHub({ lockedPages: ['affiliate'], handoffDelay: 3500 });
+      await resetHub({ lockedPages: ['store'], handoffDelay: 3500 });
       const watch = await watchLockedPage();
       try {
-        await send('Page.navigate', { url: `${HOME}${path}#handoff=${CODE}` });
+        await send('Page.navigate', { url: `${LOCKED_HOME}${path}#handoff=${CODE}` });
         await waitFor(`location.href === 'https://elderos.io/'`, 'the redirect to elderos.io', 10000);
         same((await sentTo('/api/auth/handoff')).length, 1, 'handoff requests');
         same(watch.frames(), 0, 'frames that showed the page');
@@ -543,8 +552,8 @@ async function run() {
 
   await check('25. locked page, News script order, slow answer, staff: the page shows', async () => {
     await logOutHere();
-    await resetHub({ lockedPages: ['affiliate'], handoffDelay: 3500 });
-    await visit(`${NEWS_ORDER}#handoff=${STAFF_CODE}`, `${navReady} && document.getElementById('nav-staff-only-note')`, 10000, HOME);
+    await resetHub({ lockedPages: ['store'], handoffDelay: 3500 });
+    await visit(`${NEWS_ORDER}#handoff=${STAFF_CODE}`, `${navReady} && document.getElementById('nav-staff-only-note')`, 10000, LOCKED_HOME);
     ok(await hasCookie(), 'not signed in');
     cleanAddress(await address());
   });

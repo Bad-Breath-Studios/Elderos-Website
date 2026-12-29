@@ -25,7 +25,6 @@
     function getActivePage() {
         const host = window.location.hostname;
         const path = window.location.pathname;
-        if (host.includes('creators')) return 'creators';
         if (host.includes('adventurers')) return 'adventurers';
         if (host.includes('hiscores')) return 'hiscores';
         if (host.includes('vote')) return 'vote';
@@ -50,13 +49,12 @@
     // reads the same cookies (keep the names and pageKey() rules in step with it).
     const LOCKED_PAGES_COOKIE = 'elderos_locked_pages';
     const REG_CLOSED_COOKIE = 'elderos_reg_closed';
-    // Until a first check answers, these stay hidden (the Hub's default ashpire.locked_pages).
-    const DEFAULT_LOCKED_PAGES = ['store', 'creators', 'affiliate', 'wiki'];
+    // Until a first check answers, these stay hidden (the Hub's default ashpire.locked_pages, minus pages this site no longer has).
+    const DEFAULT_LOCKED_PAGES = ['store', 'wiki'];
 
     /** The page key the staff panel locks by ('home' and 'staff' are never locked). */
     function pageKey() {
         const page = getActivePage();
-        if (page === 'home' && window.location.pathname.startsWith('/pages/affiliate')) return 'affiliate';
         return page;
     }
 
@@ -281,7 +279,6 @@
                     <div class="nav-right-links"><div class="nav-side">
                         <a href="https://store.elderos.io" data-page-link="store" class="nav-link${activeClass('store')}">Store</a>
                         <a href="https://adventurers.elderos.io" class="nav-link${activeClass('adventurers')}">Adventurers</a>
-                        <a href="https://creators.elderos.io" data-page-link="creators" class="nav-link${activeClass('creators')}">Creators</a>
                         <a href="https://vote.elderos.io" class="nav-link${activeClass('vote')}">Vote</a>
                     </div></div>
                 </div>
@@ -299,7 +296,6 @@
                 <a href="https://wiki.elderos.io" data-page-link="wiki" class="nav-link${activeClass('wiki')}">Wiki</a>
                 <a href="https://hiscores.elderos.io" class="nav-link${activeClass('hiscores')}">Hiscores</a>
                 <a href="https://adventurers.elderos.io" class="nav-link${activeClass('adventurers')}">Adventurers</a>
-                <a href="https://creators.elderos.io" data-page-link="creators" class="nav-link${activeClass('creators')}">Creators</a>
                 <a href="https://news.elderos.io" class="nav-link${activeClass('news')}">News</a>
                 <a href="https://store.elderos.io" data-page-link="store" class="nav-link${activeClass('store')}">Store</a>
                 <a href="https://vote.elderos.io" class="nav-link${activeClass('vote')}">Vote</a>

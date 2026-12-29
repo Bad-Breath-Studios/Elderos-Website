@@ -145,7 +145,7 @@ const AshpireControls = {
                         <div class="ashpire-toggle-row">
                             <div class="ashpire-toggle-info">
                                 <div class="ashpire-toggle-label">Lock Public Website</div>
-                                <div class="ashpire-toggle-desc">Redirect all public subdomains to the homepage. Hiscores, News, Play, Vote, Adventurers, and Creators will be inaccessible.</div>
+                                <div class="ashpire-toggle-desc">Redirect all public subdomains to the homepage. Hiscores, News, Play, Vote and Adventurers will be inaccessible.</div>
                             </div>
                             <label class="ashpire-toggle">
                                 <input type="checkbox" id="toggleSiteLockdown" ${data.siteLockdownEnabled ? 'checked' : ''}>
@@ -411,8 +411,6 @@ const AshpireControls = {
     _pageLabel(key) {
         const labels = {
             store: 'Store (store.elderos.io)',
-            creators: 'Creators (creators.elderos.io, incl. clips)',
-            affiliate: 'Affiliate page (elderos.io/pages/affiliate)',
             vote: 'Vote (vote.elderos.io)',
             news: 'News (news.elderos.io)',
             hiscores: 'Hiscores (hiscores.elderos.io)',
