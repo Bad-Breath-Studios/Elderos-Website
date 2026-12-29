@@ -362,7 +362,7 @@ body {
 
 /* ── Hero ───────────────────────────────────────────────────── */
 .hm-hero { position: relative; min-height: 100vh; min-height: 100svh; display: flex; align-items: flex-end; overflow: hidden; }
-.hm-hero-art { position: absolute; inset: 0; background: url('../assets/sliders/SLIDE_3.jpg?v=2') center 30% / cover no-repeat; animation: hmDrift 30s ease-in-out infinite alternate; }
+.hm-hero-art { position: absolute; inset: 0; background: url('../assets/sliders/hero.webp?v=1') center 30% / cover no-repeat; animation: hmDrift 30s ease-in-out infinite alternate; }
 .hm-hero-shade {
     position: absolute; inset: 0;
     background:
@@ -475,12 +475,12 @@ a.hm-row:hover { background: rgba(255,255,255,0.03); }
 
 /* ── The story ──────────────────────────────────────────────── */
 .hm-lore { position: relative; z-index: 2; min-height: 500px; display: flex; align-items: center; overflow: hidden; }
-.hm-lore-art { position: absolute; inset: 0; background: url('../assets/sliders/SLIDE_2.jpg?v=2') center / cover no-repeat; }
+.hm-lore-art { position: absolute; inset: 0; background: url('../assets/sliders/story.webp?v=1') right center / cover no-repeat; }
 .hm-lore-shade {
     position: absolute; inset: 0;
     background:
-        linear-gradient(90deg, var(--bg-page) 6%, rgba(6,6,10,0.84) 42%, rgba(6,6,10,0.22) 80%),
-        linear-gradient(0deg, var(--bg-page), rgba(6,6,10,0) 24%, rgba(6,6,10,0) 76%, var(--bg-page));
+        linear-gradient(90deg, var(--bg-page) 0%, rgba(6,6,10,0.5) 34%, rgba(6,6,10,0) 56%),
+        linear-gradient(0deg, var(--bg-page), rgba(6,6,10,0) 14%, rgba(6,6,10,0) 86%, var(--bg-page));
 }
 .hm-lore-inner { padding-top: 72px; padding-bottom: 72px; }
 .hm-lore blockquote { max-width: 580px; margin: 12px 0 0; font-family: 'Cinzel', serif; font-weight: 600; font-size: clamp(1.35rem, 2.8vw, 1.85rem); line-height: 1.35; }
@@ -496,7 +496,14 @@ a.hm-row:hover { background: rgba(255,255,255,0.03); }
     .hm-dev { flex-wrap: wrap; }
     .hm-dev-text { flex-basis: calc(100% - 80px); }
 }
+/* screens up to a laptop's width get the half-size pictures */
+@media (max-width: 1400px) {
+    .hm-hero-art { background-image: url('../assets/sliders/hero-1920.webp?v=1'); }
+    .hm-lore-art { background-image: url('../assets/sliders/story-1920.webp?v=1'); }
+}
 @media (max-width: 768px) {
+    .hm-hero-art { background-position: 58% 30%; }
+    .hm-lore-art { background-position: 63% center; }      /* a narrow screen keeps the spring, not the far right edge */
     .hm-section { padding-top: 60px; padding-bottom: 60px; }
     .hm-hero-shade { background: linear-gradient(180deg, rgba(6,6,10,0.8) 0%, rgba(6,6,10,0.45) 30%, rgba(6,6,10,0.7) 62%, var(--bg-page) 97%); }
     .hm-cards, .hm-detail { grid-template-columns: 1fr; }
