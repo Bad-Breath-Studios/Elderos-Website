@@ -474,19 +474,18 @@ a.hm-row:hover { background: rgba(255,255,255,0.03); }
 .hm-ev-custom { --c: #c3c3cf; }
 
 /* ── The story ──────────────────────────────────────────────── */
-.hm-lore { position: relative; z-index: 2; min-height: 500px; display: flex; align-items: center; overflow: hidden; }
-.hm-lore-art { position: absolute; inset: 0; background: url('../assets/sliders/story.webp?v=1') right center / cover no-repeat; }
-/* The picture melts into the page: it fades to nothing at its top, bottom and left, so no edge shows
-   against whatever the page background is doing behind it. */
+.hm-lore { position: relative; z-index: 2; min-height: clamp(500px, 27vw, 760px); display: flex; align-items: center; overflow: hidden; }
+.hm-lore-art { position: absolute; inset: 0; background: url('../assets/sliders/story.webp?v=2') center / cover no-repeat; }
+/* The picture melts into the page: it fades to nothing at its top and bottom, so no edge shows against
+   whatever the page background is doing behind it. */
 .hm-lore-art, .hm-lore-shade {
-    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 30%, #000 70%, transparent 100%), linear-gradient(90deg, transparent 0%, #000 38%);
-    -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(180deg, transparent 0%, #000 30%, #000 70%, transparent 100%), linear-gradient(90deg, transparent 0%, #000 38%);
-    mask-composite: intersect;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 20%, #000 80%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 20%, #000 80%, transparent 100%);
 }
+/* darkest behind the text column, clear over the spring and the castle on the right */
 .hm-lore-shade {
     position: absolute; inset: 0;
-    background: linear-gradient(90deg, rgba(6,6,10,0.55) 0%, rgba(6,6,10,0.45) 34%, rgba(6,6,10,0) 56%);
+    background: linear-gradient(90deg, rgba(6,6,10,0.3) 0%, rgba(6,6,10,0.74) 24%, rgba(6,6,10,0.74) 46%, rgba(6,6,10,0.1) 62%, rgba(6,6,10,0) 100%);
 }
 .hm-lore { margin-bottom: 64px; }      /* room under the picture, so the next divider line does not cut its fade */
 .hm-lore + .section-divider { display: none; }
@@ -504,14 +503,18 @@ a.hm-row:hover { background: rgba(255,255,255,0.03); }
     .hm-dev { flex-wrap: wrap; }
     .hm-dev-text { flex-basis: calc(100% - 80px); }
 }
+/* narrower screens: the text starts near the left edge, so the dark part starts there too */
+@media (max-width: 1700px) {
+    .hm-lore-shade { background: linear-gradient(90deg, rgba(6,6,10,0.8) 0%, rgba(6,6,10,0.76) 48%, rgba(6,6,10,0.1) 66%, rgba(6,6,10,0) 100%); }
+}
 /* screens up to a laptop's width get the half-size pictures */
 @media (max-width: 1400px) {
     .hm-hero-art { background-image: url('../assets/sliders/hero-1920.webp?v=1'); }
-    .hm-lore-art { background-image: url('../assets/sliders/story-1920.webp?v=1'); }
+    .hm-lore-art { background-image: url('../assets/sliders/story-1920.webp?v=2'); }
 }
 @media (max-width: 768px) {
     .hm-hero-art { background-position: 58% 30%; }
-    .hm-lore-art { background-position: 63% center; }      /* a narrow screen keeps the spring, not the far right edge */
+    .hm-lore-art { background-position: 68% center; }      /* a narrow screen keeps the spring */
     .hm-section { padding-top: 60px; padding-bottom: 60px; }
     .hm-hero-shade { background: linear-gradient(180deg, rgba(6,6,10,0.8) 0%, rgba(6,6,10,0.45) 30%, rgba(6,6,10,0.7) 62%, var(--bg-page) 97%); }
     .hm-cards, .hm-detail { grid-template-columns: 1fr; }
@@ -521,7 +524,7 @@ a.hm-row:hover { background: rgba(255,255,255,0.03); }
     .hm-dev { padding: 20px; gap: 16px; }
     .hm-dev-text { flex-basis: 100%; }
     .hm-dev .btn-primary { width: 100%; justify-content: center; }
-    .hm-lore-shade { background: rgba(6,6,10,0.72); }
+    .hm-lore-shade { background: rgba(6,6,10,0.8); }
     .hm-lore-art, .hm-lore-shade {      /* text covers the whole strip here: fade top and bottom only */
         -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
         mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
