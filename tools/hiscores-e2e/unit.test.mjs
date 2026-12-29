@@ -55,3 +55,20 @@ test('overall goes to the higher total level, then to experience', () => {
   assert.equal(lead(s(1610, 100, 1), s(1601, 900, 2)), 'a');
   assert.equal(lead(s(1601, 100, 2), s(1601, 900, 1)), 'b');
 });
+
+test('boss kills side by side: most killed first, kills decide', () => {
+    const a = { bosses: [{ key: 'zulrah', name: 'Zulrah', kills: 10, bestTicks: 100 }, { key: 'nex', name: 'Nex', kills: 1 }] };
+    const b = { bosses: [{ key: 'zulrah', name: 'Zulrah', kills: 25 }, { key: 'kraken', name: 'Kraken', kills: 3, bestTicks: 40 }, { key: 'yama', name: 'Yama', kills: 0 }] };
+    const rows = M.bosses(a, b);
+    assert.deepEqual(rows.map((r) => r.key), ['zulrah', 'kraken', 'nex']);
+    assert.deepEqual([rows[0].lead, rows[0].diff, rows[0].a.bestTicks, rows[0].b.bestTicks], ['b', 15, 100, null]);
+    assert.deepEqual([rows[1].a, rows[1].lead], [null, 'b']);
+    assert.equal(rows[2].lead, 'a');
+    assert.deepEqual(M.bosses({}, null), []);
+});
+
+test('ticks read as minutes and seconds', () => {
+    assert.equal(M.ticksToTime(100), '1:00.0');
+    assert.equal(M.ticksToTime(7), '0:04.2');
+    assert.equal(M.ticksToTime(null), '—');
+});

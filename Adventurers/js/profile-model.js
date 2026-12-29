@@ -29,6 +29,21 @@ const ProfileModel = (() => {
         scorpia: 'scorpia',
         vorkath: 'vorkath',
         zulrah: 'zulrah',
+        the_hueycoatl: 'the_hueycoatl',
+        venenatis: 'venenatis',
+        vetion: 'vetion',
+        chaos_fanatic: 'chaos_fanatic',
+        crazy_archaeologist: 'crazy_archaeologist',
+        dagannoth_rex: 'dagannoth_rex',
+        dagannoth_prime: 'dagannoth_prime',
+        dagannoth_supreme: 'dagannoth_supreme',
+        phantom_muspah: 'phantom_muspah',
+        duke_sucellus: 'duke_sucellus',
+        the_leviathan: 'the_leviathan',
+        vardorvis: 'vardorvis',
+        the_whisperer: 'the_whisperer',
+        yama: 'yama',
+        doom_of_mokhaiotl: 'doom_of_mokhaiotl',
     };
 
     // === Formatting ===

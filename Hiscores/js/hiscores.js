@@ -38,30 +38,56 @@
         { id: 22, key: 'artifice',      name: 'Artifice',      icon: '/shared/sprites/skills/artifice.png', api: 'augmentation' },
     ];
 
+    // The Hub's boss boards, in the game's order: the keys are ProfileBosses.boards() there. Keep them in step.
     const BOSSES = [
-        { key: 'general-graardor',  name: 'General Graardor',  icon: '/shared/sprites/bosses/general_graador.png' },
-        { key: 'kril-tsutsaroth',   name: "K'ril Tsutsaroth",  icon: '/shared/sprites/bosses/kril_tsutsaroth.png' },
-        { key: 'commander-zilyana', name: 'Commander Zilyana',  icon: '/shared/sprites/bosses/commander_zilyana.png' },
-        { key: 'kreearra',          name: "Kree'arra",         icon: '/shared/sprites/bosses/kree_arra.png' },
-        { key: 'vorkath',           name: 'Vorkath',           icon: '/shared/sprites/bosses/vorkath.png' },
-        { key: 'zulrah',            name: 'Zulrah',            icon: '/shared/sprites/bosses/zulrah.png' },
-        { key: 'corporeal-beast',   name: 'Corporeal Beast',   icon: '/shared/sprites/bosses/corporeal_beast.png' },
-        { key: 'cerberus',          name: 'Cerberus',          icon: '/shared/sprites/bosses/cerberus.png' },
-        { key: 'king-black-dragon', name: 'King Black Dragon',  icon: '/shared/sprites/bosses/king_black_dragon.png' },
-        { key: 'kalphite-queen',    name: 'Kalphite Queen',     icon: '/shared/sprites/bosses/kalphite_queen.png' },
-        { key: 'giant-mole',        name: 'Giant Mole',         icon: '/shared/sprites/bosses/giant_mole.png' },
-        { key: 'kraken',            name: 'Kraken',             icon: '/shared/sprites/bosses/kraken.png' },
-        { key: 'nightmare',         name: 'Nightmare',          icon: '/shared/sprites/bosses/nightmare.png' },
-        { key: 'nex',               name: 'Nex',                icon: '/shared/sprites/bosses/nex.png' },
-        { key: 'jad',               name: 'TzTok-Jad',          icon: '/shared/sprites/bosses/jad.png' },
-        { key: 'scorpia',           name: 'Scorpia',            icon: '/shared/sprites/bosses/scorpia.png' },
-        { key: 'chaos-elemental',   name: 'Chaos Elemental',    icon: '/shared/sprites/bosses/chaos_elemental.png' },
-        { key: 'callisto',          name: 'Callisto',           icon: '/shared/sprites/bosses/callisto.png' },
+        { key: 'king_black_dragon',   name: 'King Black Dragon',   icon: '/shared/sprites/bosses/king_black_dragon.png' },
+        { key: 'zulrah',              name: 'Zulrah',              icon: '/shared/sprites/bosses/zulrah.png' },
+        { key: 'vorkath',             name: 'Vorkath',             icon: '/shared/sprites/bosses/vorkath.png' },
+        { key: 'the_hueycoatl',       name: 'The Hueycoatl',       icon: '/shared/sprites/bosses/the_hueycoatl.png' },
+        { key: 'general_graardor',    name: 'General Graardor',    icon: '/shared/sprites/bosses/general_graador.png' },
+        { key: 'commander_zilyana',   name: 'Commander Zilyana',   icon: '/shared/sprites/bosses/commander_zilyana.png' },
+        { key: 'kreearra',            name: "Kree'arra",           icon: '/shared/sprites/bosses/kree_arra.png' },
+        { key: 'kril_tsutsaroth',     name: "K'ril Tsutsaroth",    icon: '/shared/sprites/bosses/kril_tsutsaroth.png' },
+        { key: 'callisto',            name: 'Callisto',            icon: '/shared/sprites/bosses/callisto.png' },
+        { key: 'venenatis',           name: 'Venenatis',           icon: '/shared/sprites/bosses/venenatis.png' },
+        { key: 'vetion',              name: "Vet'ion",             icon: '/shared/sprites/bosses/vetion.png' },
+        { key: 'scorpia',             name: 'Scorpia',             icon: '/shared/sprites/bosses/scorpia.png' },
+        { key: 'chaos_elemental',     name: 'Chaos Elemental',     icon: '/shared/sprites/bosses/chaos_elemental.png' },
+        { key: 'chaos_fanatic',       name: 'Chaos Fanatic',       icon: '/shared/sprites/bosses/chaos_fanatic.png' },
+        { key: 'crazy_archaeologist', name: 'Crazy Archaeologist', icon: '/shared/sprites/bosses/crazy_archaeologist.png' },
+        { key: 'cerberus',            name: 'Cerberus',            icon: '/shared/sprites/bosses/cerberus.png' },
+        { key: 'corporeal_beast',     name: 'Corporeal Beast',     icon: '/shared/sprites/bosses/corporeal_beast.png' },
+        { key: 'dagannoth_rex',       name: 'Dagannoth Rex',       icon: '/shared/sprites/bosses/dagannoth_rex.png' },
+        { key: 'dagannoth_prime',     name: 'Dagannoth Prime',     icon: '/shared/sprites/bosses/dagannoth_prime.png' },
+        { key: 'dagannoth_supreme',   name: 'Dagannoth Supreme',   icon: '/shared/sprites/bosses/dagannoth_supreme.png' },
+        { key: 'giant_mole',          name: 'Giant Mole',          icon: '/shared/sprites/bosses/giant_mole.png' },
+        { key: 'kalphite_queen',      name: 'Kalphite Queen',      icon: '/shared/sprites/bosses/kalphite_queen.png' },
+        { key: 'kraken',              name: 'Kraken',              icon: '/shared/sprites/bosses/kraken.png' },
+        { key: 'phantom_muspah',      name: 'Phantom Muspah',      icon: '/shared/sprites/bosses/phantom_muspah.png' },
+        { key: 'duke_sucellus',       name: 'Duke Sucellus',       icon: '/shared/sprites/bosses/duke_sucellus.png' },
+        { key: 'the_leviathan',       name: 'The Leviathan',       icon: '/shared/sprites/bosses/the_leviathan.png' },
+        { key: 'vardorvis',           name: 'Vardorvis',           icon: '/shared/sprites/bosses/vardorvis.png' },
+        { key: 'the_whisperer',       name: 'The Whisperer',       icon: '/shared/sprites/bosses/the_whisperer.png' },
+        { key: 'yama',                name: 'Yama',                icon: '/shared/sprites/bosses/yama.png' },
+        { key: 'doom_of_mokhaiotl',   name: 'Doom of Mokhaiotl',   icon: '/shared/sprites/bosses/doom_of_mokhaiotl.png' },
+        { key: 'nex',                 name: 'Nex',                 icon: '/shared/sprites/bosses/nex.png' },
     ];
 
+    // The Hub's activity boards (ScoreBoards.ACTIVITIES there); `unit` heads the score column
     const ACTIVITIES = [
-        { key: 'tournament', name: 'PvP Tournament', icon: '/shared/sprites/minigames/tournament.png' },
-        { key: 'barrows', name: 'Barrows', icon: '/shared/sprites/minigames/barrows.png' },
+        { key: 'tournament',     name: 'PvP Tournament',     icon: '/shared/sprites/minigames/tournament.png' },
+        { key: 'clues',          name: 'Clue Scrolls (all)', icon: '/shared/sprites/activities/clues.png',        unit: 'Clues' },
+        { key: 'clues_beginner', name: 'Clues (beginner)',   icon: '/shared/sprites/activities/clues.png',        unit: 'Clues' },
+        { key: 'clues_easy',     name: 'Clues (easy)',       icon: '/shared/sprites/activities/clues.png',        unit: 'Clues' },
+        { key: 'clues_medium',   name: 'Clues (medium)',     icon: '/shared/sprites/activities/clues.png',        unit: 'Clues' },
+        { key: 'clues_hard',     name: 'Clues (hard)',       icon: '/shared/sprites/activities/clues.png',        unit: 'Clues' },
+        { key: 'clues_elite',    name: 'Clues (elite)',      icon: '/shared/sprites/activities/clues.png',        unit: 'Clues' },
+        { key: 'clues_master',   name: 'Clues (master)',     icon: '/shared/sprites/activities/clues.png',        unit: 'Clues' },
+        { key: 'collection_log', name: 'Collection Log',     icon: '/shared/sprites/activities/collection.png',   unit: 'Items' },
+        { key: 'achievements',   name: 'Achievement Points', icon: '/shared/sprites/activities/achievements.png', unit: 'Points' },
+        { key: 'slayer_tasks',   name: 'Slayer Tasks',       icon: '/shared/sprites/skills/slayer.png',           unit: 'Tasks' },
+        { key: 'region_tasks',   name: 'Region Tasks',       icon: '/shared/sprites/activities/region_tasks.png', unit: 'Tasks' },
+        { key: 'pets',           name: 'Pets',               icon: '/shared/sprites/activities/pets.png',         unit: 'Pets' },
     ];
 
     const MODES = [
@@ -177,6 +203,7 @@
         rate: 'all',
         donator: 'all',
         size: 'all',
+        sort: 'kills',        // a boss board's order: kills | time
         page: 1,
         limit: 15,
         totalPlayers: 0,
@@ -237,6 +264,8 @@
 
         if (p.has('skill'))   state.skill   = p.get('skill');
         if (state.skill === 'augmentation') state.skill = 'artifice'; // links from before the rename
+        if (state.skill.includes('-')) state.skill = state.skill.replace(/-/g, '_').replace('kree_arra', 'kreearra'); // old boss links
+        state.sort = p.get('sort') === 'time' ? 'time' : 'kills';
         if (p.has('mode'))    state.mode    = p.get('mode');
         if (RATES.some(r => r.key === p.get('rate'))) state.rate = p.get('rate');
         if (p.has('donator')) state.donator = p.get('donator');
@@ -264,6 +293,7 @@
         if (state.mode !== 'all')      p.set('mode', state.mode);
         if (state.rate !== 'all')      p.set('rate', state.rate);
         if (state.donator !== 'all')   p.set('donator', state.donator);
+        if (isBoss() && state.sort === 'time') p.set('sort', 'time');
         if (isGroups() && state.size !== 'all') p.set('size', state.size);
         if (state.page > 1)            p.set('page', state.page);
         const qs = p.toString();
@@ -303,16 +333,41 @@
     }
 
     const isTournament = () => state.skill === 'tournament';
+    const isBoss = () => state.category === 'bosses';
+    // An activity board with one score per player (the tournament has its own columns)
+    const isActivity = () => state.category === 'activities' && !isTournament();
+    const boardEntry = () => (isBoss() ? BOSSES : ACTIVITIES).find(e => e.key === state.skill) || {};
 
     // Overall for Group Ironmen ranks whole groups; every other skill still ranks the players in them.
     const isGroups = () => state.category === 'skills' && state.skill === 'overall' && state.mode === 'group';
 
     // The columns of the table, and the filters: the tournament and group rankings have their own columns, the tournament no filters.
     function buildColumns() {
-        const [third, fourth, fifth] = isTournament() ? ['Tier', 'Wins', 'Rating'] : isGroups() ? ['Players', 'Avg. level', 'Avg. XP'] : ['Grade', 'Level', 'Experience'];
+        const [third, fourth, fifth] = isTournament() ? ['Tier', 'Wins', 'Rating']
+            : isBoss() ? ['', 'Best time', 'Kills']
+            : isActivity() ? ['', '', boardEntry().unit || 'Score']
+            : isGroups() ? ['Players', 'Avg. level', 'Avg. XP'] : ['Grade', 'Level', 'Experience'];
+        const table = $('.hiscores-table');
+        // A boss board has no grade column, an activity board no grade and no level column
+        table.classList.toggle('no-grade', isBoss() || isActivity());
+        table.classList.toggle('no-level', isActivity());
         $('.hiscores-table .col-grade').textContent = third;
-        $('.hiscores-table .col-level').textContent = fourth;
-        $('.hiscores-table .col-xp').textContent = fifth;
+        // On a boss board the two headings pick the order: most kills or fastest kill
+        const heading = (th, label, sort) => {
+            th.classList.toggle('sortable', isBoss());
+            th.classList.toggle('sorted', isBoss() && state.sort === sort);
+            if (isBoss()) {
+                th.dataset.sort = sort;
+                th.title = sort === 'time' ? 'Order by fastest kill' : 'Order by most kills';
+                th.innerHTML = `<button type="button" class="sort-btn">${label}</button>`;
+            } else {
+                delete th.dataset.sort;
+                th.removeAttribute('title');
+                th.textContent = label;
+            }
+        };
+        heading($('.hiscores-table .col-level'), fourth, 'time');
+        heading($('.hiscores-table .col-xp'), fifth, 'kills');
         $('.hiscores-table .col-grade').style.width = isTournament() ? '110px' : '70px';
         for (const id of ['#mode-tabs', '#rate-chips', '#donator-chips']) {
             const row = $(id);
@@ -396,11 +451,20 @@
                 $(`.sidebar-tab[data-tab="${state.tab}"]`).focus();
                 return;
             }
+            const sort = e.target.closest('.hiscores-table th.sortable');
+            if (sort && sort.dataset.sort && sort.dataset.sort !== state.sort) {
+                state.sort = sort.dataset.sort;
+                state.page = 1;
+                updateUrl();
+                debouncedFetch();
+                return;
+            }
             const item = e.target.closest('.sidebar-item');
             if (item) {
                 closeCompare();
                 state.category = item.dataset.category;
                 state.skill = item.dataset.skill;
+                state.sort = 'kills';
                 state.page = 1;
                 buildSidebar();
                 buildModeTabs();
@@ -711,6 +775,39 @@
                     </tr></thead>
                     <tbody>${body}</tbody>
                 </table>
+            </div></div>${renderCompareBosses(a, b)}`;
+    }
+
+    // Boss kills side by side, for every boss either player has killed; nothing when neither has any
+    function renderCompareBosses(a, b) {
+        const rows = CompareModel.bosses(a, b);
+        if (!rows.length) return '';
+        const cells = (boss, won, diff, mirrored) => {
+            const cls = won ? ' cmp-win' : '';
+            const list = [
+                `<td class="cmp-rank${cls}">${boss ? CompareModel.ticksToTime(boss.bestTicks) : '—'}</td>`,
+                `<td class="cmp-xp${cls}">${boss ? formatNumber(boss.kills) : '—'}${won && diff ? `<span class="cmp-diff">+${formatNumber(diff)}</span>` : ''}</td>`,
+            ];
+            return (mirrored ? list.reverse() : list).join('');
+        };
+        const body = rows.map(row => {
+            const known = BOSSES.find(e => e.key === row.key);
+            return `<tr>
+                ${cells(row.a, row.lead === 'a', row.diff, false)}
+                <td class="cmp-skill">${known ? iconImg(known.icon, '', 'sidebar-icon') : ''}<span>${escapeHtml(row.name)}</span></td>
+                ${cells(row.b, row.lead === 'b', row.diff, true)}
+            </tr>`;
+        }).join('');
+        return `
+            <div class="table-wrapper cmp-bosses"><div class="table-container">
+                <table class="hiscores-table cmp-table">
+                    <thead><tr>
+                        <th class="cmp-rank">Best time</th><th class="cmp-xp">Kills</th>
+                        <th class="cmp-skill">Boss</th>
+                        <th class="cmp-xp">Kills</th><th class="cmp-rank">Best time</th>
+                    </tr></thead>
+                    <tbody>${body}</tbody>
+                </table>
             </div></div>`;
     }
 
@@ -751,14 +848,8 @@
     // === API Calls ===
     async function fetchHiscores() {
         buildColumns();
-        // If bosses/activities — show coming soon
-        if (state.category !== 'skills' && !isTournament()) {
-            renderComingSoon();
-            updatePlayerCount('—');
-            return;
-        }
-
-        const cacheKey = `${state.skill}:${state.mode}:${state.rate}:${isGroups() ? 'size' + state.size : state.donator}:${state.page}:${state.limit}`;
+        const scores = isBoss() || isActivity();
+        const cacheKey = `${state.skill}:${isBoss() ? state.sort : ''}:${state.mode}:${state.rate}:${isGroups() ? 'size' + state.size : state.donator}:${state.page}:${state.limit}`;
         const cached = apiCache.get(cacheKey);
         if (cached && Date.now() - cached.ts < CACHE_TTL) {
             applyLeaderboardData(cached.data);
@@ -777,8 +868,15 @@
         });
 
         try {
+            if (scores) {
+                params.delete('skill');
+                params.set(isBoss() ? 'boss' : 'activity', state.skill);
+                if (isBoss()) params.set('sort', state.sort);
+            }
             const res = await fetch(isTournament()
                 ? `${API_BASE}/hiscores/tournament?page=${state.page}&limit=${state.limit}`
+                : scores
+                ? `${API_BASE}/hiscores/${isBoss() ? 'bosses' : 'activities'}?${params}`
                 : isGroups()
                 ? `${API_BASE}/hiscores/groups?size=${state.size}&rate=${state.rate}&page=${state.page}&limit=${state.limit}`
                 : `${API_BASE}/hiscores?${params}`);
@@ -795,6 +893,12 @@
     }
 
     function applyLeaderboardData(data) {
+        // A Hub from before these boards answers "not available"
+        if (data.available === false) {
+            renderComingSoon();
+            updatePlayerCount('—');
+            return;
+        }
         if (data.groups) {
             state.totalPlayers = data.totalGroups || 0;
             $('#player-unit').textContent = state.totalPlayers === 1 ? 'group' : 'groups';
@@ -817,7 +921,11 @@
         if (!tbody) return;
 
         if (!players || players.length === 0) {
-            renderEmptyState(isTournament() ? 'Nobody has a tournament rank yet. It takes 3 fights.' : 'No players found matching these filters.');
+            renderEmptyState(isTournament() ? 'Nobody has a tournament rank yet. It takes 3 fights.'
+                : (isBoss() || isActivity()) && !filtered() ? (isBoss()
+                    ? (state.sort === 'time' ? `Nobody has a timed ${boardEntry().name} kill yet.` : `Nobody has killed ${boardEntry().name} yet.`)
+                    : 'Nobody is on this board yet.')
+                : 'No players found matching these filters.');
             return;
         }
 
@@ -835,7 +943,7 @@
                         <button class="row-compare" type="button" title="Compare this player with another">vs</button>
                     </div>
                 </td>
-                ${isTournament() ? renderTournamentCells(p) : `<td class="grade-cell">${renderGrade(p.xp, isOverall)}</td>
+                ${isTournament() ? renderTournamentCells(p) : isBoss() || isActivity() ? renderScoreCells(p) : `<td class="grade-cell">${renderGrade(p.xp, isOverall)}</td>
                 <td class="level-cell">${formatNumber(p.level)}</td>
                 <td class="xp-cell">${formatNumber(p.xp)}</td>`}
             </tr>`;
@@ -864,6 +972,15 @@
                 <td class="xp-cell">${formatNumber(g.xp)}</td>
             </tr>`).join('');
     }
+
+    // A boss board's best time and kills; an activity board's one score
+    function renderScoreCells(p) {
+        return `<td class="grade-cell"></td>
+                <td class="level-cell${isBoss() && state.sort === 'time' ? ' sorted-cell' : ''}">${isBoss() ? CompareModel.ticksToTime(p.bestTicks) : ''}</td>
+                <td class="xp-cell${isBoss() && state.sort === 'time' ? '' : ' sorted-cell'}">${formatNumber(p.score)}</td>`;
+    }
+
+    const filtered = () => state.mode !== 'all' || state.rate !== 'all' || state.donator !== 'all';
 
     function renderTournamentCells(p) {
         const tier = escapeHtml(p.tier);
@@ -920,11 +1037,11 @@
     function renderComingSoon() {
         const tbody = $('#table-body');
         if (!tbody) return;
-        const label = state.category === 'bosses' ? 'Boss kill counts' : 'Activity tracking';
+        const label = state.category === 'bosses' ? 'Boss boards' : 'Activity boards';
         tbody.innerHTML = `<tr><td colspan="5">
             <div class="state-message">
                 <div class="state-title">Coming Soon</div>
-                <div class="state-desc">${label} will be available once Elderos launches.</div>
+                <div class="state-desc">${label} arrive with the next update.</div>
             </div>
         </td></tr>`;
         const pag = $('#pagination');

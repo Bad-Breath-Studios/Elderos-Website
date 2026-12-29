@@ -120,6 +120,16 @@ decides a skill, total level decides Overall. Pure helpers in `js/compare-model.
 A row's "vs" button picks the first player, a second one starts the comparison; an Adventurers profile's Compare
 button opens `?compare=<name>`, which asks for the second.
 
+**Boss and activity boards:** `skill=<key>` also names a boss (`zulrah`, `kril_tsutsaroth`) or an activity
+(`clues_hard`, `collection_log`); the lists `BOSSES` and `ACTIVITIES` in `js/hiscores.js` mirror the Hub's
+(`ProfileBosses.boards()`, `ScoreBoards.ACTIVITIES`), so add a board in both. A boss board asks
+`/hiscores/bosses?boss=<key>&sort=kills|time` (the Kills and Best time headings pick the order, `sort=time` in the
+address), an activity board `/hiscores/activities?activity=<key>`; both take the mode, XP rate and donator filters.
+Activity numbers come from the game's profile summary, so they can be a few minutes behind. A Hub from before these
+boards answers `available: false` and the page says "Coming Soon". The comparison lists boss kills under the skills.
+Boss icons without art of their own are the boss pet's or a drop's item sprite (`shared/sprites/bosses/`,
+`shared/sprites/activities/`).
+
 **Skill keys:** the address says `skill=artifice`; the Hub still calls it `augmentation` (`api` in `SKILLS`, `apiKey()`).
 
 **Files:** `index.html`, `css/hiscores.css`, `js/hiscores.js`, `js/compare-model.js`
@@ -229,5 +239,5 @@ Common assets duplicated across pages (each page is self-contained):
 - `assets/donator-ranks/*.png` — Donator tier icons (10 tiers)
 - `assets/game-ranks/*.png` — Game mode icons (Normal, Ironman, Hardcore, Ultimate, Group, Perma)
 - `assets/skills/*.png` — Skill icons (23 skills, Hiscores only)
-- `assets/bosses/*.png` — Boss icons (18 bosses, Hiscores only)
+- `shared/sprites/bosses/*.png` — Boss icons (Hiscores boards and Adventurers profiles), `shared/sprites/activities/*.png` — activity board icons
 - `assets/minigames/*.png` — Minigame icons (Hiscores only)

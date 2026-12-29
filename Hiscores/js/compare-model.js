@@ -50,7 +50,38 @@ const CompareModel = (() => {
         return { rows, ahead };
     }
 
-    return { MAX_NAME, clean, problem, query, stat, compare };
+    // Game ticks (0.6 s each) as m:ss.s; a dash when no kill was timed
+    function ticksToTime(ticks) {
+        if (!Number.isFinite(ticks) || ticks <= 0) return '—';
+        const tenths = Math.round(ticks * 6);
+        const seconds = ((tenths % 600) / 10).toFixed(1).padStart(4, '0');
+        return `${Math.floor(tenths / 600)}:${seconds}`;
+    }
+
+    /*
+     * Every boss either player has killed, the most killed (by both together) first. Kills decide who is ahead;
+     * `diff` is the gap in kills.
+     */
+    function bosses(a, b) {
+        const list = (player) => (player && Array.isArray(player.bosses) ? player.bosses : []).filter((x) => x && x.key && Number(x.kills) > 0);
+        const side = (x) => (x ? { kills: Number(x.kills), bestTicks: Number.isFinite(x.bestTicks) ? x.bestTicks : null } : null);
+        const rows = new Map();
+        for (const boss of list(a)) rows.set(boss.key, { key: boss.key, name: String(boss.name || boss.key), a: side(boss), b: null });
+        for (const boss of list(b)) {
+            const row = rows.get(boss.key) || { key: boss.key, name: String(boss.name || boss.key), a: null, b: null };
+            row.b = side(boss);
+            rows.set(boss.key, row);
+        }
+        const kills = (x) => (x ? x.kills : 0);
+        return [...rows.values()]
+            .map((row) => {
+                const diff = kills(row.a) - kills(row.b);
+                return { ...row, lead: diff > 0 ? 'a' : diff < 0 ? 'b' : 'tie', diff: Math.abs(diff) };
+            })
+            .sort((x, y) => (kills(y.a) + kills(y.b)) - (kills(x.a) + kills(x.b)) || x.name.localeCompare(y.name));
+    }
+
+    return { MAX_NAME, clean, problem, query, stat, compare, ticksToTime, bosses };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = CompareModel;
