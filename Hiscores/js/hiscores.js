@@ -833,11 +833,11 @@
         return html ? `<span class="player-badges">${html}</span>` : '';
     }
 
-    // Small text tags: a slower XP rate, a fallen Hardcore, a Perma Ironman's deaths
+    // After the name: the crest of a slower XP rate, and small text tags: a fallen Hardcore, a Perma Ironman's deaths
     function renderTags(player) {
         let html = '';
-        if (player.xpRate === 'ADVENTURER') html += '<span class="tag tag-adventurer" title="Adventurer XP rate">10x</span>';
-        if (player.xpRate === 'CHALLENGER') html += '<span class="tag tag-challenger" title="Challenger XP rate">3x</span>';
+        if (player.xpRate === 'ADVENTURER') html += '<img src="/shared/sprites/xp-rates/adventurer.png" alt="Adventurer 10x" title="Adventurer XP rate (10x)" class="rate-crest" draggable="false">';
+        if (player.xpRate === 'CHALLENGER') html += '<img src="/shared/sprites/xp-rates/challenger.png" alt="Challenger 3x" title="Challenger XP rate (3x)" class="rate-crest" draggable="false">';
         if (player.fallen) html += '<span class="tag tag-fallen" title="Lost their Hardcore status; shown as they were when they died">Fallen</span>';
         if (player.deaths != null) {
             const deaths = Number(player.deaths);
