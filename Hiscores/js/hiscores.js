@@ -325,13 +325,20 @@
     const CHEVRON = '<svg class="filter-dd-chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     const CHECK = '<svg class="filter-dd-check" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 6.5 5 9l4.5-5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
+    // The picture in front of each filter's name
+    const FILTER_ICONS = {
+        rate:    '/shared/sprites/skills/overall.png',
+        donator: '/shared/sprites/donator-ranks/ETERNAL.png',
+        size:    '/shared/sprites/game-ranks/GROUP_IRONMAN.png',
+    };
+
     // kind is the data attribute the option carries: rate, donator or size
     function dropdownHtml(kind, label, options, current) {
         const picked = options.find(o => o.key === current) || options[0];
         const face = o => `${o.icon ? iconImg(o.icon, '', 'chip-icon') : ''}<span class="filter-dd-text">${o.label}</span>`;
         return `<div class="filter-dd${picked.key !== 'all' ? ' filtered' : ''}">` +
                 `<button type="button" class="filter-dd-btn" aria-haspopup="listbox" aria-expanded="false">` +
-                    `<span class="filter-label" id="dd-label-${kind}">${label}</span>` +
+                    `<span class="filter-label" id="dd-label-${kind}">${FILTER_ICONS[kind] ? iconImg(FILTER_ICONS[kind], '', 'chip-icon') : ''}${label}</span>` +
                     `<span class="filter-dd-value">${face(picked)}</span>${CHEVRON}` +
                 `</button>` +
                 `<div class="filter-dd-menu" role="listbox" aria-labelledby="dd-label-${kind}">` +
