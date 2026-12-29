@@ -106,6 +106,10 @@ Every public page has the same background: the `--bg-page` colour plus the glow 
 
 ### Home (`Home/`)
 Landing page with hero, features grid, stats bar, footer. Single-file (all CSS inline in `<style>`). Uses scroll reveal animations. `DM Sans` body font.
+**Live strip:** the pills at the foot of the hero (`#hm-strip`): players online, the event running now and the next
+one, from `/api/stats/public`, `/api/v1/events/active` and `/api/v1/events/upcoming`, refreshed each minute while the
+page is in view. It stays hidden when nobody is online and no event is on or planned. What it says is decided in
+`js/live-model.js` (`node --test tools/home-e2e/unit.test.mjs`); `js/home.js` draws it.
 
 ### Play (`Play/`)
 Download launcher page. Single card with download button that currently shows a "Coming Soon" modal directing to Discord. Footer. Single-file. `DM Sans` body font.

@@ -105,12 +105,33 @@
 
     // === Live Stats ===
 
+    // What the live strip in the hero is built from; each feed fills in its part when it answers
+    const live = { playersOnline: 0, active: [], upcoming: [] };
+
+    function renderStrip() {
+        const strip = document.getElementById('hm-strip');
+        if (!strip) return;
+        const items = LiveModel.strip(live, Date.now());
+        strip.hidden = items.length === 0;
+        strip.innerHTML = items.map((item) => {
+            if (item.kind === 'online') {
+                return `<span class="hm-strip-item"><i class="hm-live-dot"></i><b>${item.count.toLocaleString()}</b> online</span>`;
+            }
+            const label = item.kind === 'live' ? '<i class="hm-live-dot"></i>Live' : 'Next';
+            return `<a class="hm-strip-item hm-strip-${item.kind}" href="#hm-live">
+                <span class="hm-strip-label">${label}</span>${eventIcon(item.type)}<b>${escapeHtml(item.name)}</b><span class="hm-strip-when">${escapeHtml(item.when)}</span>
+            </a>`;
+        }).join('');
+    }
+
     async function loadLiveStats() {
         try {
             const res = await fetch(`${API_BASE}/api/stats/public`);
             if (!res.ok) return;
 
             const data = await res.json();
+            live.playersOnline = data.playersOnline;
+            renderStrip();
 
             const setStatValue = (id, value) => {
                 const el = document.getElementById(id);
@@ -213,12 +234,7 @@
         return res.json();
     }
 
-    function timeLeft(ms) {
-        const minutes = Math.max(1, Math.round(ms / 60000));
-        if (minutes < 60) return `${minutes}m`;
-        const hours = Math.floor(minutes / 60);
-        return hours < 48 ? `${hours}h ${minutes % 60}m` : `${Math.floor(hours / 24)}d`;
-    }
+    const timeLeft = LiveModel.timeLeft;
 
     async function loadTopPlayers() {
         const data = await getJson(`/api/v1/hiscores?skill=overall&mode=all&rate=all&donator=all&page=1&limit=${TOP_MIN_PLAYERS}`);
@@ -256,11 +272,15 @@
             getJson('/api/v1/events/active').catch(() => ({})),
             getJson('/api/v1/events/upcoming?limit=3').catch(() => ({})),
         ]);
+        live.active = active.events || [];
+        live.upcoming = upcoming.events || [];
+        renderStrip();
         const now = Date.now();
         const rows = [
             ...(active.events || []).map(e => ({ e, live: true, when: `Ends in ${timeLeft(e.endTime - now)}` })),
             ...(upcoming.events || []).map(e => ({ e, live: false, when: `In ${timeLeft(e.startTime - now)}` })),
         ].slice(0, 5);
+        document.getElementById('hm-events').hidden = rows.length === 0;
         if (!rows.length) return false;
         document.getElementById('hm-events-rows').innerHTML = rows.map(({ e, live, when }) => `
             <div class="hm-row${live ? ' hm-row-live' : ''}">
@@ -286,7 +306,17 @@
         loadNewsPreview();
         loadLiveStats();
         loadRightNow();
+        // Keep the numbers and the countdowns fresh while the page is being looked at
+        setInterval(() => {
+            if (document.hidden) return;
+            loadLiveStats();
+            loadEvents().then((shown) => {
+                if (shown) document.getElementById('hm-live').hidden = false;
+            }).catch(() => {});
+        }, REFRESH_MS);
     }
+
+    const REFRESH_MS = 60000;
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init);

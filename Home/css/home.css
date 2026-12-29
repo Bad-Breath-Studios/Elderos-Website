@@ -537,3 +537,24 @@ a.hm-row:hover { background: rgba(255,255,255,0.03); }
     .hm-hero-art, .hm-badge-dot, .hm-live-dot { animation: none; }
     .hm-hero-inner > * { animation: none; opacity: 1; }
 }
+
+/* ── Live strip in the hero: players online, the event running now, the next one ── */
+.hm-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.hm-strip[hidden] { display: none; }
+.hm-strip-item {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 6px 14px; border-radius: 100px;
+    background: rgba(10,10,16,0.66); border: 1px solid rgba(255,255,255,0.12); backdrop-filter: blur(6px);
+    font-size: 0.88rem; color: #c9c9d6; text-decoration: none; white-space: nowrap;
+}
+.hm-strip-item b { color: #fff; font-weight: 600; }
+.hm-strip-item .hm-live-dot { margin-right: 0; }
+a.hm-strip-item:hover { border-color: rgba(249,115,22,0.55); }
+.hm-strip-label { display: inline-flex; align-items: center; gap: 7px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #9a9aab; }
+.hm-strip-live { border-color: rgba(74,222,128,0.4); }
+.hm-strip-live .hm-strip-label { color: #4ade80; }
+.hm-strip .hm-ev-icon { flex: 0 0 24px; height: 24px; border-radius: 7px; }
+.hm-strip .hm-ev-icon svg { width: 14px; height: 14px; }
+.hm-strip-when { color: #9a9aab; }
+@media (max-width: 560px) {
+    .hm-strip-item { white-space: normal; border-radius: 14px; }
+}
