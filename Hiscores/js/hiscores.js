@@ -75,9 +75,9 @@
 
     const RATES = [
         { key: 'all',        label: 'All' },
-        { key: 'standard',   label: 'Standard 25x' },
-        { key: 'adventurer', label: 'Adventurer 10x' },
-        { key: 'challenger', label: 'Challenger 3x' },
+        { key: 'standard',   label: 'Standard 25x', icon: '/shared/sprites/xp-rates/standard.png', crest: true },
+        { key: 'adventurer', label: 'Adventurer 10x', icon: '/shared/sprites/xp-rates/adventurer.png', crest: true },
+        { key: 'challenger', label: 'Challenger 3x', icon: '/shared/sprites/xp-rates/challenger.png', crest: true },
     ];
 
     // How many members a group has, on the group board
@@ -335,7 +335,7 @@
     // kind is the data attribute the option carries: rate, donator or size
     function dropdownHtml(kind, label, options, current) {
         const picked = options.find(o => o.key === current) || options[0];
-        const face = o => `${o.icon ? iconImg(o.icon, '', 'chip-icon') : ''}<span class="filter-dd-text">${o.label}</span>`;
+        const face = o => `${o.icon ? iconImg(o.icon, '', o.crest ? 'chip-icon chip-crest' : 'chip-icon') : ''}<span class="filter-dd-text">${o.label}</span>`;
         return `<div class="filter-dd${picked.key !== 'all' ? ' filtered' : ''}">` +
                 `<button type="button" class="filter-dd-btn" aria-haspopup="listbox" aria-expanded="false">` +
                     `<span class="filter-label" id="dd-label-${kind}">${FILTER_ICONS[kind] ? iconImg(FILTER_ICONS[kind], '', 'chip-icon') : ''}${label}</span>` +
@@ -639,9 +639,8 @@
                 <td>
                     <div class="player-cell">
                         <a href="${ADVENTURERS_BASE}/${encodeURIComponent(p.username)}" class="player-link">
-                            <span class="player-name">${escapeHtml(p.username)}</span>
+                            ${renderBadges(p)}<span class="player-name">${escapeHtml(p.username)}</span>
                         </a>
-                        <span class="player-badges">${renderBadges(p)}</span>
                         ${renderTags(p)}
                     </div>
                 </td>
@@ -663,8 +662,7 @@
                 <td class="rank-cell">${renderRank(g.rank)}</td>
                 <td>
                     <div class="player-cell">
-                        <span class="player-name">${escapeHtml(g.name)}</span>
-                        <span class="player-badges">${renderBadges({ gameMode: 'GROUP_IRONMAN' })}</span>
+                        ${renderBadges({ gameMode: 'GROUP_IRONMAN' })}<span class="player-name">${escapeHtml(g.name)}</span>
                         ${renderTags(g)}
                     </div>
                     <div class="group-members">${g.members.map(m =>
@@ -810,6 +808,7 @@
         return '';
     }
 
+    // The icons in front of a name, in the game's order: staff rank, game mode, donator rank
     function renderBadges(player) {
         let html = '';
 
@@ -819,19 +818,19 @@
             if (src) html += `<img src="${src}" alt="${player.staffRole}" class="badge-icon" title="${player.staffRole}">`;
         }
 
-        // Donator badge (image)
-        if (player.donatorRank) {
-            const src = DONATOR_BADGES[player.donatorRank.toUpperCase()];
-            if (src) html += `<img src="${src}" alt="${player.donatorRank}" class="badge-icon" title="${player.donatorRank}">`;
-        }
-
         // Game mode badge (image)
         if (player.gameMode) {
             const mode = GAMEMODE_BADGES[player.gameMode.toUpperCase()];
             if (mode) html += `<img src="${mode.src}" alt="${mode.name}" class="badge-icon" title="${mode.name}">`;
         }
 
-        return html;
+        // Donator badge (image)
+        if (player.donatorRank) {
+            const src = DONATOR_BADGES[player.donatorRank.toUpperCase()];
+            if (src) html += `<img src="${src}" alt="${player.donatorRank}" class="badge-icon" title="${player.donatorRank}">`;
+        }
+
+        return html ? `<span class="player-badges">${html}</span>` : '';
     }
 
     // Small text tags: a slower XP rate, a fallen Hardcore, a Perma Ironman's deaths

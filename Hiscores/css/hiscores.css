@@ -446,6 +446,11 @@ body {
     font-weight: 500;
     color: var(--text);
 }
+.player-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
 .player-badges {
     display: flex;
     gap: 4px;
@@ -845,6 +850,12 @@ body {
     object-fit: contain;
     image-rendering: pixelated;
     flex-shrink: 0;
+}
+/* The XP rate crests are drawn larger than the other icons, so they are scaled smoothly */
+.chip-crest {
+    width: 16px;
+    height: 18px;
+    image-rendering: auto;
 }
 
 /* === Player Link (clickable name in table) === */
