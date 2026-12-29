@@ -220,18 +220,27 @@ body {
     gap: 8px;
     margin-bottom: 16px;
 }
+/* The name of the filter sits inside its button, left of the picked value */
 .filter-label {
-    font-size: 0.75rem;
+    align-self: stretch;
+    display: inline-flex;
+    align-items: center;
+    padding-right: 10px;
+    border-right: 1px solid var(--border-hover);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
     color: var(--text-dim);
-    font-weight: 500;
 }
+.filter-dd.filtered .filter-label { border-right-color: rgba(249, 115, 22, 0.35); }
 .filter-dd { position: relative; }
 .filter-dd-btn {
     display: inline-flex;
     align-items: center;
-    justify-content: space-between;
     gap: 10px;
-    min-width: 150px;
+    min-width: 170px;
     height: 34px;
     padding: 0 10px 0 12px;
     border: 1px solid var(--border-hover);
@@ -273,6 +282,7 @@ body {
 }
 .filter-dd-chevron {
     flex-shrink: 0;
+    margin-left: auto;
     color: var(--text-dim);
     transition: transform 0.18s ease, color 0.15s;
 }
@@ -1102,7 +1112,7 @@ body {
     .mode-tab { flex: none; font-size: 0.75rem; padding: 6px 10px; }
     .filter-bar { gap: 0 12px; }
     .filter-row { margin-bottom: 10px; }
-    .filter-dd-btn { min-width: 132px; }
+    .filter-dd-btn { min-width: 150px; }
     .hiscores-table thead th { font-size: 0.65rem; padding: 8px 10px; }
     .hiscores-table tbody td { font-size: 0.78rem; padding: 8px 10px; }
     .hiscores-table tbody td:first-child { padding-left: 12px; }

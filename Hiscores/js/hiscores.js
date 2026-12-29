@@ -329,9 +329,9 @@
     function dropdownHtml(kind, label, options, current) {
         const picked = options.find(o => o.key === current) || options[0];
         const face = o => `${o.icon ? iconImg(o.icon, '', 'chip-icon') : ''}<span class="filter-dd-text">${o.label}</span>`;
-        return `<span class="filter-label" id="dd-label-${kind}">${label}</span>` +
-            `<div class="filter-dd${picked.key !== 'all' ? ' filtered' : ''}">` +
-                `<button type="button" class="filter-dd-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="dd-label-${kind}">` +
+        return `<div class="filter-dd${picked.key !== 'all' ? ' filtered' : ''}">` +
+                `<button type="button" class="filter-dd-btn" aria-haspopup="listbox" aria-expanded="false">` +
+                    `<span class="filter-label" id="dd-label-${kind}">${label}</span>` +
                     `<span class="filter-dd-value">${face(picked)}</span>${CHEVRON}` +
                 `</button>` +
                 `<div class="filter-dd-menu" role="listbox" aria-labelledby="dd-label-${kind}">` +
