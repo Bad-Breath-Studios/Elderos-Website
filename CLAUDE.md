@@ -235,6 +235,9 @@ Common assets duplicated across pages (each page is self-contained):
 - **Rank icons are the game's chat icons**: copies of `Elderos-Server/.data/mod-icons/<index>_<name>.png` (13x13), in
   `shared/sprites/` and again in `Staff/assets/`. When the game's icons change, copy them over both and raise the
   `?v=` after `.png` in every script that names them (browsers keep a PNG for a week), then those scripts' own `?v=`.
+  Owner, Co-owner, Onyx, Zenyte, Eternal and Ascendant move as in the game: beside their PNG is a GIF of the same name
+  (copies of `Elderos-Interface-Generation/assets/sprites/gif/chat_<name>.gif`), and every script shows the GIF for
+  those six. A new moving rank needs its GIF in both folders and its name in those scripts.
 - `assets/staff-ranks/*.png` — Staff role icons
 - `assets/donator-ranks/*.png` — Donator tier icons (10 tiers)
 - `assets/game-ranks/*.png` — Game mode icons (Normal, Ironman, Hardcore, Ultimate, Group, Perma)

@@ -123,10 +123,10 @@
         { key: 'ruby',        label: 'Ruby',       icon: '/shared/sprites/donator-ranks/RUBY.png?v=2' },
         { key: 'diamond',     label: 'Diamond',    icon: '/shared/sprites/donator-ranks/DIAMOND.png?v=2' },
         { key: 'dragonstone', label: 'Dragonstone',   icon: '/shared/sprites/donator-ranks/DRAGONSTONE.png?v=2' },
-        { key: 'onyx',        label: 'Onyx',       icon: '/shared/sprites/donator-ranks/ONYX.png?v=2' },
-        { key: 'zenyte',      label: 'Zenyte',     icon: '/shared/sprites/donator-ranks/ZENYTE.png?v=2' },
-        { key: 'eternal',     label: 'Eternal',    icon: '/shared/sprites/donator-ranks/ETERNAL.png?v=2' },
-        { key: 'ascendant',   label: 'Ascendant',  icon: '/shared/sprites/donator-ranks/ASCENDANT.png?v=2' },
+        { key: 'onyx',        label: 'Onyx',       icon: '/shared/sprites/donator-ranks/ONYX.gif' },
+        { key: 'zenyte',      label: 'Zenyte',     icon: '/shared/sprites/donator-ranks/ZENYTE.gif' },
+        { key: 'eternal',     label: 'Eternal',    icon: '/shared/sprites/donator-ranks/ETERNAL.gif' },
+        { key: 'ascendant',   label: 'Ascendant',  icon: '/shared/sprites/donator-ranks/ASCENDANT.gif' },
     ];
 
     const ROMAN = ['—', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
@@ -163,8 +163,8 @@
 
     // Badge image maps
     const STAFF_BADGES = {
-        OWNER:          '/shared/sprites/staff-ranks/OWNER.png?v=2',
-        CO_OWNER:       '/shared/sprites/staff-ranks/CO_OWNER.png?v=2',
+        OWNER:          '/shared/sprites/staff-ranks/OWNER.gif',
+        CO_OWNER:       '/shared/sprites/staff-ranks/CO_OWNER.gif',
         DEVELOPER:      '/shared/sprites/staff-ranks/DEVELOPER.png?v=2',
         MANAGER:        '/shared/sprites/staff-ranks/MANAGER.png?v=2',
         ADMINISTRATOR:  '/shared/sprites/staff-ranks/ADMIN.png?v=2',
@@ -180,10 +180,10 @@
         RUBY:        '/shared/sprites/donator-ranks/RUBY.png?v=2',
         DIAMOND:     '/shared/sprites/donator-ranks/DIAMOND.png?v=2',
         DRAGONSTONE: '/shared/sprites/donator-ranks/DRAGONSTONE.png?v=2',
-        ONYX:        '/shared/sprites/donator-ranks/ONYX.png?v=2',
-        ZENYTE:      '/shared/sprites/donator-ranks/ZENYTE.png?v=2',
-        ETERNAL:     '/shared/sprites/donator-ranks/ETERNAL.png?v=2',
-        ASCENDANT:   '/shared/sprites/donator-ranks/ASCENDANT.png?v=2',
+        ONYX:        '/shared/sprites/donator-ranks/ONYX.gif',
+        ZENYTE:      '/shared/sprites/donator-ranks/ZENYTE.gif',
+        ETERNAL:     '/shared/sprites/donator-ranks/ETERNAL.gif',
+        ASCENDANT:   '/shared/sprites/donator-ranks/ASCENDANT.gif',
     };
 
     const GAMEMODE_BADGES = {
@@ -393,7 +393,7 @@
     // The picture in front of each filter's name
     const FILTER_ICONS = {
         rate:    '/shared/sprites/skills/overall.png',
-        donator: '/shared/sprites/donator-ranks/ETERNAL.png?v=2',
+        donator: '/shared/sprites/donator-ranks/ETERNAL.gif',
         size:    '/shared/sprites/game-ranks/GROUP_IRONMAN.png?v=2',
     };
 

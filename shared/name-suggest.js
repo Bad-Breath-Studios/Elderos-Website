@@ -24,9 +24,9 @@ const NameSuggest = (() => {
         const key = (value) => String(value || '').toUpperCase();
         const staff = key(player.staffRole), mode = key(player.gameMode), donator = key(player.donatorRank);
         const list = [];
-        if (STAFF_RANKS.includes(staff)) list.push(`/shared/sprites/staff-ranks/${STAFF[staff] || staff}.png?v=2`);
+        if (STAFF_RANKS.includes(staff)) list.push(`/shared/sprites/staff-ranks/${STAFF[staff] || staff}.${['OWNER', 'CO_OWNER'].includes(staff) ? 'gif' : 'png'}?v=2`);
         if (MODES.includes(mode)) list.push(`/shared/sprites/game-ranks/${mode}.png?v=2`);
-        if (DONATORS.includes(donator)) list.push(`/shared/sprites/donator-ranks/${donator}.png?v=2`);
+        if (DONATORS.includes(donator)) list.push(`/shared/sprites/donator-ranks/${donator}.${['ONYX', 'ZENYTE', 'ETERNAL', 'ASCENDANT'].includes(String(donator).toUpperCase()) ? 'gif' : 'png'}?v=2`);
         return list;
     }
 

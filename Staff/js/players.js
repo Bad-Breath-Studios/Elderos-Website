@@ -501,7 +501,7 @@ const Players = {
 
                 // Donator rank icon (if not NONE)
                 if (donatorRank !== 'NONE') {
-                    rankIconsHtml += `<img src="assets/donator-ranks/${donatorRank}.png?v=2" alt="${donatorRank}" class="rank-icon donator-rank" title="${Utils.capitalize(donatorRank)} Donator">`;
+                    rankIconsHtml += `<img src="assets/donator-ranks/${donatorRank}.${['ONYX', 'ZENYTE', 'ETERNAL', 'ASCENDANT'].includes(String(donatorRank).toUpperCase()) ? 'gif' : 'png'}?v=2" alt="${donatorRank}" class="rank-icon donator-rank" title="${Utils.capitalize(donatorRank)} Donator">`;
                 }
 
                 // Display text - prioritize staff rank, fall back to donator rank
@@ -859,8 +859,8 @@ const Players = {
      */
     getStaffRankIcon(staffRole) {
         const iconMap = {
-            'OWNER': 'OWNER.png',
-            'CO_OWNER': 'CO_OWNER.png',
+            'OWNER': 'OWNER.gif',
+            'CO_OWNER': 'CO_OWNER.gif',
             'DEVELOPER': 'DEVELOPER.png',
             'MANAGER': 'MANAGER.png',
             'ADMINISTRATOR': 'ADMIN.png',

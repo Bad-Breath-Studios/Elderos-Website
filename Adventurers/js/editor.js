@@ -222,7 +222,7 @@ const ProfileEditor = (() => {
         const known = /^[A-Z]+$/.test(rank);
         return `
             <a class="ed-lock ${known ? `rank-${rank.toLowerCase()}` : ''}" href="${STORE_URL}" target="_blank" rel="noopener noreferrer">
-                ${known ? `<img src="/shared/sprites/donator-ranks/${rank}.png?v=2" alt="">` : ''}
+                ${known ? `<img src="/shared/sprites/donator-ranks/${rank}.${['ONYX', 'ZENYTE', 'ETERNAL', 'ASCENDANT'].includes(String(rank).toUpperCase()) ? 'gif' : 'png'}?v=2" alt="">` : ''}
                 <span><span class="ed-sr">${escapeHtml(what)}: </span>Unlocks at <strong>${escapeHtml(rankName(rank))}</strong></span>
             </a>`;
     }

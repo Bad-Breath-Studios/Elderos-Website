@@ -19,7 +19,7 @@ test('icons come in the game order and only for known ranks', () => {
   assert.deepEqual(S.icons({ staffRole: 'ADMINISTRATOR', gameMode: 'IRONMAN', donatorRank: 'onyx' }), [
     '/shared/sprites/staff-ranks/ADMIN.png?v=2',
     '/shared/sprites/game-ranks/IRONMAN.png?v=2',
-    '/shared/sprites/donator-ranks/ONYX.png?v=2',
+    '/shared/sprites/donator-ranks/ONYX.gif?v=2',
   ]);
   assert.deepEqual(S.icons({ staffRole: '../x', gameMode: 'NORMAL', donatorRank: 'NONE' }), []);
 });

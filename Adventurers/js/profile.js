@@ -58,8 +58,8 @@
     };
 
     const STAFF_ICONS = {
-        OWNER: '/shared/sprites/staff-ranks/OWNER.png?v=2',
-        CO_OWNER: '/shared/sprites/staff-ranks/CO_OWNER.png?v=2',
+        OWNER: '/shared/sprites/staff-ranks/OWNER.gif',
+        CO_OWNER: '/shared/sprites/staff-ranks/CO_OWNER.gif',
         DEVELOPER: '/shared/sprites/staff-ranks/DEVELOPER.png?v=2',
         MANAGER: '/shared/sprites/staff-ranks/MANAGER.png?v=2',
         ADMINISTRATOR: '/shared/sprites/staff-ranks/ADMIN.png?v=2',
@@ -75,10 +75,10 @@
         RUBY: '/shared/sprites/donator-ranks/RUBY.png?v=2',
         DIAMOND: '/shared/sprites/donator-ranks/DIAMOND.png?v=2',
         DRAGONSTONE: '/shared/sprites/donator-ranks/DRAGONSTONE.png?v=2',
-        ONYX: '/shared/sprites/donator-ranks/ONYX.png?v=2',
-        ZENYTE: '/shared/sprites/donator-ranks/ZENYTE.png?v=2',
-        ETERNAL: '/shared/sprites/donator-ranks/ETERNAL.png?v=2',
-        ASCENDANT: '/shared/sprites/donator-ranks/ASCENDANT.png?v=2',
+        ONYX: '/shared/sprites/donator-ranks/ONYX.gif',
+        ZENYTE: '/shared/sprites/donator-ranks/ZENYTE.gif',
+        ETERNAL: '/shared/sprites/donator-ranks/ETERNAL.gif',
+        ASCENDANT: '/shared/sprites/donator-ranks/ASCENDANT.gif',
     };
 
     const GAMEMODE_ICONS = {

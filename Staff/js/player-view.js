@@ -423,7 +423,7 @@ const PlayerView = {
                     iconHtml = `<img src="assets/staff-ranks/${iconFile}?v=2" alt="${label}" class="player-view-badge-icon">`;
                 }
             } else if (badge.type === 'donator_rank' && badge.value !== 'NONE') {
-                iconHtml = `<img src="assets/donator-ranks/${badge.value}.png?v=2" alt="${label}" class="player-view-badge-icon">`;
+                iconHtml = `<img src="assets/donator-ranks/${badge.value}.${['ONYX', 'ZENYTE', 'ETERNAL', 'ASCENDANT'].includes(String(badge.value).toUpperCase()) ? 'gif' : 'png'}?v=2" alt="${label}" class="player-view-badge-icon">`;
             }
 
             return `<span class="player-view-badge player-view-badge-${badgeClass}">${iconHtml}${label}</span>`;
@@ -435,8 +435,8 @@ const PlayerView = {
      */
     getStaffRankIcon(staffRole) {
         const iconMap = {
-            'OWNER': 'OWNER.png',
-            'CO_OWNER': 'CO_OWNER.png',
+            'OWNER': 'OWNER.gif',
+            'CO_OWNER': 'CO_OWNER.gif',
             'DEVELOPER': 'DEVELOPER.png',
             'MANAGER': 'MANAGER.png',
             'ADMINISTRATOR': 'ADMIN.png',

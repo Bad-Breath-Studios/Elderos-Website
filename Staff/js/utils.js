@@ -287,8 +287,8 @@ const Utils = {
      * Staff rank icon mapping
      */
     STAFF_RANK_ICONS: {
-        'OWNER': 'OWNER.png',
-        'CO_OWNER': 'CO_OWNER.png',
+        'OWNER': 'OWNER.gif',
+        'CO_OWNER': 'CO_OWNER.gif',
         'DEVELOPER': 'DEVELOPER.png',
         'MANAGER': 'MANAGER.png',
         'ADMINISTRATOR': 'ADMIN.png',
@@ -367,7 +367,7 @@ const Utils = {
 
         let iconHtml = '';
         if (showIcon) {
-            iconHtml = `<img src="assets/donator-ranks/${rankUpper}.png?v=2" alt="${label}" class="rank-badge-icon">`;
+            iconHtml = `<img src="assets/donator-ranks/${rankUpper}.${['ONYX', 'ZENYTE', 'ETERNAL', 'ASCENDANT'].includes(String(rankUpper).toUpperCase()) ? 'gif' : 'png'}?v=2" alt="${label}" class="rank-badge-icon">`;
         }
 
         return `<span class="rank-badge rank-badge-${badgeClass}">${iconHtml}${label}</span>`;

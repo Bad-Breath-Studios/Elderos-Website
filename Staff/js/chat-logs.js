@@ -662,7 +662,7 @@ const ChatLogs = {
 
     // Staff rank icon filename map (matches Utils.STAFF_RANK_ICONS)
     STAFF_RANK_ICONS: {
-        'OWNER': 'OWNER.png', 'CO_OWNER': 'CO_OWNER.png', 'DEVELOPER': 'DEVELOPER.png', 'MANAGER': 'MANAGER.png',
+        'OWNER': 'OWNER.gif', 'CO_OWNER': 'CO_OWNER.gif', 'DEVELOPER': 'DEVELOPER.png', 'MANAGER': 'MANAGER.png',
         'ADMINISTRATOR': 'ADMIN.png', 'HEAD_MODERATOR': 'HEAD_MOD.png', 'MODERATOR': 'MOD.png',
         'SUPPORT': 'SUPPORT.png', 'YOUTUBER': 'YOUTUBER.png'
     },
@@ -681,7 +681,7 @@ const ChatLogs = {
         }
         // Donator rank icon
         if (roleInfo.donatorRank) {
-            html += `<img src="assets/donator-ranks/${roleInfo.donatorRank}.png?v=2" alt="${roleInfo.donatorRank}" class="conv-rank-icon" title="${roleInfo.donatorRank}">`;
+            html += `<img src="assets/donator-ranks/${roleInfo.donatorRank}.${['ONYX', 'ZENYTE', 'ETERNAL', 'ASCENDANT'].includes(String(roleInfo.donatorRank).toUpperCase()) ? 'gif' : 'png'}?v=2" alt="${roleInfo.donatorRank}" class="conv-rank-icon" title="${roleInfo.donatorRank}">`;
         }
         return html;
     },
