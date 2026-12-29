@@ -62,13 +62,17 @@ test('bossIcon maps Hub keys to the sprite files', () => {
   assert.equal(M.bossIcon('kreearra'), '/shared/sprites/bosses/kree_arra.png');
   assert.equal(M.bossIcon('kril_tsutsaroth'), '/shared/sprites/bosses/kril_tsutsaroth.png');
   assert.equal(M.bossIcon('tztokjad'), '/shared/sprites/bosses/jad.png');
-  for (const bad of ['yama', 'constructor', '../x', '', null]) assert.equal(M.bossIcon(bad), null);
+  assert.equal(M.bossIcon('yama'), '/shared/sprites/bosses/yama.png');
+  for (const bad of ['araxxor', 'constructor', '../x', '', null]) assert.equal(M.bossIcon(bad), null);
 });
 
 test('bossIcon covers every sprite file, and every path exists', () => {
   const keys = ['callisto', 'cerberus', 'chaos_elemental', 'commander_zilyana', 'corporeal_beast',
     'general_graardor', 'giant_mole', 'tztokjad', 'kalphite_queen', 'king_black_dragon', 'kraken', 'kreearra',
-    'kril_tsutsaroth', 'nex', 'nightmare', 'scorpia', 'vorkath', 'zulrah'];
+    'kril_tsutsaroth', 'nex', 'nightmare', 'scorpia', 'vorkath', 'zulrah',
+    'the_hueycoatl', 'venenatis', 'vetion', 'chaos_fanatic', 'crazy_archaeologist', 'dagannoth_rex', 'dagannoth_prime',
+    'dagannoth_supreme', 'phantom_muspah', 'duke_sucellus', 'the_leviathan', 'vardorvis', 'the_whisperer', 'yama',
+    'doom_of_mokhaiotl'];
   const paths = keys.map(M.bossIcon);
   for (const p of paths) assert.ok(existsSync(root + p.slice(1)), p);
   assert.equal(new Set(paths).size, readdirSync(root + 'shared/sprites/bosses').length);
