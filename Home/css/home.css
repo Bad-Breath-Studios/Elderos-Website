@@ -476,12 +476,20 @@ a.hm-row:hover { background: rgba(255,255,255,0.03); }
 /* ── The story ──────────────────────────────────────────────── */
 .hm-lore { position: relative; z-index: 2; min-height: 500px; display: flex; align-items: center; overflow: hidden; }
 .hm-lore-art { position: absolute; inset: 0; background: url('../assets/sliders/story.webp?v=1') right center / cover no-repeat; }
+/* The picture melts into the page: it fades to nothing at its top, bottom and left, so no edge shows
+   against whatever the page background is doing behind it. */
+.hm-lore-art, .hm-lore-shade {
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 30%, #000 70%, transparent 100%), linear-gradient(90deg, transparent 0%, #000 38%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(180deg, transparent 0%, #000 30%, #000 70%, transparent 100%), linear-gradient(90deg, transparent 0%, #000 38%);
+    mask-composite: intersect;
+}
 .hm-lore-shade {
     position: absolute; inset: 0;
-    background:
-        linear-gradient(90deg, var(--bg-page) 0%, rgba(6,6,10,0.5) 34%, rgba(6,6,10,0) 56%),
-        linear-gradient(0deg, var(--bg-page), rgba(6,6,10,0) 14%, rgba(6,6,10,0) 86%, var(--bg-page));
+    background: linear-gradient(90deg, rgba(6,6,10,0.55) 0%, rgba(6,6,10,0.45) 34%, rgba(6,6,10,0) 56%);
 }
+.hm-lore { margin-bottom: 64px; }      /* room under the picture, so the next divider line does not cut its fade */
+.hm-lore + .section-divider { display: none; }
 .hm-lore-inner { padding-top: 72px; padding-bottom: 72px; }
 .hm-lore blockquote { max-width: 580px; margin: 12px 0 0; font-family: 'Cinzel', serif; font-weight: 600; font-size: clamp(1.35rem, 2.8vw, 1.85rem); line-height: 1.35; }
 .hm-lore blockquote em { font-style: normal; color: var(--gold); }
@@ -513,7 +521,11 @@ a.hm-row:hover { background: rgba(255,255,255,0.03); }
     .hm-dev { padding: 20px; gap: 16px; }
     .hm-dev-text { flex-basis: 100%; }
     .hm-dev .btn-primary { width: 100%; justify-content: center; }
-    .hm-lore-shade { background: linear-gradient(0deg, var(--bg-page), rgba(6,6,10,0.72) 24%, rgba(6,6,10,0.72) 76%, var(--bg-page)); }
+    .hm-lore-shade { background: rgba(6,6,10,0.72); }
+    .hm-lore-art, .hm-lore-shade {      /* text covers the whole strip here: fade top and bottom only */
+        -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+        mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+    }
 }
 @media (max-width: 480px) {
     .hm-hero-actions { flex-direction: column; }
