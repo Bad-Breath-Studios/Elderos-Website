@@ -50,15 +50,12 @@ body {
 }
 .hero h1 {
     font-family: 'Cinzel', serif;
-    font-weight: 800;
-    font-size: 2.8rem;
-    letter-spacing: 0.08em;
-    background: linear-gradient(135deg, #d4851a, #f5c842, #d4851a);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    font-weight: 700;
+    font-size: 2.2rem;
+    letter-spacing: 0.05em;
     margin-bottom: 8px;
 }
+.hero h1 .accent { color: var(--accent); }
 .hero .sub {
     font-size: 1rem;
     color: var(--text-dim);

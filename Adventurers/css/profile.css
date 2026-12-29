@@ -588,14 +588,11 @@ body .pf-tabs .world-tab.active.casino { border-color: rgba(212,54,74,0.35); col
 .search-hero { text-align: center; padding: 48px 0 56px; }
 
 .search-title {
-    font-family: 'Cinzel', serif; font-size: 32px; font-weight: 800;
-    letter-spacing: 3px; margin-bottom: 8px;
+    font-family: 'Cinzel', serif; font-size: 2.2rem; font-weight: 700;
+    letter-spacing: 0.05em; margin-bottom: 8px;
 }
 .search-title-white { color: var(--text-bright, #eeeef0); }
-.search-title-accent {
-    background: linear-gradient(180deg, #f0c850 10%, #d4851a 95%);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-}
+.search-title-accent { color: var(--accent); }
 .search-sub { font-size: 14px; color: rgba(255,255,255,0.42); margin-bottom: 28px; }
 
 .search-bar {

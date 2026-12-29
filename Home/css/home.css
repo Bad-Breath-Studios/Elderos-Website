@@ -385,7 +385,7 @@ body {
     max-width: 780px; margin: 22px 0 16px; font-family: 'Cinzel', serif; font-weight: 900; font-size: clamp(2.5rem, 6.4vw, 4.9rem);
     line-height: 1.04; letter-spacing: 0.02em; text-shadow: 0 4px 30px rgba(0,0,0,0.75);
 }
-.hm-hero-title span { background: linear-gradient(135deg, var(--accent) 0%, var(--gold) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.hm-hero-title span { color: var(--accent); }
 .hm-hero-sub { max-width: 560px; font-size: clamp(1rem, 1.6vw, 1.18rem); line-height: 1.65; color: #dcdce5; text-shadow: 0 2px 12px rgba(0,0,0,0.85); }
 .hm-hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
 .hm-glass { background: rgba(10,10,16,0.6); border-color: rgba(255,255,255,0.2); backdrop-filter: blur(6px); }

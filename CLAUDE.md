@@ -23,6 +23,7 @@ All pages are **vanilla HTML/CSS/JS** — no build step, no frameworks. Apache s
 
 - **Fonts:** Cinzel (headings), DM Sans (body on Home/Play), Outfit (body on Hiscores, Store, Account), JetBrains Mono (monospace data)
 - **CSS Variables:** All pages share the same color palette via `:root` variables (`--bg-deep`, `--accent`, `--text`, etc.)
+- **Titles:** a page title is white Cinzel with its accent word in flat `var(--accent)` orange ("Elderos <span class="accent">Hiscores</span>"; hero titles 2.2rem, weight 700, 0.05em spacing). Never gold and never a gradient: `--gold` is for coins, prices and first place.
 - **Icons:** OSRS sprite images (pixelated rendering) in `assets/` subfolders
 
 ## Shared Navigation

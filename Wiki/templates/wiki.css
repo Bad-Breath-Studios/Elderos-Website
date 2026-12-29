@@ -6,7 +6,8 @@ body { font-family: 'Outfit', sans-serif; }
 
 /* --- Bar: home link + search --- */
 .wiki-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
-.wiki-home { font-family: 'Cinzel', serif; font-weight: 700; letter-spacing: 0.06em; color: var(--gold); text-decoration: none; }
+.wiki-home { font-family: 'Cinzel', serif; font-weight: 700; letter-spacing: 0.06em; color: var(--text); text-decoration: none; }
+.wiki-home .accent { color: var(--accent); }
 .wiki-search { position: relative; width: min(360px, 100%); }
 #wiki-search {
     width: 100%; padding: 9px 12px; font: inherit; color: var(--text);
@@ -68,7 +69,7 @@ body { font-family: 'Outfit', sans-serif; }
     background: var(--bg-surface); border: 1px solid var(--border-hover); border-radius: var(--radius-sm);
     font-size: 0.9rem; overflow: hidden;
 }
-.infobox-title { font-family: 'Cinzel', serif; font-weight: 600; text-align: center; color: var(--gold); background: var(--bg-elevated); padding: 9px 10px; }
+.infobox-title { font-family: 'Cinzel', serif; font-weight: 600; text-align: center; color: var(--accent); background: var(--bg-elevated); padding: 9px 10px; }
 .infobox-image { padding: 14px; text-align: center; border-bottom: 1px solid var(--border-hover); }
 /* The width and height in the page keep the place free while a picture loads; a tall one is fitted into it. */
 .infobox-image img { display: block; margin: 0 auto; max-width: 100%; height: auto; max-height: 320px; object-fit: contain; }
@@ -88,7 +89,7 @@ body { font-family: 'Outfit', sans-serif; }
 .versions { float: right; clear: right; width: 300px; margin: 0 0 18px 24px; }
 .versions .infobox { float: none; width: 100%; margin: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
 .version-name {
-    padding: 6px 10px; text-align: center; font-weight: 600; color: var(--gold); background: var(--bg-elevated);
+    padding: 6px 10px; text-align: center; font-weight: 600; color: var(--accent); background: var(--bg-elevated);
     border: 1px solid var(--border-hover); border-bottom: 2px solid var(--accent);
     border-radius: var(--radius-sm) var(--radius-sm) 0 0;
 }
@@ -99,7 +100,7 @@ body { font-family: 'Outfit', sans-serif; }
     border-radius: var(--radius-sm) var(--radius-sm) 0 0;
 }
 .version-tab:hover { color: var(--text); }
-.version-tab[aria-selected="true"] { color: var(--gold); background: var(--bg-elevated); border-bottom-color: var(--accent); }
+.version-tab[aria-selected="true"] { color: var(--accent); background: var(--bg-elevated); border-bottom-color: var(--accent); }
 .version-tab:focus-visible, .infobox-stats summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
 /* The script adds .versions-on. Without it every version shows, one under the other, each under its name. */
@@ -141,7 +142,7 @@ td.rarity { white-space: nowrap; }
 .rarity-very-rare { background: rgba(239, 68, 68, 0.16);  color: #fca5a5; }
 .rarity-unknown { color: var(--text-dim); }
 
-.wiki-content h3.drop-version { color: var(--gold); margin-top: 24px; }
+.wiki-content h3.drop-version { color: var(--accent); margin-top: 24px; }
 .drop-heading { font-size: 0.85rem; font-weight: 600; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; margin: 14px 0 6px; }
 .drop-none, .drop-code, .drop-more, .drop-clues { color: var(--text-dim); font-style: italic; }
 
@@ -197,7 +198,7 @@ td.rarity { white-space: nowrap; }
 
 /* --- Navigation box (bottom of the page) --- */
 .navbox { clear: both; margin-top: 30px; border: 1px solid var(--border-hover); border-radius: var(--radius-sm); overflow: hidden; font-size: 0.9rem; }
-.navbox-title { font-family: 'Cinzel', serif; font-weight: 600; text-align: center; color: var(--gold); background: var(--bg-elevated); padding: 7px 10px; }
+.navbox-title { font-family: 'Cinzel', serif; font-weight: 600; text-align: center; color: var(--accent); background: var(--bg-elevated); padding: 7px 10px; }
 .navbox-links { padding: 9px 14px; text-align: center; background: var(--bg-surface); }
 
 /* --- Home page lists --- */
@@ -207,7 +208,7 @@ td.rarity { white-space: nowrap; }
 
 /* "All pages" under home.md, and its categories. */
 .wiki-content h2.home-all { clear: both; }
-.wiki-content h3.home-category { color: var(--gold); }
+.wiki-content h3.home-category { color: var(--accent); }
 
 /* --- Cards: a grid of links (:::cards) --- */
 .wiki-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr)); gap: 12px; margin: 0 0 18px; }

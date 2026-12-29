@@ -18,7 +18,7 @@ body {
 }
 .store-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
 .store-title { font-family: 'Cinzel', serif; font-size: 2rem; font-weight: 700; color: var(--text); margin: 0; }
-.store-title span { color: var(--gold); }
+.store-title span { color: var(--accent); }
 .store-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
 .cart-anchor { position: relative; }
 .store-state { text-align: center; color: var(--text-dim); padding: 60px 0; }
