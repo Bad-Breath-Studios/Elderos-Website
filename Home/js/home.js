@@ -234,6 +234,23 @@
         return true;
     }
 
+    // One drawing per event type (the Hub's EventType); an unknown type gets the star
+    const EVENT_ICONS = {
+        XP_BOOST: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+        DROP_RATE: '<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3 7 9l5 12 5-12-2-6"/>',
+        BOSS_MASS: '<path d="M12 3a8 8 0 0 0-8 8c0 2.6 1.2 4.6 3 6v3h10v-3c1.8-1.4 3-3.4 3-6a8 8 0 0 0-8-8z"/><path d="M10 20v-2M14 20v-2"/><circle cx="9" cy="11.5" r="1.4" fill="currentColor"/><circle cx="15" cy="11.5" r="1.4" fill="currentColor"/>',
+        PVP_TOURNAMENT: '<path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4"/><path d="M9.5 17.5 21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4"/>',
+        SKILL_COMP: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/>',
+        DOUBLE_VOTE: '<path d="m9 11 3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>',
+        COMMUNITY_GOAL: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
+        CUSTOM: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+    };
+
+    function eventIcon(type) {
+        const key = Object.hasOwn(EVENT_ICONS, type) ? type : 'CUSTOM';
+        return `<span class="hm-ev-icon hm-ev-${key.toLowerCase().replace('_', '-')}" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${EVENT_ICONS[key]}</svg></span>`;
+    }
+
     async function loadEvents() {
         const [active, upcoming] = await Promise.all([
             getJson('/api/v1/events/active').catch(() => ({})),
@@ -246,9 +263,10 @@
         ].slice(0, 5);
         if (!rows.length) return false;
         document.getElementById('hm-events-rows').innerHTML = rows.map(({ e, live, when }) => `
-            <div class="hm-row">
+            <div class="hm-row${live ? ' hm-row-live' : ''}">
+                ${eventIcon(e.eventType)}
                 <span class="hm-row-main">${escapeHtml(e.name || e.eventTypeDisplay || 'Event')}<small>${escapeHtml(e.eventTypeDisplay || '')}</small></span>
-                <span class="hm-row-val${live ? ' live' : ''}">${live ? 'Live · ' : ''}${escapeHtml(when)}</span>
+                <span class="hm-row-val${live ? ' live' : ''}">${live ? '<i class="hm-live-dot"></i>Live · ' : ''}${escapeHtml(when)}</span>
             </div>`).join('');
         document.getElementById('hm-events').hidden = false;
         return true;

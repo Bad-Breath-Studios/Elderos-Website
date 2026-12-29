@@ -461,6 +461,17 @@ a.hm-row:hover { background: rgba(255,255,255,0.03); }
 .hm-row-main small { display: block; font-size: 0.8rem; font-weight: 400; color: #a9a9b8; overflow: hidden; text-overflow: ellipsis; }
 .hm-row-val { flex-shrink: 0; font: 600 0.86rem 'JetBrains Mono', monospace; color: #c3c3cf; }
 .hm-row-val.live { color: #86efac; }
+.hm-live-dot { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; vertical-align: 1px; animation: pulse 2s ease-in-out infinite; }
+.hm-ev-icon { flex: 0 0 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 36%, transparent); }
+.hm-row-live .hm-ev-icon { box-shadow: 0 0 18px color-mix(in srgb, var(--c) 30%, transparent); }
+.hm-ev-xp-boost { --c: #fbbf24; }
+.hm-ev-drop-rate { --c: #4ade80; }
+.hm-ev-boss-mass { --c: #f87171; }
+.hm-ev-pvp-tournament { --c: #fb923c; }
+.hm-ev-skill-comp { --c: #38bdf8; }
+.hm-ev-double-vote { --c: #a78bfa; }
+.hm-ev-community-goal { --c: #2dd4bf; }
+.hm-ev-custom { --c: #c3c3cf; }
 
 /* ── The story ──────────────────────────────────────────────── */
 .hm-lore { position: relative; z-index: 2; min-height: 500px; display: flex; align-items: center; overflow: hidden; }
@@ -501,6 +512,6 @@ a.hm-row:hover { background: rgba(255,255,255,0.03); }
     .hm-hero-actions { flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .hm-hero-art, .hm-badge-dot { animation: none; }
+    .hm-hero-art, .hm-badge-dot, .hm-live-dot { animation: none; }
     .hm-hero-inner > * { animation: none; opacity: 1; }
 }
