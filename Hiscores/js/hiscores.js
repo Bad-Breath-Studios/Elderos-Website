@@ -223,6 +223,8 @@
         buildDonatorChips();
         bindEvents();
         fetchHiscores();
+        routeCompare();
+        window.addEventListener('popstate', routeCompare);
     });
 
     // === URL Sync ===
@@ -248,6 +250,10 @@
     }
 
     function updateUrl() {
+        history.replaceState(null, '', boardUrl());
+    }
+
+    function boardUrl() {
         const p = new URLSearchParams();
         if (state.skill !== 'overall') p.set('skill', state.skill);
         if (state.mode !== 'all')      p.set('mode', state.mode);
@@ -256,8 +262,7 @@
         if (isGroups() && state.size !== 'all') p.set('size', state.size);
         if (state.page > 1)            p.set('page', state.page);
         const qs = p.toString();
-        const url = window.location.pathname + (qs ? '?' + qs : '');
-        history.replaceState(null, '', url);
+        return window.location.pathname + (qs ? '?' + qs : '');
     }
 
     // === Build Sidebar ===
@@ -388,6 +393,7 @@
             }
             const item = e.target.closest('.sidebar-item');
             if (item) {
+                closeCompare();
                 state.category = item.dataset.category;
                 state.skill = item.dataset.skill;
                 state.page = 1;
@@ -517,11 +523,163 @@
             if (e.key === 'Enter') doJump();
         });
 
-        // Compare button
-        const compareBtn = $('#compare-btn');
-        if (compareBtn) compareBtn.addEventListener('click', () => {
-            showToast('Compare feature coming soon!');
+        // Compare: the form beside the board and the one in the view itself
+        $$('.compare-form').forEach(form => form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            startCompare(form.elements.a.value, form.elements.b.value);
+        }));
+        const mCompareBtn = $('#m-compare-btn');
+        if (mCompareBtn) mCompareBtn.addEventListener('click', () => {
+            showCompare('', '');
+            $('.cmp-form').elements.a.focus();
         });
+        const backBtn = $('#compare-back');
+        if (backBtn) backBtn.addEventListener('click', () => {
+            closeCompare();
+            history.pushState(null, '', boardUrl());
+        });
+    }
+
+    // === Compare two players ===
+    let compareRun = 0; // only the newest comparison may draw
+
+    // Opens or closes the comparison as the address says
+    function routeCompare() {
+        const p = new URLSearchParams(window.location.search);
+        if (!p.has('compare')) { closeCompare(); return; }
+        showCompare(CompareModel.clean(p.get('compare')), CompareModel.clean(p.get('vs')));
+    }
+
+    // From a form: checks the names, then puts the comparison in the address
+    function startCompare(first, second) {
+        const a = CompareModel.clean(first);
+        const b = CompareModel.clean(second);
+        const problem = CompareModel.problem(a, b);
+        if (problem) {
+            showToast(problem === 'same' ? 'Pick two different players.' : 'Enter two player names.');
+            return;
+        }
+        history.pushState(null, '', window.location.pathname + CompareModel.query(a, b));
+        showCompare(a, b);
+    }
+
+    function closeCompare() {
+        compareRun++;
+        $('.content-panel').classList.remove('comparing');
+    }
+
+    async function showCompare(a, b) {
+        const run = ++compareRun;
+        $('.content-panel').classList.add('comparing');
+        $$('.compare-form').forEach(form => { form.elements.a.value = a; form.elements.b.value = b; });
+        const body = $('#compare-body');
+
+        const problem = CompareModel.problem(a, b);
+        if (problem) {
+            body.innerHTML = compareMessage('Compare Players',
+                problem === 'same' ? 'Pick two different players.' : 'Enter two player names to see their skills side by side.');
+            return;
+        }
+
+        body.innerHTML = `<div class="table-wrapper"><div class="cmp-loading">${'<div class="skeleton-bone"></div>'.repeat(8)}</div></div>`;
+        try {
+            const [first, second] = await Promise.all([fetchPlayer(a), fetchPlayer(b)]);
+            if (run !== compareRun) return;
+            const missing = [[a, first], [b, second]].filter(([, player]) => !player).map(([name]) => name);
+            if (missing.length) {
+                body.innerHTML = compareMessage('Player Not Found', `There is no player called ${missing.join(' or ')}.`);
+            } else if (first.accountId === second.accountId) {
+                body.innerHTML = compareMessage('Compare Players', 'Pick two different players.');
+            } else {
+                body.innerHTML = renderCompare(first, second);
+            }
+        } catch (err) {
+            if (run !== compareRun) return;
+            console.error('Compare fetch failed:', err);
+            body.innerHTML = compareMessage('Error', 'Unable to load these players. Please try again.', true);
+            body.querySelector('.state-btn').addEventListener('click', () => showCompare(a, b));
+        }
+    }
+
+    // A player's skills with their ranks; null when there is no such player
+    async function fetchPlayer(name) {
+        const cacheKey = `player:${name.toLowerCase()}`;
+        const cached = apiCache.get(cacheKey);
+        if (cached && Date.now() - cached.ts < CACHE_TTL) return cached.data;
+        const res = await fetch(`${API_BASE}/hiscores/player/${encodeURIComponent(name)}`);
+        if (res.status !== 404 && !res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = res.status === 404 ? null : await res.json();
+        apiCache.set(cacheKey, { data, ts: Date.now() });
+        return data;
+    }
+
+    function compareMessage(title, text, retry) {
+        return `<div class="table-wrapper"><div class="state-message">
+            <div class="state-title">${escapeHtml(title)}</div>
+            <div class="state-desc">${escapeHtml(text)}</div>
+            ${retry ? '<button class="state-btn" type="button">Retry</button>' : ''}
+        </div></div>`;
+    }
+
+    function renderCompare(a, b) {
+        const { rows, ahead } = CompareModel.compare(a, b, SKILLS.map(s => s.key));
+
+        const head = (player, side, other) => {
+            const overall = CompareModel.stat(player, 'overall');
+            const wins = ahead[side];
+            return `<div class="cmp-player${wins > ahead[other] ? ' cmp-leads' : ''}">
+                <div class="player-cell">
+                    <a href="${ADVENTURERS_BASE}/${encodeURIComponent(player.username)}" class="player-link">
+                        ${renderBadges(player)}<span class="player-name">${escapeHtml(player.username)}</span>
+                    </a>
+                    ${renderTags(player)}
+                </div>
+                <div class="cmp-player-sub">${overall
+                    ? `Total level ${formatNumber(overall.level)}${overall.rank ? ` · Rank #${formatNumber(overall.rank)}` : ''}`
+                    : 'Has not played yet'}</div>
+                <div class="cmp-wins"><span class="cmp-wins-count">${wins}</span> ${wins === 1 ? 'skill' : 'skills'} ahead</div>
+            </div>`;
+        };
+
+        // One player's three cells of a row, mirrored for the right-hand player
+        const cells = (stat, won, diff, mirrored) => {
+            const cls = won ? ' cmp-win' : '';
+            const list = [
+                `<td class="cmp-rank${cls}">${stat && stat.rank ? '#' + formatNumber(stat.rank) : '—'}</td>`,
+                `<td class="cmp-xp${cls}">${stat ? formatNumber(stat.xp) : '—'}${won && diff ? `<span class="cmp-diff">+${formatNumber(diff)}</span>` : ''}</td>`,
+                `<td class="cmp-level${cls}">${stat ? formatNumber(stat.level) : '—'}</td>`,
+            ];
+            return (mirrored ? list.reverse() : list).join('');
+        };
+
+        const body = rows.map(row => {
+            const skill = SKILLS.find(s => s.key === row.key);
+            // Overall can be won on total level with less experience: no gap to show then
+            const more = (row.a ? row.a.xp : 0) > (row.b ? row.b.xp : 0) ? 'a' : 'b';
+            const gap = side => (side === more ? row.diff : 0);
+            return `<tr class="${row.key === 'overall' ? 'cmp-overall' : ''}">
+                ${cells(row.a, row.lead === 'a', gap('a'), false)}
+                <td class="cmp-skill">${iconImg(skill.icon, '', 'sidebar-icon')}<span>${skill.name}</span></td>
+                ${cells(row.b, row.lead === 'b', gap('b'), true)}
+            </tr>`;
+        }).join('');
+
+        return `
+            <div class="cmp-head">
+                ${head(a, 'a', 'b')}
+                <div class="cmp-vs">vs${ahead.tie ? `<span class="cmp-ties">${ahead.tie} tied</span>` : ''}</div>
+                ${head(b, 'b', 'a')}
+            </div>
+            <div class="table-wrapper"><div class="table-container">
+                <table class="hiscores-table cmp-table">
+                    <thead><tr>
+                        <th class="cmp-rank">Rank</th><th class="cmp-xp">Experience</th><th class="cmp-level">Level</th>
+                        <th class="cmp-skill">Skill</th>
+                        <th class="cmp-level">Level</th><th class="cmp-xp">Experience</th><th class="cmp-rank">Rank</th>
+                    </tr></thead>
+                    <tbody>${body}</tbody>
+                </table>
+            </div></div>`;
     }
 
     function goToProfile(username) {

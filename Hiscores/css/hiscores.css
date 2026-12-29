@@ -681,18 +681,11 @@ body {
 }
 .search-btn:hover { opacity: 0.9; }
 
-/* Compare full-width button */
-.compare-full-btn {
-    width: 100%;
-    margin-top: 4px;
-}
-
 /* Compare card */
-.compare-card .compare-note {
-    font-size: 0.78rem;
-    color: var(--text-muted);
-    margin-top: 8px;
-}
+.compare-side-form { display: flex; flex-direction: column; gap: 6px; }
+.compare-side-form .search-input { flex: none; }
+.compare-full-btn { width: 100%; }
+.search-btn-quiet { background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border-hover); color: var(--text); }
 
 /* === Skeleton Loading === */
 .skeleton-row td {
@@ -1154,3 +1147,77 @@ body {
 /* === Group ranking: the members under the group's name === */
 .group-members { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 4px; font-size: 12px; opacity: 0.75; }
 .group-members .player-link:hover { opacity: 1; }
+
+/* === Compare two players (in place of the leaderboard) === */
+.compare-view { display: none; }
+.content-panel.comparing > :not(.compare-view) { display: none; }
+.content-panel.comparing > .compare-view { display: block; }
+
+.cmp-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; min-height: 36px; }
+.cmp-back {
+    padding: 8px 14px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-hover);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.82rem;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.cmp-back:hover { background: rgba(255, 255, 255, 0.08); }
+/* The names are typed beside the board; this form is for screens that have no side panel */
+.cmp-form { display: none; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+.cmp-form-vs { color: var(--text-muted); font-size: 0.78rem; }
+
+.cmp-head { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: stretch; margin-bottom: 12px; }
+.cmp-player {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 20px;
+    min-width: 0;
+}
+.cmp-player.cmp-leads { border-color: rgba(74, 222, 128, 0.35); }
+.cmp-player:last-child { text-align: right; }
+.cmp-player:last-child .player-cell { justify-content: flex-end; }
+.cmp-player .player-name { font-size: 1.05rem; font-weight: 600; }
+.cmp-player-sub { font-size: 0.78rem; color: var(--text-dim); margin-top: 4px; }
+.cmp-wins { font-size: 0.78rem; color: var(--text-dim); margin-top: 8px; }
+.cmp-wins-count { font-family: 'JetBrains Mono', monospace; font-size: 1.3rem; font-weight: 700; color: var(--text); margin-right: 2px; }
+.cmp-leads .cmp-wins-count { color: #4ade80; }
+.cmp-vs {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    font-family: 'Cinzel', serif; font-weight: 700; font-size: 0.9rem; color: var(--text-muted); text-transform: uppercase;
+}
+.cmp-ties { font-family: 'Outfit', sans-serif; font-weight: 500; font-size: 0.68rem; text-transform: none; white-space: nowrap; }
+
+.cmp-table thead th, .cmp-table tbody td { text-align: right; }
+.cmp-table thead th.cmp-skill, .cmp-table tbody td.cmp-skill { text-align: center; }
+.cmp-table thead th:nth-child(n+5), .cmp-table tbody td:nth-child(n+5) { text-align: left; }
+.cmp-table tbody tr { cursor: default; }
+.cmp-table td { font-family: 'JetBrains Mono', monospace; color: var(--text-muted); }
+.cmp-table td.cmp-skill { font-family: inherit; color: var(--text); font-weight: 500; }
+.cmp-table td.cmp-skill img { margin-right: 8px; vertical-align: middle; }
+.cmp-table td.cmp-skill span { vertical-align: middle; }
+.cmp-table td.cmp-level { font-weight: 600; font-size: 0.9rem; color: var(--text-dim); }
+.cmp-table td.cmp-xp, .cmp-table td.cmp-rank { font-size: 0.78rem; }
+.cmp-table td.cmp-win { color: var(--text); }
+.cmp-table td.cmp-level.cmp-win { color: #4ade80; }
+.cmp-diff { display: block; font-size: 0.68rem; color: #4ade80; opacity: 0.85; }
+.cmp-table tr.cmp-overall { background: rgba(255, 255, 255, 0.025); }
+.cmp-loading { padding: 20px; display: flex; flex-direction: column; gap: 18px; }
+
+@media (max-width: 1100px) {
+    .cmp-bar { flex-wrap: wrap; }
+    .cmp-form { display: flex; }
+}
+@media (max-width: 768px) {
+    .cmp-table .cmp-rank { display: none; }
+    .cmp-player { padding: 12px 14px; }
+    .cmp-form { flex-basis: 100%; flex-wrap: wrap; }
+    .cmp-form .search-input { flex: 1 1 110px; }
+}
+@media (max-width: 520px) {
+    .cmp-table .cmp-xp { display: none; }
+}
