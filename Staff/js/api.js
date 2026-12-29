@@ -734,6 +734,23 @@ const API = {
 
     // ==================== TELEMETRY ENDPOINTS ====================
 
+    // === Referrals ("Refer a friend") ===
+    referrals: {
+        /**
+         * @param {object} filters - status (active, flagged, approved, void), player (either side's name)
+         */
+        async list(page = 1, limit = 25, filters = {}) {
+            return API.get('/referrals', { page, limit, ...filters });
+        },
+
+        /**
+         * @param {string} action - "approve" (a flagged one pays out) or "cancel" (ends it, takes rewards back)
+         */
+        async review(referredId, action) {
+            return API.post('/referrals/review', { referredId, action });
+        }
+    },
+
     telemetry: {
         /**
          * Get telemetry history for a world

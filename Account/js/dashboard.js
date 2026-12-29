@@ -262,6 +262,7 @@
         bindVisibility('market');
         bindVisibility('casino');
         bindVisibility('clan');
+        Referrals.bind();
 
         $('discord-link-btn').addEventListener('click', (e) => {
             Account.runButton(e.currentTarget, $('discord-error'), async () => {
@@ -304,5 +305,8 @@
             Account.show($('load-error'), ex.message);
         }
         if (!cached) scrollToHash();
+        const user = Auth.getUser();
+        await Referrals.load(user ? user.username : '');
+        if (window.location.hash === '#referrals') scrollToHash();
     });
 })();

@@ -8,7 +8,7 @@ const Router = {
     pages: [
         'dashboard', 'players',
         'reports', 'bans', 'mutes', 'timeouts',
-        'staff-logs', 'player-logs', 'trade-logs', 'groups', 'market', 'chat-logs',
+        'staff-logs', 'player-logs', 'trade-logs', 'referrals', 'groups', 'market', 'chat-logs',
         'news', 'events',
         'worlds-overview', 'worlds-commands', 'switches',
         'field-config', 'store-config', 'system-logs', 'vote-config',
@@ -87,6 +87,9 @@ const Router = {
         if (this.currentPage === 'trade-logs' && typeof TradeLogs !== 'undefined') {
             TradeLogs.onPageLeave();
         }
+        if (this.currentPage === 'referrals' && typeof Referrals !== 'undefined') {
+            Referrals.onPageLeave();
+        }
         if (this.currentPage === 'groups' && typeof Groups !== 'undefined') {
             Groups.onPageLeave();
         }
@@ -152,6 +155,7 @@ const Router = {
             'staff-logs': 'Staff Logs',
             'player-logs': 'Player Logs',
             'trade-logs': 'Trades',
+            referrals: 'Referrals',
             market: 'Marketplace',
             'chat-logs': 'Chat Logs',
             news: 'News Management',
@@ -238,6 +242,9 @@ const Router = {
                 break;
             case 'trade-logs':
                 if (typeof TradeLogs !== 'undefined') { TradeLogs.onPageLoad(); }
+                break;
+            case 'referrals':
+                if (typeof Referrals !== 'undefined') { Referrals.onPageLoad(); }
                 break;
             case 'chat-logs':
                 if (typeof ChatLogs !== 'undefined') { ChatLogs.onPageLoad(); }

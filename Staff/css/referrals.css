@@ -1,0 +1,30 @@
+/* ============================================================
+   ELDEROS STAFF PANEL - REFERRALS (with player-logs.css)
+   ============================================================ */
+.referrals-flagged {
+    margin-left: auto;
+    align-self: flex-end;
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--text-muted);
+    border: 1px solid var(--border-default);
+}
+.referrals-flagged.waiting { color: #f85149; border-color: rgba(248, 81, 73, 0.4); background: rgba(248, 81, 73, 0.08); }
+
+.referrals-actions { white-space: nowrap; text-align: right; }
+.referrals-btn {
+    margin-left: 6px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border-default);
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+.referrals-btn:disabled { opacity: 0.5; cursor: wait; }
+.referrals-btn.approve { color: #3fb950; border-color: rgba(46, 160, 67, 0.5); }
+.referrals-btn.approve:hover { background: rgba(46, 160, 67, 0.15); }
+.referrals-btn.cancel:hover, .referrals-btn.cancel.sure { color: #f85149; border-color: rgba(248, 81, 73, 0.5); background: rgba(248, 81, 73, 0.1); }

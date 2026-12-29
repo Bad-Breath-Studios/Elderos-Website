@@ -23,6 +23,14 @@
 
         const getCaptchaToken = Account.setupCaptcha(document.getElementById('captcha'));
 
+        // A friend's link: /register?ref=<their name>. Shown, so the player sees who gets the credit.
+        const ref = ReferralModel.refFromSearch(window.location.search);
+        if (ref) {
+            const note = document.getElementById('register-ref');
+            document.getElementById('register-ref-name').textContent = ref;
+            note.hidden = false;
+        }
+
         Account.bindForm(document.getElementById('register-form'), async (form) => {
             const username = Account.value(form, 'username').trim();
             const email = Account.value(form, 'email').trim();
@@ -37,8 +45,11 @@
             const token = getCaptchaToken();
             if (token) body.turnstileToken = token;
 
+            if (ref) body.ref = ref;
+
             const data = await Account.api('/api/auth/register', { body });
             Auth.storeLogin(data.token, data.account);
+            Referrals.markWelcome();
             window.location.assign('/');
         });
     });
