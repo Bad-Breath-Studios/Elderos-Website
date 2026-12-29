@@ -34,7 +34,8 @@
         { id: 19, key: 'farming',       name: 'Farming',       icon: '/shared/sprites/skills/farming.png' },
         { id: 20, key: 'runecraft',     name: 'Runecraft',     icon: '/shared/sprites/skills/runecrafting.png' },
         { id: 21, key: 'hunter',        name: 'Hunter',        icon: '/shared/sprites/skills/hunter.png' },
-        { id: 22, key: 'augmentation',  name: 'Artifice',      icon: '/shared/sprites/skills/artifice.png' },
+        // The Hub still knows Artifice by its old name
+        { id: 22, key: 'artifice',      name: 'Artifice',      icon: '/shared/sprites/skills/artifice.png', api: 'augmentation' },
     ];
 
     const BOSSES = [
@@ -194,6 +195,9 @@
     const $ = (sel) => document.querySelector(sel);
     const $$ = (sel) => document.querySelectorAll(sel);
 
+    // What the Hub calls a skill
+    const apiKey = skill => skill.api || skill.key;
+
     // Helper: build <img> tag for icons
     function iconImg(src, alt, cls) {
         return `<img src="${src}" alt="${escapeHtml(alt)}" class="${cls || 'icon-img'}" draggable="false">`;
@@ -232,6 +236,7 @@
         const p = new URLSearchParams(window.location.search);
 
         if (p.has('skill'))   state.skill   = p.get('skill');
+        if (state.skill === 'augmentation') state.skill = 'artifice'; // links from before the rename
         if (p.has('mode'))    state.mode    = p.get('mode');
         if (RATES.some(r => r.key === p.get('rate'))) state.rate = p.get('rate');
         if (p.has('donator')) state.donator = p.get('donator');
@@ -495,6 +500,8 @@
         document.addEventListener('click', (e) => {
             const link = e.target.closest('.player-link');
             if (link) { /* let normal navigation happen */ return; }
+            const vs = e.target.closest('.row-compare');
+            if (vs) { pickForCompare(vs.closest('tr').dataset.username); return; }
             const row = e.target.closest('tr[data-username]');
             if (row) window.location.href = `${ADVENTURERS_BASE}/${encodeURIComponent(row.dataset.username)}`;
         });
@@ -528,6 +535,11 @@
             e.preventDefault();
             startCompare(form.elements.a.value, form.elements.b.value);
         }));
+        if (typeof NameSuggest !== 'undefined') {
+            const url = `${API_BASE}/profile`;
+            for (const input of [$('#search-input'), $('#m-search-input')]) NameSuggest.attach(input, { url, onPick: goToProfile });
+            $$('.compare-form .search-input').forEach(input => NameSuggest.attach(input, { url }));
+        }
         const mCompareBtn = $('#m-compare-btn');
         if (mCompareBtn) mCompareBtn.addEventListener('click', () => {
             showCompare('', '');
@@ -542,6 +554,20 @@
 
     // === Compare two players ===
     let compareRun = 0; // only the newest comparison may draw
+    let comparePick = null; // the first player picked with a row's "vs" button
+
+    // A row's "vs" button: the first click remembers the player, the second compares the two
+    function pickForCompare(name) {
+        if (comparePick && comparePick.toLowerCase() !== name.toLowerCase()) {
+            const first = comparePick;
+            comparePick = null;
+            startCompare(first, name);
+            return;
+        }
+        comparePick = name;
+        $$('.compare-form').forEach(form => { form.elements.a.value = name; form.elements.b.value = ''; });
+        showToast(`Now press "vs" on the player to compare with ${name}.`);
+    }
 
     // Opens or closes the comparison as the address says
     function routeCompare() {
@@ -576,8 +602,14 @@
 
         const problem = CompareModel.problem(a, b);
         if (problem) {
+            // One name comes from a profile's Compare button: ask for the other
+            const one = a || b;
             body.innerHTML = compareMessage('Compare Players',
-                problem === 'same' ? 'Pick two different players.' : 'Enter two player names to see their skills side by side.');
+                problem === 'same' ? 'Pick two different players.'
+                    : one ? `Enter a second player to compare with ${one}.`
+                    : 'Enter two player names to see their skills side by side.');
+            const form = [...$$('.compare-form')].find(f => f.offsetParent !== null);
+            if (form && problem === 'missing') form.elements[a ? 'b' : 'a'].focus();
             return;
         }
 
@@ -622,7 +654,7 @@
     }
 
     function renderCompare(a, b) {
-        const { rows, ahead } = CompareModel.compare(a, b, SKILLS.map(s => s.key));
+        const { rows, ahead } = CompareModel.compare(a, b, SKILLS.map(apiKey));
 
         const head = (player, side, other) => {
             const overall = CompareModel.stat(player, 'overall');
@@ -653,7 +685,7 @@
         };
 
         const body = rows.map(row => {
-            const skill = SKILLS.find(s => s.key === row.key);
+            const skill = SKILLS.find(s => apiKey(s) === row.key);
             // Overall can be won on total level with less experience: no gap to show then
             const more = (row.a ? row.a.xp : 0) > (row.b ? row.b.xp : 0) ? 'a' : 'b';
             const gap = side => (side === more ? row.diff : 0);
@@ -736,7 +768,7 @@
         setLoading(true);
 
         const params = new URLSearchParams({
-            skill: state.skill,
+            skill: apiKey(SKILLS.find(s => s.key === state.skill) || { key: state.skill }),
             mode: state.mode,
             rate: state.rate,
             donator: state.donator,
@@ -800,6 +832,7 @@
                             ${renderBadges(p)}<span class="player-name">${escapeHtml(p.username)}</span>
                         </a>
                         ${renderTags(p)}
+                        <button class="row-compare" type="button" title="Compare this player with another">vs</button>
                     </div>
                 </td>
                 ${isTournament() ? renderTournamentCells(p) : `<td class="grade-cell">${renderGrade(p.xp, isOverall)}</td>

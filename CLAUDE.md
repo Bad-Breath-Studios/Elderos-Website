@@ -91,6 +91,13 @@ not-yet-signed-in staff member away. No site may be framed.
 - Tests: `node --test tools/handoff-e2e/unit.test.mjs`, `node tools/handoff-e2e/e2e.mjs` (fake Hub, headless Chrome).
 - `Home/client/trusted-sites.json` is the list of sites the client opens inside its own window.
 
+## Player name suggestions
+
+`shared/name-suggest.js` + `shared/name-suggest.css` (Hiscores, Adventurers): `NameSuggest.attach(input, { url, onPick })`
+lists up to 8 names under a search box from the Hub's `GET /api/v1/profile?search=<text>` (2 to 12 characters), with
+rank icons; arrows, Enter and Escape work. A Hub without that feed leaves the box plain. It is a top-level `const`, so
+test for it with `typeof NameSuggest`, not `window.NameSuggest`. Tests: `node --test tools/nav-e2e/suggest.test.mjs`.
+
 ## Page Background
 
 Every public page has the same background: the `--bg-page` colour plus the glow and grain layers defined once in `shared/shared.css`. Put `<div class="ambient-bg"></div><div class="grain"></div>` first in `<body>`. **Never add `.ambient-bg`/`.grain` rules, a `body` background or a `--bg-page` override to a site's own CSS** — that is how the sites drifted apart before. Both layers use negative z-index, so page content needs no z-index to sit above them. When `shared/shared.css` changes, bump its `?v=` on every page.
@@ -110,6 +117,10 @@ Public hiscores leaderboard consuming Hub API at `/api/v1/hiscores`. Three-colum
 panel, or the Compare button beside the search on small screens). It asks `/hiscores/player/{name}` twice; experience
 decides a skill, total level decides Overall. Pure helpers in `js/compare-model.js`
 (`node --test tools/hiscores-e2e/unit.test.mjs`).
+A row's "vs" button picks the first player, a second one starts the comparison; an Adventurers profile's Compare
+button opens `?compare=<name>`, which asks for the second.
+
+**Skill keys:** the address says `skill=artifice`; the Hub still calls it `augmentation` (`api` in `SKILLS`, `apiKey()`).
 
 **Files:** `index.html`, `css/hiscores.css`, `js/hiscores.js`, `js/compare-model.js`
 **API:** `https://api.elderos.io/api/v1/hiscores` (public, no auth)

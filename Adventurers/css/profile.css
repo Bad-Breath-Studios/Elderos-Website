@@ -170,6 +170,15 @@ body {
     color: rgba(255,255,255,0.7);
 }
 
+/* ── Compare (opens the hiscores comparison) ────────────────── */
+.profile-compare-btn {
+    display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 8px;
+    background: rgba(255,255,255,0.03); border: 1px solid var(--border, rgba(255,255,255,0.05));
+    font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 600;
+    color: rgba(255,255,255,0.7); text-decoration: none; transition: all 200ms; flex-shrink: 0;
+}
+.profile-compare-btn:hover { color: var(--accent); border-color: var(--accent); }
+
 /* ── Like Button ────────────────────────────────────────────── */
 .profile-like-btn {
     display: inline-flex; align-items: center; gap: 6px;

@@ -1221,3 +1221,23 @@ body {
 @media (max-width: 520px) {
     .cmp-table .cmp-xp { display: none; }
 }
+
+/* A row's "vs" button: compare this player with another */
+.row-compare {
+    margin-left: auto;
+    padding: 1px 7px;
+    background: transparent;
+    border: 1px solid var(--border-hover);
+    border-radius: 3px;
+    color: var(--text-dim);
+    font-family: inherit;
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    opacity: 0.35;
+    transition: opacity 0.12s, color 0.12s, border-color 0.12s;
+}
+.hiscores-table tbody tr:hover .row-compare { opacity: 1; }
+.row-compare:hover, .row-compare:focus-visible { opacity: 1; color: var(--accent); border-color: var(--accent); }

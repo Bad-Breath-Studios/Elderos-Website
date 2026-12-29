@@ -534,6 +534,39 @@ async function run() {
     same(await evaluate(`[...document.querySelectorAll('.landing-body img')].every(i => i.complete && i.naturalWidth > 0)`), true, 'icons load');
   });
 
+  await check('landing: Recently Active says when, with no "online" dot', async () => {
+    same(await evaluate(`document.querySelector('.online-status').textContent.trim()`), '3h ago');
+    same(await evaluate(`document.querySelectorAll('.online-dot').length`), 0);
+  });
+
+  await check('landing: names are suggested as you type, and picking one opens the profile', async () => {
+    const type = async (text) => {
+      await evaluate(`(() => { const i = document.getElementById('landing-search'); i.focus(); i.value = ${js(text)}; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+    };
+    const rows = () => evaluate(`[...document.querySelectorAll('.name-suggest:not([hidden]) .name-suggest-row')].map(r => r.querySelectorAll('img').length + ' ' + r.textContent)`);
+    await type('as');
+    await waitFor(`document.querySelector('.name-suggest:not([hidden]) .name-suggest-row')`, 'suggestions');
+    same(await rows(), ['3 Ashenvale', '0 Ashfall']);
+    await type('a');
+    same(await rows(), [], 'one letter');
+    await type('ash');
+    await waitFor(`document.querySelector('.name-suggest:not([hidden]) .name-suggest-row')`, 'suggestions again');
+    await press('ArrowDown');
+    await press('ArrowDown');
+    same(await evaluate(`document.querySelector('.name-suggest-row.active').textContent`), 'Ashfall');
+    // The profile itself would ask the real Hub: note where the page wants to go and stay
+    await evaluate(`navigation.addEventListener('navigate', e => { window.__went = new URL(e.destination.url).pathname; e.preventDefault(); })`);
+    await press('Enter');
+    same(await evaluate(`window.__went`), '/Ashfall');
+    same(await evaluate(`document.querySelector('.name-suggest').hidden`), true, 'list closed');
+  });
+
+  await check('profile: Compare opens the hiscores comparison with this player', async () => {
+    await asVisitor(`/Ascendant${API}`);
+    const href = await evaluate(`document.querySelector('.profile-compare-btn').href`);
+    ok(/^https:\/\/hiscores\.elderos\.io\/\?compare=/.test(href), href);
+  });
+
   await check('no console errors or CSP violations', async () => same(problems, []));
 }
 

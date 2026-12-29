@@ -52,7 +52,7 @@ LANDING = {  # names as the Hub sends them: a staff rank only for staff, the res
          "totalLevel": 2213},
     ],
     "recentlyActive": [
-        {"username": "Saelith", "staffRole": "ADMINISTRATOR", "donatorRank": "ONYX", "gameMode": "NORMAL",
+        {"username": "Saelith", "lastSeen": int((time.time() - 3 * 3600) * 1000), "staffRole": "ADMINISTRATOR", "donatorRank": "ONYX", "gameMode": "NORMAL",
          "xpRate": "ADVENTURER", "totalLevel": 2277, "combatLevel": 126},
     ],
     "newest": [
@@ -60,6 +60,11 @@ LANDING = {  # names as the Hub sends them: a staff rank only for staff, the res
          "createdAt": 1},
     ],
 }
+SUGGESTIONS = [
+    {"username": "Ashenvale", "staffRole": "OWNER", "donatorRank": "SAPPHIRE", "gameMode": "IRONMAN", "xpRate": "CHALLENGER"},
+    {"username": "Ashfall", "donatorRank": "NONE", "gameMode": "NORMAL", "xpRate": "STANDARD"},
+    {"username": "Oskren", "donatorRank": "NONE", "gameMode": "NORMAL", "xpRate": "STANDARD"},
+]
 KINDS = ["banner", "frame", "theme", "pattern", "nameStyle", "effect"]
 ERRORS = {  # code: (status, the Hub's text)
     "unauthorized": (401, "Authentication required"),
@@ -143,6 +148,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?", 1)[0].rstrip("/")
+        if args.fixture and path == API and "?search=" in self.path:  # name suggestions
+            typed = urllib.parse.unquote(self.path.split("?search=", 1)[1]).lower()
+            return self.send_json(200, {"players": [p for p in SUGGESTIONS if p["username"].lower().startswith(typed)]})
         if args.fixture and (path == API or path.startswith(API + "/")):
             return self.send_api(path[len(API) + 1:].split("/"))
         if args.fixture and path.startswith("/__"):

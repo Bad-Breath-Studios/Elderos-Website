@@ -1,0 +1,28 @@
+/* Player name suggestions under a search box (shared/name-suggest.js) */
+.name-suggest {
+    position: fixed;
+    z-index: 400;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-hover);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    padding: 4px;
+    max-height: 300px;
+    overflow-y: auto;
+    font-family: 'Outfit', sans-serif;
+}
+.name-suggest[hidden] { display: none; }
+.name-suggest-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 9px;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    color: var(--text);
+    cursor: pointer;
+    white-space: nowrap;
+}
+.name-suggest-row.active { background: var(--accent-soft); color: var(--accent); }
+.name-suggest-row img { width: 16px; height: 16px; object-fit: contain; image-rendering: pixelated; flex-shrink: 0; }
+.name-suggest-row span { overflow: hidden; text-overflow: ellipsis; }

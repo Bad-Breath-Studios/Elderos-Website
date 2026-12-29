@@ -347,6 +347,7 @@
         }
         btn.addEventListener('click', go);
         input.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+        suggestNames(input, go);
 
         // Fetch landing data
         try {
@@ -398,7 +399,7 @@
 
         // ── Recently Active ──
         html += '<div>';
-        html += `<div class="section-divider"><span class="section-divider-label">🟢 Recently Active</span><div class="section-divider-line"></div></div>`;
+        html += `<div class="section-divider"><span class="section-divider-label">🕒 Recently Active</span><div class="section-divider-line"></div></div>`;
         html += '<div class="online-list">';
         if (data.recentlyActive && data.recentlyActive.length > 0) {
             data.recentlyActive.forEach(p => {
@@ -411,9 +412,7 @@
                             <div class="online-name">${listName(p)}</div>
                             <div class="online-detail">Combat ${formatNumber(p.combatLevel || 3)} · Total ${formatNumber(p.totalLevel || 0)}</div>
                         </div>
-                        <div class="online-status">
-                            <div class="online-dot"></div>
-                        </div>
+                        ${p.lastSeen ? `<div class="online-status"><span class="online-world" title="Last logged in">${timeAgo(p.lastSeen)}</span></div>` : ''}
                     </a>`;
             });
         } else {
@@ -496,6 +495,12 @@
         }
         btn.addEventListener('click', go);
         input.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+        suggestNames(input, go);
+    }
+
+    // Player names under a search box as you type; picking one opens that profile
+    function suggestNames(input, go) {
+        if (typeof NameSuggest !== 'undefined') NameSuggest.attach(input, { url: `${API_BASE}/api/v1/profile`, onPick: go });
     }
 
     // === Preset catalogue ===
@@ -842,6 +847,7 @@
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                             <span class="views-count">${formatNumber(data.views || 0)}</span>
                         </div>
+                        <a class="profile-compare-btn" href="https://hiscores.elderos.io/?compare=${encodeURIComponent(data.username)}" title="Compare this player's skills with another player's">Compare</a>
                         <div class="profile-like-btn ${liked}" id="like-btn" title="${isOwnProfile ? 'You cannot like your own profile' : 'Like this profile'}">
                             <span class="like-heart">${data.likedByViewer ? '❤️' : '🤍'}</span>
                             <span class="like-count" id="like-count">${likeCount}</span>
