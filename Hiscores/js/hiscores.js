@@ -264,9 +264,9 @@
     // One list at a time, picked with the tabs on top. The open tab (state.tab) is only what the list shows:
     // the board on screen stays until an entry is clicked.
     const SIDEBAR_TABS = [
-        { key: 'skills',     label: 'Skills',     items: SKILLS },
-        { key: 'bosses',     label: 'Bosses',     items: BOSSES },
-        { key: 'activities', label: 'Activities', items: ACTIVITIES },
+        { key: 'skills',     label: 'Skills',     icon: '/shared/sprites/skills/overall.png',       items: SKILLS },
+        { key: 'bosses',     label: 'Bosses',     icon: '/shared/sprites/bosses/jad.png',           items: BOSSES },
+        { key: 'activities', label: 'Activities', icon: '/shared/sprites/minigames/tournament.png', items: ACTIVITIES },
     ];
 
     function buildSidebar() {
@@ -276,7 +276,7 @@
 
         let html = '<div class="sidebar-tabs" role="tablist" aria-label="Rankings">' +
             SIDEBAR_TABS.map(t =>
-                `<button type="button" class="sidebar-tab${t === open ? ' active' : ''}${t.key === state.category ? ' current' : ''}" role="tab" aria-selected="${t === open}" data-tab="${t.key}">${t.label}</button>`
+                `<button type="button" class="sidebar-tab${t === open ? ' active' : ''}${t.key === state.category ? ' current' : ''}" role="tab" aria-selected="${t === open}" data-tab="${t.key}">${iconImg(t.icon, '', 'sidebar-tab-icon')}<span>${t.label}</span></button>`
             ).join('') +
             '</div>';
 

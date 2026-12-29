@@ -98,8 +98,12 @@ body {
 }
 .sidebar-tab {
     position: relative;
-    flex: 1 1 auto;
-    padding: 7px 4px;
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 7px 4px 6px;
     border: none;
     border-radius: var(--radius-sm);
     background: transparent;
@@ -122,16 +126,15 @@ body {
     background: var(--accent);
     color: #fff;
 }
-/* A dot on the tab that holds the board on screen, while another tab is open */
-.sidebar-tab.current:not(.active)::after {
-    content: '';
-    position: absolute;
-    top: 5px;
-    right: 5px;
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--accent);
+/* The tab that holds the board on screen, while another tab is open */
+.sidebar-tab.current:not(.active) {
+    color: var(--accent);
+}
+.sidebar-tab-icon {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    image-rendering: pixelated;
 }
 .sidebar-item {
     display: flex;
