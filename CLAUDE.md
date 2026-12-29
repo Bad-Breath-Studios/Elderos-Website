@@ -105,7 +105,12 @@ Download launcher page. Single card with download button that currently shows a 
 ### Hiscores (`Hiscores/`)
 Public hiscores leaderboard consuming Hub API at `/api/v1/hiscores`. Three-column grid layout (sidebar + content + right panel). Features: skill/boss/activity leaderboards, player profiles (inline), game mode + donator filtering, pagination, grade system. `Outfit` body font, `JetBrains Mono` for data.
 
-**Files:** `index.html`, `css/hiscores.css`, `js/hiscores.js`
+**Compare:** `?compare=<name>&vs=<name>` shows two players skill by skill in place of the board (form in the right
+panel, or the Compare button beside the search on small screens). It asks `/hiscores/player/{name}` twice; experience
+decides a skill, total level decides Overall. Pure helpers in `js/compare-model.js`
+(`node --test tools/hiscores-e2e/unit.test.mjs`).
+
+**Files:** `index.html`, `css/hiscores.css`, `js/hiscores.js`, `js/compare-model.js`
 **API:** `https://api.elderos.io/api/v1/hiscores` (public, no auth)
 **Cache busting:** Bump `?v=N` on CSS/JS references in `index.html` after every change
 
@@ -205,6 +210,9 @@ Common assets duplicated across pages (each page is self-contained):
 - `assets/logo.png` — Elderos shield/crest logo, 427x240 (~35 KB): the navbar shows it 96px tall on every page. Never commit full-size art (the old 2182x1227 copy was 2.9 MB and slowed every page); resize first and bump its `?v=` in `shared/navbar.js` and `shared/footer.js`
 - `assets/favicon.ico` — Browser tab icon
 - `assets/discord-icon.png` — Discord logo (Home, Play)
+- **Rank icons are the game's chat icons**: copies of `Elderos-Server/.data/mod-icons/<index>_<name>.png` (13x13), in
+  `shared/sprites/` and again in `Staff/assets/`. When the game's icons change, copy them over both and raise the
+  `?v=` after `.png` in every script that names them (browsers keep a PNG for a week), then those scripts' own `?v=`.
 - `assets/staff-ranks/*.png` — Staff role icons
 - `assets/donator-ranks/*.png` — Donator tier icons (10 tiers)
 - `assets/game-ranks/*.png` — Game mode icons (Normal, Ironman, Hardcore, Ultimate, Group, Perma)
