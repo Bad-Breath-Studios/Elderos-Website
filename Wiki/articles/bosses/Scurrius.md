@@ -16,7 +16,7 @@ Cost: Coins, to open the private copy. Joining one is free
 
 Type `::instances` and pick Scurrius, or use the Hunter's Gate in the Hunters' Lodge, north of the Slayer Camp in [[Elderia]]. You pay coins to open a copy of his lair and choose who may come in. The window shows the price before you pay. See [[Bosses]] for how private copies work.
 
-You arrive inside the room, and he starts to attack a few seconds after he appears. To leave, teleport out, for example with `::home`.
+You arrive inside the room, and he starts to attack a few seconds after he appears. To leave, step out over the sewage water or teleport, for example with `::home`.
 
 You can't set up a cannon or light a fire in the lair.
 

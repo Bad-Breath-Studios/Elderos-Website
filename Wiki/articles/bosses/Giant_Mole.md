@@ -18,7 +18,7 @@ If you get mole skins, keep them: you need them at the [[Artifice]] bench to imp
 
 Bring a light source, then type `::teleports` and pick the Giant Mole from the bosses. It is free, and you land inside the tunnels. There is no level or quest to finish first.
 
-To leave, use any teleport.
+To leave, climb the rope at the south end of the lair or use any teleport.
 
 You can also fight it in a private copy. Type `::instances` and pick the Giant Mole. The window shows the price, and [[Bosses]] says how copies work. You need a light there too.
 
