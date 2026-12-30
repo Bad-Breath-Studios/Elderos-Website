@@ -33,6 +33,7 @@
         if (host.includes('staff')) return 'staff';
         if (host.includes('news')) return 'news';
         if (host.includes('wiki')) return 'wiki';
+        if (host.startsWith('map.')) return 'map';
         // Home page or content pages under /pages/
         if (path === '/' || path === '/index.html' || path.startsWith('/pages/')) return 'home';
         return 'home';
@@ -264,6 +265,7 @@
             <nav class="shared-nav" id="shared-nav">
                 <div class="nav-group">
                     <div class="nav-left"><div class="nav-side">
+                        <a href="https://map.elderos.io" class="nav-link${activeClass('map')}">World</a>
                         <a href="https://wiki.elderos.io" data-page-link="wiki" class="nav-link${activeClass('wiki')}">Wiki</a>
                         <a href="https://hiscores.elderos.io" class="nav-link${activeClass('hiscores')}">Hiscores</a>
                         <a href="https://news.elderos.io" class="nav-link${activeClass('news')}">News</a>
@@ -293,6 +295,7 @@
             </nav>
 
             <div class="nav-mobile-menu" id="nav-mobile-menu">
+                <a href="https://map.elderos.io" class="nav-link${activeClass('map')}">World</a>
                 <a href="https://wiki.elderos.io" data-page-link="wiki" class="nav-link${activeClass('wiki')}">Wiki</a>
                 <a href="https://hiscores.elderos.io" class="nav-link${activeClass('hiscores')}">Hiscores</a>
                 <a href="https://adventurers.elderos.io" class="nav-link${activeClass('adventurers')}">Adventurers</a>

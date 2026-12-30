@@ -36,7 +36,8 @@ test('heightAt blends between corners and is 0 outside', () => {
 test('data base is local only on localhost', () => {
     assert.equal(dataBase({ hostname: 'localhost', search: '?data=local' }), '/data/');
     assert.equal(dataBase({ hostname: '127.0.0.1', search: '?data=local' }), '/data/');
-    assert.equal(dataBase({ hostname: 'map.elderos.io', search: '?data=local' }), null);
+    assert.equal(dataBase({ hostname: 'map.elderos.io', search: '', pathname: '/' }), '/data/');
+    assert.equal(dataBase({ hostname: 'xmap.elderos.io', search: '?data=local', pathname: '/' }), null);
     assert.equal(dataBase({ hostname: 'localhost', search: '' }), null);
     const token = 'ab'.repeat(20);
     assert.equal(dataBase({ hostname: 'cdn.elderos.io', search: '', pathname: `/world/${token}/` }), 'data/');

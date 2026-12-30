@@ -79,6 +79,14 @@ test('only the site you are on is lit', async () => {
   for (const link of wikiLinks(vote)) assert.doesNotMatch(link, /active/);
 });
 
+test('the world map lights up its own two links and is never sent away by a page lock', async () => {
+  const p = await navbarAt('map.elderos.io', { status: { lockdown: false, lockedPages: ['store', 'wiki'], registrationOpen: false } });
+  const links = p.slots.navbar.innerHTML.match(/<a [^>]*https:\/\/map\.elderos\.io[^>]*>/g) ?? [];
+  assert.equal(links.length, 2);
+  for (const link of links) assert.match(link, /class="nav-link active"/);
+  assert.deepEqual(p.redirects, []);
+});
+
 test('the footer link is tagged and opens in the same tab', () => {
   const p = page('elderos.io');
   p.run('footer.js');

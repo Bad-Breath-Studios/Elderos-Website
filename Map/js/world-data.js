@@ -4,7 +4,9 @@
 const SQUARE_TILES = 64;
 const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
 const LOCAL_BASE = '/data/';
-// Before launch the team sees the map through a secret link on the CDN: the page with its map files next to it.
+const PUBLIC_HOST = 'map.elderos.io';
+const PUBLIC_BASE = '/data/';
+// A secret link on the CDN shows the team a copy: the page with its map files next to it.
 const SECRET_LINK = /^\/world\/[0-9a-f]{40}\/$/;
 const SECRET_BASE = 'data/';
 
@@ -45,10 +47,11 @@ export function heightAt(heights, world, tileX, tileY) {
 }
 
 /**
- * Where the export files are: next to the page behind the team's secret link, or a local test copy
+ * Where the export files are: on the public map's own address, next to the page behind a secret link, or a local copy
  * (`?data=local` on a local address reads `/data/`). Null means there is no map to show.
  */
 export function dataBase(location) {
+    if (location.hostname === PUBLIC_HOST) return PUBLIC_BASE;
     if (SECRET_LINK.test(location.pathname || '')) return SECRET_BASE;
     const local = LOCAL_HOSTS.includes(location.hostname);
     if (local && new URLSearchParams(location.search).get('data') === 'local') return LOCAL_BASE;
