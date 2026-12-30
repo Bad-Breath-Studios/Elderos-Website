@@ -37,7 +37,7 @@ Kick | Up to 14 melee damage. Only when you stand next to him, corners included.
 Rain of knowledge | Exploding books land around you, twice. Up to 24 damage on the spot of a book, up to 8 right beside it. | Run away from where you stand. Prayer does not help.
 :::
 
-Next to him, he kicks as often as he throws. Corruption can make the book and the kick hit harder than this. It does nothing to the exploding books.
+Next to him, he kicks as often as he throws. Corruption can make all of his attacks hit harder than this.
 
 ### Rain of knowledge
 

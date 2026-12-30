@@ -37,7 +37,7 @@ Explosion | He throws, but says nothing | Three slow bombs. One lands on your sp
 Disarm | He says nothing and doesn't move his arms | No damage. Takes off your weapon and puts it in your inventory. With no weapon, it takes something else you wear. | Have a full inventory.
 :::
 
-Corruption can make his magic hit harder than this. It does nothing to the explosion.
+Corruption can make his magic and the explosion hit harder than this.
 
 ### When he uses them
 
