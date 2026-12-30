@@ -357,12 +357,13 @@ const API = {
         /**
          * Create a punishment
          * @param {number} targetId - Account ID
-         * @param {string} type - KICK, MUTE, TIMEOUT, TRADE_BAN, TEMP_BAN, PERM_BAN, IP_BAN
+         * @param {string} type - WARNING, KICK, MUTE, TIMEOUT, TRADE_BAN, TEMP_BAN, PERM_BAN, IP_BAN
          * @param {string} reason
          * @param {number|null} durationMinutes - Required for MUTE, TIMEOUT, TEMP_BAN; a TRADE_BAN without one is permanent
+         * @param {number[]} [reports] - The player reports this closes
          */
-        async create(targetId, type, reason, durationMinutes) {
-            return API.post('/punishments/create', { targetId, type, reason, durationMinutes });
+        async create(targetId, type, reason, durationMinutes, reports) {
+            return API.post('/punishments/create', { targetId, type, reason, durationMinutes, reports });
         }
     },
 
@@ -589,45 +590,6 @@ const API = {
          */
         async deleteImage(imageId) {
             return API.delete(`/news/images/${imageId}`);
-        }
-    },
-
-    // ==================== REPORTS ENDPOINTS ====================
-
-    reports: {
-        /**
-         * Get all reports
-         */
-        async getAll(status = 'OPEN', page = 1, limit = 20) {
-            return API.get('/reports', { status, page, limit });
-        },
-
-        /**
-         * Get report details
-         */
-        async get(reportId) {
-            return API.get(`/reports/${reportId}`);
-        },
-
-        /**
-         * Claim report
-         */
-        async claim(reportId) {
-            return API.post(`/reports/${reportId}/claim`);
-        },
-
-        /**
-         * Resolve report
-         */
-        async resolve(reportId, resolution) {
-            return API.post(`/reports/${reportId}/resolve`, { resolution });
-        },
-
-        /**
-         * Add note to report
-         */
-        async addNote(reportId, note) {
-            return API.post(`/reports/${reportId}/notes`, { note });
         }
     },
 

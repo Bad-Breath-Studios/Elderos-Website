@@ -520,6 +520,7 @@ const Popup = {
      * Action config definitions
      */
     _actionConfig: {
+        warn:    { type: 'WARNING',  title: 'Warn Player',    needsDuration: false, danger: false },
         kick:    { type: 'KICK',     title: 'Kick Player',    needsDuration: false, danger: false },
         mute:    { type: 'MUTE',     title: 'Mute Player',    needsDuration: true,  danger: false,
                    presets: [{l:'1h',v:60},{l:'6h',v:360},{l:'12h',v:720},{l:'24h',v:1440},{l:'3d',v:4320},{l:'7d',v:10080}] },
@@ -563,6 +564,13 @@ const Popup = {
     },
 
     /**
+     * Punish someone who was reported. given: the reason and length filled in, the reports it closes, and what to do after
+     */
+    punishFor(player, action, given) {
+        this._showActionModal(player, action, this._actionConfig[action], given);
+    },
+
+    /**
      * Show the player's new state after an action, if their page is the one on screen
      */
     _refreshPlayer(playerId) {
@@ -575,7 +583,7 @@ const Popup = {
     /**
      * Show the action form modal
      */
-    _showActionModal(player, action, config) {
+    _showActionModal(player, action, config, given = {}) {
         // Remove existing action modal if any
         document.querySelector('.action-modal-overlay')?.remove();
 
@@ -700,6 +708,15 @@ const Popup = {
             if (e.target === overlay) overlay.remove();
         });
 
+        if (given.reason) {
+            reasonEl.value = given.reason;
+            charCount.textContent = given.reason.length;
+        }
+        if (given.minutes) {
+            overlay.querySelector(`.action-duration-preset[data-minutes="${Number(given.minutes)}"]`)?.click();
+        }
+        validate();
+
         // Confirm
         confirmBtn.addEventListener('click', async () => {
             const reason = reasonEl.value.trim();
@@ -715,10 +732,11 @@ const Popup = {
             confirmBtn.textContent = 'Submitting...';
 
             try {
-                const result = await API.punishments.create(player.id, punishmentType, reason, duration);
+                const result = await API.punishments.create(player.id, punishmentType, reason, duration, given.reports);
                 overlay.remove();
                 Toast.success(result.message || `${config.title} successful`);
                 this._refreshPlayer(player.id);
+                if (given.done) given.done();
             } catch (error) {
                 Toast.error(error.message || `Failed to ${action} player`);
                 confirmBtn.disabled = false;

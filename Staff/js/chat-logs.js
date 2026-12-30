@@ -27,7 +27,7 @@ const ChatLogs = {
         isLoading: false
     },
 
-    CHAT_TYPES: ['PUBLIC', 'PRIVATE', 'CLAN', 'TRADE', 'YELL'],
+    CHAT_TYPES: ['PUBLIC', 'GLOBAL', 'PRIVATE', 'CLAN', 'TRADE', 'YELL'],
 
     // 10-color palette for player name coloring (dark-theme friendly)
     PLAYER_COLORS: [

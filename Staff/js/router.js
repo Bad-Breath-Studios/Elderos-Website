@@ -96,6 +96,9 @@ const Router = {
         if (this.currentPage === 'switches' && typeof Switches !== 'undefined') {
             Switches.onPageLeave();
         }
+        if (this.currentPage === 'reports' && typeof Reports !== 'undefined') {
+            Reports.onPageLeave();
+        }
         if (this.currentPage === 'tickets' && typeof Tickets !== 'undefined') {
             Tickets.onPageLeave();
         }
@@ -208,7 +211,7 @@ const Router = {
                 Players.onPageLoad();
                 break;
             case 'reports':
-                // Reports.onPageLoad();
+                if (typeof Reports !== 'undefined') { Reports.onPageLoad(); }
                 break;
             case 'news':
                 News.onPageLoad();
