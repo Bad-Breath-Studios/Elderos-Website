@@ -57,7 +57,9 @@ Making a new account to get around a ban leads to more punishment, on all your a
 
 ## Reporting someone
 
-Open a support ticket on [Discord](https://discord.gg/MwkvVMFmfg) (`::discord` in the game). Give the player's name, say what happened and when, and add screenshots if you have them. If somebody only annoys you, add them to your ignore list.
+Right-click the player and choose **Report**, or type `::report` and their name. Pick the rule they broke, write what happened in a line and press Send report. Do it soon after it happened: staff see what was said and traded around that time. You can send five reports a day.
+
+Do you have screenshots, or is it about a staff member? Open a support ticket on [Discord](https://discord.gg/MwkvVMFmfg) (`::discord` in the game). If somebody only annoys you, add them to your ignore list.
 
 Report bugs on Discord as well.
 
