@@ -14,9 +14,10 @@ Type `::teleports` and pick the boss from the list. See [[Teleporting]] for how 
 Boss | Where the teleport takes you | Private copy
 [[Giant Mole]] | Into its burrow | Yes
 [[Dagannoth Kings]] | To the ladder down to all three | Yes
-[[Kraken]] | Into the cave; go through the crevice | Yes
+[[Kraken]] | Into the cave (Cave Kraken in the list); go through the crevice | Yes
 [[Abyssal Sire]] | Into the Abyss, where its chambers are | Yes
 [[Corporeal Beast]] | To the passage into its cave | Yes
+[[Kalphite Queen]] | Into her hive; use a rope on the tunnel | Yes
 [[Vorkath]] | To its island; climb into the crater | No
 [[Zulrah]] | To Zul-Andra; take the boat to its island | No
 [[Tormented Demon]] | Into their temple | No
@@ -59,7 +60,7 @@ Boss | Where
 
 ## Only in a private copy
 
-You can only fight these ten in a private copy.
+You can only fight these seven in a private copy.
 
 :::table
 Boss | You need
@@ -68,11 +69,8 @@ Boss | You need
 [[K'ril Tsutsaroth]] | Nothing
 [[Kree'arra]] | Nothing
 [[Thermonuclear smoke devil]] | 93 Slayer
-[[Araxxor]] | 92 Slayer
 [[Sarachnis]] | Nothing
 [[Scurrius]] | Nothing
-[[Amoxliatl]] | Nothing
-[[Kalphite Queen]] | Nothing
 :::
 
 ## A private copy
@@ -81,7 +79,7 @@ Type `::instances`, or use the Hunter's Gate in the Hunters' Lodge, north of the
 
 ![Opening a private copy.](instances.png)
 
-- **Slayer levels.** The Slayer bosses need their level here too: 85 for the Abyssal Sire, 87 for the Kraken, 92 for Araxxor and 93 for the smoke devil. Everyone who joins needs it.
+- **Slayer levels.** The Slayer bosses need their level here too: 85 for the Abyssal Sire, 87 for the Kraken and 93 for the smoke devil. Everyone who joins needs it.
 - **Time.** A copy stays open for a set time, and longer with a [[Donator Ranks|donator rank]]. The window shows the time left, and you can pay to add more.
 - **Players.** Only so many players fit in one copy. You can host one copy at a time.
 - **Closing.** It closes early when nobody has been inside for a while. Coins are not returned.
