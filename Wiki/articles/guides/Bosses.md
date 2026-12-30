@@ -22,12 +22,13 @@ Boss | Where the teleport takes you | Private copy
 [[Zulrah]] | To Zul-Andra; take the boat to its island | No
 [[Cerberus]] | To the cave with the three winches. She needs 91 Slayer and a contract | No
 [[Tormented Demon]] | Into their temple | No
+[[Doom of Mokhaiotl]] | To the lobby of its ruins; jump over the gap | No
 [[Demonic gorilla]] | To their cavern (Crash Site Cavern, under the dungeons) | No
 [[The Nightmare]] | To where she sleeps; disturb her to start | No
 [[TzTok-Jad]] | To the Fight Caves, in the minigames list | No
 :::
 
-Vorkath, Zulrah and Cerberus always give you a fight of your own. The Nightmare can be fought by a group, and the pool at the north end of her hall starts [[Phosani's Nightmare]], a harder fight for one player.
+Vorkath, Zulrah, Cerberus and the Doom of Mokhaiotl always give you a fight of your own. The Nightmare can be fought by a group, and the pool at the north end of her hall starts [[Phosani's Nightmare]], a harder fight for one player.
 
 ## In the Wilderness
 
