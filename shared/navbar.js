@@ -389,7 +389,7 @@
         setSiteLockedCookie(data.lockdown ? 300 : 0);
 
         const page = pageKey();
-        const siteLocked = data.lockdown && page !== 'home';
+        const siteLocked = data.lockdown && page !== 'home' && page !== 'map'; // the world map is open to everyone (owner, 2026-12-30)
         const pageLocked = lockedPages.includes(page);
         const user = (siteLocked || pageLocked || lockedPages.length) ? await loadUser() : null;
         const staff = isStaffUser(user);

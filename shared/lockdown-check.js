@@ -15,7 +15,8 @@
  */
 (function () {
     var h = location.hostname, p = location.pathname, c = document.cookie;
-    var home = (h === 'elderos.io' || h === 'www.elderos.io' || h === 'localhost');
+    // The world map is open to everyone, also while the whole site is locked (as in navbar.js).
+    var home = (h === 'elderos.io' || h === 'www.elderos.io' || h === 'localhost' || h === 'map.elderos.io');
 
     var key = 'home';
     var subs = ['adventurers', 'hiscores', 'vote', 'store', 'play', 'staff', 'news', 'wiki'];

@@ -87,6 +87,19 @@ test('the world map lights up its own two links and is never sent away by a page
   assert.deepEqual(p.redirects, []);
 });
 
+test('the whole-site lock keeps the world map open and still sends players away elsewhere', async () => {
+  const status = { lockdown: true, adminBypass: true, lockedPages: ['store', 'wiki'], registrationOpen: false };
+  for (const user of [null, PLAYER]) {
+    assert.deepEqual((await navbarAt('map.elderos.io', { status, user })).redirects, []);
+    assert.deepEqual((await navbarAt('news.elderos.io', { status, user })).redirects, ['https://elderos.io']);
+  }
+  for (const [host, hidden] of [['map.elderos.io', false], ['news.elderos.io', true]]) {
+    const p = page(host, { cookies: { elderos_site_locked: '1' } });
+    p.run('lockdown-check.js');
+    assert.equal(p.hidden(), hidden, host);
+  }
+});
+
 test('the footer link is tagged and opens in the same tab', () => {
   const p = page('elderos.io');
   p.run('footer.js');
