@@ -38,7 +38,7 @@ can answer boss questions from what we wrote. This comes before the "Eli in glob
 - **Getting in**: the exact command, teleport or entrance, and what it costs.
 - **The fight**: attacks, phases and specials, each with how to avoid it.
 - **Strategy**: what to pray, which attack styles work, what to bring, common ways to die.
-- **Drops**: the automatic block. Loot decided in fight code gets a table checked against that code.
+- **Drops**: the automatic block. Loot decided in fight code: see "Drops are temporary".
 
 Fights with several bosses (Dagannoth Kings, Barrows, Moons of Peril) get one shared guide. The automatic page of each
 boss stays. The `Bosses` page links every guide and gains the bosses it does not list, such as Zulrah.
@@ -56,11 +56,11 @@ boss stays. The `Bosses` page links every guide and gains the bosses it does not
 The owner reviews each batch in a local preview. Nothing is published by this work: the deploy session publishes the
 wiki, with the owner's yes.
 
-## Checks before batch 1
+## Drops are temporary (owner, 2026-12-30)
 
-An earlier note lists drop rows whose item id does not match the name beside it (Graardor and K'ril hilts, Vorkath) and
-boss configs with placeholder hitpoints or attack speeds. The automatic pages would repeat such mistakes, so both are
-checked again for the bosses of a batch, and what is still wrong goes to the owner before that batch is published.
+Every drop is redone before launch for our own economy. So wrong drop rows are not fixed now, guides use the automatic
+drop blocks, loot decided in code is described only in general words, and no strategy is built on what a boss drops.
+When the new drops are in, the code-decided loot (such as the Barrows chest) gets its table.
 
 ## Keeping it right
 
