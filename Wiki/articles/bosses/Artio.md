@@ -22,7 +22,7 @@ She fights the same way as he does. His page has the full guide: which prayer to
 
 There is no fee and no level to unlock. Choose Peek at the cave first: it tells you how many players are with her.
 
-**Her cave isn't private.** Others can walk in while you fight. While someone is fighting her, nobody else can attack her.
+**Only one player can be in her cave at a time.** If someone is already inside, you can't go in until they leave.
 
 You can't teleport out of her cave. Go out by the exit, then walk a few steps south to level 20 Wilderness. [[Callisto]] has more on leaving, the corruption and your loot.
 

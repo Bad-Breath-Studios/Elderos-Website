@@ -18,7 +18,7 @@ The entrance is the same one: the cave south of the Rogues' Castle, straight nor
 
 The rules are the same as well. Her lair counts as level 35 Wilderness, **you can't teleport out**, and the way out is through the passage in the south, on the other side of her. It takes you back to the entrance.
 
-**The lair is not private.** Other players can walk in while you fight. Only one player at a time can fight her, but she attacks everyone in the lair. Choose Peek at the entrance first to see if somebody is with her.
+**Only one player can be in her lair at a time.** If someone is already inside, you can't go in until they leave. Choose Peek at the entrance to see if somebody is with her.
 
 ## The fight
 

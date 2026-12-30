@@ -27,7 +27,7 @@ There is no fee and no level to unlock. Choose Peek at the cave to see how many 
 
 The den is part of the Wilderness, and too deep for any teleport. Go out by the cave exit, which puts you back outside, in level 21 Wilderness. A few steps south you are at level 20 and can teleport. If you have stayed in the Wilderness for too long, the corruption stops every teleport and you have to walk all the way out.
 
-Other players can't attack you, but the corruption also makes monsters hit harder. His ranged attack can then go above the number on this page. Your loot goes into a spoils bag, which is only yours once you are out: see [[Death]].
+Other players can't attack you, but the corruption also makes monsters hit harder. His attacks and traps can then go above the numbers on this page, by up to 20%. Your loot goes into a spoils bag, which is only yours once you are out: see [[Death]].
 
 If you log out in the den, you are outside the cave when you come back.
 

@@ -20,7 +20,7 @@ Go into the tomb just east of the Graveyard of Shadows, in level 24 Wilderness, 
 
 You can't teleport out of the lair. Leave by the exit at the south end, which puts you outside the tomb. Walk south to level 20 before you teleport.
 
-**The lair is not private.** Other players can come in too. Choose Peek at the door first to see if somebody is inside.
+**Only one player can be in his lair at a time.** If someone is already inside, you can't go in until they leave. Choose Peek at the door to see if somebody is with him.
 
 ## The fight
 
@@ -60,7 +60,6 @@ Who gets the loot | The player who did the most damage | Everyone who did enough
 
 - **Use a crush weapon and a salve amulet**, as for Vet'ion.
 - **Step away between your attacks** if you can. He only bashes and swings his sword when you are next to him.
-- **Make sure you are alone.** With somebody else in the lair he can turn on either of you, and there are more bolts to dodge. An Ironman gets no loot if another player helped with the kill; see [[Game Modes]].
 - **For a Vet'ion contract** from Toreath, Calvar'ion counts as well. See [[Slayer]].
 
 ## Drops
