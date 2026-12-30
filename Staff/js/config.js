@@ -106,6 +106,7 @@ const CONFIG = {
 
         // Kill switches
         MANAGE_SWITCHES: 'MANAGE_SWITCHES',
+        VIEW_TICKETS: 'VIEW_TICKETS',
         // Store (Phase 6+)
         MANAGE_STORE: 'MANAGE_STORE',
         // Timeouts

@@ -162,6 +162,7 @@
         showSection('nav-section-moderation', hasMod);
         showNavItem('reports', Auth.hasPermission(CONFIG.PERMISSIONS.VIEW_REPORTS));
         showNavItem('bans', Auth.canManageBans());
+        showNavItem('tickets', Auth.hasPermission(CONFIG.PERMISSIONS.VIEW_TICKETS));
         showNavItem('mutes', Auth.canManageMutes());
         showNavItem('timeouts', Auth.hasPermission(CONFIG.PERMISSIONS.MANAGE_TIMEOUTS));
 

@@ -80,3 +80,20 @@
 
 /* Eli's questions (js/eli.js) */
 .eli-actions { margin: 14px 0; }
+
+/* Discord tickets (js/tickets.js) */
+.tickets-settings { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.tickets-settings label { display: flex; align-items: center; margin: 0; }
+.tickets-settings select, .tickets-settings input {
+    background: var(--bg-deep, #0c0c0e); color: inherit; border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 6px; padding: 7px 9px; font: inherit; margin-left: 6px;
+}
+.tickets-settings input { width: 84px; }
+.tickets-summary { max-width: 420px; white-space: normal; }
+.tickets-talk { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.tickets-line { border-left: 3px solid #55585f; padding: 8px 12px; background: rgba(255, 255, 255, 0.03); border-radius: 0 6px 6px 0; }
+.tickets-eli { border-left-color: #3b82f6; }
+.tickets-staff { border-left-color: #22c55e; }
+.tickets-who { font-weight: 600; margin-bottom: 4px; }
+.tickets-who span { font-weight: 400; opacity: 0.6; font-size: 0.85em; margin-left: 6px; }
+.tickets-text { white-space: pre-wrap; overflow-wrap: anywhere; }
