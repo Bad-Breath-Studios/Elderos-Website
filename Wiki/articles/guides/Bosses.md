@@ -43,7 +43,7 @@ Boss | Where | Private copy
 [[Chaos Fanatic]] | In the open, north-west of the Lava Maze | No
 :::
 
-Artio, Spindel and Calvar'ion are the solo versions of Callisto, Venenatis and Vet'ion. You choose at the door.
+Artio, Spindel and Calvar'ion are the solo versions of Callisto, Venenatis and Vet'ion. You choose at the door. Their caves are not private: other players can walk in, so choose Peek first to see who is inside.
 
 ## Elsewhere on the map
 
