@@ -25,7 +25,7 @@ Boss | Where the teleport takes you | Private copy
 [[TzTok-Jad]] | To the Fight Caves, in the minigames list | No
 :::
 
-Vorkath and Zulrah always give you a fight of your own. The Nightmare can be fought by a group, and the pool beside her starts [[Phosani's Nightmare]], a harder fight for one player.
+Vorkath and Zulrah always give you a fight of your own. The Nightmare can be fought by a group, and the pool at the north end of her hall starts [[Phosani's Nightmare]], a harder fight for one player.
 
 ## In the Wilderness
 
