@@ -20,7 +20,7 @@ Needs: Nothing
 
 You fight him alone, in a field of your own. He comes at you a few seconds after you arrive.
 
-To leave, use the gate in the west fence, in the south of the field, or teleport. You can't set up a cannon in the field.
+To leave, use the gate in the west fence, in the south of the field, or teleport. The gate takes you back to his pen. You can't set up a cannon in the field.
 
 If you die, the fight is over. [[Death]] explains how to get your items back.
 

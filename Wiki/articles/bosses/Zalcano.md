@@ -21,7 +21,7 @@ Needs: A pickaxe you can use
 
 There is no quest, no fee and no level to unlock. But your levels decide how hard you hit: see below.
 
-To leave, teleport, for example with `::home`.
+To leave, use the platform in the waiting room, which takes you back to Prifddinas, or teleport.
 
 ## What you need
 
