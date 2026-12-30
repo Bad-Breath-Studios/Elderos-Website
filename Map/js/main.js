@@ -15,6 +15,7 @@ import { createUi } from './ui.js';
 import { createTourPanel, stopView, tourAddress, tourStart } from './tour.js';
 import { formatAddress, placeFromAddress, viewDistance } from './address.js';
 import { startMusic } from './music.js';
+import { startNotice } from './notice.js';
 
 const NOT_PUBLISHED = 'The world map is not open yet. Check back soon.';
 const NO_3D = 'Your browser cannot show 3D graphics, so the map cannot be drawn here. Try another browser or device.';
@@ -164,4 +165,5 @@ async function run() {
     window.elderosWorldMap = ctx;   // for tests and for looking around in the console
 }
 
+startNotice();
 run();

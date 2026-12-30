@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/shared/shared.css?v=5">
     <link rel="stylesheet" href="/shared/navbar.css?v=18">
-    <link rel="stylesheet" href="css/map.css?v=16">
+    <link rel="stylesheet" href="css/map.css?v=17">
     <script src="/shared/lockdown-check.js?v=9"></script>
 </head>
 <body class="map-page">
@@ -39,6 +39,7 @@
                     </svg>
                 </button>
             </div>
+            <button id="map-notice-open" class="map-notice-tag" type="button">In development: expect some issues</button>
             <ul id="map-results" class="map-box map-results" hidden></ul>
             <div id="map-settings" class="map-box map-settings" hidden>
                 <div class="map-setting">
@@ -115,8 +116,20 @@
         <p id="map-hint" class="map-hint" hidden>Drag to turn &middot; Right-drag to move &middot; Scroll to zoom</p>
     </main>
 
+    <dialog id="map-notice" class="map-notice" closedby="none" aria-labelledby="map-notice-title">
+        <div class="map-box map-notice-box">
+            <div class="map-tour-count">In development</div>
+            <h1 id="map-notice-title" class="map-tour-title">A world still being built</h1>
+            <p>This is the real game world, and we are still working on it. Some places are unfinished, and you will
+                probably spot things that look wrong: gaps, odd textures, or objects where they shouldn't be.</p>
+            <p>We are fixing them as we go, so please don't take this as the finished game.</p>
+            <p>Found something? <a class="map-tour-link" href="https://discord.gg/MwkvVMFmfg" target="_blank" rel="noopener noreferrer">Tell us in Discord</a></p>
+            <button id="map-notice-ok" class="map-tour-button map-tour-button--main" type="button" autofocus>Got it, show me the map</button>
+        </div>
+    </dialog>
+
     <script src="/shared/auth.js?v=32"></script>
     <script src="/shared/navbar.js?v=37"></script>
-    <script type="module" src="js/main.js?v=37"></script>
+    <script type="module" src="js/main.js?v=38"></script>
 </body>
 </html>

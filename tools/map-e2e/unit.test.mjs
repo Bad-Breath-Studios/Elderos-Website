@@ -314,3 +314,12 @@ test('the music is on unless the visitor turned it off', () => {
     assert.equal(buttonLabel(false), 'Turn the music off');
     assert.equal(buttonLabel(true), 'Turn the music on');
 });
+
+// ── the "in development" notice ──
+import { mustShow, VERSION } from '../../Map/js/notice.js';
+
+test('the notice shows until this version of it was accepted', () => {
+    assert.equal(mustShow(null), true);
+    assert.equal(mustShow('0'), true);
+    assert.equal(mustShow(VERSION), false);
+});

@@ -940,3 +940,53 @@
     outline: 2px solid var(--gold);
     outline-offset: 2px;
 }
+
+/* ── "In development" notice: the screen before the map, and the button in the panel that opens it again ── */
+.map-notice {
+    width: min(480px, calc(100vw - 32px));
+    max-width: none;
+    margin: auto;
+    padding: 1px;
+    border: 0;
+    background: none;
+    color: var(--text);
+}
+
+.map-notice::backdrop {
+    background: rgba(6, 6, 10, 0.88);
+}
+
+.map-notice-box {
+    padding: 22px 26px 24px;
+}
+
+.map-notice-box p {
+    margin: 12px 0 0;
+    line-height: 1.55;
+}
+
+.map-notice-box .map-tour-link {
+    display: inline;
+    margin: 0;
+}
+
+.map-notice-box .map-tour-button {
+    width: 100%;
+    margin-top: 20px;
+}
+
+.map-notice-tag {
+    padding: 6px 12px;
+    border: 1px solid #8a5a1c;
+    border-radius: 4px;
+    background: rgba(58, 34, 8, 0.94);
+    color: #ffc56b;
+    font: inherit;
+    font-size: 0.82rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.map-notice-tag:hover {
+    border-color: var(--gold);
+}
