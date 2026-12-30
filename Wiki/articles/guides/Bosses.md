@@ -52,6 +52,7 @@ Artio, Spindel and Calvar'ion are the solo versions of Callisto, Venenatis and V
 Boss | Where
 [[The Animated Champion]] | The cellar of the [[Warriors' Guild]], alone
 [[Superior Cyclops]] | The giants' floor of the [[Warriors' Guild]], after every 100 giants killed there
+[[Brutus]] | A pen by the cow field south of Lumbridge, alone. A good first boss
 [[Barrows]] | A crypt in Morytania with six brothers and a chest
 [[The Seventh Brother]] | Behind the gate in the [[Barrows]]. The chest there can give you the key once you have beaten all six brothers
 [[Zalcano]] | From the platform in Prifddinas
