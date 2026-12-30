@@ -22,6 +22,7 @@ Boss | Where the teleport takes you | Private copy
 [[Zulrah]] | To Zul-Andra; take the boat to its island | No
 [[Cerberus]] | To the cave with the three winches. She needs 91 Slayer and a contract | No
 [[Tormented Demon]] | Into their temple | No
+[[Demonic gorilla]] | To their cavern (Crash Site Cavern, under the dungeons) | No
 [[The Nightmare]] | To where she sleeps; disturb her to start | No
 [[TzTok-Jad]] | To the Fight Caves, in the minigames list | No
 :::
