@@ -13,17 +13,18 @@ Type `::teleports` and pick the boss from the list. See [[Teleporting]] for how 
 :::table
 Boss | Where the teleport takes you | Private copy
 [[Giant Mole]] | Into its burrow | Yes
-[[Dagannoth Rex]], [[Dagannoth Prime]] and [[Dagannoth Supreme]] | To the ladder down to all three | Yes
+[[Dagannoth Kings]] | To the ladder down to all three | Yes
 [[Kraken]] | Into the cave; go through the crevice | Yes
 [[Abyssal Sire]] | Into the Abyss, where its chambers are | Yes
 [[Corporeal Beast]] | To the passage into its cave | Yes
 [[Vorkath]] | To its island; climb into the crater | No
+[[Zulrah]] | To Zul-Andra; take the boat to its island | No
 [[Tormented Demon]] | Into their temple | No
 [[The Nightmare]] | To where she sleeps; disturb her to start | No
 [[TzTok-Jad]] | To the Fight Caves, in the minigames list | No
 :::
 
-Vorkath always gives you a fight of your own. The Nightmare can be fought by a group, and the pool beside her starts [[Phosani's Nightmare]], a harder fight for one player.
+Vorkath and Zulrah always give you a fight of your own. The Nightmare can be fought by a group, and the pool beside her starts [[Phosani's Nightmare]], a harder fight for one player.
 
 ## In the Wilderness
 
@@ -35,7 +36,7 @@ Boss | Where | Private copy
 [[Venenatis]] or [[Spindel]] | A cave south of the Rogues' Castle | No
 [[Vet'ion]] or [[Calvar'ion]] | A tomb by the Graveyard of Shadows | No
 [[Scorpia]] | A cave north of the Lava Maze | No
-[[King Black Dragon]] | Down the ladder in the Lava Maze | Yes
+[[King Black Dragon]] | Down the ladder in the Lava Maze; the lair itself is outside the Wilderness | Yes
 [[Chaos Elemental]] | In the open, far west | No
 [[Crazy archaeologist]] | The ruins west of the Bandit Camp | No
 [[Chaos Fanatic]] | In the open, north-west of the Lava Maze | No
@@ -49,7 +50,8 @@ Artio, Spindel and Calvar'ion are the solo versions of Callisto, Venenatis and V
 Boss | Where
 [[The Animated Champion]] | The cellar of the [[Warriors' Guild]], alone
 [[Superior Cyclops]] | The giants' floor of the [[Warriors' Guild]], after every 100 giants killed there
-[[The Seventh Brother]] | The Barrows in Morytania. The chest there can give you the key once you have beaten all six brothers
+[[Barrows]] | A crypt in Morytania with six brothers and a chest
+[[The Seventh Brother]] | Behind the gate in the [[Barrows]]. The chest there can give you the key once you have beaten all six brothers
 [[Zalcano]] | From the platform in Prifddinas
 [[Hespori]] | The Farming Guild by Al Kharid. Players give seeds to its planter, and it wakes when the planter is full
 [[World Boss]] | A different boss every three hours
