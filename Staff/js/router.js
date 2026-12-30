@@ -10,7 +10,7 @@ const Router = {
         'reports', 'bans', 'mutes', 'timeouts',
         'staff-logs', 'player-logs', 'trade-logs', 'referrals', 'groups', 'market', 'chat-logs',
         'news', 'events',
-        'worlds-overview', 'worlds-commands', 'switches',
+        'worlds-overview', 'worlds-commands', 'switches', 'eli',
         'field-config', 'store-config', 'system-logs', 'vote-config',
         'ashpire-revenue', 'ashpire-controls', 'hub-config', 'worlds-config'
     ],
@@ -96,6 +96,9 @@ const Router = {
         if (this.currentPage === 'switches' && typeof Switches !== 'undefined') {
             Switches.onPageLeave();
         }
+        if (this.currentPage === 'eli' && typeof Eli !== 'undefined') {
+            Eli.onPageLeave();
+        }
         if (this.currentPage === 'market' && typeof Market !== 'undefined') {
             Market.onPageLeave();
         }
@@ -164,6 +167,7 @@ const Router = {
             'worlds-commands': 'Game Commands',
             groups: 'Groups',
             switches: 'Switches',
+            eli: "Eli's questions",
             'field-config': 'Field Configuration',
             'store-config': 'Store Configuration',
             'hub-config': 'Hub Configuration',
@@ -236,6 +240,9 @@ const Router = {
                 break;
             case 'switches':
                 if (typeof Switches !== 'undefined') { Switches.onPageLoad(); }
+                break;
+            case 'eli':
+                if (typeof Eli !== 'undefined') { Eli.onPageLoad(); }
                 break;
             case 'market':
                 if (typeof Market !== 'undefined') { Market.onPageLoad(); }
