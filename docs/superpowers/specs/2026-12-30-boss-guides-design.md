@@ -1,6 +1,6 @@
 # Boss guides on the wiki: design
 
-Date: 2026-12-30. Status: waiting for the owner's review.
+Date: 2026-12-30. Status: approved by the owner 2026-12-30.
 
 ## Goal
 
