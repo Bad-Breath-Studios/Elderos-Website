@@ -6,19 +6,19 @@ summary: A huge spider for high-level Slayers. Nine eggs hatch around him, acid 
 :::infobox Araxxor
 Location: His lair, in a private copy
 Max hit: 38 melee, 34 ranged, 21 magic, 70 from an exploding araxyte
-Needs: 92 Slayer
-Cost: Coins, to open the private copy. Joining one is free
+Needs: 92 Slayer and a contract that counts for him
+Cost: Coins, to open the private copy
 :::
 
 **Araxxor** is a huge spider that you need a high [[Slayer]] level to fight. His attacks go partly through your prayers, his acid stays on the floor until he dies, and the eggs around his lair hatch one by one.
 
 ## Getting in
 
-Type `::instances` and pick Araxxor, or use the Hunter's Gate in the Hunters' Lodge, north of the Slayer Camp in [[Elderia]]. You pay coins to open a copy of his lair and choose who may come in. The window shows the price before you pay. See [[Bosses]] for how private copies work.
+Type `::instances` and pick Araxxor, or use the Hunter's Gate in the Hunters' Lodge, north of the Slayer Camp in [[Elderia]]. You pay coins to open a copy of his lair, and the window shows the price before you pay. **You always fight him alone:** nobody else can come in. See [[Bosses]] for how private copies work.
 
-Everyone who comes in needs 92 Slayer. You don't need a contract on araxytes.
+You need 92 Slayer and a [[Slayer]] contract on araxytes or spiders. The window checks both before you pay.
 
-To leave, teleport out.
+To leave, crawl back through the tunnel or teleport. Loot you leave in his corpse is put on the ground at home in [[Elderia]], so harvest it first.
 
 ## The fight
 

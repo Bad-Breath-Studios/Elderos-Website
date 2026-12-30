@@ -28,7 +28,7 @@ The lobby is safe, and neither it nor the room beyond is part of the Wilderness.
 
 In a private copy, the passage takes you to the shared lobby. You are put there too when the copy closes or you log out in it. [[Bosses]] explains who may join, how long a copy lasts and how to add time.
 
-To leave the lobby, teleport.
+To leave the lobby, teleport. Its cave exit leads to the Wilderness, level 7.
 
 ## The fight
 

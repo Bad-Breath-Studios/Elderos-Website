@@ -24,13 +24,13 @@ Private copy | Type ::instances and choose the Kalphite Queen. You go straight i
 
 Bring your own [[Rope]]: it is used up when you tie it to the tunnel. It stays there for 2 minutes, and anyone can climb down it. Look inside the tunnel first to see how many players are in the chamber.
 
-You arrive at the east end of the chamber and she lives in the west. She attacks anyone who comes within 10 tiles, so you have time to get ready. To leave, teleport, or climb the rope where you came in; it leads back up to the hive.
+You arrive at the east end of the chamber and she lives in the west. She attacks anyone who comes within 10 tiles, so you have time to get ready. To leave, teleport, or climb the rope where you came in; it leads back up to the hive. The rope out of the hive takes you home to [[Elderia]].
 
 ### Private copy
 
 You choose who may come in: your party, your friends and clan, or everyone. Joining someone else's copy is free. [[Bosses]] explains how long a copy lasts and how to add time.
 
-There are no Kalphite Guardians in a private copy. When it closes, or when you log out in it, you are put in the shared chamber, by the rope.
+There are no Kalphite Guardians in a private copy. When you climb the rope, log out, or the copy closes, you go home to [[Elderia]].
 
 ## The fight
 

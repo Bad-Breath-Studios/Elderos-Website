@@ -29,7 +29,7 @@ Private copy | Type ::instances and choose Kraken, or choose Private on the crev
 
 Choose Peek on the crevice to see how many players are in the shared lair.
 
-Neither way checks your contract, only your Slayer level. **Make sure you have the contract before you pay for a private copy**: without it you can't attack anything inside. [[Bosses]] explains how private copies work.
+The crevice to the shared lair doesn't check your contract, and without one you can't attack anything inside. A private copy checks your Slayer level and your contract before you pay or join. [[Bosses]] explains how private copies work.
 
 To leave, use the crevice in the lair or teleport.
 

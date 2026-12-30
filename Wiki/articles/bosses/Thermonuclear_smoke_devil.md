@@ -26,9 +26,9 @@ You can only fight it in a private copy.
 2. Choose who may come in: your party, your friends and clan, or everyone. Joining someone else's copy is free.
 3. You arrive at the east side of the lair. The boss is to the west.
 
-The window checks your Slayer level, but not your contract. **Make sure you have the contract before you pay**: without it you can't attack the boss. [[Bosses]] explains how long a copy lasts and how to add time.
+The window checks your Slayer level and your contract before you pay or join. [[Bosses]] explains how long a copy lasts and how to add time.
 
-To leave, teleport out, for example with `::home`.
+To leave, use the way out in the lair, which takes you home, or teleport.
 
 ## The fight
 

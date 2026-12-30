@@ -17,6 +17,7 @@ The **King Black Dragon** is a dragon with three heads and four kinds of breath.
 :::table
 Way in | What to do | Cost
 On foot | Walk to the Lava Maze, in the Wilderness north of [[Elderia]], and climb down the ladder. This is level 30 Wilderness. | Free
+Teleport | Type ::teleports and choose the King Black Dragon. You land beside the same ladder, in level 30 Wilderness. | Free
 Private copy | Type ::instances and choose King Black Dragon. You go straight into the lair. | Coins; the window shows the price
 :::
 

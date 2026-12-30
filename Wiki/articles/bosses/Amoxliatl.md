@@ -13,7 +13,9 @@ Needs: Nothing
 
 ## Getting in
 
-Type `::instances` and choose Amoxliatl. You pay coins to open a private copy of her chamber, and the window shows the price. [[Bosses]] explains how long a copy lasts and who can come in.
+Type `::instances` and choose Amoxliatl. You pay coins to open a private copy of her chamber, and the window shows the price. **You always fight her alone:** nobody else can come in. [[Bosses]] explains how long a copy lasts.
+
+She rises a few seconds after you arrive. To leave, use the ice behind you or teleport.
 
 ## The fight
 

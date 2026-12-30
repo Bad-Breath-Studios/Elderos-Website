@@ -24,9 +24,14 @@ The way in is a private copy of the chamber.
 
 The `::teleports` window takes you to the God Wars Dungeon, near the chamber. You can't get in from there: the door only opens for 40 kills of the god's followers, and there are none in the dungeon.
 
-### Getting out
+### The altar and the way out
 
-Teleport out when you are done. The door of the chamber works too, but it puts you in the dungeon outside. While your copy is open you can go back in from the `::instances` window. Pick up your loot before the time is up.
+The altar stands in the alcove at the west end of the chamber and has two uses:
+
+- **Pray** fills your prayer points, with one extra point for each item of Saradomin you wear. It works once every 10 minutes, and not during combat.
+- **Teleport** takes you out of the chamber, even during combat.
+
+The altar and the door both take you home to [[Elderia]]. While your copy is open you can go back in from the `::instances` window. Pick up your loot before the time is up.
 
 ## The fight
 

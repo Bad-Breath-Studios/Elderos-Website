@@ -26,7 +26,7 @@ The Nexus has four chambers with a Sire in each. Beside the way to each chamber 
 
 **Only one player can fight a Sire at a time**, so pick an empty chamber. If you don't attack it for about 20 seconds, another player in the chamber can take it over. After a minute without an attack, or when you leave the chamber, it goes back to sleep and the fight starts over.
 
-You can let others into a private copy, but it has one Sire and the same rule. [[Bosses]] explains how long a copy lasts and how to add time.
+You can let others into a private copy if they have a contract too, but it has one Sire and the same rule. [[Bosses]] explains how long a copy lasts and how to add time.
 
 ## The fight
 

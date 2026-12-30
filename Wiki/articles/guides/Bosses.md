@@ -60,7 +60,7 @@ Boss | Where
 
 ## Only in a private copy
 
-You can only fight these seven in a private copy.
+You can only fight these nine in a private copy.
 
 :::table
 Boss | You need
@@ -68,7 +68,9 @@ Boss | You need
 [[Commander Zilyana]] | Nothing
 [[K'ril Tsutsaroth]] | Nothing
 [[Kree'arra]] | Nothing
-[[Thermonuclear smoke devil]] | 93 Slayer
+[[Thermonuclear smoke devil]] | 93 Slayer and a contract
+[[Araxxor]] | 92 Slayer and a contract; alone
+[[Amoxliatl]] | Nothing; alone
 [[Sarachnis]] | Nothing
 [[Scurrius]] | Nothing
 :::
@@ -79,8 +81,8 @@ Type `::instances`, or use the Hunter's Gate in the Hunters' Lodge, north of the
 
 ![Opening a private copy.](instances.png)
 
-- **Slayer levels.** The Slayer bosses need their level here too: 85 for the Abyssal Sire, 87 for the Kraken and 93 for the smoke devil. Everyone who joins needs it.
+- **Slayer levels.** The Slayer bosses need their level here too: 85 for the Abyssal Sire, 87 for the Kraken, 92 for Araxxor and 93 for the smoke devil. You also need a [[Slayer]] contract that counts for the boss. Everyone who joins needs both, and they are checked before you pay.
 - **Time.** A copy stays open for a set time, and longer with a [[Donator Ranks|donator rank]]. The window shows the time left, and you can pay to add more.
-- **Players.** Only so many players fit in one copy. You can host one copy at a time.
+- **Players.** Only so many players fit in one copy, and Araxxor and Amoxliatl are always fought alone. You can host one copy at a time.
 - **Closing.** It closes early when nobody has been inside for a while. Coins are not returned.
 - **Faster returns.** If the host has a donator rank, the boss comes back sooner for everyone inside.

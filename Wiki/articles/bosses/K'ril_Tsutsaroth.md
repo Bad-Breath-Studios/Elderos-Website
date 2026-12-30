@@ -31,7 +31,7 @@ The altar in the chamber has two uses:
 - **Pray** fills your prayer points, with one extra point for each item of Zamorak you wear. It works once every 10 minutes, and not during combat.
 - **Teleport** takes you out of the chamber, even during combat.
 
-The altar and the door both put you in the dungeon outside. Use a teleport of your own to get home. While your copy is open you can go back in from the `::instances` window. Pick up your loot before the time is up.
+The altar and the door both take you home to [[Elderia]]. While your copy is open you can go back in from the `::instances` window. Pick up your loot before the time is up.
 
 ## The fight
 
