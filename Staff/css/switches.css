@@ -77,3 +77,6 @@
 .switches-note { margin: 0 0 16px; font-size: 13px; color: var(--text-secondary); }
 .switches-check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-primary); cursor: pointer; }
 .switches-check input { flex: none; width: 16px; height: 16px; margin: 0; }
+
+/* Eli's questions (js/eli.js) */
+.eli-actions { margin: 14px 0; }

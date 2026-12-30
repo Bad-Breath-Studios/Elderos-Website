@@ -61,7 +61,7 @@ const Eli = {
         }
         page.innerHTML = `
             <div class="switches-summary">${this._done ? 'Questions staff dealt with.' : "Players asked these in the global chat and the wiki had no answer. Write the page, then mark the question as done."}</div>
-            <div class="player-logs-filter-actions">
+            <div class="player-logs-filter-actions eli-actions">
                 <button class="player-logs-filter-btn" id="eliToggle">${this._done ? 'Show open questions' : 'Show done questions'}</button>
             </div>
             ${this._questionTable()}
