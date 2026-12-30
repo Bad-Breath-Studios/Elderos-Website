@@ -104,6 +104,7 @@ test('the footer link is tagged and opens in the same tab', () => {
   const p = page('elderos.io');
   p.run('footer.js');
   const links = wikiLinks(p.slots.footer.innerHTML);
+  assert.match(p.slots.footer.innerHTML, /<a href="https:\/\/map\.elderos\.io">World Map<\/a>/);
   assert.equal(links.length, 1);
   assert.match(links[0], /data-page-link="wiki"/);
   assert.doesNotMatch(links[0], /target=/);

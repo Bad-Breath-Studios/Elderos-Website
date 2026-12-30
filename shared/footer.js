@@ -37,6 +37,7 @@
                         <div class="footer-col-title">Play</div>
                         <a href="https://play.elderos.io">Download Launcher</a>
                         <a href="https://elderos.io/pages/getting-started.html">Getting Started</a>
+                        <a href="https://map.elderos.io">World Map</a>
                         <a href="https://wiki.elderos.io" data-page-link="wiki">Wiki</a>
                     </div>
                     <div class="footer-col">
