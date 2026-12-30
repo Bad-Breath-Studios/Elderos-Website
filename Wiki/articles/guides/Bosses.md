@@ -20,12 +20,13 @@ Boss | Where the teleport takes you | Private copy
 [[Kalphite Queen]] | Into her hive; use a rope on the tunnel | Yes
 [[Vorkath]] | To its island; climb into the crater | No
 [[Zulrah]] | To Zul-Andra; take the boat to its island | No
+[[Cerberus]] | To the cave with the three winches. She needs 91 Slayer and a contract | No
 [[Tormented Demon]] | Into their temple | No
 [[The Nightmare]] | To where she sleeps; disturb her to start | No
 [[TzTok-Jad]] | To the Fight Caves, in the minigames list | No
 :::
 
-Vorkath and Zulrah always give you a fight of your own. The Nightmare can be fought by a group, and the pool at the north end of her hall starts [[Phosani's Nightmare]], a harder fight for one player.
+Vorkath, Zulrah and Cerberus always give you a fight of your own. The Nightmare can be fought by a group, and the pool at the north end of her hall starts [[Phosani's Nightmare]], a harder fight for one player.
 
 ## In the Wilderness
 

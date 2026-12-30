@@ -50,6 +50,7 @@ Dagannoth | 75 combat | [[Dagannoth Rex]], [[Dagannoth Prime]], [[Dagannoth Supr
 Ghosts | 13 combat | [[Revenant imp]] and all other revenants
 Goblins | Nothing | [[Goblin]]
 Greater demons | 70 combat | [[Tormented Demon]], [[K'ril Tsutsaroth]]
+Hellhounds | 75 combat, and 91 Slayer for her lair | [[Cerberus]]
 Hill giants | 25 combat | [[Cyclops]]
 Kalphites | 15 combat | [[Kalphite Queen]]
 Lesser nagua | 48 Slayer | [[Amoxliatl]]
