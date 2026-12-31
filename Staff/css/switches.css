@@ -80,6 +80,7 @@
 
 /* Eli's questions (js/eli.js) */
 .eli-actions { margin: 14px 0; }
+.eli-answer { white-space: pre-line; }
 
 /* Discord tickets (js/tickets.js) */
 .tickets-settings { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }

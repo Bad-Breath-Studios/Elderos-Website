@@ -1,7 +1,8 @@
 /* ============================================================
    ELDEROS STAFF PANEL - ELI'S QUESTIONS
    What players asked in the global chat that the wiki has no answer
-   to, and what Eli's answers cost each day.
+   to, which answers in his window (::ai) players marked as bad, and
+   what his answers cost each day.
    ============================================================ */
 const Eli = {
     _questions: [],
@@ -74,7 +75,8 @@ const Eli = {
                 </div>
             </div>
             <h3 class="switches-title">What Eli cost in the global chat</h3>
-            ${this._dayTable()}`;
+            ${this._dayTable()}
+            ${this._window(data.window)}`;
         document.getElementById('eliToggle').addEventListener('click', () => {
             this._done = !this._done;
             this._page = 1;
@@ -117,6 +119,38 @@ const Eli = {
                         <td>${count(d.reused)}</td>
                     </tr>`).join('')}</tbody>
             </table>`;
+    },
+
+    /** His window in the game. Missing until database patch 046 is in. */
+    _window(data) {
+        if (!data) return '';
+        const count = value => Number(value).toLocaleString('en-US');
+        const bad = data.bad || [];
+        const days = data.days || [];
+        return `
+            <h3 class="switches-title">Answers players marked as bad in the game (::ai)</h3>
+            <div class="switches-summary">${count(data.good)} marked good, ${count(data.badTotal)} marked bad. If an answer here is wrong, correct the wiki page behind it.</div>
+            ${bad.length ? `
+            <table class="data-table player-logs-data-table">
+                <thead><tr><th>Question</th><th>Eli's answer</th><th>When</th></tr></thead>
+                <tbody>${bad.map(b => `
+                    <tr>
+                        <td>${Utils.escapeHtml(b.question)}</td>
+                        <td class="eli-answer">${Utils.escapeHtml(b.answer)}</td>
+                        <td class="log-time">${new Date(Number(b.at)).toLocaleString()}</td>
+                    </tr>`).join('')}</tbody>
+            </table>` : '<div class="player-logs-empty">Nothing yet</div>'}
+            <h3 class="switches-title">What the window cost</h3>
+            ${days.length ? `
+            <table class="data-table player-logs-data-table">
+                <thead><tr><th>Day (UTC)</th><th>Cost</th><th>Questions</th></tr></thead>
+                <tbody>${days.map(d => `
+                    <tr>
+                        <td>${Utils.escapeHtml(d.day)}</td>
+                        <td>$${(Number(d.microDollars) / 1e6).toFixed(2)}</td>
+                        <td>${count(d.questions)}</td>
+                    </tr>`).join('')}</tbody>
+            </table>` : '<div class="player-logs-empty">Nothing yet</div>'}`;
     },
 
     async _mark(question, button) {
