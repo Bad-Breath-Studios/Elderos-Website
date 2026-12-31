@@ -10,7 +10,7 @@ const Router = {
         'reports', 'bans', 'mutes', 'timeouts',
         'staff-logs', 'player-logs', 'trade-logs', 'referrals', 'groups', 'market', 'chat-logs',
         'news', 'events',
-        'worlds-overview', 'worlds-commands', 'switches', 'eli', 'tickets',
+        'worlds-overview', 'worlds-commands', 'switches', 'eli', 'tickets', 'mgen',
         'field-config', 'store-config', 'system-logs', 'vote-config',
         'ashpire-revenue', 'ashpire-controls', 'hub-config', 'worlds-config'
     ],
@@ -102,6 +102,9 @@ const Router = {
         if (this.currentPage === 'tickets' && typeof Tickets !== 'undefined') {
             Tickets.onPageLeave();
         }
+        if (this.currentPage === 'mgen' && typeof Mgen !== 'undefined') {
+            Mgen.onPageLeave();
+        }
         if (this.currentPage === 'eli' && typeof Eli !== 'undefined') {
             Eli.onPageLeave();
         }
@@ -175,6 +178,7 @@ const Router = {
             switches: 'Switches',
             eli: "Eli's questions",
             tickets: 'Discord tickets',
+            mgen: 'MGEN access',
             'field-config': 'Field Configuration',
             'store-config': 'Store Configuration',
             'hub-config': 'Hub Configuration',
@@ -250,6 +254,9 @@ const Router = {
                 break;
             case 'tickets':
                 if (typeof Tickets !== 'undefined') { Tickets.onPageLoad(); }
+                break;
+            case 'mgen':
+                if (typeof Mgen !== 'undefined') { Mgen.onPageLoad(); }
                 break;
             case 'eli':
                 if (typeof Eli !== 'undefined') { Eli.onPageLoad(); }

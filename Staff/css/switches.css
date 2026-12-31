@@ -113,3 +113,9 @@
 .reports-reported b { color: #f97316; }
 .reports-reporter b { color: #58a6ff; }
 .reports-evidence { background: rgba(249, 115, 22, 0.14); border-left-color: #f97316; }
+
+/* MGEN access: off is the usual state here, so it is grey instead of red. */
+.switch-card.mgen-card.off { border-color: var(--border-default); background: var(--bg-elevated); }
+.switch-card.mgen-card.off .switch-state { color: var(--text-secondary); }
+.switch-card.mgen-card.off .switch-knob { background: #484f58; }
+.mgen-table { overflow-x: auto; }

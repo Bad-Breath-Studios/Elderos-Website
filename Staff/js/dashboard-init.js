@@ -200,6 +200,7 @@
         showSection('nav-section-system', isDev);
         showNavItem('store-config', Auth.hasPermission(CONFIG.PERMISSIONS.MANAGE_STORE));
         showNavItem('system-logs', Auth.hasPermission(CONFIG.PERMISSIONS.VIEW_SYSTEM_LOGS));
+        showNavItem('mgen', Auth.hasPermission(CONFIG.PERMISSIONS.MANAGE_STAFF));
         showNavItem('vote-config', isDev);
         showNavItem('hub-config', isDev);
         showNavItem('worlds-config', isDev);
