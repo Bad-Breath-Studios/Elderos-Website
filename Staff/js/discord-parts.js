@@ -8,7 +8,9 @@ const DiscordParts = {
         feed: ['Feed', 'Pets, level 99s and other milestones.'],
         drops: ['Drops in the feed', 'Rare drops too. Needs the feed.'],
         pings: ['Event pings', 'World bosses, skill events, boosts and tournaments.'],
-        roles: ['Account roles', 'Donator rank, game mode and Maxed for linked players.']
+        roles: ['Account roles', 'Donator rank, game mode and Maxed for linked players.'],
+        lookups: ['Lookups', '/profile, /compare, /price and /events.'],
+        sales: ['Offer sold messages', 'Private messages for linked players who ask for them.']
     },
 
     async mount(box) {
