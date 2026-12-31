@@ -41,6 +41,7 @@
     <link rel="stylesheet" href="css/player-logs.css?v=1">
     <link rel="stylesheet" href="css/trade-logs.css?v=1">
     <link rel="stylesheet" href="css/referrals.css?v=1">
+    <link rel="stylesheet" href="css/ad-sources.css?v=1">
     <link rel="stylesheet" href="css/market.css?v=1">
     <link rel="stylesheet" href="css/switches.css?v=6">
     <link rel="stylesheet" href="css/groups.css?v=1">
@@ -171,6 +172,12 @@
                             <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>
                         </svg>
                         <span class="nav-item-label">Referrals</span>
+                    </a>
+                    <a href="#ad-sources" class="nav-item" data-page="ad-sources">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 11v3a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M17 9a5 5 0 0 1 0 7"/>
+                        </svg>
+                        <span class="nav-item-label">Advert links</span>
                     </a>
                     <a href="#groups" class="nav-item" data-page="groups">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -746,6 +753,7 @@
                 <div class="page hidden" id="page-player-logs"></div>
                 <div class="page hidden" id="page-trade-logs"></div>
                 <div class="page hidden" id="page-referrals"></div>
+                <div class="page hidden" id="page-ad-sources"></div>
                 <div class="page hidden" id="page-market"></div>
                 <div class="page hidden" id="page-switches"></div>
                 <div class="page hidden" id="page-eli"></div>
@@ -809,12 +817,12 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/yaml/yaml.min.js" integrity="sha512-Prlj899DsOyGWU8noS4ZqQ8Z4jy+215JiZPxt/cT3ds3VqbwwsjSYZ64zCWQ/Z7AUZvymKGRllUSLPW5RKylNQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js" integrity="sha512-CSBhVREyzHAjAFfBlIBakjoRUKp5h7VSweP0InR/pAJyptH7peuhCsqAI/snV+TwZmXZqoUklpXp6R6wMnYf5Q==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="/shared/items.js?v=2"></script>
-    <script src="js/config.js?v=32"></script>
+    <script src="js/config.js?v=33"></script>
     <script src="js/utils.js?v=21"></script>
-    <script src="js/api.js?v=55"></script>
+    <script src="js/api.js?v=56"></script>
     <script src="js/auth.js?v=26"></script>
     <script src="js/session-manager.js?v=25"></script>
-    <script src="js/router.js?v=49"></script>
+    <script src="js/router.js?v=50"></script>
     <script src="js/search.js?v=21"></script>
     <script src="js/players.js?v=29"></script>
     <script src="js/item-search.js?v=1"></script>
@@ -836,6 +844,7 @@
     <script src="js/player-logs.js?v=2"></script>
     <script src="js/trade-logs.js?v=1"></script>
     <script src="js/referrals.js?v=1"></script>
+    <script src="js/ad-sources.js?v=1"></script>
     <script src="js/market.js?v=2"></script>
     <script src="js/switches.js?v=3"></script>
     <script src="js/eli.js?v=2"></script>
@@ -856,6 +865,6 @@
     <script src="js/worlds-config.js?v=2"></script>
     <script src="js/events.js?v=8"></script>
     <script src="js/animations.js?v=18"></script>
-    <script src="js/dashboard-init.js?v=11"></script>
+    <script src="js/dashboard-init.js?v=12"></script>
 </body>
 </html>

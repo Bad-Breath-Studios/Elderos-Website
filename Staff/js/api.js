@@ -696,6 +696,18 @@ const API = {
 
     // ==================== TELEMETRY ENDPOINTS ====================
 
+    // === Advert links (?ref=toplist) ===
+    sources: {
+        async list() {
+            return API.get('/sources');
+        },
+
+        /** @param {object} change - action (add, edit, archive, restore), slug, and for add and edit: name, costCents */
+        async change(change) {
+            return API.post('/sources', change);
+        }
+    },
+
     // === Referrals ("Refer a friend") ===
     referrals: {
         /**

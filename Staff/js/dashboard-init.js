@@ -175,6 +175,7 @@
         showNavItem('player-logs', Auth.hasPermission(CONFIG.PERMISSIONS.VIEW_PLAYER_LOGS));
         showNavItem('trade-logs', Auth.hasPermission(CONFIG.PERMISSIONS.VIEW_PLAYER_LOGS));
         showNavItem('referrals', Auth.hasPermission(CONFIG.PERMISSIONS.VIEW_PLAYER_LOGS));
+        showNavItem('ad-sources', Auth.hasPermission(CONFIG.PERMISSIONS.MANAGE_AD_SOURCES));
         showNavItem('groups', Auth.hasPermission(CONFIG.PERMISSIONS.VIEW_PLAYER_LOGS));
         showNavItem('market', Auth.hasPermission(CONFIG.PERMISSIONS.VIEW_PLAYER_LOGS));
         showNavItem('chat-logs', Auth.hasPermission(CONFIG.PERMISSIONS.VIEW_CHAT_LOGS));

@@ -234,9 +234,12 @@ try {
     eq(await hidden('register-ref'), true, 'a bad name shows nothing');
     await visit('/register?ref=Corrovox', `!document.getElementById('register-ref').hidden`);
     eq(await text('#register-ref'), 'Invited by Corrovox. You both earn rewards as you vote and play.', 'note');
+    await evaluate(`document.cookie = 'elderos_src=rsps-list; path=/'`); // came through an advert link before
     await evaluate(`(() => { const f = document.getElementById('register-form'); f.username.value = 'New Guy'; f.email.value = 'someone@example.com'; f.password.value = 'hunter22'; f.confirm.value = 'hunter22'; f.requestSubmit(); })()`);
     await waitFor(`location.pathname === '/' && !document.getElementById('rf-welcome').hidden`, 'the welcome window');
     eq(hub.registered.ref, 'Corrovox', 'ref sent');
+    eq(hub.registered.source, 'rsps-list', 'advert source sent');
+    eq(await evaluate(`document.cookie.includes('elderos_src')`), false, 'advert source used up');
   });
 
   await check('the welcome window opens once, with the rewards and who invited you', async () => {

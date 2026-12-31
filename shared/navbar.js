@@ -694,6 +694,34 @@
         el.textContent = '';
     }
 
+    // === Advert links: elderos.io/?ref=<name> ===
+    // The names are made on the staff panel's Advert links page. A known name is remembered for 30 days on every
+    // elderos.io site, and registering sends it along. The first link someone came through keeps the credit.
+    // On the Account site "ref" is a friend's name (/register?ref=), so it is left alone there.
+    const SOURCE_COOKIE = 'elderos_src';
+
+    function rememberAdSource() {
+        const host = window.location.hostname;
+        if (host.startsWith('account.') || host.startsWith('staff.')) return;
+        const match = /[?&]ref=([A-Za-z0-9][A-Za-z0-9_-]{0,31})(?:&|$)/.exec(window.location.search || '');
+        if (!match) return;
+        const source = match[1].toLowerCase();
+        // Remembered before the answer: a staff-only page may send the visitor on to elderos.io meanwhile.
+        const isFirst = !readCookie(SOURCE_COOKIE);
+        if (isFirst) writeCookie(SOURCE_COOKIE, source, 30 * 86400);
+        fetch('https://api.elderos.io/api/v1/public/source', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ source }),
+            keepalive: true,
+        })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d) => { if (d && d.known === false && isFirst) writeCookie(SOURCE_COOKIE, '', 0); })
+            .catch(() => undefined);
+    }
+
+    rememberAdSource();
+
     // Initialize when DOM is ready
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init);

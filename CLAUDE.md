@@ -43,7 +43,7 @@ Every site renders the same navbar from `shared/`: load `shared/auth.js`, `share
 - **Breakpoints:** below 1100px the links collapse into the hamburger; 1100–1479px link padding is
   `8px 10px`; 1100–1359px the logged-in username is hidden (the button keeps `aria-label`/`title`).
 - **Cache busting:** whenever `shared/navbar.*` changes, bump its `?v=` on **every** page that loads it
-  (23 pages, one of them the wiki's `Wiki/templates/page.html`; currently `navbar.css?v=18`, `navbar.js?v=35`).
+  (23 pages, one of them the wiki's `Wiki/templates/page.html`; currently `navbar.css?v=18`, `navbar.js?v=38`).
   `grep -rl "navbar.js?v=" --include=*.html .` The same 23 load `shared.css?v=5` and `footer.js?v=10`.
 - **Deploy:** `.cpanel.yml` copies `shared/` into every subdomain folder.
 - **Lockdown check:** `navbar.js` asks `api.elderos.io/api/v1/public/site-status` on every non-homepage site
@@ -90,6 +90,15 @@ not-yet-signed-in staff member away. No site may be framed.
 - Never log or store a code. Never put a `handoff` value in a query string.
 - Tests: `node --test tools/handoff-e2e/unit.test.mjs`, `node tools/handoff-e2e/e2e.mjs` (fake Hub, headless Chrome).
 - `Home/client/trusted-sites.json` is the list of sites the client opens inside its own window.
+
+## Advert links
+
+`elderos.io/?ref=<name>` (any site but Account and Staff; also `elderos.io/ref=<name>`, a redirect in `Home/.htaccess`)
+says which toplist or advert sent a visitor. `navbar.js` (`rememberAdSource`) tells the Hub and keeps the name in the cookie
+`elderos_src` for 30 days; the first link keeps the credit and names the Hub does not know are dropped. `register.js` sends
+it as `source` and then clears it. On the Account site `?ref=` is a friend's name instead (Refer a friend). Staff make the
+links on the panel's Advert links page (`Staff/js/ad-sources.js`, co-owners and up). Tests: `tools/nav-e2e/unit.test.mjs`,
+`node tools/staff-e2e/ad-sources-e2e.mjs` (fake Hub).
 
 ## Player name suggestions
 

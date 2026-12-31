@@ -7,6 +7,9 @@ DirectoryIndex index.html
     RewriteEngine On
     RewriteCond %{HTTPS} off
     RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # Advert links also work as elderos.io/ref=toplist
+    RewriteRule ^ref=([A-Za-z0-9_-]{1,32})/?$ /?ref=$1 [L,R=302]
 </IfModule>
 
 # Prevent directory listing

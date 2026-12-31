@@ -107,6 +107,8 @@ const CONFIG = {
         // Kill switches
         MANAGE_SWITCHES: 'MANAGE_SWITCHES',
         VIEW_TICKETS: 'VIEW_TICKETS',
+        // Advert links
+        MANAGE_AD_SOURCES: 'MANAGE_AD_SOURCES',
         // Store (Phase 6+)
         MANAGE_STORE: 'MANAGE_STORE',
         // Timeouts

@@ -47,9 +47,16 @@
 
             if (ref) body.ref = ref;
 
+            // The advert link that brought this visitor (navbar.js remembers it)
+            const source = /(?:^|;\s*)elderos_src=([a-z0-9][a-z0-9_-]{0,31})(?:;|$)/.exec(document.cookie);
+            if (source) body.source = source[1];
+
             const data = await Account.api('/api/auth/register', { body });
             Auth.storeLogin(data.token, data.account);
             Referrals.markWelcome();
+            // One account per click: a second one made here later is not the advert's work
+            document.cookie = 'elderos_src=; max-age=0; path=/'
+                + (window.location.hostname.endsWith('elderos.io') ? '; domain=.elderos.io; secure' : '');
             window.location.assign('/');
         });
     });

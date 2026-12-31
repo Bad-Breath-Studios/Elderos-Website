@@ -1,0 +1,14 @@
+/* ============================================================
+   ELDEROS STAFF PANEL - ADVERT LINKS (with player-logs.css and referrals.css)
+   ============================================================ */
+.ads-actions { margin: 14px 0; }
+.ads-form { margin-bottom: 16px; }
+.ads-form .player-logs-input:disabled { opacity: 0.55; cursor: not-allowed; }
+.ads-table { overflow-x: auto; }
+.ads-table .ads-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ads-link { font-size: 12px; margin-top: 2px; }
+.ads-archived td { opacity: 0.6; }
+.ads-other td { border-top: 1px solid var(--border-default); }
+.ads-table .data-table th, .ads-table .data-table td { padding-left: 10px; padding-right: 10px; }
+.ads-table .data-table th { letter-spacing: 0; white-space: nowrap; }
+.ads-table .referrals-btn { margin-left: 4px; padding: 4px 8px; }

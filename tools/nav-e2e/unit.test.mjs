@@ -45,7 +45,7 @@ function page(host, { path = '/', cookies = {}, status = {}, ok = true, user = n
   context.window = context;
   const run = (name) => vm.runInContext(read(name), context);
   return {
-    run, slots, classes, redirects, notes, jar,
+    context, run, slots, classes, redirects, notes, jar,
     hidden: () => document.documentElement.style.visibility === 'hidden',
     settle: () => new Promise((resolve) => setTimeout(resolve, 5)),
   };
@@ -186,4 +186,38 @@ test('shared.css hides the links of every page that can be locked', () => {
   for (const key of ['store', 'vote', 'news', 'hiscores', 'adventurers', 'play', 'wiki']) {
     assert.ok(css.includes(`html.pl-lock-${key} [data-page-link="${key}"]`), key);
   }
+});
+
+/** Opens a page through an advert link. known: what the Hub says about the name. */
+async function throughLink(host, search, { known = true, cookies = {} } = {}) {
+  const p = page(host, { cookies });
+  const sent = [];
+  p.context.location.search = search;
+  p.context.fetch = async (url, options) => {
+    if (!url.endsWith('/public/source')) return { ok: true, json: async () => ({}) };
+    sent.push(JSON.parse(options.body).source);
+    return { ok: true, json: async () => ({ success: true, known }) };
+  };
+  p.run('navbar.js');
+  await p.settle();
+  return { sent, source: p.jar.get('elderos_src') || null };
+}
+
+test('an advert link is counted and remembered', async () => {
+  assert.deepEqual(await throughLink('elderos.io', '?ref=Toplist_Name'), { sent: ['toplist_name'], source: 'toplist_name' });
+  assert.deepEqual(await throughLink('play.elderos.io', '?a=1&ref=rsps-list&b=2'), { sent: ['rsps-list'], source: 'rsps-list' });
+});
+
+test('the first advert link keeps the credit', async () => {
+  const cookies = { elderos_src: 'first' };
+  assert.deepEqual(await throughLink('elderos.io', '?ref=second', { cookies }), { sent: ['second'], source: 'first' });
+  assert.deepEqual(await throughLink('elderos.io', '?ref=nobody', { cookies, known: false }), { sent: ['nobody'], source: 'first' });
+});
+
+test('unknown names, bad names and friends\' links leave no trace', async () => {
+  assert.deepEqual(await throughLink('elderos.io', '?ref=nobody', { known: false }), { sent: ['nobody'], source: null });
+  for (const search of ['', '?ref=', '?ref=%3Cb%3E', '?xref=a', `?ref=${'x'.repeat(33)}`]) {
+    assert.deepEqual(await throughLink('elderos.io', search), { sent: [], source: null }, search);
+  }
+  assert.deepEqual(await throughLink('account.elderos.io', '?ref=Corrovox'), { sent: [], source: null });
 });
