@@ -245,3 +245,13 @@ html.pl-lock-wiki [data-page-link="wiki"],
 html.pl-reg-closed [data-reg-link] {
     display: none !important;
 }
+
+/* === Touch screens ===
+   iPhones zoom the page in when a text box with letters under 16px is tapped, and do not zoom back out. */
+@media (max-width: 768px), (pointer: coarse) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
+}

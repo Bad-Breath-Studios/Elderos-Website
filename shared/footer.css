@@ -231,9 +231,24 @@
     }
 }
 
-@media (max-width: 480px) {
-    .footer-columns {
-        grid-template-columns: 1fr;
-        gap: 20px;
+@media (max-width: 768px) {
+    /* room for a thumb on every link */
+    .footer-col-title {
+        margin-bottom: 6px;
+    }
+
+    .footer-col a {
+        padding: 10px 0;
+        font-size: 0.9rem;
+    }
+
+    .footer-legal-links a {
+        padding: 10px 4px;
+        font-size: 0.8rem;
+    }
+
+    .footer-social-icon {
+        width: 44px;
+        height: 44px;
     }
 }

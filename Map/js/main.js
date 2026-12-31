@@ -16,6 +16,7 @@ import { createTourPanel, stopView, tourAddress, tourStart } from './tour.js';
 import { formatAddress, placeFromAddress, viewDistance } from './address.js';
 import { startMusic } from './music.js';
 import { startNotice } from './notice.js';
+import { startOneAtATime } from './phone.js';
 
 const NOT_PUBLISHED = 'The world map is not open yet. Check back soon.';
 const NO_3D = 'Your browser cannot show 3D graphics, so the map cannot be drawn here. Try another browser or device.';
@@ -70,6 +71,7 @@ function startAtlas(ctx) {
     let tourStop = null;      // while the camera rests on a tour stop, the address names the stop
     ctx.controls.addEventListener('start', () => {      // the visitor took over
         tourStop = null;
+        if (window.matchMedia('(pointer: coarse)').matches) hint.hidden = true;     // learned: give the room back
     });
     ctx.controls.addEventListener('end', () => {
         const target = ctx.controls.target;
@@ -88,6 +90,7 @@ function startAtlas(ctx) {
         ctx.near.setUpperVisible('auto');
         tourStop = null;
     });
+    startOneAtATime();
     if (ctx.startTour) tour.start(ctx.startTour.tour, ctx.startTour.stop);
 
     window.addEventListener('hashchange', () => {

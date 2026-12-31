@@ -10,9 +10,9 @@
     <meta property="og:type" content="website">
     <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/shared/shared.css?v=5">
-    <link rel="stylesheet" href="/shared/navbar.css?v=18">
-    <link rel="stylesheet" href="css/map.css?v=17">
+    <link rel="stylesheet" href="/shared/shared.css?v=6">
+    <link rel="stylesheet" href="/shared/navbar.css?v=19">
+    <link rel="stylesheet" href="css/map.css?v=18">
     <script src="/shared/lockdown-check.js?v=9"></script>
 </head>
 <body class="map-page">
@@ -39,7 +39,7 @@
                     </svg>
                 </button>
             </div>
-            <button id="map-notice-open" class="map-notice-tag" type="button">In development: expect some issues</button>
+            <button id="map-notice-open" class="map-notice-tag" type="button">In development<span class="map-notice-more">: expect some issues</span></button>
             <ul id="map-results" class="map-box map-results" hidden></ul>
             <div id="map-settings" class="map-box map-settings" hidden>
                 <div class="map-setting">
@@ -113,7 +113,10 @@
                 <p id="map-fail-text"></p>
             </div>
         </div>
-        <p id="map-hint" class="map-hint" hidden>Drag to turn &middot; Right-drag to move &middot; Scroll to zoom</p>
+        <p id="map-hint" class="map-hint" hidden>
+            <span class="map-hint-mouse">Drag to turn &middot; Right-drag to move &middot; Scroll to zoom</span>
+            <span class="map-hint-touch">Drag to turn &middot; Two fingers to move and zoom</span>
+        </p>
     </main>
 
     <dialog id="map-notice" class="map-notice" closedby="none" aria-labelledby="map-notice-title">
@@ -130,6 +133,6 @@
 
     <script src="/shared/auth.js?v=32"></script>
     <script src="/shared/navbar.js?v=37"></script>
-    <script type="module" src="js/main.js?v=38"></script>
+    <script type="module" src="js/main.js?v=39"></script>
 </body>
 </html>

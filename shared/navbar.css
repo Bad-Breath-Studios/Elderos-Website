@@ -803,3 +803,32 @@
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
     pointer-events: none;
 }
+
+/* === Phones and tablets: bigger things to tap, and a menu that scrolls when the screen is low === */
+@media (max-width: 1099px) {
+    .nav-hamburger {
+        padding: 14px 11px;
+        right: calc(clamp(20px, 5vw, 80px) - 11px);
+    }
+
+    .nav-mobile-menu {
+        max-height: calc(100vh - 72px);
+        max-height: calc(100dvh - 72px);
+        overflow-y: auto;
+    }
+
+    .nav-login-close {
+        width: 44px;
+        height: 44px;
+        top: 8px;
+        right: 8px;
+    }
+
+    .nav-login-forgot {
+        padding: 8px 0;
+    }
+
+    .nav-mobile-logout {
+        padding: 12px 16px;
+    }
+}

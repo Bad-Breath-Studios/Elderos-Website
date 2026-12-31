@@ -1,6 +1,8 @@
 // The guided tours: one per city, each a list of stops. The step logic is pure; the panel part draws the tour
 // picker, the numbered stop list and the stop's text, and listens for clicks and keys.
 
+import { isPhone } from './phone.js';
+
 /** Step logic over a list of stops: where we are and what the buttons do. No page, no drawing. */
 export function createTourSteps(stops) {
     let index = -1;        // -1: the tour is not running
@@ -112,14 +114,18 @@ export function createTourPanel(tours, show, onLeave) {
             const label = document.createElement('span');
             label.textContent = stop.short;
             row.append(number, label);
-            row.addEventListener('click', () => { steps.goTo(i); draw(); });
+            row.addEventListener('click', () => {
+                steps.goTo(i);
+                draw();
+                if (isPhone()) setListOpen(false);      // show the place that was picked
+            });
             item.append(row);
             list.append(item);
             return row;
         });
         head.addEventListener('click', () => {
             if (tour === t && steps.running) leave();       // a second click on the open tour closes it
-            else start(tourIndex, 0);
+            else start(tourIndex, 0, true);
         });
         section.append(head, list);
         body.append(section);
@@ -167,13 +173,14 @@ export function createTourPanel(tours, show, onLeave) {
         toggle.setAttribute('aria-expanded', String(open));
     }
 
-    function start(tourIndex = 0, stopIndex = 0) {
+    function start(tourIndex = 0, stopIndex = 0, fromList = false) {
         if (tours.length === 0) return;
         tour = tours[Math.max(0, Math.min(tours.length - 1, tourIndex))];
         steps = createTourSteps(tour.stops);
         steps.start(stopIndex);
         story.hidden = false;
-        setListOpen(true);
+        if (!isPhone()) setListOpen(true);          // on a phone the list would hide the map
+        else if (!fromList) setListOpen(false);     // picked in the list: its stops open there
         markOpen();
         draw();
     }
@@ -199,6 +206,7 @@ export function createTourPanel(tours, show, onLeave) {
     toggle.addEventListener('click', () => {
         const open = body.hidden;
         setListOpen(open);
+        if (isPhone()) return;      // there the list only opens to pick something
         try {
             localStorage.setItem(TOURS_OPEN_KEY, open ? '1' : '0');
         } catch {
@@ -218,7 +226,7 @@ export function createTourPanel(tours, show, onLeave) {
     } catch {
         // storage is closed: use the default
     }
-    setListOpen(stored === null ? window.innerWidth >= 900 : stored === '1');   // closed at first on small screens
+    setListOpen(!isPhone() && (stored === null ? window.innerWidth >= 900 : stored === '1'));   // closed at first on small screens
     box.hidden = tours.length === 0;
     return { start, leave, running: () => steps.running };
 }

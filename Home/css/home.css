@@ -443,6 +443,13 @@ body {
 .hm-rate { padding: 16px 8px; text-align: center; border-radius: 10px; background: var(--bg-elevated); border: 1px solid rgba(255,255,255,0.08); }
 .hm-rate b { display: block; font: 700 1.7rem 'JetBrains Mono', monospace; color: var(--accent); }
 .hm-rate span { font-size: 0.88rem; color: #c3c3cf; }
+@media (max-width: 380px) {
+    .hm-box { padding: 20px 16px; }
+    .hm-rates { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .hm-rate { padding: 14px 4px; }
+    .hm-rate b { font-size: 1.3rem; }
+    .hm-rate span { font-size: 0.78rem; }
+}
 .hm-box-note { margin-top: 14px; font-size: 0.86rem; color: #8b8b9a; }
 
 /* ── Right now ──────────────────────────────────────────────── */
@@ -520,7 +527,7 @@ a.hm-row:hover { background: rgba(255,255,255,0.03); }
     .hm-cards, .hm-detail { grid-template-columns: 1fr; }
     .hm-modes { grid-template-columns: repeat(2, 1fr); }
     .hm-live { flex-direction: column; align-items: stretch; }
-    .hm-panel { max-width: none; }
+    .hm-panel { flex: none; width: 100%; max-width: none; }   /* a basis of 0 is a height of 0 in a column */
     .hm-dev { padding: 20px; gap: 16px; }
     .hm-dev-text { flex-basis: 100%; }
     .hm-dev .btn-primary { width: 100%; justify-content: center; }

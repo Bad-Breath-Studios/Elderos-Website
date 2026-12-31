@@ -351,6 +351,7 @@
         // A boss board has no grade column, an activity board no grade and no level column
         table.classList.toggle('no-grade', isBoss() || isActivity());
         table.classList.toggle('no-level', isActivity());
+        table.classList.toggle('tournament', isTournament());       // keeps its Tier column on phones
         $('.hiscores-table .col-grade').textContent = third;
         // On a boss board the two headings pick the order: most kills or fastest kill
         const heading = (th, label, sort) => {

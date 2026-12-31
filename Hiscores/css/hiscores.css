@@ -1139,6 +1139,34 @@ body {
     .profile-table thead th { padding: 8px 10px; font-size: 0.65rem; }
 }
 
+/* Phones: the skills in two rows to swipe through, so the ranking starts on the first screen, and a table that fits */
+@media (max-width: 768px) {
+    .mobile-search { width: 100%; }
+    .mobile-search .search-input { flex: 1; min-width: 0; }
+    .mobile-search button { min-height: 42px; }
+    .sidebar-list {
+        display: grid;
+        grid-auto-flow: column;
+        grid-template-rows: repeat(2, auto);
+        grid-auto-columns: max-content;
+        overflow-x: auto;
+        scrollbar-width: none;
+        /* the last chips fade out at the edge: there is more to the right */
+        mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+        padding-right: 32px;
+    }
+    .sidebar-list::-webkit-scrollbar { display: none; }
+    .sidebar-item { min-height: 40px; }
+    .mode-tab { min-height: 36px; }
+}
+@media (max-width: 520px) {
+    .row-compare { display: none; } /* Compare stands beside the search box */
+    .hiscores-table:not(.tournament) .col-grade, .hiscores-table:not(.tournament) td.grade-cell { display: none; } /* no room */
+    .hiscores-table thead th, .hiscores-table tbody td { padding-left: 5px; padding-right: 5px; }
+    .hiscores-table thead th:first-child, .hiscores-table tbody td:first-child { padding-left: 10px; }
+    .hiscores-table thead th:last-child, .hiscores-table tbody td:last-child { padding-right: 10px; }
+}
+
 /* Hide mobile search on desktop */
 @media (min-width: 1101px) {
     .mobile-search { display: none; }
