@@ -1,6 +1,6 @@
 /* ============================================================
    ELDEROS STAFF PANEL - DISCORD BOT PARTS
-   Switches for the bot's feed, pings and roles. Shown on the
+   Switches for the parts of the bot. Shown on the
    Tickets page.
    ============================================================ */
 const DiscordParts = {
@@ -10,7 +10,10 @@ const DiscordParts = {
         pings: ['Event pings', 'World bosses, skill events, boosts and tournaments.'],
         roles: ['Account roles', 'Donator rank, game mode and Maxed for linked players.'],
         lookups: ['Lookups', '/profile, /compare, /price and /events.'],
-        sales: ['Offer sold messages', 'Private messages for linked players who ask for them.']
+        sales: ['Offer sold messages', 'Private messages for linked players who ask for them.'],
+        recap: ['Weekly recap', 'Every Sunday 18:00 UTC. Drops only when they are in the feed.'],
+        contests: ['Clan contests', 'A clan leader starts a week-long race with /contest.'],
+        trivia: ['Daily trivia', 'One question a day, 16:00 UTC.']
     },
 
     async mount(box) {
