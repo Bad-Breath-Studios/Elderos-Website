@@ -84,6 +84,7 @@
 /* Discord tickets (js/tickets.js) */
 .tickets-settings { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
 .tickets-settings label { display: flex; align-items: center; margin: 0; }
+.tickets-settings input[type="checkbox"] { width: auto; margin: 0 6px 0 0; }
 .tickets-settings select, .tickets-settings input {
     background: var(--bg-deep, #0c0c0e); color: inherit; border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 6px; padding: 7px 9px; font: inherit; margin-left: 6px;
