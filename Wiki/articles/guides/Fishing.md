@@ -76,7 +76,7 @@ Roachey runs the guild's shop. Kylie Minnow takes 40 minnows for one raw shark, 
 
 ## Aerial fishing
 
-On the west platform of the docks, Alry lends you a cormorant that catches fish for you. You need Fishing 43 and [[Hunter]] 35. Your hands must be free, with no gloves on. For bait, use [[King worm|king worms]] or [[Fish offcuts|fish offcuts]]. King worms lie about on the platform, and Hudo at the Chef's Guild sells them.
+On the west platform of the docks, Alry lends you a cormorant that catches fish for you. You need Fishing 43 and [[Hunter]] 35. Your hands must be free, with no gloves on. For bait, use [[King worm|king worms]] or [[Fish offcuts|fish offcuts]]. King worms lie about on the platform, and Hudo in Lumbridge Castle sells them.
 
 :::table
 Fish | Fishing | Hunter | Fishing XP | Hunter XP

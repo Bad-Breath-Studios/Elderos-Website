@@ -1,6 +1,6 @@
 ---
 title: Cooking
-summary: What you can cook at each level, when food stops burning, the Chef's Guild, and how to brew ale.
+summary: What you can cook at each level, when food stops burning, the Royal Feast in Lumbridge, and how to brew ale.
 ---
 :::infobox Cooking
 image: cooking.png
@@ -19,7 +19,7 @@ Food can burn, and burnt food is worth nothing. The higher your level, the less 
 
 - **A range** burns less than a fire for some foods. Pies, pizzas, cakes and bread need a range.
 - **The range in Lumbridge Castle's kitchen** burns even less for simple foods, up to salmon and stew.
-- **[[Cooking gauntlets]]** help with lobster, swordfish, monkfish, shark and anglerfish. Hudo sells them at the Chef's Guild.
+- **[[Cooking gauntlets]]** help with lobster, swordfish, monkfish, shark and anglerfish. Hudo sells them in Lumbridge Castle.
 - **The Cooking cape** stops all burning.
 
 ## Fish and meat
@@ -100,7 +100,7 @@ Stew | 25 | 117 | On a fire or a range. Stops burning at 58
 [[Wine of Zamorak]] | 65 | 200 | Zamorak's grapes in a jug of water
 :::
 
-You find dairy churns on the farm by Elderia, near Lumbridge, in Rellekka, in Prifddinas and upstairs in the Chef's Guild.
+You find dairy churns on the farm by Elderia, near Lumbridge, in Rellekka and in Prifddinas.
 
 ### Meat from Hunter
 
@@ -120,21 +120,28 @@ Meat | Level | XP | Rumours finished
 
 ### Gnome cooking
 
-Hudo, at the Chef's Guild, sells the tins and ingredients for gnome food. You can make crunchies from level 10, battas from level 25 and gnome bowls from level 30.
+Hudo, in the entrance hall of Lumbridge Castle, sells the tins and ingredients for gnome food. You can make crunchies from level 10, battas from level 25 and gnome bowls from level 30.
 
-## The Chef's Guild
+## Lumbridge, the home of Cooking
 
-The guild is the windmill west of Varrock. You need Cooking 32 and must wear a [[Chef's hat]]. A Cooking cape works too. A [[Goblin]] sometimes drops the hat.
+- **The castle kitchen** has the range that burns the least.
+- **The windmill** stands on the farms west of the town. Put grain in the hopper on the top floor, pull the lever, and fill your pots from the bin at the bottom.
+- **The Royal steward** stands in the castle's entrance hall and runs the Royal Feast.
 
-![The Chef's Guild.](chefs-guild.png)
+## The Royal Feast
 
-Inside are a bank, a windmill, a dairy churn, and food and tins you can pick up. To make flour, put grain in the hopper on the top floor, pull the lever, and fill your pots from the bin at the bottom.
+Now and then a food you cook goes to the King's larder, wherever you cook it. When the larder is full, the whole server is called to cook a banquet.
 
-Hudo's shop is outside, so you don't need the level to buy from him. Another windmill stands west of Lumbridge.
+1. Talk to the Royal steward in Lumbridge Castle within two minutes of the call, or join later while it runs.
+2. See what the guests ask for. Fetch it, prepare it, cook it and serve it. The food is free, and cooks of any level can help.
+3. Deal with the Culinaromancer's tricks: put out the fire, and swat the rats and the runaway pudding.
+4. Build the giant cake together.
+
+Every 11 points you earn are worth one reward, up to five. Get them from the Royal steward. After a good feast everyone gets 10% more Cooking XP for an hour, and one free meal at the table outside the castle.
 
 ## Brewing
 
-Next to the Chef's Guild, Blandebir looks after a big vat. He sells ale yeast for 25 coins if you bring an empty pot.
+Next to the tavern in Lumbridge, Blandebir looks after a big vat. He sells ale yeast for 25 coins if you bring an empty pot.
 
 1. Pour in two buckets of water.
 2. Add two [[Barley malt|barley malt]].
@@ -158,5 +165,5 @@ A brew sometimes goes bad, and sometimes comes out mature, which is stronger.
 
 ## After level 99
 
-- **The Cooking cape.** Buy it from Mac at the Masters' Camp in Elderia or in the [[Warriors' Guild]]. While you wear it you never burn food, and it lets you into the Chef's Guild.
+- **The Cooking cape.** Buy it from Mac at the Masters' Camp in Elderia or in the [[Warriors' Guild]]. While you wear it you never burn food.
 - **[[Renown]].** Ten more tiers, for the XP you earn past 99.
