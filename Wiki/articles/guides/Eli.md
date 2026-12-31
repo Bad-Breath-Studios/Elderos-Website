@@ -19,17 +19,17 @@ You meet him in the opening, right after you make your character. The King of El
 - Click the last button in the row under your chat box, right of Trade. Its option is **Ask Elderos AI**.
 - Walk up to him in [[Elderia]] and pick "I have a question...". He stands just south of the Marketplace. If you are far away, type `::home` and walk south.
 
-![The ready questions.](chat-window.png)
+![An answer from Eli.](chat-window.png)
 
-All three open the same chat window, which is titled Elderos AI. Type your question and press Enter, or open the list of ready questions and click one:
+All three open the same chat window, which is titled Ask Eli. Type your question and press Enter, or click one of the question cards (**Ideas** shows them again later):
 
+- What should I do next?
 - How do I get started?
 - How do I teleport around?
 - What is skill mastery?
 - How does Renown work?
 - What bosses can I fight?
 - How do achievements work?
-- What is the collection log?
 - What commands can I use?
 
 You can close the window while he thinks. A line in your chat box tells you when the answer is in, and `::ai` shows it.
@@ -41,13 +41,14 @@ You can close the window while he thinks. A line in your chat box tells you when
 - Your own next step. He can see your levels, your [[Game Modes|game mode]], your luck and how far you are in your quests, so "What should I train next?" is a fair question.
 - Follow-up questions. He remembers the last few things you asked until you clear the chat or log out.
 
-Some answers have buttons under them, up to three. A button can open:
+Some answers have questions under them that you can click to ask, and up to three buttons. A button can open:
 
 - the teleport menu ([[Teleporting]])
 - the skill mastery window
 - the [[Renown]] window
+- your quest list, Slayer, achievements or the Academy
 - the monster viewer, on the monster you asked about
-- an Elderos website
+- a page of this wiki or another Elderos website
 
 ## What he can't do
 
@@ -58,6 +59,8 @@ Some answers have buttons under them, up to three. A button can open:
 
 Mostly, but not always. Eli is given facts about Elderos, and he can still get a detail wrong or mix something up with Old School RuneScape. Check anything that matters, such as a price or a risky trip, on this wiki or with a player who has done it.
 
+Click the green tick or the red cross on an answer to say whether it was good. Staff read the answers marked as bad, without your name, and correct what is wrong.
+
 ## Limits
 
 :::table
@@ -65,6 +68,26 @@ Limit | Amount
 Length of a question | 200 characters
 Time between questions | 3 seconds, and one at a time
 Questions in an hour | 40
+Questions in a day | 10, or more with a [[Donator Ranks|donator rank]]
+:::
+
+You get new questions at 00:00 UTC. The top of the window shows how many you have left, and the **?** button beside the X explains the rules.
+
+- The question cards are free, except "What should I do next?".
+- If Eli can't answer, you get your question back.
+
+:::table
+Rank | Questions a day
+No rank | 10
+Sapphire | 14
+Emerald | 18
+Ruby | 23
+Diamond | 27
+Dragonstone | 32
+Onyx | 36
+Zenyte | 41
+Eternal | 45
+Ascendant | 50
 :::
 
 If you reach the hourly limit, Eli asks you to come back later. Now and then he is resting and can't answer at all; try again a little later.
