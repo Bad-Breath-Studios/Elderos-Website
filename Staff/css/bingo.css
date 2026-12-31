@@ -1,0 +1,75 @@
+/* ============================================================
+   ELDEROS STAFF PANEL - SERVER BINGO
+   ============================================================ */
+.bingo-bar, .bingo-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.bingo-bar { margin-bottom: 14px; }
+.bingo-hint { font-size: 12px; color: var(--text-muted); }
+.bingo-hint, .bingo-picker { margin-top: 8px; }
+.bingo-bar .bingo-hint, .bingo-chips .bingo-hint { margin-top: 0; }
+.bingo-split { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); gap: 24px; align-items: start; }
+
+.bingo-saved { display: inline-flex; border: 1px solid var(--border-default); border-radius: 6px; overflow: hidden; }
+.bingo-saved button { background: none; border: 0; padding: 6px 10px; font: inherit; font-size: 12px; color: var(--text-secondary); cursor: pointer; }
+.bingo-saved button:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.04); }
+.bingo-saved button + button { border-left: 1px solid var(--border-default); padding: 6px 8px; }
+
+.bingo-running { background: var(--bg-secondary); border: 1px solid var(--border-default); border-radius: 10px; padding: 18px; margin-bottom: 20px; }
+.bingo-head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.bingo-head h3 { margin: 0; font-size: 16px; color: var(--text-primary); }
+.bingo-table { overflow-x: auto; }
+
+.bingo-board { display: grid; gap: 6px; }
+.bingo-board.size-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bingo-board.size-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.bingo-board.size-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.bingo-tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 116px; padding: 6px 6px 10px; overflow: hidden; background: var(--bg-elevated); border: 1px solid var(--border-default); border-radius: 8px; color: var(--text-secondary); font: inherit; text-align: center; cursor: pointer; }
+.bingo-tile:disabled { cursor: default; }
+.bingo-tile:not(:disabled):hover { border-color: var(--border-hover); }
+.bingo-tile.empty { border-style: dashed; color: var(--text-muted); }
+.bingo-tile.done { border-color: rgba(34, 197, 94, 0.45); background: rgba(34, 197, 94, 0.08); }
+.bingo-tile.picked { border-color: #e8a03a; box-shadow: 0 0 0 1px #e8a03a; }
+.bingo-label { flex: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 11px; line-height: 1.25; }
+.bingo-amount { font-size: 12px; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.bingo-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255, 255, 255, 0.06); }
+.bingo-progress i { display: block; height: 100%; background: #e8a03a; }
+.bingo-tile.done .bingo-progress i { background: #22c55e; }
+.bingo-icon { display: inline-flex; align-items: center; justify-content: center; flex: none; min-width: 32px; min-height: 32px; }
+
+.bingo-chip { padding: 7px 14px; background: none; border: 1px solid var(--border-default); border-radius: 6px; color: var(--text-secondary); font: inherit; font-size: 12px; cursor: pointer; }
+.bingo-chip:hover { border-color: var(--border-hover); }
+.bingo-chip.on { background: rgba(232, 160, 58, 0.14); border-color: #e8a03a; color: #f3c27a; }
+.bingo-chips input[type="datetime-local"] { flex: 1; min-width: 190px; color-scheme: dark; }
+.bingo-points { width: 100px; }
+.bingo-find { flex: 1; min-width: 130px; width: auto; }
+
+.bingo-picker { background: var(--bg-secondary); border: 1px solid var(--border-default); border-radius: 8px; padding: 14px; }
+.bingo-picker #bingoSearch { flex: 1; min-width: 180px; width: auto; }
+.bingo-tasks { max-height: 300px; margin-top: 10px; overflow-y: auto; }
+.bingo-found:not(:empty) { max-height: 200px; margin-top: 6px; overflow-y: auto; border: 1px solid var(--border-default); border-radius: 6px; }
+.bingo-task { display: flex; align-items: center; gap: 10px; width: 100%; padding: 4px 8px; background: none; border: 0; border-radius: 6px; color: var(--text-secondary); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.bingo-task span:nth-child(2) { flex: 1; }
+.bingo-task small { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.bingo-task:not(:disabled):hover { background: rgba(255, 255, 255, 0.04); color: var(--text-primary); }
+.bingo-task:disabled { opacity: 0.4; cursor: default; }
+.bingo-task.on { background: rgba(232, 160, 58, 0.14); color: var(--text-primary); }
+.bingo-item { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; color: var(--text-secondary); }
+.bingo-item span:nth-child(2) { flex: 1; }
+.bingo-item input { width: 110px; }
+
+.bingo-fact { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border-bottom: 1px solid var(--border-default); font-size: 13px; color: var(--text-muted); }
+.bingo-fact b { color: var(--text-primary); font-weight: 600; text-align: right; }
+.bingo-fact b.bingo-warn { color: #f87171; }
+.bingo-total { margin-bottom: 18px; }
+.bingo-actions { flex-wrap: wrap; margin-top: 16px; }
+.bingo-helpers h4 { margin: 16px 0 6px; font-size: 13px; color: var(--text-primary); }
+.bingo-helpers ol { margin: 0; padding-left: 20px; font-size: 13px; color: var(--text-secondary); }
+.bingo-helpers li b { float: right; color: var(--text-primary); font-weight: 600; }
+
+@media (max-width: 1100px) { .bingo-split { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) {
+    .bingo-board { gap: 4px; }
+    .bingo-tile { height: 84px; padding: 4px 3px 8px; }
+    .bingo-board.size-5 .bingo-label, .bingo-board.size-4 .bingo-label { display: none; }
+}
+
+.bingo-points, .bingo-item input { color: var(--text-primary); }

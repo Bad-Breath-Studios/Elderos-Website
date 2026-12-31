@@ -903,9 +903,10 @@ const API = {
          * Autocomplete item names
          * @param {string} query - Search text
          * @param {number} limit - Max results
+         * @param {boolean} normal - only the item players know by each name, no noted or unused copies
          */
-        async itemSuggest(query, limit = 20) {
-            return API.get('/search/items/suggest', { q: query, limit });
+        async itemSuggest(query, limit = 20, normal = false) {
+            return API.get('/search/items/suggest', normal ? { q: query, limit, normal: 1 } : { q: query, limit });
         },
 
         /**
@@ -931,6 +932,17 @@ const API = {
     },
 
     // ==================== EVENTS ENDPOINTS ====================
+
+    bingo: {
+        async get() {
+            return API.get('/bingo');
+        },
+
+        /** @param {object} change - action (create, save, forget, pause, resume, stop, cancel, swap) and what it needs; answers like get() */
+        async change(change) {
+            return API.post('/bingo', change);
+        }
+    },
 
     events: {
         async getAll(params = {}) {

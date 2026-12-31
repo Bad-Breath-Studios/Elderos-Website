@@ -77,11 +77,13 @@ const Events = {
         this._loadActiveEvents();
         this._loadSpotlight();
         this._loadListView();
+        if (this._currentView === 'bingo') Bingo.show();
         this._startPolling();
     },
 
     onPageLeave() {
         this._stopPolling();
+        Bingo.hide();
     },
 
     // ── Polling ──
@@ -117,6 +119,7 @@ const Events = {
                 <button class="events-view-tab active" data-view="list">List</button>
                 <button class="events-view-tab" data-view="calendar">Calendar</button>
                 <button class="events-view-tab" data-view="history">History</button>
+                <button class="events-view-tab" data-view="bingo">Bingo</button>
                 ${canCreate ? '<button class="events-view-tab" data-view="templates">Templates</button>' : ''}
             </div>
 
@@ -128,6 +131,9 @@ const Events = {
             </div>
             <div class="events-view" id="evtViewHistory">
                 <div id="evtHistoryContent"><div class="events-loading"><div class="events-loading-spinner"></div>Loading history...</div></div>
+            </div>
+            <div class="events-view" id="evtViewBingo">
+                <div id="evtBingoContent"></div>
             </div>
             <div class="events-view" id="evtViewTemplates">
                 <div id="evtTemplatesContent"></div>
@@ -163,6 +169,8 @@ const Events = {
         const target = document.getElementById('evtView' + view.charAt(0).toUpperCase() + view.slice(1));
         if (target) target.classList.add('visible');
 
+        if (view === 'bingo') Bingo.show();
+        else Bingo.hide();
         switch (view) {
             case 'list': this._loadListView(); break;
             case 'calendar': this._loadCalendarView(); break;
