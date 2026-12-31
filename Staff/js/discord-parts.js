@@ -12,7 +12,6 @@ const DiscordParts = {
         lookups: ['Lookups', '/profile, /compare, /price and /events.'],
         sales: ['Offer sold messages', 'Private messages for linked players who ask for them.'],
         recap: ['Weekly recap', 'Every Sunday 18:00 UTC. Drops only when they are in the feed.'],
-        contests: ['Clan contests', 'A clan leader starts a week-long race with /contest.'],
         trivia: ['Daily trivia', 'One question a day, 16:00 UTC.']
     },
 
