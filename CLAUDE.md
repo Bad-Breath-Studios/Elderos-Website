@@ -98,7 +98,7 @@ says which toplist or advert sent a visitor. `navbar.js` (`rememberAdSource`) te
 `elderos_src` for 30 days; the first link keeps the credit and names the Hub does not know are dropped. `register.js` sends
 it as `source` and then clears it. On the Account site `?ref=` is a friend's name instead (Refer a friend). Staff make the
 links on the panel's Advert links page (`Staff/js/ad-sources.js`, co-owners and up). Tests: `tools/nav-e2e/unit.test.mjs`,
-`node tools/staff-e2e/ad-sources-e2e.mjs` (fake Hub).
+`node tools/staff-e2e/ad-sources-e2e.mjs` (fake Hub). The Tickets page's Discord moderation box: `node tools/staff-e2e/discord-moderation-e2e.mjs`.
 
 ## Player name suggestions
 

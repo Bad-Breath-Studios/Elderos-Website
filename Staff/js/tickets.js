@@ -73,6 +73,7 @@ const Tickets = {
         page.innerHTML = `
             ${this._settings(data)}
             <div class="switches-summary" id="discordParts"></div>
+            <div class="switches-summary" id="discordModeration"></div>
             <div class="switches-summary" id="discordWelcome"></div>
             <div class="player-logs-filter-actions eli-actions">
                 <button class="player-logs-filter-btn" id="ticketsToggle">${this._closed ? 'Show open tickets' : 'Show closed tickets'}</button>
@@ -87,6 +88,7 @@ const Tickets = {
                 </div>
             </div>`;
         DiscordParts.mount(document.getElementById('discordParts'));
+        DiscordModeration.mount(document.getElementById('discordModeration'));
         DiscordWelcome.mount(document.getElementById('discordWelcome'));
         document.getElementById('ticketsToggle').addEventListener('click', () => {
             this._closed = !this._closed;
