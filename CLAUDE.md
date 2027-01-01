@@ -45,7 +45,7 @@ Every site renders the same navbar from `shared/`: load `shared/auth.js`, `share
 - **Cache busting:** whenever `shared/navbar.*` changes, bump its `?v=` on **every** page that loads it
   (23 pages, one of them the wiki's `Wiki/templates/page.html`; currently `navbar.css?v=18`, `navbar.js?v=38`).
   `grep -rl "navbar.js?v=" --include=*.html .` The same 23 load `shared.css?v=5` and `footer.js?v=10`.
-- **Deploy:** `.cpanel.yml` copies `shared/` into every subdomain folder.
+- **Deploy:** the Worker serves `shared/` at `/shared/` on every site (`hosting/worker.js`).
 - **Lockdown check:** `navbar.js` asks `api.elderos.io/api/v1/public/site-status` on every non-homepage site
   and redirects to elderos.io when locked (staff bypass aside). Pages show at once and the check runs in
   the background; only after a check has seen a lockdown (cookie `elderos_site_locked`, 5 minutes, all
@@ -195,38 +195,26 @@ The web store (replaces the launcher's store). Logged-out visitors see only the 
 ### Wiki (`Wiki/`)
 The public wiki: articles (Markdown), data corrections and the page template. How to write and check pages: `Wiki/README.md`.
 It is a static site built by `Elderos-Deploy/tools/publish_wiki.py`, which takes the item and monster pages from the
-game data and copies `shared/` in. It is served by the CDN Worker, **not** by cPanel, so `.cpanel.yml` leaves it out: a
+game data and copies `shared/` in. It is served by the CDN Worker, **not** by the sites' Worker: a
 change to the wiki or to `shared/` shows there only after the wiki is published again. An address is
 `/w/<Title_with_underscores>/`, capitals count, and the game's quest window builds the same address (`wikiUrl` in Server).
 
-## Deployment (Git-based)
+## Deployment (Cloudflare Worker, since 2027-01-01)
 
-The website repo is at `https://github.com/Bad-Breath-Studios/Elderos-Website.git` and is connected to cPanel via Git Version Control. Deployment is handled by `.cpanel.yml` which copies each subfolder to its subdomain directory:
+One Worker, `elderos-sites`, serves all nine sites: `hosting/worker.js` picks the folder from the host name and holds the
+redirects, short links, security headers and cache rules. `hosting/publish.mjs` uploads the committed files:
 
-| Subfolder | Server Path | Subdomain |
-|-----------|-------------|-----------|
-| `Home/` | `/home/eldessdm/public_html/` | elderos.io |
-| `News/` | `/home/eldessdm/news.elderos.io/` | news.elderos.io |
-| `Hiscores/` | `/home/eldessdm/hiscores.elderos.io/` | hiscores.elderos.io |
-| `Play/` | `/home/eldessdm/play.elderos.io/` | play.elderos.io |
-| `Staff/` | `/home/eldessdm/staff.elderos.io/` | staff.elderos.io |
-| `Vote/` | `/home/eldessdm/vote.elderos.io/` | vote.elderos.io |
-| `Account/` | `/home/eldessdm/public_html/account.elderos.io/` (cPanel now forces new subdomains under public_html) | account.elderos.io |
-| `Store/` | `/home/eldessdm/public_html/store.elderos.io/` | store.elderos.io |
-
-**Workflow after making changes:**
 ```bash
-git add -A
-git commit -m "description of changes"
-git push
+node hosting/publish.mjs --test              # the private test copy (secret link), from any branch
+node hosting/publish.mjs --live --dry-run    # then without --dry-run; only from a clean, pushed main
 ```
-Then manually trigger deploy in cPanel → Git Version Control → "Update from Remote" + "Deploy HEAD Commit".
 
-**Important:**
-- Do NOT create zip files — the old zip/upload workflow is deprecated
-- Do NOT modify `.cpanel.yml` unless adding a new subdomain
-- Cache busting (`?v=N`) on CSS/JS references is still needed — Cloudflare CDN caches aggressively
-- Every site's `.htaccess` sends `Cache-Control: no-cache` for `.html`, so browsers re-check pages on each visit and see a deploy at once (without it Chrome kept old pages, with old `?v=` links, for hours). Keep that block in any new site's `.htaccess`
+- New site: add its folder and host to `SITES` in `hosting/worker.js`.
+- Changed a redirect, header or CSP: change `hosting/worker.js`, and the site's `.htaccess` with it. `node --test hosting/worker.test.mjs`
+  compares the two. The `.htaccess` files and `.cpanel.yml` are only for the old cPanel host, kept as a fallback.
+- Going back to the old host: delete the `elderos-sites` routes in Cloudflare. The DNS records still point there.
+- Cache busting (`?v=N`) on CSS/JS references is still needed — browsers keep scripts and styles for an hour
+- Pages go out with `Cache-Control: no-cache`, so a publish shows at once
 
 ## Security
 
