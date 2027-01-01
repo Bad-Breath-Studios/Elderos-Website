@@ -15,7 +15,8 @@ export const SITES = {
   Play: { hosts: ['play.elderos.io'], missing: 'none' },
   Staff: { hosts: ['staff.elderos.io'], missing: 'page', cdnjs: true },
   Vote: { hosts: ['vote.elderos.io'], missing: 'page' },
-  News: { hosts: ['news.elderos.io'], missing: 'none' },
+  // News runs an inline script and two from jsdelivr, so it only has the framing rule, as before.
+  News: { hosts: ['news.elderos.io'], missing: 'none', csp: "frame-ancestors 'none'" },
   Adventurers: { hosts: ['adventurers.elderos.io'], missing: 'app' },
   Account: { hosts: ['account.elderos.io'], missing: 'page' },
   Store: { hosts: ['store.elderos.io'], missing: 'page', img: 'https://api.elderos.io' },
@@ -33,7 +34,8 @@ const SECURITY_HEADERS = {
 };
 
 export function csp(name) {
-  const { cdnjs, img } = SITES[name];
+  const { cdnjs, img, csp: own } = SITES[name];
+  if (own) return own;
   const extra = cdnjs ? ' https://cdnjs.cloudflare.com' : '';
   return [
     "default-src 'self'",

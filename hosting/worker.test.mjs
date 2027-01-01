@@ -36,8 +36,8 @@ test('the security headers match each .htaccess', async () => {
     const page = await get(`https://${SITES[name].hosts[0]}/`);
     for (const [, key, value] of htaccess.matchAll(/Header always set (\S+) "([^"]*)"/g)) {
       if (key !== 'Content-Security-Policy') assert.equal(page.headers.get(key), value, `${name} ${key}`);
-      // News had almost no policy. Vote's blocked the Discord avatar in the top menu.
-      else if (name !== 'News') assert.deepEqual([...rules(csp(name))].sort(), [...rules(name === 'Vote' ? value.replace('data:', 'data: https://cdn.discordapp.com') : value)].sort(), name);
+      // Vote's blocked the Discord avatar in the top menu.
+      else assert.deepEqual([...rules(csp(name))].sort(), [...rules(name === 'Vote' ? value.replace('data:', 'data: https://cdn.discordapp.com') : value)].sort(), name);
     }
   }
 });
