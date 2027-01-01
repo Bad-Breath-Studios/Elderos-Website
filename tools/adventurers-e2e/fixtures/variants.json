@@ -238,5 +238,90 @@
    ]
   },
   "donatorRank": "RUBY"
+ },
+ "wardena": {
+  "username": "Wardena",
+  "staffRole": "ADMINISTRATOR",
+  "donatorRank": null,
+  "showcaseSlots": 3,
+  "style": {
+   "banner": null,
+   "frame": "frame_warden",
+   "theme": "theme_warden",
+   "pattern": null,
+   "nameStyle": "name_warden",
+   "effect": null,
+   "showcase": [
+    "totalLevel"
+   ]
+  }
+ },
+ "archie": {
+  "username": "Archie",
+  "staffRole": "DEVELOPER",
+  "donatorRank": null,
+  "showcaseSlots": 3,
+  "style": {
+   "banner": null,
+   "frame": "frame_architect",
+   "theme": "theme_architect",
+   "pattern": "pattern_architect",
+   "nameStyle": "name_architect",
+   "effect": null,
+   "showcase": [
+    "totalLevel"
+   ]
+  }
+ },
+ "regina": {
+  "username": "Regina",
+  "staffRole": "CO_OWNER",
+  "donatorRank": null,
+  "showcaseSlots": 3,
+  "style": {
+   "banner": null,
+   "frame": "frame_regent",
+   "theme": "theme_regent",
+   "pattern": "pattern_regent",
+   "nameStyle": "name_regent",
+   "effect": "effect_regent",
+   "showcase": [
+    "totalLevel"
+   ]
+  }
+ },
+ "sovran": {
+  "username": "Sovran",
+  "staffRole": "OWNER",
+  "donatorRank": null,
+  "showcaseSlots": 3,
+  "style": {
+   "banner": null,
+   "frame": "frame_sovereign",
+   "theme": "theme_sovereign",
+   "pattern": "pattern_sovereign",
+   "nameStyle": "name_sovereign",
+   "effect": "effect_sovereign",
+   "showcase": [
+    "totalLevel"
+   ]
+  }
+ },
+ "newlooks": {
+  "username": "Newlooks",
+  "staffRole": null,
+  "donatorRank": "ASCENDANT",
+  "showcaseSlots": 8,
+  "style": {
+   "banner": null,
+   "frame": "frame_void",
+   "theme": "theme_inferno",
+   "pattern": "pattern_lattice",
+   "nameStyle": "name_aurora",
+   "effect": "effect_fireflies",
+   "showcase": [
+    "totalLevel"
+   ]
+  }
  }
 }

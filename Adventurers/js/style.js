@@ -61,10 +61,10 @@ const ProfileStyleView = (() => {
         }
     }
 
-    // Prismatic runs on several elements, and one that was hidden starts over when its tab opens: keep them all in step
+    // A theme whose colour moves (Prismatic and the ps-hue-* ones) runs on several elements, and one that was hidden starts over when its tab opens: keep them all in step
     document.addEventListener('animationstart', (e) => {
-        if (e.animationName !== 'ps-hue') return;
-        e.target.getAnimations().filter(a => a.animationName === 'ps-hue').forEach(a => { a.startTime = 0; });
+        if (!e.animationName.startsWith('ps-hue')) return;
+        e.target.getAnimations().filter(a => a.animationName === e.animationName).forEach(a => { a.startTime = 0; });
     });
 
     return { apply, fill, HEADER_PARTICLES };

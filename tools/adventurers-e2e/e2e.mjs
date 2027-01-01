@@ -440,6 +440,30 @@ async function run() {
     await press('Escape');
   });
 
+  // ---- staff looks ----
+  await check('staff: an administrator is offered the Warden set only, the owner every staff set, each tagged Staff and free to pick', async () => {
+    const STAFF = `[...document.querySelectorAll('.ed-swatch')].filter(s => s.querySelector('.ed-staff'))`;
+    await asOwner('Wardena');
+    same(await classes(), 'ps-frame-warden ps-name-warden ps-theme-warden');
+    await openEditor();
+    same(await evaluate(`${STAFF}.map(s => s.querySelector('.ed-pick').dataset.id).sort().join()`), 'frame_warden,name_warden,theme_warden');
+    ok(await evaluate(`${STAFF}.every(s => !s.querySelector('.ed-pick').disabled && !s.querySelector('.ed-lock'))`), 'a staff look is locked for its own rank');
+    await asOwner('Sovran');
+    await openEditor();
+    same(await evaluate(`${STAFF}.length`), 17);
+    ok(await evaluate(`${STAFF}.every(s => !s.querySelector('.ed-pick').disabled && !s.querySelector('.ed-lock'))`), 'a staff look is locked for the owner');
+    await pick('theme_regent');
+    ok((await classes()).includes('ps-theme-regent'), 'the owner could not try the co-owner theme');
+    if (process.env.STAFF_SHOT) {
+      await evaluate(`document.querySelector('.ed-pick[data-id="theme_warden"]').scrollIntoView({ block: 'start' })`);
+      const shot = await send('Page.captureScreenshot', { format: 'png' });
+      writeFileSync(process.env.STAFF_SHOT, Buffer.from(shot.result.data, 'base64'));
+    }
+    await pick('theme_sovereign');
+    await save();
+    await waitFor(`!${IS_OPEN}`, 'the panel to close');
+    ok((await classes()).includes('ps-theme-sovereign'));
+  });
   // ---- a free player ----
   await check('free player: every preset shows its look, its rank and a store link, and cannot be picked', async () => {
     await asOwner('Nopicks');
@@ -449,7 +473,7 @@ async function run() {
       const lock = s.querySelector('.ed-lock');
       return s.querySelector('.ed-pick').disabled && /Unlocks at [A-Z][a-z]+/.test(lock?.textContent) && lock.href === 'https://store.elderos.io/'
         && lock.rel === 'noopener noreferrer' && lock.target === '_blank' && !!lock.querySelector('img').naturalWidth; }))`));
-    same(seen.length, 29, 'presets');
+    same(seen.length, 42, 'presets'); // none of the 17 staff looks
     ok(seen.every(Boolean), 'a locked swatch is incomplete');
     const before = await classes();
     await pick('theme_ruby');

@@ -86,12 +86,50 @@ test('presetClass', () => {
 
 const PRESETS = JSON.parse(readFileSync(new URL('./fixtures/presets.json', import.meta.url), 'utf8'));
 
-test('presets fixture: the first catalogue, and presets.css dresses every one of them', () => {
+test('presets fixture: the catalogue, and presets.css dresses every one of them', () => {
   const css = readFileSync(root + 'Adventurers/css/presets.css', 'utf8');
-  assert.equal(PRESETS.presets.length, 29);
+  assert.equal(PRESETS.presets.length, 59);
   for (const p of PRESETS.presets) {
     assert.ok(new RegExp(`:is\\(#profile-root, \\.ps-demo\\)\\.${M.presetClass(p.id)}[ .:{,)]`).test(css), p.id);
   }
+});
+
+test('staff presets: the role opens them, no donator rank does, and only staff are offered them', () => {
+  const find = (id) => PRESETS.presets.find((p) => p.id === id);
+  const staff = PRESETS.presets.filter(M.staffOnly);
+  assert.equal(staff.length, 17);
+  assert.deepEqual([...new Set(staff.map((p) => p.staff))], ['ADMINISTRATOR', 'DEVELOPER', 'CO_OWNER', 'OWNER']);
+  assert.ok(staff.every((p) => p.rank === undefined));
+
+  const regent = find('frame_regent');
+  assert.equal(M.unlocked(regent, 'ASCENDANT', PRESETS), false);
+  assert.equal(M.unlocked(regent, 'ASCENDANT', PRESETS, null), false);
+  assert.equal(M.unlocked(regent, 'ASCENDANT', PRESETS, 'DEVELOPER'), false);
+  assert.equal(M.unlocked(regent, null, PRESETS, 'CO_OWNER'), true);
+  assert.equal(M.unlocked(regent, null, PRESETS, 'owner'), true);
+  assert.equal(M.unlocked(regent, null, PRESETS, 'YOUTUBER'), false);
+  assert.equal(M.unlocked(find('theme_warden'), null, PRESETS, 'MANAGER'), true);
+  assert.equal(M.unlocked(find('theme_architect'), null, PRESETS, 'MANAGER'), false);
+  // A catalogue from before the staff ladder opens none of them
+  assert.equal(M.unlocked(regent, null, { ...PRESETS, staffRanks: undefined }, 'OWNER'), false);
+  // Staff get no donator looks for free
+  assert.equal(M.unlocked(find('frame_crown'), null, PRESETS, 'OWNER'), false);
+
+  const offered = (role) => PRESETS.presets.filter((p) => M.offered(p, role, PRESETS)).length;
+  assert.equal(offered(null), 42);
+  assert.equal(offered('MODERATOR'), 42);
+  assert.equal(offered('ADMINISTRATOR'), 45);
+  assert.equal(offered('DEVELOPER'), 49);
+  assert.equal(offered('CO_OWNER'), 54);
+  assert.equal(offered('OWNER'), 59);
+});
+
+test('editorDraft keeps a staff look for its staff and drops it for anyone else', () => {
+  const style = { theme: 'theme_sovereign', frame: null, banner: null, pattern: null, nameStyle: null, effect: null, showcase: [] };
+  assert.equal(M.editorDraft({ style, donatorRank: null, staffRole: 'OWNER', showcaseSlots: 3 }, PRESETS).theme, 'theme_sovereign');
+  const lost = M.editorDraft({ style, donatorRank: 'ASCENDANT', staffRole: null, showcaseSlots: 8 }, PRESETS);
+  assert.equal(lost.theme, null);
+  assert.deepEqual(lost.removed, ['Sovereign']);
 });
 
 test('bannerUrl only accepts files of the banner folder', () => {

@@ -108,7 +108,7 @@ def token_name(header):
         return None
 
 
-def check_style(raw, rank):
+def check_style(raw, rank, staff=None):
     """(style, None) or (None, error code)"""
     try:
         body = json.loads(raw) if len(raw) <= 4096 else None
@@ -129,7 +129,12 @@ def check_style(raw, rank):
                 return None, "unknown_preset"
             if presets[choice]["kind"] != kind:
                 return None, "wrong_kind"
-            if ranks.index(presets[choice]["rank"]) > level:
+            needed = presets[choice].get("staff")
+            if needed:  # staff-only: the role opens it, no donator rank does
+                roles = catalogue["staffRanks"]
+                if (staff or "").upper() not in roles or roles.index(staff.upper()) < roles.index(needed):
+                    return None, "rank_too_low"
+            elif ranks.index(presets[choice]["rank"]) > level:
                 return None, "rank_too_low"
         style[kind] = choice
     keys = body.get("showcase") or []
@@ -185,7 +190,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if forced == "server_error":
             return self.send_error(500)
         name = token_name(self.headers.get("Authorization"))
-        saved, code = check_style(raw, load_profile(name).get("donatorRank")) if name else (None, "unauthorized")
+        saved, code = check_style(raw, load_profile(name).get("donatorRank"), load_profile(name).get("staffRole")) if name else (None, "unauthorized")
         if forced or code:
             status, message = ERRORS[forced or code]
             return self.send_json(status, {"success": False, "error": forced or code, "message": message})

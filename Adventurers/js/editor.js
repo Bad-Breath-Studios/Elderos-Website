@@ -143,7 +143,7 @@ const ProfileEditor = (() => {
 
     function view(draft) {
         const groups = GROUPS
-            .map(group => ({ ...group, presets: catalogue.presets.filter(p => ProfileModel.usable(p) && p.kind === group.kind) }))
+            .map(group => ({ ...group, presets: catalogue.presets.filter(p => ProfileModel.offered(p, data.staffRole, catalogue) && p.kind === group.kind) }))
             .filter(group => group.presets.length);
         const sections = groups.map(group => ({ id: group.kind, title: group.title, html: presetGroup(group, draft) }));
         const showcase = { id: 'showcase', title: 'Showcase', html: showcaseGroup(draft) };
@@ -184,7 +184,7 @@ const ProfileEditor = (() => {
     }
 
     function isUnlocked(preset) {
-        return ProfileModel.unlocked(preset, data.donatorRank, catalogue);
+        return ProfileModel.unlocked(preset, data.donatorRank, catalogue, data.staffRole);
     }
 
     function presetGroup({ kind, title, note, presets }, draft) {
@@ -205,7 +205,7 @@ const ProfileEditor = (() => {
                 <button type="button" class="ed-pick" data-kind="${kind}" data-id="${escapeHtml(preset ? preset.id : '')}"
                         aria-pressed="${picked}" ${locked ? 'disabled' : ''}>
                     ${sample(kind, preset)}
-                    <span class="ed-name">${escapeHtml(name)}<span class="ed-sr"> ${title.toLowerCase()}</span></span>
+                    <span class="ed-name">${escapeHtml(name)}<span class="ed-sr"> ${title.toLowerCase()}</span>${ProfileModel.staffOnly(preset) ? '<span class="ed-staff">Staff</span>' : ''}</span>
                 </button>
                 ${locked ? lock(preset.rank, `${name} ${title.toLowerCase()}`) : ''}
             </div>`;

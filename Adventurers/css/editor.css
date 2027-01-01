@@ -70,6 +70,9 @@
     content: ''; position: absolute; right: 11px; top: 8px; width: 5px; height: 10px; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(45deg);
 }
 
+/* A look only staff are offered */
+.ed-staff { margin-left: 7px; padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #ffd9a0; background: rgba(224,122,47,0.18); border: 1px solid rgba(224,122,47,0.5); vertical-align: 1px; }
+
 /* Locked: the look itself at full strength, and the gem that opens it */
 .ed-lock {
     display: flex; align-items: center; gap: 7px; margin-top: auto; padding: 7px 9px; font-size: 11.5px; line-height: 1.25; text-decoration: none;

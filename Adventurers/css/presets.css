@@ -325,6 +325,352 @@
     0%, 100% { transform: translate(0, 0) rotate(45deg) scale(0.7); opacity: 0.25; } 50% { transform: translate(12px, -34px) rotate(45deg) scale(1.1); opacity: 0.95; }
 }
 
+/* ================================================================
+   Second set (2027-01-01): more looks for donators, then the staff looks.
+   A theme whose colour moves names its keyframes ps-hue-*: js/style.js keeps those in step across the page.
+   ================================================================ */
+
+/* ── More themes ────────────────────────────────────────────── */
+:is(#profile-root, .ps-demo).ps-theme-frost :is(.profile-header, .pf-tabs, #tab-overview, .ps-backdrop) {
+    --rank-primary: #a5ecff; --rank-secondary: #2f9fc4; --rank-glow: rgba(70,190,235,0.28); --rank-border: rgba(165,236,255,0.50); --rank-dim: rgba(165,236,255,0.12); --ps-deep: #062430;
+}
+:is(#profile-root, .ps-demo).ps-theme-void :is(.profile-header, .pf-tabs, #tab-overview, .ps-backdrop) {
+    --rank-primary: #e07bff; --rank-secondary: #5a1c96; --rank-glow: rgba(140,40,220,0.32); --rank-border: rgba(224,123,255,0.40); --rank-dim: rgba(224,123,255,0.11); --ps-deep: #0b0316;
+}
+/* Inferno: the colour breathes between red and amber */
+:is(#profile-root, .ps-demo).ps-theme-inferno :is(.profile-header, .pf-tabs, #tab-overview, .ps-backdrop) {
+    --rank-primary: hsl(var(--ps-hue) 100% 63%); --rank-secondary: hsl(calc(var(--ps-hue) - 14) 90% 40%);
+    --rank-glow: hsl(var(--ps-hue) 100% 50% / 0.34); --rank-border: hsl(var(--ps-hue) 100% 62% / 0.55);
+    --rank-dim: hsl(var(--ps-hue) 100% 60% / 0.13); --ps-deep: hsl(calc(var(--ps-hue) - 10) 80% 9%);
+    animation: ps-hue-heat 7s steps(42) infinite alternate;
+}
+@keyframes ps-hue-heat { from { --ps-hue: 4; } to { --ps-hue: 38; } }
+
+/* ── More frames ────────────────────────────────────────────── */
+/* Crystal: a cut stone, every face a different light */
+:is(#profile-root, .ps-demo).ps-frame-crystal .profile-avatar-frame, :is(#profile-root, .ps-demo).ps-frame-crystal .profile-avatar {
+    clip-path: polygon(14% 0, 86% 0, 100% 14%, 100% 86%, 86% 100%, 14% 100%, 0 86%, 0 14%); border-radius: 0;
+}
+:is(#profile-root, .ps-demo).ps-frame-crystal .profile-avatar-frame {
+    padding: 9px;
+    background: conic-gradient(from 20deg, #f4fbff, #9fd4f2 40deg, #e9f7ff 80deg, #5fa6cf 130deg, #d7efff 170deg, #86c2e6 220deg, #ffffff 260deg, #6fb2d9 310deg, #f4fbff);
+}
+
+/* Dragon: red scales bound in gold */
+:is(#profile-root, .ps-demo).ps-frame-dragon .profile-avatar-frame {
+    --scale: radial-gradient(circle at 50% 0, transparent 3px, rgba(0,0,0,0.38) 3.5px 4.5px, transparent 5px);
+    padding: 9px; border-radius: 10px;
+    background: var(--scale) 0 0 / 10px 8px, var(--scale) 5px 4px / 10px 8px, linear-gradient(140deg, #ff5a3c, #a3120c 40%, #5a0705 70%, #d8321c);
+    box-shadow: inset 0 0 0 1px #2b0302, inset 0 0 0 2.5px #f2c14e, inset 0 0 0 3.5px #5c3a06, 0 0 18px rgba(220,50,30,0.32), 0 4px 14px rgba(0,0,0,0.5);
+}
+:is(#profile-root, .ps-demo).ps-frame-dragon .profile-avatar { border-radius: 4px; box-shadow: 0 0 0 1.5px #f2c14e; }
+
+/* The rings that turn, like Ember and Tide */
+:is(#profile-root, .ps-demo):is(.ps-frame-void, .ps-frame-warden, .ps-frame-architect, .ps-frame-regent, .ps-frame-sovereign) .ps-frame-art::before {
+    content: ''; position: absolute; inset: -25%; background: var(--ring); will-change: transform; animation: ps-turn 7s linear infinite;
+}
+
+/* Void: a dark ring with one bright seam */
+:is(#profile-root, .ps-demo).ps-frame-void .profile-avatar-frame {
+    --ring: conic-gradient(#0c0416, #3c1470 60deg, #e07bff 100deg, #ffffff 112deg, #b04df0 126deg, #1a0830 180deg, #0c0416 250deg, #6a25b8 310deg, #0c0416);
+    padding: 6px; border-radius: 50%;
+}
+:is(#profile-root, .ps-demo).ps-frame-void .ps-frame-art::before { animation-duration: 5s; }
+:is(#profile-root, .ps-demo).ps-frame-void .profile-avatar { border-radius: 50%; }
+:is(#profile-root, .ps-demo).ps-frame-void .profile-avatar-frame::before {
+    content: ''; position: absolute; inset: -6px; z-index: -1; border-radius: 50%; background: radial-gradient(circle, #b04df0, #3c1470 60%, transparent 72%);
+    filter: blur(8px); opacity: 0.7; will-change: opacity; animation: ps-flicker 3.4s ease-in-out infinite;
+}
+
+/* ── More names ─────────────────────────────────────────────── */
+:is(#profile-root, .ps-demo).ps-name-ember .profile-username {
+    background-image: linear-gradient(180deg, #fff3b0 15%, #ffb43a 40%, #ff5a1f 65%, #b3160a 90%);
+    filter: drop-shadow(0 1px 0 #4a0800) drop-shadow(0 0 8px rgba(255,90,20,0.5));
+}
+:is(#profile-root, .ps-demo).ps-name-venom .profile-username {
+    background-image: linear-gradient(180deg, #f2ffb0 20%, #9dff4a 48%, #1fae3a 80%);
+    filter: drop-shadow(0 1px 0 #083d12) drop-shadow(0 0 8px rgba(90,255,80,0.45));
+}
+/* The colours are listed twice and the picture is twice as wide, so one trip is exactly one repeat */
+:is(#profile-root, .ps-demo).ps-name-aurora .profile-username {
+    background-image: linear-gradient(90deg, #5fffc2, #4dc4ff, #a78bfa, #ff72c0, #5fffc2, #4dc4ff, #a78bfa, #ff72c0, #5fffc2);
+    background-size: 200% 100%; animation: ps-name-flow 8s linear infinite;
+}
+@keyframes ps-name-flow { from { background-position: 0 0; } to { background-position: 100% 0; } }
+
+/* ── More patterns ──────────────────────────────────────────── */
+:is(#profile-root, .ps-demo).ps-pattern-lattice .ps-pattern {
+    opacity: 0.22;
+    background:
+        radial-gradient(circle at 50% 50%, currentColor 1.8px, transparent 2.4px) 0 0 / 32px 32px,
+        repeating-linear-gradient(45deg, transparent 0 21.6px, currentColor 21.6px 22.6px),
+        repeating-linear-gradient(-45deg, transparent 0 21.6px, currentColor 21.6px 22.6px);
+}
+:is(#profile-root, .ps-demo).ps-pattern-chevrons .ps-pattern {
+    --arm: transparent calc(50% - 1.4px), currentColor calc(50% - 0.9px) calc(50% + 0.9px), transparent calc(50% + 1.4px);
+    opacity: 0.26;
+    background:
+        linear-gradient(45deg, var(--arm)) 0 0 / 40px 20px,
+        linear-gradient(-45deg, var(--arm)) 20px 0 / 40px 20px;
+}
+
+/* ── More effects ───────────────────────────────────────────── */
+:is(#profile-root, .ps-demo).ps-effect-rain i {
+    top: -60px; width: 1.5px; height: calc(40px * var(--size)); border-radius: 2px;
+    background: linear-gradient(transparent, rgba(170,215,255,0.8));
+    animation-name: ps-rain; animation-duration: 1.7s; animation-delay: calc(-1.7s * var(--at));
+}
+:is(#profile-root, .ps-demo).ps-effect-rain .ps-header-particles i { animation-duration: 0.9s; animation-delay: calc(-0.9s * var(--at)); }
+:is(#profile-root, .ps-demo).ps-effect-fireflies i {
+    top: var(--y); width: calc(5px * var(--size)); height: calc(5px * var(--size)); border-radius: 50%;
+    background: #f4ff9a; box-shadow: 0 0 6px 2px #c8ff4a, 0 0 16px 5px rgba(170,255,60,0.4);
+    animation-name: ps-firefly; animation-duration: 8s; animation-delay: calc(-8s * var(--at)); animation-timing-function: ease-in-out;
+}
+@keyframes ps-rain { from { transform: translate(0, 0) rotate(9deg); } to { transform: translate(-46px, calc(var(--far) * 1.15)) rotate(9deg); } }
+@keyframes ps-firefly {
+    0%, 100% { transform: translate(0, 0); opacity: 0; } 12% { opacity: 1; } 30% { transform: translate(22px, -18px); opacity: 0.25; }
+    45% { opacity: 1; } 60% { transform: translate(-10px, -34px); opacity: 0.9; } 78% { transform: translate(-26px, -8px); opacity: 0.2; } 90% { opacity: 0.9; }
+}
+
+/* ================================================================
+   Staff looks. Only staff are offered them (js/editor.js), one set per role, each richer than the one below:
+   Warden (Administrator), Architect (Developer), Regent (Co-owner), Sovereign (Owner).
+   ================================================================ */
+
+/* ── Warden: violet and silver, steady ──────────────────────── */
+:is(#profile-root, .ps-demo).ps-theme-warden :is(.profile-header, .pf-tabs, #tab-overview, .ps-backdrop) {
+    --rank-primary: #b4a0ff; --rank-secondary: #5a3ad6; --rank-glow: rgba(110,80,240,0.34); --rank-border: rgba(180,160,255,0.55); --rank-dim: rgba(180,160,255,0.13); --ps-deep: #140b36;
+}
+:is(#profile-root, .ps-demo).ps-theme-warden .profile-header-glow::before {
+    background: linear-gradient(90deg, transparent 5%, #5a3ad6 25%, #e8e2ff 50%, #5a3ad6 75%, transparent 95%);
+}
+:is(#profile-root, .ps-demo).ps-frame-warden .profile-avatar-frame {
+    --ring: conic-gradient(#f1edff, #b4a0ff 45deg, #5a3ad6 110deg, #1d1050 165deg, #8f78f5 220deg, #f1edff 262deg, #6a4ae0 310deg, #f1edff);
+    padding: 6px; border-radius: 14px; box-shadow: 0 0 18px rgba(120,90,250,0.42);
+}
+:is(#profile-root, .ps-demo).ps-frame-warden .ps-frame-art::before { animation-duration: 11s; }
+:is(#profile-root, .ps-demo).ps-frame-warden .profile-avatar { border-radius: 9px; }
+:is(#profile-root, .ps-demo).ps-name-warden .profile-username {
+    background-image: linear-gradient(105deg, #b4a0ff 0 36%, #ffffff 47% 53%, #b4a0ff 64%);
+    background-size: 300% 100%; background-position: 20% 0;
+    filter: drop-shadow(0 1px 0 #2a1670) drop-shadow(0 0 8px rgba(130,100,255,0.6));
+    animation: ps-name-sweep 7s ease-in-out infinite;
+}
+
+/* ── Architect: forge orange against teal, the colour drifts ── */
+:is(#profile-root, .ps-demo).ps-theme-architect :is(.profile-header, .pf-tabs, #tab-overview, .ps-backdrop) {
+    --rank-primary: hsl(var(--ps-hue) 100% 62%); --rank-secondary: #12b5a6;
+    --rank-glow: hsl(var(--ps-hue) 100% 52% / 0.32); --rank-border: hsl(var(--ps-hue) 100% 64% / 0.58);
+    --rank-dim: hsl(var(--ps-hue) 100% 60% / 0.13); --ps-deep: hsl(calc(var(--ps-hue) - 6) 75% 8%);
+    animation: ps-hue-forge 9s steps(48) infinite alternate;
+}
+@keyframes ps-hue-forge { from { --ps-hue: 16; } to { --ps-hue: 40; } }
+:is(#profile-root, .ps-demo).ps-theme-architect .profile-header { background: linear-gradient(115deg, var(--ps-deep), var(--bg-card) 48%, #041f1d 100%); }
+:is(#profile-root, .ps-demo).ps-theme-architect .profile-header-glow { background: linear-gradient(115deg, var(--rank-glow), transparent 40% 60%, rgba(18,181,166,0.30)); }
+:is(#profile-root, .ps-demo).ps-theme-architect .ps-backdrop {
+    background:
+        radial-gradient(55% 480px at 24% 0, var(--rank-glow), transparent 75%),
+        radial-gradient(55% 480px at 76% 0, rgba(18,181,166,0.22), transparent 75%),
+        radial-gradient(45% 60% at 0 100%, rgba(18,181,166,0.10), transparent),
+        radial-gradient(45% 60% at 100% 100%, var(--rank-dim), transparent);
+}
+:is(#profile-root, .ps-demo).ps-frame-architect .profile-avatar-frame {
+    --ring: repeating-conic-gradient(#ff8a1f 0 10deg, #1a0f05 10deg 13deg, #19c9b8 13deg 19deg, #1a0f05 19deg 22.5deg);
+    padding: 7px; border-radius: 50%;
+}
+:is(#profile-root, .ps-demo).ps-frame-architect .ps-frame-art::before { animation-duration: 16s; }
+:is(#profile-root, .ps-demo).ps-frame-architect .profile-avatar { border-radius: 50%; box-shadow: 0 0 0 2px #1a0f05; }
+:is(#profile-root, .ps-demo).ps-frame-architect .profile-avatar-frame::before {
+    content: ''; position: absolute; inset: -5px; z-index: -1; border-radius: 50%; background: conic-gradient(#ff8a1f, #19c9b8, #ff8a1f, #19c9b8, #ff8a1f);
+    filter: blur(8px); opacity: 0.7; will-change: opacity; animation: ps-flicker 3s ease-in-out infinite;
+}
+:is(#profile-root, .ps-demo).ps-frame-architect .profile-avatar-frame::after { /* an outer cog, turning the other way */
+    content: ''; position: absolute; inset: -8px; border-radius: 50%; border: 2px dashed rgba(25,201,184,0.75);
+    will-change: transform; animation: ps-turn 24s linear infinite reverse;
+}
+:is(#profile-root, .ps-demo).ps-name-architect .profile-username {
+    background-image: linear-gradient(90deg, #ff8a1f, #ffd36b, #19c9b8, #ffd36b, #ff8a1f, #ffd36b, #19c9b8, #ffd36b, #ff8a1f);
+    background-size: 200% 100%;
+    filter: drop-shadow(0 1px 0 #3d1c00) drop-shadow(0 0 7px rgba(255,138,31,0.5));
+    animation: ps-name-flow 6s linear infinite;
+}
+/* A board: traces through every node, a via in every corner */
+:is(#profile-root, .ps-demo).ps-pattern-architect .ps-pattern {
+    opacity: 0.3;
+    background:
+        radial-gradient(circle at 50% 50%, #ffb45c 2.2px, #ff8a1f 3px, transparent 3.6px) 0 0 / 88px 88px,
+        radial-gradient(circle at 50% 50%, transparent 3.4px, #19c9b8 3.8px 4.8px, transparent 5.2px) 44px 44px / 88px 88px,
+        linear-gradient(90deg, transparent 43.5px, rgba(25,201,184,0.85) 43.5px 44.5px, transparent 44.5px) 0 0 / 88px 88px,
+        linear-gradient(transparent 43.5px, rgba(25,201,184,0.85) 43.5px 44.5px, transparent 44.5px) 0 0 / 88px 88px,
+        linear-gradient(45deg, transparent calc(50% - 0.6px), rgba(255,138,31,0.55) calc(50% - 0.6px) calc(50% + 0.6px), transparent calc(50% + 0.6px)) 0 0 / 44px 44px;
+}
+
+/* ── Regent: rose gold that turns to gold and back ──────────── */
+:is(#profile-root, .ps-demo).ps-theme-regent :is(.profile-header, .pf-tabs, #tab-overview, .ps-backdrop) {
+    --rank-primary: hsl(var(--ps-hue) 92% 76%); --rank-secondary: hsl(calc(var(--ps-hue) + 30) 72% 55%);
+    --rank-glow: hsl(var(--ps-hue) 88% 58% / 0.36); --rank-border: hsl(var(--ps-hue) 92% 76% / 0.62);
+    --rank-dim: hsl(var(--ps-hue) 90% 72% / 0.14); --ps-deep: hsl(var(--ps-hue) 58% 10%);
+    animation: ps-hue-rose 8s steps(48) infinite alternate;
+}
+@keyframes ps-hue-rose { from { --ps-hue: 336; } to { --ps-hue: 374; } }
+:is(#profile-root, .ps-demo).ps-theme-regent .profile-header { box-shadow: 0 0 52px var(--rank-glow), 0 0 0 1px rgba(255,220,190,0.12) inset, 0 2px 20px rgba(0,0,0,0.3); }
+:is(#profile-root, .ps-demo).ps-theme-regent .profile-header-glow::before {
+    height: 5px; background: linear-gradient(90deg, transparent 3%, var(--rank-primary) 22%, #fff3e0 50%, var(--rank-secondary) 78%, transparent 97%);
+}
+:is(#profile-root, .ps-demo).ps-theme-regent .ps-backdrop {
+    background:
+        radial-gradient(60% 520px at 50% 0, var(--rank-glow), transparent 75%),
+        radial-gradient(40% 380px at 12% 8%, hsl(calc(var(--ps-hue) + 38) 90% 60% / 0.16), transparent 75%),
+        radial-gradient(40% 380px at 88% 8%, hsl(calc(var(--ps-hue) + 38) 90% 60% / 0.16), transparent 75%),
+        radial-gradient(60% 50% at 50% 100%, var(--rank-dim), transparent);
+}
+:is(#profile-root, .ps-demo).ps-frame-regent .profile-avatar-frame {
+    --ring: conic-gradient(#fff3e6, #ffb3c6 40deg, #e0607f 95deg, #7a1f3a 140deg, #ffcf8a 190deg, #fff3e6 215deg, #ff8fa8 265deg, #b8405f 315deg, #fff3e6);
+    padding: 7px; border-radius: 18px;
+}
+:is(#profile-root, .ps-demo).ps-frame-regent .ps-frame-art::before { animation-duration: 8s; }
+:is(#profile-root, .ps-demo).ps-frame-regent .profile-avatar { border-radius: 12px; box-shadow: 0 0 0 1.5px #ffe0c2; }
+:is(#profile-root, .ps-demo).ps-frame-regent .profile-avatar-frame::before {
+    content: ''; position: absolute; inset: -6px; z-index: -1; border-radius: inherit; background: var(--ring);
+    filter: blur(10px); opacity: 0.8; will-change: opacity; animation: ps-flicker 3.2s ease-in-out infinite;
+}
+:is(#profile-root, .ps-demo).ps-frame-regent .profile-avatar-frame::after {
+    content: ''; position: absolute; inset: -5px; z-index: -1; border-radius: 22px; border: 2px solid rgba(255,190,200,0.6);
+    animation: ps-ripple 3.6s ease-out infinite;
+}
+:is(#profile-root, .ps-demo).ps-name-regent .profile-username {
+    background-image: linear-gradient(90deg, #ff9fb8, #ffe0b0, #ffffff, #ffcf8a, #ff7fa3, #ffe0b0, #ffffff, #ffcf8a, #ff9fb8);
+    background-size: 200% 100%;
+    animation: ps-name-flow 7s linear infinite, ps-name-rose 3.2s ease-in-out infinite;
+}
+@keyframes ps-name-rose {
+    0%, 100% { filter: drop-shadow(0 1px 0 #6b1c33) drop-shadow(0 0 6px rgba(255,120,160,0.55)); }
+    50% { filter: drop-shadow(0 1px 0 #6b1c33) drop-shadow(0 0 14px rgba(255,200,150,0.9)); }
+}
+/* A court lattice with a pearl at every crossing */
+:is(#profile-root, .ps-demo).ps-pattern-regent .ps-pattern {
+    --lace: transparent calc(50% - 1.2px), #ffc9a8 calc(50% - 0.7px) calc(50% + 0.7px), transparent calc(50% + 1.2px);
+    opacity: 0.26;
+    background:
+        radial-gradient(circle at 50% 50%, #fff6ee 1.6px, #ff9fb8 2.8px, transparent 3.4px) 0 0 / 72px 72px,
+        radial-gradient(circle at 0 0, #ffd9b8 1.4px, transparent 2px) 0 0 / 72px 72px,
+        radial-gradient(ellipse 3px 11px at 50% 50%, #ff9fb8 60%, transparent) 0 36px / 72px 72px,
+        radial-gradient(ellipse 11px 3px at 50% 50%, #ff9fb8 60%, transparent) 36px 0 / 72px 72px,
+        linear-gradient(45deg, var(--lace)) 0 0 / 72px 72px,
+        linear-gradient(-45deg, var(--lace)) 0 0 / 72px 72px,
+        rgba(200,70,110,0.22);
+}
+:is(#profile-root, .ps-demo).ps-effect-regent i {
+    bottom: -14px; width: calc(11px * var(--size)); height: calc(11px * var(--size));
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+    background: radial-gradient(circle, #ffffff 20%, #ffd0b8 55%, #ff8fa8);
+    animation-name: ps-rise; animation-duration: 10s; animation-delay: calc(-10s * var(--at));
+}
+:is(#profile-root, .ps-demo).ps-effect-regent .ps-header-particles i { animation-duration: 6s; animation-delay: calc(-6s * var(--at)); }
+
+/* ── Sovereign: crimson into gold, everything alive ─────────── */
+:is(#profile-root, .ps-demo).ps-theme-sovereign :is(.profile-header, .pf-tabs, #tab-overview, .ps-backdrop) {
+    --rank-primary: hsl(var(--ps-hue) 100% 64%); --rank-secondary: hsl(calc(var(--ps-hue) + 12) 96% 54%); /* never past gold: green starts near 60 */
+    --rank-glow: hsl(var(--ps-hue) 100% 52% / 0.44); --rank-border: hsl(calc(var(--ps-hue) + 8) 100% 66% / 0.72);
+    --rank-dim: hsl(var(--ps-hue) 100% 60% / 0.16); --ps-deep: hsl(calc(var(--ps-hue) - 8) 78% 9%);
+    animation: ps-hue-crown 6s steps(60) infinite alternate;
+}
+@keyframes ps-hue-crown { from { --ps-hue: 352; } to { --ps-hue: 400; } }
+:is(#profile-root, .ps-demo).ps-theme-sovereign .profile-header {
+    background: linear-gradient(115deg, var(--ps-deep), #160a06 46%, #2a1a04 100%);
+    box-shadow: 0 0 70px var(--rank-glow), 0 0 0 1px rgba(255,215,120,0.22) inset, 0 0 26px rgba(255,190,70,0.10) inset, 0 2px 20px rgba(0,0,0,0.3);
+}
+:is(#profile-root, .ps-demo).ps-theme-sovereign .profile-header-glow {
+    background: linear-gradient(115deg, var(--rank-glow), transparent 38% 62%, rgba(255,185,45,0.30));
+}
+:is(#profile-root, .ps-demo).ps-theme-sovereign .profile-header-glow::before {
+    height: 5px; background: linear-gradient(90deg, transparent 2%, #c1121f 16%, #ff9a1f 34%, #fff6c8 50%, #ff9a1f 66%, #c1121f 84%, transparent 98%);
+}
+/* A band of light crosses the header; only this layer is repainted */
+:is(#profile-root, .ps-demo).ps-theme-sovereign .profile-header-glow::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(105deg, transparent 42%, rgba(255,225,150,0.10) 47%, rgba(255,255,255,0.20) 50%, rgba(255,225,150,0.10) 53%, transparent 58%) 100% 0 / 320% 100% no-repeat;
+    animation: ps-header-sheen 7s ease-in-out infinite;
+}
+@keyframes ps-header-sheen { 0%, 30% { background-position: 100% 0; } 85%, 100% { background-position: 0 0; } }
+:is(#profile-root, .ps-demo).ps-theme-sovereign .pf-tabs .world-tab.active { text-shadow: 0 0 12px var(--rank-glow); box-shadow: 0 0 16px var(--rank-dim); }
+:is(#profile-root, .ps-demo).ps-theme-sovereign .ps-backdrop {
+    background:
+        radial-gradient(70% 560px at 50% 0, var(--rank-glow), transparent 75%),
+        radial-gradient(42% 420px at 10% 6%, rgba(255,185,45,0.20), transparent 75%),
+        radial-gradient(42% 420px at 90% 6%, rgba(255,185,45,0.20), transparent 75%),
+        radial-gradient(50% 55% at 0 100%, var(--rank-dim), transparent),
+        radial-gradient(50% 55% at 100% 100%, var(--rank-dim), transparent),
+        radial-gradient(70% 40% at 50% 100%, rgba(255,185,45,0.10), transparent);
+}
+/* The frame: a ring of fire that turns, an aura that breathes, a wave going out, under a crown that catches the light */
+:is(#profile-root, .ps-demo).ps-frame-sovereign .profile-avatar-frame {
+    --ring: conic-gradient(#fff6c8, #ffc23a 30deg, #ff5a1f 75deg, #a30d14 120deg, #3d0407 150deg, #ff7a1f 195deg, #ffe27a 225deg, #fffdf0 240deg, #ffb52e 270deg, #c1121f 315deg, #fff6c8);
+    margin-top: 18px; padding: 8px; border-radius: 12px;
+    animation: ps-aura 3s ease-in-out infinite;
+}
+:is(#profile-root, .ps-demo).ps-frame-sovereign .ps-frame-art::before { animation-duration: 4.5s; }
+:is(#profile-root, .ps-demo).ps-frame-sovereign .profile-avatar { border-radius: 6px; box-shadow: 0 0 0 2px #ffd75e, 0 0 0 3px #5a2a06; }
+:is(#profile-root, .ps-demo).ps-frame-sovereign .profile-avatar-frame::before {
+    content: ''; position: absolute; left: 50%; top: -24px; width: 66px; height: 32px; margin-left: -33px;
+    clip-path: polygon(0 18%, 18% 50%, 34% 6%, 50% 44%, 66% 6%, 82% 50%, 100% 18%, 91% 100%, 9% 100%);
+    background:
+        radial-gradient(circle at 50% 78%, #ffd0d6 0 1px, #e0112b 3.4px, transparent 4px),
+        radial-gradient(circle at 26% 80%, #fff 0 1px, #ffb52e 2.6px, transparent 3.2px),
+        radial-gradient(circle at 74% 80%, #fff 0 1px, #ffb52e 2.6px, transparent 3.2px),
+        linear-gradient(transparent 60%, rgba(90,40,0,0.45) 60% 63%, transparent 63% 94%, rgba(90,40,0,0.6) 94%),
+        linear-gradient(105deg, #e0a01f 0 38%, #fffbe0 50%, #e0a01f 62%) 100% 0 / 300% 100%,
+        #e0a01f;
+    animation: ps-sheen 3.6s ease-in-out infinite;
+}
+:is(#profile-root, .ps-demo).ps-frame-sovereign .profile-avatar-frame::after {
+    content: ''; position: absolute; inset: -6px; z-index: -1; border-radius: 16px; border: 2px solid rgba(255,200,90,0.7);
+    animation: ps-ripple 2.8s ease-out infinite;
+}
+@keyframes ps-aura {
+    0%, 100% { box-shadow: 0 0 16px 2px rgba(255,70,30,0.60), 0 0 40px 6px rgba(255,180,60,0.22); }
+    50% { box-shadow: 0 0 26px 5px rgba(255,120,30,0.85), 0 0 64px 14px rgba(255,200,70,0.38); }
+}
+/* The name: molten metal running through the letters, and a glow that swells */
+:is(#profile-root, .ps-demo).ps-name-sovereign .profile-username {
+    background-image: linear-gradient(90deg, #ff2d2d, #ff9a1f, #ffe27a, #fffdf0, #ffe27a, #ff9a1f, #ff2d2d, #ff9a1f, #ffe27a, #fffdf0, #ffe27a, #ff9a1f, #ff2d2d);
+    background-size: 200% 100%;
+    animation: ps-name-flow 4.5s linear infinite, ps-name-molten 2.6s ease-in-out infinite;
+}
+@keyframes ps-name-molten {
+    0%, 100% { filter: drop-shadow(0 1px 0 #7a0a00) drop-shadow(0 2px 0 #3d0400) drop-shadow(0 0 8px rgba(255,60,20,0.75)); }
+    50% { filter: drop-shadow(0 1px 0 #7a0a00) drop-shadow(0 2px 0 #3d0400) drop-shadow(0 0 20px rgba(255,200,70,0.95)); }
+}
+/* A royal diaper: gold double lattice, a jewel in every lozenge, on crimson */
+:is(#profile-root, .ps-demo).ps-pattern-sovereign .ps-pattern {
+    --lattice: transparent calc(50% - 3.4px), #ffd75e calc(50% - 2.8px) calc(50% - 1.6px), transparent calc(50% - 1px) calc(50% + 1px), #ffd75e calc(50% + 1.6px) calc(50% + 2.8px), transparent calc(50% + 3.4px);
+    opacity: 0.24;
+    background:
+        radial-gradient(circle at 50% 50%, #fff6c8 1.8px, #ff3b3b 3.4px, #ffd75e 4px 5px, transparent 5.6px) 0 0 / 96px 96px,
+        radial-gradient(circle at 0 0, #fff6c8 1.4px, #ffd75e 2.6px, transparent 3.2px) 0 0 / 96px 96px,
+        radial-gradient(ellipse 3px 14px at 50% 0, #ffd75e 70%, transparent) 0 48px / 96px 96px,
+        radial-gradient(ellipse 3px 14px at 0 50%, #ffd75e 85%, transparent) 0 0 / 96px 96px,
+        radial-gradient(ellipse 3px 14px at 100% 50%, #ffd75e 85%, transparent) 0 0 / 96px 96px,
+        radial-gradient(ellipse 14px 3px at 0 50%, #ffd75e 85%, transparent) 0 0 / 96px 96px,
+        radial-gradient(ellipse 14px 3px at 100% 50%, #ffd75e 85%, transparent) 0 0 / 96px 96px,
+        linear-gradient(45deg, var(--lattice)) 0 0 / 96px 96px,
+        linear-gradient(-45deg, var(--lattice)) 0 0 / 96px 96px,
+        rgba(190,20,25,0.34);
+}
+/* Embers climb and gold stars hang between them */
+:is(#profile-root, .ps-demo).ps-effect-sovereign i {
+    bottom: -14px; width: calc(6px * var(--size)); height: calc(6px * var(--size)); border-radius: 50%;
+    background: #ffe27a; box-shadow: 0 0 7px 2px #ff5a1f, 0 0 18px 5px rgba(255,40,20,0.55);
+    animation-name: ps-rise; animation-duration: 8s; animation-delay: calc(-8s * var(--at));
+}
+:is(#profile-root, .ps-demo).ps-effect-sovereign i:nth-child(even) {
+    top: var(--y); bottom: auto; width: calc(14px * var(--size)); height: calc(14px * var(--size)); border-radius: 0; box-shadow: none;
+    clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+    background: radial-gradient(circle, #ffffff 18%, #ffe27a 50%, #ffb52e);
+    animation-name: ps-hover; animation-duration: 6s; animation-delay: calc(-6s * var(--at)); animation-timing-function: ease-in-out;
+}
+:is(#profile-root, .ps-demo).ps-effect-sovereign .ps-header-particles i { animation-duration: 5s; animation-delay: calc(-5s * var(--at)); }
+
 /* The likes and views are on that side, so they get a ground of their own */
 :is(#profile-root, .ps-demo)[class*="ps-effect-"] :is(.profile-views, .profile-like-btn) { background-color: rgba(12,12,18,0.92); }
 
@@ -341,5 +687,7 @@
     :is(#profile-root, .ps-demo)[class*="ps-"] :is(.profile-header, .pf-tabs, #tab-overview, .ps-backdrop, .profile-username),
     :is(#profile-root, .ps-demo)[class*="ps-"] .ps-frame-art::before,
     :is(#profile-root, .ps-demo)[class*="ps-"] .profile-avatar-frame::before,
-    :is(#profile-root, .ps-demo)[class*="ps-"] .profile-avatar-frame::after { animation: none !important; }
+    :is(#profile-root, .ps-demo)[class*="ps-"] .profile-avatar-frame::after,
+    :is(#profile-root, .ps-demo)[class*="ps-"] .profile-avatar-frame,
+    :is(#profile-root, .ps-demo)[class*="ps-"] .profile-header-glow::after { animation: none !important; }
 }

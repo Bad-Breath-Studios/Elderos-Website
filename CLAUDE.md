@@ -185,6 +185,10 @@ couldn't read the style and sent an empty one), there is no editing.
 **Presets:** the Hub's catalogue (`GET /api/v1/profile/presets`); donator ranks unlock them. Preset `<id>` is the class
 `ps-<id>` (`_` → `-`), styled in `css/presets.css` for the page and the swatches (`.ps-demo`); a preset added to the
 Hub needs its rule there. Banners are painted images under `assets/banners/`; none are shipped yet.
+**Staff looks:** a preset with `staff` (a role) and no `rank` is for Administrators and up: Warden, Architect (Developer),
+Regent (Co-owner), Sovereign (Owner), each richer than the one below. The editor lists one only for staff who can wear
+it (`ProfileModel.offered`), tagged "Staff"; players never see them, locked or not. A theme whose colour moves names
+its keyframes `ps-hue-*` (`style.js` keeps those in step) and must keep the hue short of 60, where gold turns green.
 **Tests:** `node --test tools/adventurers-e2e/unit.test.mjs`, and `node tools/adventurers-e2e/e2e.mjs` (headless Chrome,
 fixtures, no Hub).
 

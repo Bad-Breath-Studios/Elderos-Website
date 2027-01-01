@@ -141,10 +141,30 @@ const ProfileModel = (() => {
         return DEFAULT_SLOTS;
     }
 
-    function unlocked(preset, rank, catalogue) {
+    // A staff-only preset names the lowest staff role that may wear it (`staff`) and no donator rank
+    function staffOnly(preset) {
+        return !!preset && typeof preset.staff === 'string' && preset.staff !== '';
+    }
+
+    // Whether a staff member of `staffRole` (as the Hub sends it, or nothing for a player) holds at least `needed`
+    function staffAtLeast(staffRole, needed, catalogue) {
+        const roles = (catalogue && catalogue.staffRanks) || [];
+        const want = roles.indexOf(rankKey(needed));
+        return want >= 0 && roles.indexOf(rankKey(staffRole)) >= want;
+    }
+
+    // `staffRole` opens the staff-only presets; no donator rank does
+    function unlocked(preset, rank, catalogue, staffRole) {
+        if (staffOnly(preset)) return staffAtLeast(staffRole, preset.staff, catalogue);
         const ranks = (catalogue && catalogue.ranks) || [];
         const needed = preset ? ranks.indexOf(rankKey(preset.rank)) : -1;
         return needed >= 0 && rankIndex(rank, catalogue) >= needed;
+    }
+
+    // Whether the editor lists a preset at all. Staff-only presets are shown to the staff who can wear them
+    // and to nobody else: a player is never teased with a look no rank can buy
+    function offered(preset, staffRole, catalogue) {
+        return usable(preset) && (!staffOnly(preset) || staffAtLeast(staffRole, preset.staff, catalogue));
     }
 
     // === Showcase ===
@@ -269,7 +289,7 @@ const ProfileModel = (() => {
         const removed = [];
         for (const kind of STYLE_KINDS) {
             const preset = findPreset(style[kind], kind, catalogue);
-            draft[kind] = preset && unlocked(preset, data.donatorRank, catalogue) ? preset.id : null;
+            draft[kind] = preset && unlocked(preset, data.donatorRank, catalogue, data.staffRole) ? preset.id : null;
             if (style[kind] && !draft[kind]) removed.push((preset && preset.name) || String(style[kind]));
         }
         const count = (data && data.showcaseSlots) ?? DEFAULT_SLOTS;
@@ -320,7 +340,7 @@ const ProfileModel = (() => {
             if (!has(changes.kinds, kind)) continue;
             const id = changes.kinds[kind];
             const preset = findPreset(id, kind, catalogue);
-            if (id === null || (preset && unlocked(preset, data.donatorRank, catalogue))) changePreset(draft, kind, id);
+            if (id === null || (preset && unlocked(preset, data.donatorRank, catalogue, data.staffRole))) changePreset(draft, kind, id);
         }
         // A stat moved to a slot that is gone would vanish without a word, so then the saved showcase stays as it is
         const outside = Object.keys(changes.slots).some((i) => changes.slots[i] && Number(i) >= draft.slots.length);
@@ -349,7 +369,7 @@ const ProfileModel = (() => {
 
     return {
         TABS, STYLE_KINDS, parseTab, ticksToTime, bossIcon, presetClass, bannerUrl, chosenPreset, styleClasses, safeColour,
-        slotsFor, unlocked, showcaseKeys, showcase, showcaseLabel, statName, rankKey,
+        slotsFor, unlocked, offered, staffOnly, showcaseKeys, showcase, showcaseLabel, statName, rankKey,
         editorDraft, styleBody, slotRank, changePreset, changeStat, packDraft, unpackDraft, resumeDraft,
         usable, canCustomise,
         formatNumber, formatShort, formatPlaytime,
