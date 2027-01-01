@@ -23,6 +23,8 @@ All JavaScript MUST be in external `.js` files. Never use `<script>` blocks with
 
 ---
 
+The same goes for `onclick=""`, `onchange=""` and `onerror=""`: the CSP blocks them. Use `data-on-click="Popup.close()"` with `shared/actions.js` (its header explains it) or `addEventListener`. `tools/actions-e2e/unit.test.mjs` fails when an inline handler comes back.
+
 ## 2. Content Security Policy (CSP)
 
 Every subdomain has CSP via `.htaccess`. The standard policy:

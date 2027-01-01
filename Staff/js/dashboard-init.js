@@ -1,3 +1,6 @@
+// What the buttons' data-on-click may call (shared/actions.js)
+Actions.allow({ ItemSearch, News, PlayerView, PlayerViewPanels, Players, Popup, Router, Search });
+
 // Initialize dashboard
 (async function() {
     'use strict';

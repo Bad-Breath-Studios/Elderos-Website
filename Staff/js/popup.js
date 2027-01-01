@@ -3,6 +3,12 @@
    ============================================================ */
 
 const Popup = {
+    async viewAllNotes(playerId) {
+        this.close();
+        await PlayerView.open(playerId);
+        document.getElementById('pvPanelNotes')?.scrollIntoView({ behavior: 'smooth' });
+    },
+
     // State
     currentPlayer: null,
     currentTab: 'info',
@@ -66,7 +72,8 @@ const Popup = {
         this.open();
 
         try {
-            const player = await API.players.get(playerId);
+            const response = await API.players.get(playerId);
+            const player = response.player || response;
             this.currentPlayer = player;
             this.renderPlayerPopup(player);
         } catch (error) {
@@ -83,7 +90,7 @@ const Popup = {
             this.elements.modal.innerHTML = `
                 <div class="modal-header">
                     <span class="modal-title">Loading...</span>
-                    <button class="modal-close" onclick="Popup.close()">
+                    <button class="modal-close" data-on-click="Popup.close()">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <line x1="18" y1="6" x2="6" y2="18"/>
                             <line x1="6" y1="6" x2="18" y2="18"/>
@@ -142,7 +149,7 @@ const Popup = {
             <div class="player-header">
                 <div class="player-avatar-large">
                     ${player.discordAvatarUrl
-                        ? `<img src="${this._escapeHtml(player.discordAvatarUrl)}" alt="${player.username.charAt(0).toUpperCase()}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="player-avatar-large-initial" style="display:none">${player.username.charAt(0).toUpperCase()}</span>`
+                        ? `<img src="${this._escapeHtml(player.discordAvatarUrl)}" alt="${player.username.charAt(0).toUpperCase()}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" data-on-error="Actions.showNext(this)"><span class="player-avatar-large-initial" style="display:none">${player.username.charAt(0).toUpperCase()}</span>`
                         : `<span class="player-avatar-large-initial">${player.username.charAt(0).toUpperCase()}</span>`}
                 </div>
                 <div class="player-header-info">
@@ -172,7 +179,7 @@ const Popup = {
                         </span>
                     </div>
                 </div>
-                <button class="modal-close" onclick="Popup.close()">
+                <button class="modal-close" data-on-click="Popup.close()">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <line x1="18" y1="6" x2="6" y2="18"/>
                         <line x1="6" y1="6" x2="18" y2="18"/>
@@ -182,10 +189,10 @@ const Popup = {
 
             <!-- Tabs -->
             <div class="popup-tabs">
-                <button class="popup-tab active" data-tab="info" onclick="Popup.switchTab('info')">Info</button>
-                ${canPunish ? '<button class="popup-tab" data-tab="actions" onclick="Popup.switchTab(\'actions\')">Actions</button>' : ''}
-                ${canViewNotes ? '<button class="popup-tab" data-tab="notes" onclick="Popup.switchTab(\'notes\')">Notes</button>' : ''}
-                <button class="popup-tab" data-tab="logs" onclick="Popup.switchTab('logs')">
+                <button class="popup-tab active" data-tab="info" data-on-click="Popup.switchTab('info')">Info</button>
+                ${canPunish ? '<button class="popup-tab" data-tab="actions" data-on-click="Popup.switchTab(\'actions\')">Actions</button>' : ''}
+                ${canViewNotes ? '<button class="popup-tab" data-tab="notes" data-on-click="Popup.switchTab(\'notes\')">Notes</button>' : ''}
+                <button class="popup-tab" data-tab="logs" data-on-click="Popup.switchTab('logs')">
                     Logs
                 </button>
             </div>
@@ -257,7 +264,7 @@ const Popup = {
                         <div class="info-label">Last IP</div>
                         <div class="info-value mono">${player.lastIp || 'N/A'}</div>
                         <div class="info-actions">
-                            <button class="btn btn-secondary btn-sm" onclick="Popup.searchByIP('${player.lastIp}')">Search IP</button>
+                            <button class="btn btn-secondary btn-sm" data-on-click="Popup.searchByIP('${player.lastIp}')">Search IP</button>
                         </div>
                     </div>
                     <div class="info-item">
@@ -271,7 +278,7 @@ const Popup = {
                 <h4 style="margin-top: var(--spacing-xl); margin-bottom: var(--spacing-md); font-size: var(--text-base); color: var(--text-primary);">Linked Accounts</h4>
                 <div class="linked-accounts-list">
                     ${player.linkedAccounts.map(acc => `
-                        <div class="linked-account-item" onclick="Popup.openPlayer('${acc.id}')">
+                        <div class="linked-account-item" data-on-click="Popup.openPlayer('${acc.id}')">
                             <div class="linked-account-avatar">
                                 <span class="linked-account-avatar-initial">${acc.username.charAt(0).toUpperCase()}</span>
                             </div>
@@ -295,7 +302,7 @@ const Popup = {
                     ${player.punishments.slice(0, 3).map(p => this.renderPunishment(p)).join('')}
                 </div>
                 ${player.punishments.length > 3 ? `
-                <button class="btn btn-secondary btn-sm" style="margin-top: var(--spacing-md);" onclick="Popup.switchTab('logs')">
+                <button class="btn btn-secondary btn-sm" style="margin-top: var(--spacing-md);" data-on-click="Popup.switchTab('logs')">
                     View All (${player.punishments.length})
                 </button>
                 ` : ''}
@@ -364,7 +371,7 @@ const Popup = {
                 <h4 style="margin-bottom: var(--spacing-md); font-size: var(--text-base); color: var(--text-primary);">Quick Actions</h4>
                 <div class="action-buttons">
                     ${canKick && player.online ? `
-                    <button class="action-btn" onclick="Popup.performAction('kick')">
+                    <button class="action-btn" data-on-click="Popup.performAction('kick')">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
                             <polyline points="16 17 21 12 16 7"/>
@@ -374,7 +381,7 @@ const Popup = {
                     </button>
                     ` : ''}
                     ${canMute ? `
-                    <button class="action-btn" onclick="Popup.performAction('mute')">
+                    <button class="action-btn" data-on-click="Popup.performAction('mute')">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
                             <line x1="23" y1="9" x2="17" y2="15"/>
@@ -384,7 +391,7 @@ const Popup = {
                     </button>
                     ` : ''}
                     ${canTimeout ? `
-                    <button class="action-btn" onclick="Popup.performAction('timeout')">
+                    <button class="action-btn" data-on-click="Popup.performAction('timeout')">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="12" cy="12" r="10"/>
                             <polyline points="12 6 12 12 16 14"/>
@@ -393,13 +400,13 @@ const Popup = {
                     </button>
                     ` : ''}
                     ${canTradeBan ? `
-                    <button class="action-btn" onclick="Popup.performAction('tradeban')">
+                    <button class="action-btn" data-on-click="Popup.performAction('tradeban')">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4 3 8l4 4"/><path d="M3 8h9"/><path d="m17 12 4 4-4 4"/><path d="M21 16h-9"/><line x1="4" y1="21" x2="20" y2="3"/></svg>
                         Trade Ban
                     </button>
                     ` : ''}
                     ${canBan ? `
-                    <button class="action-btn danger" onclick="Popup.performAction('ban')">
+                    <button class="action-btn danger" data-on-click="Popup.performAction('ban')">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="12" cy="12" r="10"/>
                             <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
@@ -408,7 +415,7 @@ const Popup = {
                     </button>
                     ` : ''}
                     ${canIpBan ? `
-                    <button class="action-btn danger" onclick="Popup.performAction('ipban')">
+                    <button class="action-btn danger" data-on-click="Popup.performAction('ipban')">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="2" y="2" width="20" height="8" rx="2" ry="2"/>
                             <rect x="2" y="14" width="20" height="8" rx="2" ry="2"/>
@@ -423,7 +430,7 @@ const Popup = {
                 ${player.banned && player.activeBan ? `
                 <h4 style="margin-top: var(--spacing-xl); margin-bottom: var(--spacing-md); font-size: var(--text-base); color: var(--text-primary);">Active Punishment</h4>
                 ${this.renderPunishment(player.activeBan)}
-                <button class="btn btn-warning" style="margin-top: var(--spacing-md);" onclick="Popup.showRevokeModal('${player.activeBan.id}')">
+                <button class="btn btn-warning" style="margin-top: var(--spacing-md);" data-on-click="Popup.showRevokeModal('${player.activeBan.id}')">
                     Revoke Ban
                 </button>
                 ` : ''}
@@ -552,7 +559,8 @@ const Popup = {
      */
     async quickPunish(playerId, type) {
         try {
-            const player = await API.players.get(playerId);
+            const response = await API.players.get(playerId);
+            const player = response.player || response;
             this.currentPlayer = player;
             const config = this._actionConfig[type];
             if (config) {
@@ -841,7 +849,7 @@ const Popup = {
                 <textarea id="popupNoteInput" class="popup-note-textarea" placeholder="Quick note..." maxlength="1000" rows="2"></textarea>
                 <div class="popup-note-add-actions">
                     <span class="popup-note-charcount"><span id="popupNoteCharCount">0</span>/1000</span>
-                    <button class="btn btn-primary btn-sm" id="popupNoteSubmitBtn" onclick="Popup._submitPopupNote()" disabled>Add</button>
+                    <button class="btn btn-primary btn-sm" id="popupNoteSubmitBtn" data-on-click="Popup._submitPopupNote()" disabled>Add</button>
                 </div>
             </div>
         ` : '';
@@ -860,7 +868,7 @@ const Popup = {
             `).join('');
 
         const viewAllBtn = totalCount > 5 && this.currentPlayer ? `
-            <button class="btn btn-secondary btn-sm" style="margin-top: var(--spacing-sm); width: 100%;" onclick="Popup.close(); PlayerView.open(${this.currentPlayer.id}).then(() => { const el = document.getElementById('pvPanelNotes'); if (el) el.scrollIntoView({behavior:'smooth'}); });">
+            <button class="btn btn-secondary btn-sm" style="margin-top: var(--spacing-sm); width: 100%;" data-on-click="Popup.viewAllNotes('${this.currentPlayer.id}')">
                 View All Notes (${totalCount})
             </button>
         ` : '';

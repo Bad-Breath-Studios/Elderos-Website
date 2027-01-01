@@ -3,6 +3,10 @@
    ============================================================ */
 
 const News = {
+    showImagePlaceholder(img) {
+        img.parentElement.innerHTML = this._imagePlaceholderSvg();
+    },
+
     // State
     posts: [],
     allPosts: [],
@@ -236,10 +240,10 @@ const News = {
         return `
             <div class="news-pagination">
                 <button class="btn btn-secondary btn-sm" ${this.currentPage <= 1 ? 'disabled' : ''}
-                    onclick="News.changePage(${this.currentPage - 1})">Previous</button>
+                    data-on-click="News.changePage(${this.currentPage - 1})">Previous</button>
                 <span class="news-pagination-info">Page ${this.currentPage} of ${this.totalPages}</span>
                 <button class="btn btn-secondary btn-sm" ${this.currentPage >= this.totalPages ? 'disabled' : ''}
-                    onclick="News.changePage(${this.currentPage + 1})">Next</button>
+                    data-on-click="News.changePage(${this.currentPage + 1})">Next</button>
             </div>
         `;
     },
@@ -277,7 +281,7 @@ const News = {
                     </svg>
                     <div class="empty-state-title">Failed to load news</div>
                     <div class="empty-state-text">
-                        <button class="btn btn-secondary" onclick="News.loadPosts()">Try Again</button>
+                        <button class="btn btn-secondary" data-on-click="News.loadPosts()">Try Again</button>
                     </div>
                 </div>
             `;
@@ -301,7 +305,7 @@ const News = {
         if (post.heroImageId && post.images && post.images.length) {
             const heroImg = post.images.find(i => i.id === post.heroImageId);
             if (heroImg) {
-                heroImgHtml = `<img src="${heroImg.url}" alt="${this._escapeHtml(post.title)}" onerror="this.parentElement.innerHTML=News._imagePlaceholderSvg()">`;
+                heroImgHtml = `<img src="${heroImg.url}" alt="${this._escapeHtml(post.title)}" data-on-error="News.showImagePlaceholder(this)">`;
             }
         }
         if (!heroImgHtml) {
@@ -316,13 +320,13 @@ const News = {
         // Quick actions
         let quickActions = '';
         if (post.status === 'DRAFT' && canManage) {
-            quickActions += `<button class="btn btn-success btn-sm" onclick="News.publishPost('${post.id}')" title="Publish">Publish</button>`;
+            quickActions += `<button class="btn btn-success btn-sm" data-on-click="News.publishPost('${post.id}')" title="Publish">Publish</button>`;
         }
         if (post.status === 'PUBLISHED' && canManage) {
-            quickActions += `<button class="btn btn-secondary btn-sm" onclick="News.unpublishPost('${post.id}')" title="Unpublish">Unpublish</button>`;
+            quickActions += `<button class="btn btn-secondary btn-sm" data-on-click="News.unpublishPost('${post.id}')" title="Unpublish">Unpublish</button>`;
         }
         if (canManage) {
-            quickActions += `<button class="btn btn-secondary btn-sm" onclick="News.togglePin('${post.id}')" title="${post.pinned ? 'Unpin' : 'Pin'}">${post.pinned ? 'Unpin' : 'Pin'}</button>`;
+            quickActions += `<button class="btn btn-secondary btn-sm" data-on-click="News.togglePin('${post.id}')" title="${post.pinned ? 'Unpin' : 'Pin'}">${post.pinned ? 'Unpin' : 'Pin'}</button>`;
         }
 
         return `
@@ -341,7 +345,7 @@ const News = {
                         <div class="news-card-actions">
                             ${quickActions}
                             ${canEdit ? `
-                            <button class="btn btn-secondary btn-sm" onclick="News.openEditor('${post.id}')">
+                            <button class="btn btn-secondary btn-sm" data-on-click="News.openEditor('${post.id}')">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
                                     <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
                                     <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
@@ -350,7 +354,7 @@ const News = {
                             </button>
                             ` : ''}
                             ${canManage ? `
-                            <button class="btn btn-secondary btn-sm" onclick="News.deletePost('${post.id}')">
+                            <button class="btn btn-secondary btn-sm" data-on-click="News.deletePost('${post.id}')">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
                                     <polyline points="3 6 5 6 21 6"/>
                                     <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
@@ -871,11 +875,11 @@ const News = {
             <div class="image-gallery-item ${this.editor.heroImageId === img.id ? 'is-hero' : ''}" data-image-id="${img.id}">
                 <img src="${img.url}" alt="${this._escapeHtml(img.filename)}">
                 <div class="image-gallery-actions">
-                    <button class="image-gallery-btn" onclick="News._setHeroImage(${img.id})" title="${this.editor.heroImageId === img.id ? 'Remove Hero' : 'Set as Hero'}">
+                    <button class="image-gallery-btn" data-on-click="News._setHeroImage(${img.id})" title="${this.editor.heroImageId === img.id ? 'Remove Hero' : 'Set as Hero'}">
                         ${this.editor.heroImageId === img.id ? 'Hero' : 'Set Hero'}
                     </button>
-                    <button class="image-gallery-btn" onclick="News._insertImageRef(${img.id})" title="Insert reference">Insert</button>
-                    <button class="image-gallery-btn image-gallery-btn-danger" onclick="News._deleteImage(${img.id})" title="Delete">
+                    <button class="image-gallery-btn" data-on-click="News._insertImageRef(${img.id})" title="Insert reference">Insert</button>
+                    <button class="image-gallery-btn image-gallery-btn-danger" data-on-click="News._deleteImage(${img.id})" title="Delete">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                     </button>
                 </div>

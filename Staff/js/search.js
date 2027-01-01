@@ -1193,7 +1193,7 @@ const Search = {
         container.innerHTML = this.hiscoreConditions.map((c, i) => `
             <div class="filter-tag hiscore-tag">
                 <span class="filter-tag-text">${Utils.escapeHtml(c.label)}</span>
-                <button class="filter-tag-remove" type="button" onclick="Search.removeHiscoreCondition(${i})">
+                <button class="filter-tag-remove" type="button" data-on-click="Search.removeHiscoreCondition(${i})">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <line x1="18" y1="6" x2="6" y2="18"/>
                         <line x1="6" y1="6" x2="18" y2="18"/>

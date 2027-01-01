@@ -554,14 +554,14 @@ const Players = {
                 return `
                     <td>
                         <div class="cell-actions">
-                            <button class="cell-action-btn" title="View Details" onclick="PlayerView.open('${player.id || player.playerId}')">
+                            <button class="cell-action-btn" title="View Details" data-on-click="PlayerView.open('${player.id || player.playerId}')">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
                                     <circle cx="12" cy="12" r="3"/>
                                 </svg>
                             </button>
                             ${Auth.hasPermission(CONFIG.PERMISSIONS.TEMP_BAN) ? `
-                            <button class="cell-action-btn danger" title="Quick Ban" onclick="Popup.quickPunish('${player.id || player.playerId}', 'BAN')">
+                            <button class="cell-action-btn danger" title="Quick Ban" data-on-click="Popup.quickPunish('${player.id || player.playerId}', 'ban')">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <circle cx="12" cy="12" r="10"/>
                                     <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
@@ -602,7 +602,7 @@ const Players = {
 
         // Previous button
         html += `
-            <button class="pagination-btn" ${this.currentPage === 1 ? 'disabled' : ''} onclick="Players.goToPage(${this.currentPage - 1})">
+            <button class="pagination-btn" ${this.currentPage === 1 ? 'disabled' : ''} data-on-click="Players.goToPage(${this.currentPage - 1})">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <polyline points="15 18 9 12 15 6"/>
                 </svg>
@@ -616,7 +616,7 @@ const Players = {
                 html += '<span class="pagination-ellipsis">...</span>';
             } else {
                 html += `
-                    <button class="pagination-btn page-number ${page === this.currentPage ? 'active' : ''}" onclick="Players.goToPage(${page})">
+                    <button class="pagination-btn page-number ${page === this.currentPage ? 'active' : ''}" data-on-click="Players.goToPage(${page})">
                         ${page}
                     </button>
                 `;
@@ -625,7 +625,7 @@ const Players = {
 
         // Next button
         html += `
-            <button class="pagination-btn" ${this.currentPage === this.totalPages ? 'disabled' : ''} onclick="Players.goToPage(${this.currentPage + 1})">
+            <button class="pagination-btn" ${this.currentPage === this.totalPages ? 'disabled' : ''} data-on-click="Players.goToPage(${this.currentPage + 1})">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <polyline points="9 18 15 12 9 6"/>
                 </svg>
@@ -716,7 +716,7 @@ const Players = {
             <div class="players-create-modal">
                 <div class="players-create-header">
                     <h3>Create Player</h3>
-                    <button class="players-create-close" onclick="Players.closeCreateModal()">
+                    <button class="players-create-close" data-on-click="Players.closeCreateModal()">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
                             <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                         </svg>
@@ -737,21 +737,21 @@ const Players = {
                         <div class="players-create-password-row">
                             <div class="players-create-password-wrapper">
                                 <input type="password" id="createPlayerPassword" placeholder="Min 6 characters" autocomplete="new-password">
-                                <button type="button" class="players-create-toggle-pw" onclick="Players._togglePasswordVisibility()" title="Toggle visibility">
+                                <button type="button" class="players-create-toggle-pw" data-on-click="Players._togglePasswordVisibility()" title="Toggle visibility">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
                                         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
                                         <circle cx="12" cy="12" r="3"/>
                                     </svg>
                                 </button>
                             </div>
-                            <button type="button" class="btn btn-sm players-create-generate" onclick="Players._generatePassword()">Generate</button>
+                            <button type="button" class="btn btn-sm players-create-generate" data-on-click="Players._generatePassword()">Generate</button>
                         </div>
                     </div>
                     <div class="players-create-error" id="createPlayerError" style="display:none;"></div>
                 </div>
                 <div class="players-create-footer">
-                    <button class="btn btn-secondary" onclick="Players.closeCreateModal()">Cancel</button>
-                    <button class="btn btn-primary" id="createPlayerSubmit" onclick="Players._submitCreatePlayer()">Create Account</button>
+                    <button class="btn btn-secondary" data-on-click="Players.closeCreateModal()">Cancel</button>
+                    <button class="btn btn-primary" id="createPlayerSubmit" data-on-click="Players._submitCreatePlayer()">Create Account</button>
                 </div>
             </div>
         `;

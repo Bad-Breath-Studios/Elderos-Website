@@ -102,7 +102,7 @@ const Vote = {
         const username = Auth.getUsername();
         const el = document.getElementById('user-info');
         if (el && username) {
-            el.innerHTML = `<span class="user-name">${this.escapeHtml(username)}</span><button class="logout-btn" onclick="Vote.logout()">Logout</button>`;
+            el.innerHTML = `<span class="user-name">${this.escapeHtml(username)}</span><button class="logout-btn" data-on-click="Vote.logout()">Logout</button>`;
             el.style.display = 'flex';
         }
     },
@@ -213,7 +213,7 @@ const Vote = {
             let statusText = 'Ready to vote';
             let dotClass = 'ready';
             let timerHtml = '<div class="vote-timer ready-text">READY</div>';
-            let btnHtml = `<button class="vote-btn ready" data-site-id="${this.escapeHtml(site.id)}" data-vote-url="${this.escapeHtml(site.voteUrl)}" onclick="Vote.openVoteSite(this)">VOTE &rarr;</button>`;
+            let btnHtml = `<button class="vote-btn ready" data-site-id="${this.escapeHtml(site.id)}" data-vote-url="${this.escapeHtml(site.voteUrl)}" data-on-click="Vote.openVoteSite(this)">VOTE &rarr;</button>`;
 
             if (voted) {
                 statusClass = 'voted';
@@ -302,7 +302,7 @@ const Vote = {
             tabsHtml = `
                 <div class="rewards-tabs">
                     ${types.map(t =>
-                        `<button class="reward-tab ${t === selected ? 'active' : ''}" onclick="Vote.selectWorldType('${t}')">${t.charAt(0).toUpperCase() + t.slice(1)}</button>`
+                        `<button class="reward-tab ${t === selected ? 'active' : ''}" data-on-click="Vote.selectWorldType('${t}')">${t.charAt(0).toUpperCase() + t.slice(1)}</button>`
                     ).join('')}
                 </div>
             `;
@@ -746,4 +746,5 @@ const Vote = {
 };
 
 // === Boot ===
+Actions.allow({ Vote });
 document.addEventListener('DOMContentLoaded', () => Vote.init());

@@ -131,7 +131,7 @@ const ItemSearch = {
                 <td class="hide-mobile cell-date">${Utils.formatRelativeTime(r.lastLogin)}</td>
                 <td>
                     <div class="cell-actions">
-                        <button class="cell-action-btn" title="View Details" onclick="PlayerView.open('${r.accountId}')">
+                        <button class="cell-action-btn" title="View Details" data-on-click="PlayerView.open('${r.accountId}')">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
                                 <circle cx="12" cy="12" r="3"/>
@@ -323,7 +323,7 @@ const ItemSearch = {
                     <td class="hide-mobile cell-date">${Utils.formatRelativeTime(r.lastLogin)}</td>
                     <td>
                         <div class="cell-actions">
-                            <button class="cell-action-btn" title="View Details" onclick="PlayerView.open('${r.accountId}')">
+                            <button class="cell-action-btn" title="View Details" data-on-click="PlayerView.open('${r.accountId}')">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
                                     <circle cx="12" cy="12" r="3"/>
@@ -390,7 +390,7 @@ const ItemSearch = {
     _buildPaginationHtml(currentPage, totalPages, callbackName) {
         let html = '';
 
-        html += `<button class="pagination-btn" ${currentPage === 1 ? 'disabled' : ''} onclick="${callbackName}(${currentPage - 1})">
+        html += `<button class="pagination-btn" ${currentPage === 1 ? 'disabled' : ''} data-on-click="${callbackName}(${currentPage - 1})">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
         </button>`;
 
@@ -399,11 +399,11 @@ const ItemSearch = {
             if (p === '...') {
                 html += '<span class="pagination-ellipsis">...</span>';
             } else {
-                html += `<button class="pagination-btn page-number ${p === currentPage ? 'active' : ''}" onclick="${callbackName}(${p})">${p}</button>`;
+                html += `<button class="pagination-btn page-number ${p === currentPage ? 'active' : ''}" data-on-click="${callbackName}(${p})">${p}</button>`;
             }
         });
 
-        html += `<button class="pagination-btn" ${currentPage === totalPages ? 'disabled' : ''} onclick="${callbackName}(${currentPage + 1})">
+        html += `<button class="pagination-btn" ${currentPage === totalPages ? 'disabled' : ''} data-on-click="${callbackName}(${currentPage + 1})">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
         </button>`;
 

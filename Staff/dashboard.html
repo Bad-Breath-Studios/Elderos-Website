@@ -581,7 +581,7 @@
                                         <option value="21">Hunter</option>
                                         <option value="22">Construction</option>
                                     </select>
-                                    <select id="hiscoreOp" class="hiscore-select" onchange="Search.onHiscoreOpChange()">
+                                    <select id="hiscoreOp" class="hiscore-select" data-on-change="Search.onHiscoreOpChange()">
                                         <option value=">=">>=</option>
                                         <option value="=">=</option>
                                         <option value="<="><=</option>
@@ -598,7 +598,7 @@
                                         <span class="hiscore-range-sep">-</span>
                                         <input type="number" id="hiscoreMaxValue" value="99" min="1" max="99" class="hiscore-input" placeholder="Max">
                                     </div>
-                                    <button class="hiscore-add-btn" type="button" onclick="Search.addHiscoreCondition()">Add</button>
+                                    <button class="hiscore-add-btn" type="button" data-on-click="Search.addHiscoreCondition()">Add</button>
                                 </div>
                                 <div class="hiscore-conditions" id="hiscoreConditions">
                                     <span class="hiscore-empty">No conditions added yet</span>
@@ -818,23 +818,24 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/yaml/yaml.min.js" integrity="sha512-Prlj899DsOyGWU8noS4ZqQ8Z4jy+215JiZPxt/cT3ds3VqbwwsjSYZ64zCWQ/Z7AUZvymKGRllUSLPW5RKylNQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js" integrity="sha512-CSBhVREyzHAjAFfBlIBakjoRUKp5h7VSweP0InR/pAJyptH7peuhCsqAI/snV+TwZmXZqoUklpXp6R6wMnYf5Q==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="/shared/items.js?v=2"></script>
+    <script src="/shared/actions.js?v=1"></script>
     <script src="js/config.js?v=33"></script>
     <script src="js/utils.js?v=21"></script>
     <script src="js/api.js?v=57"></script>
     <script src="js/auth.js?v=26"></script>
     <script src="js/session-manager.js?v=25"></script>
     <script src="js/router.js?v=50"></script>
-    <script src="js/search.js?v=21"></script>
-    <script src="js/players.js?v=29"></script>
-    <script src="js/item-search.js?v=1"></script>
-    <script src="js/popup.js?v=31"></script>
+    <script src="js/search.js?v=22"></script>
+    <script src="js/players.js?v=30"></script>
+    <script src="js/item-search.js?v=2"></script>
+    <script src="js/popup.js?v=32"></script>
     <script src="js/container-editor.js?v=3"></script>
     <script src="js/skill-editor.js?v=2"></script>
-    <script src="js/player-view-panels.js?v=6"></script>
-    <script src="js/player-view.js?v=42"></script>
-    <script src="js/news.js?v=27"></script>
+    <script src="js/player-view-panels.js?v=7"></script>
+    <script src="js/player-view.js?v=43"></script>
+    <script src="js/news.js?v=28"></script>
     <script src="js/field-config.js?v=27"></script>
-    <script src="js/widgets.js?v=8"></script>
+    <script src="js/widgets.js?v=9"></script>
     <script src="js/telemetry.js?v=3"></script>
     <script src="js/worlds.js?v=8"></script>
     <script src="js/commands.js?v=2"></script>
@@ -843,7 +844,7 @@
     <script src="js/mutes.js?v=2"></script>
     <script src="js/timeouts.js?v=2"></script>
     <script src="js/player-logs.js?v=2"></script>
-    <script src="js/trade-logs.js?v=1"></script>
+    <script src="js/trade-logs.js?v=2"></script>
     <script src="js/referrals.js?v=1"></script>
     <script src="js/ad-sources.js?v=1"></script>
     <script src="js/market.js?v=2"></script>
@@ -868,6 +869,6 @@
     <script src="js/bingo.js?v=1"></script>
     <script src="js/events.js?v=9"></script>
     <script src="js/animations.js?v=18"></script>
-    <script src="js/dashboard-init.js?v=12"></script>
+    <script src="js/dashboard-init.js?v=13"></script>
 </body>
 </html>

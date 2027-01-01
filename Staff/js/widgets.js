@@ -552,7 +552,7 @@ const Widgets = {
             }
 
             html += `
-                <div class="world-card" style="cursor:pointer;" onclick="Router.navigate('worlds-overview')">
+                <div class="world-card" style="cursor:pointer;" data-on-click="Router.navigate('worlds-overview')">
                     <div class="world-card-header">
                         <div>
                             <div class="world-card-name">${this._escapeHtml(w.name)}</div>

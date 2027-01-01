@@ -150,7 +150,7 @@ const PlayerView = {
         container.innerHTML = `
             <div class="player-view-container">
                 <div class="player-view-top-bar">
-                    <button class="player-view-back-btn" onclick="PlayerView.close()">
+                    <button class="player-view-back-btn" data-on-click="PlayerView.close()">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
                         Back to Players
                     </button>
@@ -196,7 +196,7 @@ const PlayerView = {
             container.innerHTML = `
                 <div class="player-view-container">
                     <div class="player-view-top-bar">
-                        <button class="player-view-back-btn" onclick="PlayerView.close()">
+                        <button class="player-view-back-btn" data-on-click="PlayerView.close()">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
                             Back to Players
                         </button>
@@ -282,14 +282,14 @@ const PlayerView = {
 
         return `
             <div class="player-view-top-bar">
-                <button class="player-view-back-btn" onclick="PlayerView.close()">
+                <button class="player-view-back-btn" data-on-click="PlayerView.close()">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
                     Back to Players
                 </button>
 
                 <div class="player-view-top-bar-right">
                     ${canEdit ? `
-                    <button class="player-view-edit-toggle" id="playerViewEditToggle" onclick="PlayerView.toggleEditMode()">
+                    <button class="player-view-edit-toggle" id="playerViewEditToggle" data-on-click="PlayerView.toggleEditMode()">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                         Edit Mode
                     </button>
@@ -316,7 +316,7 @@ const PlayerView = {
 
         return `
             <div class="player-view-world-dropdown" id="playerViewWorldDropdown">
-                <div class="player-view-world-dropdown-btn" onclick="PlayerView.toggleWorldDropdown()">
+                <div class="player-view-world-dropdown-btn" data-on-click="PlayerView.toggleWorldDropdown()">
                     <span class="player-view-world-icon ${current.class}">${current.icon}</span>
                     <div class="player-view-world-dropdown-text">
                         <span class="player-view-world-dropdown-label">Profile</span>
@@ -326,7 +326,7 @@ const PlayerView = {
                 </div>
                 <div class="player-view-world-dropdown-menu">
                     ${worldTypes.map(w => `
-                        <div class="player-view-world-option ${w.key === this.currentWorldType ? 'active' : ''}" onclick="PlayerView.selectWorld('${w.key}')">
+                        <div class="player-view-world-option ${w.key === this.currentWorldType ? 'active' : ''}" data-on-click="PlayerView.selectWorld('${w.key}')">
                             <span class="player-view-world-icon ${w.class}">${w.icon}</span>
                             <span class="player-view-world-option-name">${w.label}</span>
                         </div>
@@ -361,7 +361,7 @@ const PlayerView = {
             : this.player.status === 'BANNED' ? 'Banned' : 'Offline';
 
         const avatarContent = this.player.discordAvatarUrl
-            ? `<img src="${this.player.discordAvatarUrl}" alt="${this.player.username}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            ? `<img src="${this.player.discordAvatarUrl}" alt="${this.player.username}" data-on-error="Actions.showNext(this)">
                <span class="player-view-avatar-initial" style="display: none;">${this.player.avatarInitials || this.player.username.charAt(0).toUpperCase()}</span>`
             : `<span class="player-view-avatar-initial">${this.player.avatarInitials || this.player.username.charAt(0).toUpperCase()}</span>`;
 
@@ -456,7 +456,7 @@ const PlayerView = {
             <div class="player-view-bio" id="playerViewBio">
                 <div class="player-view-bio-display" id="playerViewBioDisplay">
                     <span class="player-view-bio-text">${bio ? Utils.escapeHtml(bio) : '<em style="color:var(--text-muted)">No bio set</em>'}</span>
-                    <button class="player-view-bio-edit-btn" onclick="PlayerView.startBioEdit()" title="Edit bio">
+                    <button class="player-view-bio-edit-btn" data-on-click="PlayerView.startBioEdit()" title="Edit bio">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                     </button>
                 </div>
@@ -464,8 +464,8 @@ const PlayerView = {
                     <textarea class="player-view-bio-textarea" id="playerViewBioTextarea" maxlength="200" placeholder="Enter bio (max 200 chars)...">${Utils.escapeHtml(bio)}</textarea>
                     <div class="player-view-bio-editor-actions">
                         <span class="player-view-bio-charcount" id="playerViewBioCharcount">${bio.length}/200</span>
-                        <button class="btn btn-sm btn-secondary" onclick="PlayerView.cancelBioEdit()">Cancel</button>
-                        <button class="btn btn-sm btn-primary" onclick="PlayerView.saveBio()">Save</button>
+                        <button class="btn btn-sm btn-secondary" data-on-click="PlayerView.cancelBioEdit()">Cancel</button>
+                        <button class="btn btn-sm btn-primary" data-on-click="PlayerView.saveBio()">Save</button>
                     </div>
                 </div>
             </div>
@@ -545,17 +545,17 @@ const PlayerView = {
         const tagsHtml = this.tags.map(tag => `
             <span class="player-tag-badge" data-tag-id="${tag.id}" title="Added by ${Utils.escapeHtml(tag.addedByUsername)} ${Utils.formatRelativeTime(tag.createdAt)}">
                 ${Utils.escapeHtml(tag.tag)}
-                ${canTag ? `<button class="player-tag-remove" onclick="PlayerView.removeTag(${tag.id}, event)">&times;</button>` : ''}
+                ${canTag ? `<button class="player-tag-remove" data-on-click="PlayerView.removeTag(${tag.id}, event)">&times;</button>` : ''}
             </span>
         `).join('');
 
         const addBtn = canTag ? `
             <div class="player-tag-add-wrapper">
-                <button class="player-tag-add-btn" onclick="PlayerView.toggleTagDropdown(event)" title="Add tag">+</button>
+                <button class="player-tag-add-btn" data-on-click="PlayerView.toggleTagDropdown(event)" title="Add tag">+</button>
                 <div class="player-tag-dropdown" id="playerViewTagDropdown">
                     ${this.PREDEFINED_TAGS
                         .filter(t => !this.tags.some(existing => existing.tag === t))
-                        .map(t => `<div class="player-tag-dropdown-item" onclick="PlayerView.addTag('${Utils.escapeHtml(t)}')">${Utils.escapeHtml(t)}</div>`)
+                        .map(t => `<div class="player-tag-dropdown-item" data-on-click="PlayerView.addTag('${Utils.escapeHtml(t)}')">${Utils.escapeHtml(t)}</div>`)
                         .join('')}
                     ${this.PREDEFINED_TAGS.filter(t => !this.tags.some(existing => existing.tag === t)).length === 0
                         ? '<div class="player-tag-dropdown-empty">All tags applied</div>' : ''}
@@ -656,7 +656,7 @@ const PlayerView = {
     renderSection(section) {
         return `
             <div class="player-view-section" data-section="${section.key}">
-                <div class="player-view-section-header" onclick="PlayerView.toggleSection(this)">
+                <div class="player-view-section-header" data-on-click="PlayerView.toggleSection(this)">
                     <div class="player-view-section-header-left">
                         <div class="player-view-section-icon ${section.color}">${section.icon}</div>
                         <div class="player-view-section-title-block">
@@ -750,7 +750,7 @@ const PlayerView = {
             const containerType = this._containerType(field.key);
             const labels = { inventory: 'Inventory', equipment: 'Equipment', bank: 'Bank' };
             return `<span class="${valueClass}">
-                <button class="btn-container-view" data-container="${containerType}" onclick="PlayerView.openContainerEditor('${containerType}')">
+                <button class="btn-container-view" data-container="${containerType}" data-on-click="PlayerView.openContainerEditor('${containerType}')">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
                         <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
                         <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
@@ -770,7 +770,7 @@ const PlayerView = {
                 skillCount = parsed.skills ? parsed.skills.length : 0;
             } catch (e) { /* ignore parse errors */ }
             return `<span class="${valueClass}">
-                <button class="btn-skill-view" onclick="PlayerView.openSkillEditor('${profileType}')">
+                <button class="btn-skill-view" data-on-click="PlayerView.openSkillEditor('${profileType}')">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
                         <line x1="18" y1="20" x2="18" y2="10"/>
                         <line x1="12" y1="20" x2="12" y2="4"/>
@@ -826,7 +826,7 @@ const PlayerView = {
                     <div class="player-view-data-toggle ${isActive ? 'active' : ''}"
                         data-key="${field.key}"
                         data-section="${section.key}"
-                        onclick="PlayerView.toggleBoolean(this)"></div>
+                        data-on-click="PlayerView.toggleBoolean(this)"></div>
                 </div>`;
 
             case 'enum':
@@ -1026,8 +1026,8 @@ const PlayerView = {
                     data-section="${sectionKey}"
                     data-new-value="${this.escapeAttr(newValue)}">
                 <div class="player-view-inline-reason-actions">
-                    <button class="btn btn-sm btn-secondary" onclick="PlayerView._cancelInlineReason(this)">Cancel</button>
-                    <button class="btn btn-sm btn-primary" onclick="PlayerView._submitInlineReason(this)">Save</button>
+                    <button class="btn btn-sm btn-secondary" data-on-click="PlayerView._cancelInlineReason(this)">Cancel</button>
+                    <button class="btn btn-sm btn-primary" data-on-click="PlayerView._submitInlineReason(this)">Save</button>
                 </div>
             </div>
         `;
