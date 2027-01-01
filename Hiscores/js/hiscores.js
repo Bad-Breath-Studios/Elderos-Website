@@ -36,6 +36,7 @@
         { id: 21, key: 'hunter',        name: 'Hunter',        icon: '/shared/sprites/skills/hunter.png' },
         // The Hub still knows Artifice by its old name
         { id: 22, key: 'artifice',      name: 'Artifice',      icon: '/shared/sprites/skills/artifice.png', api: 'augmentation' },
+        { id: 23, key: 'taming',        name: 'Taming',        icon: '/shared/sprites/skills/taming.png' },
     ];
 
     // The Hub's boss boards, in the game's order: the keys are ProfileBosses.boards() there. Keep them in step.

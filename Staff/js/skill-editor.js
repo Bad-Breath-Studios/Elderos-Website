@@ -20,7 +20,7 @@ const SkillEditor = (() => {
         5902831, 6517253, 7195629, 7944614, 8771558, 9684577, 10692629, 11805606, 13034431
     ];
 
-    // 23 skills with IDs, names, icon filenames
+    // 24 skills with IDs, names, icon filenames
     const SKILLS = [
         { id: 0,  name: 'Attack',       icon: 'attack.png' },
         { id: 1,  name: 'Defence',      icon: 'defence.png' },
@@ -44,10 +44,11 @@ const SkillEditor = (() => {
         { id: 19, name: 'Farming',      icon: 'farming.png' },
         { id: 20, name: 'Runecrafting', icon: 'runecrafting.png' },
         { id: 21, name: 'Hunter',       icon: 'hunter.png' },
-        { id: 22, name: 'Artifice', icon: 'artifice.png' }
+        { id: 22, name: 'Artifice',     icon: 'artifice.png' },
+        { id: 23, name: 'Taming',       icon: 'taming.png' }
     ];
 
-    // OSRS skill tab layout: 3 columns x 8 rows (last cell = Total)
+    // OSRS skill tab layout: 3 columns x 8 rows, and the total in a row of its own
     const LAYOUT = [
         [0, 3, 14],    // Attack, Hitpoints, Mining
         [2, 16, 13],   // Strength, Agility, Smithing
@@ -56,7 +57,8 @@ const SkillEditor = (() => {
         [5, 12, 11],   // Prayer, Crafting, Firemaking
         [6, 9, 8],     // Magic, Fletching, Woodcutting
         [20, 18, 19],  // Runecrafting, Slayer, Farming
-        [22, 21, -1]   // Artifice, Hunter, Total
+        [22, 21, 23],  // Artifice, Hunter, Taming
+        [-1]           // Total
     ];
 
     // State
@@ -156,7 +158,7 @@ const SkillEditor = (() => {
         footer.innerHTML = `
             <div class="se-footer-left">
                 <span class="se-status" id="seStatus">
-                    Total: ${totalLevel} / ${23 * 99} &middot; XP: ${formatXp(totalXp)}
+                    Total: ${totalLevel} / ${SKILLS.length * 99} &middot; XP: ${formatXp(totalXp)}
                 </span>
             </div>
             <div class="se-footer-right">
@@ -256,7 +258,7 @@ const SkillEditor = (() => {
         const status = _overlay?.querySelector('#seStatus');
         if (status) {
             status.className = 'se-status';
-            status.textContent = `Total: ${totalLevel} / ${23 * 99} \u00B7 XP: ${formatXp(totalXp)}`;
+            status.textContent = `Total: ${totalLevel} / ${SKILLS.length * 99} \u00B7 XP: ${formatXp(totalXp)}`;
         }
     }
 

@@ -247,6 +247,6 @@ Common assets duplicated across pages (each page is self-contained):
 - `assets/staff-ranks/*.png` — Staff role icons
 - `assets/donator-ranks/*.png` — Donator tier icons (10 tiers)
 - `assets/game-ranks/*.png` — Game mode icons (Normal, Ironman, Hardcore, Ultimate, Group, Perma)
-- `assets/skills/*.png` — Skill icons (23 skills, Hiscores only)
+- `assets/skills/*.png` — Skill icons (24 skills, Hiscores only)
 - `shared/sprites/bosses/*.png` — Boss icons (Hiscores boards and Adventurers profiles), `shared/sprites/activities/*.png` — activity board icons
 - `assets/minigames/*.png` — Minigame icons (Hiscores only)

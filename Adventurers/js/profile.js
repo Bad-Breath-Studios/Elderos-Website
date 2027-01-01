@@ -46,10 +46,11 @@
         { key: 'farming',      name: 'Farming',       icon: '/shared/sprites/skills/farming.png' },
         { key: 'augmentation', name: 'Artifice',      icon: '/shared/sprites/skills/artifice.png' },
         { key: 'hunter',       name: 'Hunter',        icon: '/shared/sprites/skills/hunter.png' },
+        { key: 'taming',       name: 'Taming',        icon: '/shared/sprites/skills/taming.png' },
     ];
 
     // Every skill at 99
-    const MAX_TOTAL = 2277;
+    const MAX_TOTAL = 2376;
 
     const STAFF_MAP = {
         OWNER: 'Owner', CO_OWNER: 'Co-owner', DEVELOPER: 'Developer', MANAGER: 'Manager',

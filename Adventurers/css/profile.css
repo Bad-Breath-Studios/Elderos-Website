@@ -475,6 +475,7 @@ body .pf-tabs .world-tab.active.casino { border-color: rgba(212,54,74,0.35); col
 
 /* Totals cell — fills the empty 3rd slot, same height as skill rows */
 .skill-totals-cell {
+    grid-column: 1 / -1;
     display: flex; align-items: center; justify-content: center; gap: 6px;
     background: var(--bg-card, #111114); border: 1px solid var(--rank-border);
     border-radius: 8px; padding: 8px 12px;

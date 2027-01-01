@@ -159,6 +159,7 @@
 }
 
 .se-skill-cell.se-total {
+    grid-column: 1 / -1;
     border-color: rgba(255, 215, 0, 0.2);
     background: rgba(255, 215, 0, 0.04);
     cursor: default;

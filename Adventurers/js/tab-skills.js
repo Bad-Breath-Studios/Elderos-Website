@@ -36,7 +36,7 @@
                 </div>`;
         }
 
-        // Totals cell — fills the empty 3rd slot on the last row
+        // Totals cell, a row of its own under the skills
         const overall = skills.overall;
         const totalLevel = overall ? overall.level : 0;
         const totalXp = overall ? overall.xp : 0;
