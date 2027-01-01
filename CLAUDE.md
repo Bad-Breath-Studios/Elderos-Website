@@ -35,7 +35,7 @@ Every site renders the same navbar from `shared/`: load `shared/auth.js`, `share
 - **Desktop layout:** `Wiki · Hiscores · News · [logo] · Store · Adventurers · Vote`, with the
   auth button (Log In, or the account dropdown) pinned right. The left and right link groups have equal
   width (`flex: 1 1 0`) so the logo stays centred.
-- **Mobile menu** lists the same links (plus Account/Security when logged in).
+- **Mobile menu** lists the same links (plus Account when logged in; Security is a panel on the Account page, not a link of its own).
 - **Staff Panel** link (`staff.elderos.io`) shows in the account dropdown and mobile menu only for staff
   (`isStaff` in the Hub account JSON). A site with no cached account fetches `/api/auth/me` once to find out.
 - **Login window** has a "Forgot your password?" link to `account.elderos.io/forgot-password`.
@@ -43,7 +43,7 @@ Every site renders the same navbar from `shared/`: load `shared/auth.js`, `share
 - **Breakpoints:** below 1100px the links collapse into the hamburger; 1100–1479px link padding is
   `8px 10px`; 1100–1359px the logged-in username is hidden (the button keeps `aria-label`/`title`).
 - **Cache busting:** whenever `shared/navbar.*` changes, bump its `?v=` on **every** page that loads it
-  (23 pages, one of them the wiki's `Wiki/templates/page.html`; currently `navbar.css?v=18`, `navbar.js?v=38`).
+  (23 pages, one of them the wiki's `Wiki/templates/page.html`; currently `navbar.css?v=18`, `navbar.js?v=39`).
   `grep -rl "navbar.js?v=" --include=*.html .` The same 23 load `shared.css?v=5` and `footer.js?v=10`.
 - **Deploy:** the Worker serves `shared/` at `/shared/` on every site (`hosting/worker.js`).
 - **Lockdown check:** `navbar.js` asks `api.elderos.io/api/v1/public/site-status` on every non-homepage site
