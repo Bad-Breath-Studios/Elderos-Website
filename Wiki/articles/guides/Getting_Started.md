@@ -31,7 +31,7 @@ Take a moment for the mode and the rate. You can make both easier later, but nev
 
 If you leave halfway, you come back to the same step.
 
-After that, the opening shows you the kingdom. There is a Skip button if you are in a hurry, and [[Eli]] can play the King's welcome again later.
+After that, the opening shows you the kingdom. There is a Skip button if you are in a hurry, and [[Eldric]] can play the King's welcome again later.
 
 ## What you start with
 
@@ -85,7 +85,7 @@ Don't be afraid to die. You keep your 3 most valuable items, and for your first 
 
 :::table
 You want | Do this
-A quick answer | Type ::ai to ask [[Eli]]
+A quick answer | Type ::ai to ask [[Eldric]]
 To ask other players | Start your message with / to talk in the global chat
 A staff member | Type ::staff to see who is on your world
 The community | Type ::discord

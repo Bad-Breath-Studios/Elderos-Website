@@ -25,7 +25,7 @@ You can **track** a quest you have started. When the person or thing you need is
 
 ### A Strange Shore
 
-The first chapter of the story. New characters play it right after they are made, and it ends in Lumbridge. If your character is older, talk to [[Eli]] in [[Elderia]] to see it.
+The first chapter of the story. New characters play it right after they are made, and it ends in Lumbridge. If your character is older, talk to [[Eldric]] in [[Elderia]] to see it.
 
 - **Requirements:** none
 - **Reward:** the First Steps medal (see [[Achievements]])

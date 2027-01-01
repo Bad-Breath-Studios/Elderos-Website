@@ -1,16 +1,16 @@
 /* ============================================================
    ELDEROS STAFF PANEL - DISCORD TICKETS
-   Support tickets with what was said, and what Eli, the AI guide,
+   Support tickets with what was said, and what Eldric, the AI guide,
    may do in them.
    ============================================================ */
 const Tickets = {
     MODES: {
         OFF: ['Off', 'Staff answer every ticket.'],
-        DRAFT: ['Draft', 'Eli writes an answer and staff press Send on Discord.'],
-        LIVE: ['Live', 'Eli answers by himself and passes on what he can\'t.']
+        DRAFT: ['Draft', 'Eldric writes an answer and staff press Send on Discord.'],
+        LIVE: ['Live', 'Eldric answers by himself and passes on what he can\'t.']
     },
-    STATES: { ELI: 'With Eli', WAITING: 'Needs a person', TAKEN: 'Taken', CLOSED: 'Closed' },
-    AUTHORS: { PLAYER: 'Player', ELI: 'Eli', STAFF: 'Staff' },
+    STATES: { ELI: 'With Eldric', WAITING: 'Needs a person', TAKEN: 'Taken', CLOSED: 'Closed' },
+    AUTHORS: { PLAYER: 'Player', ELI: 'Eldric', STAFF: 'Staff' },
 
     _tickets: [],
     _total: 0,
@@ -106,14 +106,14 @@ const Tickets = {
         const [name, meaning] = this.MODES[data.mode] || this.MODES.OFF;
         const spent = `$${(Number(data.spentToday) / 1e6).toFixed(2)} of $${(Number(data.dayCents) / 100).toFixed(2)} used today.`;
         if (!Auth.hasPermission(CONFIG.PERMISSIONS.MANAGE_SWITCHES)) {
-            return `<div class="switches-summary">Eli is on ${Utils.escapeHtml(name.toLowerCase())}: ${Utils.escapeHtml(meaning)} ${spent}</div>`;
+            return `<div class="switches-summary">Eldric is on ${Utils.escapeHtml(name.toLowerCase())}: ${Utils.escapeHtml(meaning)} ${spent}</div>`;
         }
         const options = Object.entries(this.MODES).map(([key, [title, text]]) =>
             `<option value="${key}" ${key === data.mode ? 'selected' : ''}>${Utils.escapeHtml(title)}: ${Utils.escapeHtml(text)}</option>`).join('');
         return `
             <div class="switches-summary">
                 <div class="tickets-settings">
-                    <label>Eli <select id="ticketsMode">${options}</select></label>
+                    <label>Eldric <select id="ticketsMode">${options}</select></label>
                     <label>At most, a day ($) <input id="ticketsCap" type="number" min="0" max="100" step="0.5" value="${(Number(data.dayCents) / 100).toFixed(2)}"></label>
                     <button class="player-logs-filter-btn" id="ticketsSave">Save</button>
                     <span>${spent}</span>
@@ -159,7 +159,7 @@ const Tickets = {
             <div class="switches-summary">
                 ${Utils.escapeHtml(this._state(ticket))}. Player on Discord: ${Utils.escapeHtml(ticket.player)}.
                 Says their character is: ${Utils.escapeHtml(ticket.character || '-')}. Linked account: ${Utils.escapeHtml(ticket.linked || 'none')}.
-                ${ticket.summary ? `<br>Eli's summary: ${Utils.escapeHtml(ticket.summary)}` : ''}
+                ${ticket.summary ? `<br>Eldric's summary: ${Utils.escapeHtml(ticket.summary)}` : ''}
             </div>
             <div class="tickets-talk">${lines.length ? lines.map(line => `
                 <div class="tickets-line tickets-${Utils.escapeHtml(String(line.author).toLowerCase())}">

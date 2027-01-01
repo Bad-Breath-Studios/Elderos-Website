@@ -32,7 +32,7 @@ Pretending to be staff is against the [[Server Rules|rules]].
 
 ## How to get help
 
-1. For a question about the game, ask [[Eli]] with `::ai`, or ask in the global chat: start your message with `/`.
+1. For a question about the game, ask [[Eldric]] with `::ai`, or ask in the global chat: start your message with `/`.
 2. Type `::staff` to see which staff are on your world, and send one of them a message.
 3. If nobody is on, or it is about your account, a payment, a report or a ban, type `::discord` to open our [Discord](https://discord.gg/MwkvVMFmfg) and open a support ticket. Only you and the staff see it.
 

@@ -74,7 +74,7 @@ const Eli = {
                     <button class="player-logs-page-btn" ${this._page >= pages ? 'disabled' : ''} data-step="1">Next</button>
                 </div>
             </div>
-            <h3 class="switches-title">What Eli cost in the global chat</h3>
+            <h3 class="switches-title">What Eldric cost in the global chat</h3>
             ${this._dayTable()}
             ${this._window(data.window)}`;
         document.getElementById('eliToggle').addEventListener('click', () => {
@@ -132,7 +132,7 @@ const Eli = {
             <div class="switches-summary">${count(data.good)} marked good, ${count(data.badTotal)} marked bad. If an answer here is wrong, correct the wiki page behind it.</div>
             ${bad.length ? `
             <table class="data-table player-logs-data-table">
-                <thead><tr><th>Question</th><th>Eli's answer</th><th>When</th></tr></thead>
+                <thead><tr><th>Question</th><th>Eldric's answer</th><th>When</th></tr></thead>
                 <tbody>${bad.map(b => `
                     <tr>
                         <td>${Utils.escapeHtml(b.question)}</td>

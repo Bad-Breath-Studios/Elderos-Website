@@ -9,7 +9,7 @@ How to get there: ::home
 Nearest bank: The Marketplace stall
 :::
 
-**Elderia** is the home city of Elderos and the seat of the King. The bank, the [[Marketplace]], the teleport bell and [[Eli]] are all close together here, and you wake up here when you die. Type `::home`, or use the Home Teleport in your spellbook, to come back at any time.
+**Elderia** is the home city of Elderos and the seat of the King. The bank, the [[Marketplace]], the teleport bell and [[Eldric]] are all close together here, and you wake up here when you die. Type `::home`, or use the Home Teleport in your spellbook, to come back at any time.
 
 ![The square in front of the castle.](square.png)
 
@@ -22,7 +22,7 @@ You are looking for | Where it is
 A bank | The Marketplace stall, a few steps south
 The [[Marketplace]] | The same stall
 A teleport | The royal bell, to the south, or the royal portal, to the south-west
-[[Eli]] | South, just past the Marketplace
+[[Eldric]] | South, just past the Marketplace
 [[The Wellspring]] | South-east, on the east side of the square
 The Enhancement bench | Further south-east, past the Wellspring
 [[Death|Death's door]] | North-west, beside the castle

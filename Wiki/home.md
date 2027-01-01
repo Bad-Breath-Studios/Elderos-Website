@@ -10,7 +10,7 @@ summary: "The Elderos wiki: how to start, what there is to do, and where to find
 [[Game Modes]] | Normal, five kinds of Ironman, and how fast you want to level. | game-modes.png
 [[Elderia]] | The home city, and where to find everything in it. | elderia.png
 [[Teleporting]] | Every quick way to get around. | teleporting.png
-[[Eli]] | The clockwork owl who answers your questions in the game. | eli.png
+[[Eldric]] | The clockwork owl who answers your questions in the game. | eli.png
 :::
 
 ## Useful commands
@@ -21,7 +21,7 @@ Type these in the chat box and press Enter.
 Type | What it does
 ::home | Takes you to the centre of [[Elderia]]
 ::teleports | Opens the teleport window
-::ai | Asks [[Eli]] a question
+::ai | Asks [[Eldric]] a question
 ::daily | Opens your [[Daily Rewards]]
 ::staff | Shows which staff are on your world
 ::commands | Lists the commands

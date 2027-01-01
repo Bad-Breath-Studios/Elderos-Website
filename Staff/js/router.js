@@ -180,7 +180,7 @@ const Router = {
             'worlds-commands': 'Game Commands',
             groups: 'Groups',
             switches: 'Switches',
-            eli: "Eli's questions",
+            eli: "Eldric's questions",
             tickets: 'Discord tickets',
             mgen: 'MGEN access',
             'field-config': 'Field Configuration',

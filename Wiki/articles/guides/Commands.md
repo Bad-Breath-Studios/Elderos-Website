@@ -14,7 +14,7 @@ Some commands don't work in combat or in the Wilderness.
 Command | What it does
 ::home | Takes you to the centre of [[Elderia]]
 ::teleports | Opens the teleport window. ::regions does the same. See [[Teleporting]]
-::ai | Opens a chat with [[Eli]], who answers questions about the game
+::ai | Opens a chat with [[Eldric]], who answers questions about the game
 ::commands | Lists the commands. ::help does the same
 ::staff | Shows which staff are on your world
 :::

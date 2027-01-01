@@ -1,15 +1,15 @@
 ---
-title: Eli
+title: Eldric
 summary: The clockwork owl who answers your questions about the game.
 ---
-:::infobox Eli
+:::infobox Eldric
 image: eli.png
 Who: A clockwork owl, and your guide
 Where: Elderia, just south of the Marketplace
 Ask from anywhere: ::ai
 :::
 
-**Eli** is a clockwork owl who knows his way around Elderos. You can ask him anything about the game, in your own words, and he answers in a few short sentences. He is run by an AI, so he can be wrong: see [below](#can-you-trust-the-answer).
+**Eldric** is a clockwork owl who knows his way around Elderos. You can ask him anything about the game, in your own words, and he answers in a few short sentences. He is run by an AI, so he can be wrong: see [below](#can-you-trust-the-answer).
 
 You meet him in the opening, right after you make your character. The King of Elderia calls him to show you the kingdom, and he brings you to Lumbridge.
 
@@ -19,9 +19,9 @@ You meet him in the opening, right after you make your character. The King of El
 - Click the last button in the row under your chat box, right of Trade. Its option is **Ask Elderos AI**.
 - Walk up to him in [[Elderia]] and pick "I have a question...". He stands just south of the Marketplace. If you are far away, type `::home` and walk south.
 
-![An answer from Eli.](chat-window.png)
+![An answer from Eldric.](chat-window.png)
 
-All three open the same chat window, which is titled Ask Eli. Type your question and press Enter, or click one of the question cards (**Ideas** shows them again later):
+All three open the same chat window, which is titled Ask Eldric. Type your question and press Enter, or click one of the question cards (**Ideas** shows them again later):
 
 - What should I do next?
 - How do I get started?
@@ -57,7 +57,7 @@ Some answers have questions under them that you can click to ask, and up to thre
 
 ## Can you trust the answer?
 
-Mostly, but not always. Eli is given facts about Elderos, and he can still get a detail wrong or mix something up with Old School RuneScape. Check anything that matters, such as a price or a risky trip, on this wiki or with a player who has done it.
+Mostly, but not always. Eldric is given facts about Elderos, and he can still get a detail wrong or mix something up with Old School RuneScape. Check anything that matters, such as a price or a risky trip, on this wiki or with a player who has done it.
 
 Click the green tick or the red cross on an answer to say whether it was good. Staff read the answers marked as bad, without your name, and correct what is wrong.
 
@@ -74,7 +74,7 @@ Questions in a day | 10, or more with a [[Donator Ranks|donator rank]]
 You get new questions at 00:00 UTC. The top of the window shows how many you have left, and the **?** button beside the X explains the rules.
 
 - The question cards are free, except "What should I do next?".
-- If Eli can't answer, you get your question back.
+- If Eldric can't answer, you get your question back.
 
 :::table
 Rank | Questions a day
@@ -90,7 +90,7 @@ Eternal | 45
 Ascendant | 50
 :::
 
-If you reach the hourly limit, Eli asks you to come back later. Now and then he is resting and can't answer at all; try again a little later.
+If you reach the hourly limit, Eldric asks you to come back later. Now and then he is resting and can't answer at all; try again a little later.
 
 ## The chat window
 
@@ -98,10 +98,10 @@ You can clear the conversation and pick another colour for your own messages. Th
 
 ## Watching the opening again
 
-Talk to Eli in Elderia and ask "How did I get here?". The King's welcome plays from the start, and you return to where you stood. Use Skip at the top of the screen to leave early.
+Talk to Eldric in Elderia and ask "How did I get here?". The King's welcome plays from the start, and you return to where you stood. Use Skip at the top of the screen to leave early.
 
 If you never saw the opening, this also finishes the quest A Strange Shore and gives you the First Steps achievement.
 
 ## Achievement
 
-Your first answer from Eli completes **Synthetic Advice**. See [[Achievements]].
+Your first answer from Eldric completes **Synthetic Advice**. See [[Achievements]].
