@@ -100,6 +100,16 @@
 .tickets-who span { font-weight: 400; opacity: 0.6; font-size: 0.85em; margin-left: 6px; }
 .tickets-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 
+/* Discord welcome message (js/discord-welcome.js) */
+.welcome-form { margin-top: 14px; max-width: 760px; }
+.welcome-form label { display: block; margin: 0 0 12px; }
+.welcome-form input, .welcome-form textarea {
+    display: block; width: 100%; box-sizing: border-box; margin-top: 6px; padding: 8px 10px; font: inherit; color: inherit;
+    background: var(--bg-deep, #0c0c0e); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 6px;
+}
+.welcome-form textarea { resize: vertical; line-height: 1.5; }
+.welcome-link { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; margin-bottom: 8px; }
+
 /* Player reports (js/reports.js) */
 .reports-serious { background: #da3633; color: #fff; border-radius: 4px; padding: 1px 6px; font-size: 11px; font-weight: 600; }
 .reports-agreed { margin-top: 10px; }
