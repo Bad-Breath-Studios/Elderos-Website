@@ -682,9 +682,9 @@
         try {
             const [first, second] = await Promise.all([fetchPlayer(a), fetchPlayer(b)]);
             if (run !== compareRun) return;
-            const missing = [[a, first], [b, second]].filter(([, player]) => !player).map(([name]) => name);
-            if (missing.length) {
-                body.innerHTML = compareMessage('Player Not Found', `There is no player called ${missing.join(' or ')}.`);
+            const unavailable = CompareModel.unavailable([[a, first], [b, second]]);
+            if (unavailable) {
+                body.innerHTML = compareMessage(unavailable.title, unavailable.text);
             } else if (first.accountId === second.accountId) {
                 body.innerHTML = compareMessage('Compare Players', 'Pick two different players.');
             } else {
@@ -698,14 +698,15 @@
         }
     }
 
-    // A player's skills with their ranks; null when there is no such player
+    // A player's skills with their ranks; null when there is no such player, { hidden: true } for staff (on no board)
     async function fetchPlayer(name) {
         const cacheKey = `player:${name.toLowerCase()}`;
         const cached = apiCache.get(cacheKey);
         if (cached && Date.now() - cached.ts < CACHE_TTL) return cached.data;
         const res = await fetch(`${API_BASE}/hiscores/player/${encodeURIComponent(name)}`);
         if (res.status !== 404 && !res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = res.status === 404 ? null : await res.json();
+        let data = await res.json().catch(() => null);
+        if (res.status === 404) data = data && data.error === 'staff_hidden' ? { hidden: true } : null;
         apiCache.set(cacheKey, { data, ts: Date.now() });
         return data;
     }

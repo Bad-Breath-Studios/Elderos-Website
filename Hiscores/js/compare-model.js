@@ -81,7 +81,26 @@ const CompareModel = (() => {
             .sort((x, y) => (kills(y.a) + kills(y.b)) - (kills(x.a) + kills(x.b)) || x.name.localeCompare(y.name));
     }
 
-    return { MAX_NAME, clean, problem, query, stat, compare, ticksToTime, bosses };
+    /**
+     * Why two looked-up players can't be compared, as `{ title, text }`, or null when both are there.
+     * `pairs` is `[[name, player]]`: a player is null when there is none, `{ hidden: true }` for staff,
+     * who are on no board.
+     */
+    function unavailable(pairs) {
+        const names = (list) => list.map(([name]) => name).join(list.length > 1 ? ' and ' : '');
+        const staff = pairs.filter(([, player]) => player && player.hidden);
+        if (staff.length) {
+            return {
+                title: 'Staff Account',
+                text: `${names(staff)} ${staff.length > 1 ? 'are' : 'is'} staff. Staff accounts are not shown on the hiscores.`,
+            };
+        }
+        const missing = pairs.filter(([, player]) => !player);
+        if (missing.length) return { title: 'Player Not Found', text: `There is no player called ${missing.map(([name]) => name).join(' or ')}.` };
+        return null;
+    }
+
+    return { MAX_NAME, clean, problem, query, stat, compare, ticksToTime, bosses, unavailable };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = CompareModel;

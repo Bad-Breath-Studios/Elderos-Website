@@ -131,7 +131,8 @@ panel, or the Compare button beside the search on small screens). It asks `/hisc
 decides a skill, total level decides Overall. Pure helpers in `js/compare-model.js`
 (`node --test tools/hiscores-e2e/unit.test.mjs`).
 A row's "vs" button picks the first player, a second one starts the comparison; an Adventurers profile's Compare
-button opens `?compare=<name>`, which asks for the second.
+button opens `?compare=<name>`, which asks for the second. Staff ranked Administrator or higher are on no board: the
+Hub answers their lookup with 404 `staff_hidden`, and the comparison then says they are staff (`CompareModel.unavailable`).
 
 **Boss and activity boards:** `skill=<key>` also names a boss (`zulrah`, `kril_tsutsaroth`) or an activity
 (`clues_hard`, `collection_log`); the lists `BOSSES` and `ACTIVITIES` in `js/hiscores.js` mirror the Hub's

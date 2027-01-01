@@ -23,6 +23,19 @@ test('two different names are needed', () => {
   assert.equal(M.problem('Bob', 'Ann'), null);
 });
 
+test('staff are named as staff, not as missing', () => {
+  const bob = { accountId: 1 };
+  assert.equal(M.unavailable([['Bob', bob], ['Ann', { accountId: 2 }]]), null);
+  assert.deepEqual(M.unavailable([['Bob', bob], ['Ann', null]]),
+    { title: 'Player Not Found', text: 'There is no player called Ann.' });
+  assert.equal(M.unavailable([['Bob', null], ['Ann', null]]).text, 'There is no player called Bob or Ann.');
+  assert.deepEqual(M.unavailable([['Bob', bob], ['Ashpire', { hidden: true }]]),
+    { title: 'Staff Account', text: 'Ashpire is staff. Staff accounts are not shown on the hiscores.' });
+  assert.equal(M.unavailable([['Mod A', { hidden: true }], ['Mod B', { hidden: true }]]).text,
+    'Mod A and Mod B are staff. Staff accounts are not shown on the hiscores.');
+  assert.equal(M.unavailable([['Nobody', null], ['Ashpire', { hidden: true }]]).title, 'Staff Account');
+});
+
 test('the address keeps spaces and odd characters', () => {
   const p = new URLSearchParams(M.query('Iron Bob', 'A&B'));
   assert.equal(p.get('compare'), 'Iron Bob');
