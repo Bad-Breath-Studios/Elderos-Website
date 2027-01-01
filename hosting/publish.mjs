@@ -41,7 +41,7 @@ writeFileSync(join(out, 'wrangler.json'), JSON.stringify({
   main: 'worker.js',
   compatibility_date: '2025-01-01',
   workers_dev: !live,
-  // Routes sit in front of the DNS records, which stay as they are. Deleting the routes undoes the move.
+  // Each host also needs its proxied DNS record (a placeholder address): without the record or the route the site is down.
   ...(live && { routes: Object.values(SITES).flatMap((s) => s.hosts).map((host) => ({ pattern: `${host}/*`, zone_name: 'elderos.io' })) }),
   preview_urls: false,
   assets: { directory: './assets', binding: 'ASSETS', run_worker_first: true, html_handling: 'none', not_found_handling: 'none' },

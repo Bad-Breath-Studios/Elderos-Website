@@ -211,8 +211,8 @@ node hosting/publish.mjs --live --dry-run    # then without --dry-run; only from
 
 - New site: add its folder and host to `SITES` in `hosting/worker.js`.
 - Changed a redirect, header or CSP: change `hosting/worker.js`, and the site's `.htaccess` with it. `node --test hosting/worker.test.mjs`
-  compares the two. The `.htaccess` files and `.cpanel.yml` are only for the old cPanel host, kept as a fallback.
-- Going back to the old host: delete the `elderos-sites` routes in Cloudflare. The DNS records still point there.
+  compares the two. The `.htaccess` files and `.cpanel.yml` are left from the old cPanel host, which is gone.
+- The sites' DNS records hold a placeholder (192.0.2.1, proxied). Keep them, and the `elderos-sites` routes: without either, the site goes down.
 - Cache busting (`?v=N`) on CSS/JS references is still needed — browsers keep scripts and styles for an hour
 - Pages go out with `Cache-Control: no-cache`, so a publish shows at once
 
