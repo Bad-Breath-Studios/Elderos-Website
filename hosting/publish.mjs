@@ -40,7 +40,9 @@ writeFileSync(join(out, 'wrangler.json'), JSON.stringify({
   name: live ? 'elderos-sites' : 'elderos-sites-test',
   main: 'worker.js',
   compatibility_date: '2025-01-01',
-  workers_dev: !live, // the live Worker answers only on the domains attached to it in the dashboard
+  workers_dev: !live,
+  // Routes sit in front of the DNS records, which stay as they are. Deleting the routes undoes the move.
+  ...(live && { routes: Object.values(SITES).flatMap((s) => s.hosts).map((host) => ({ pattern: `${host}/*`, zone_name: 'elderos.io' })) }),
   preview_urls: false,
   assets: { directory: './assets', binding: 'ASSETS', run_worker_first: true, html_handling: 'none', not_found_handling: 'none' },
 }, null, 2));
